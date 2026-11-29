@@ -2950,15 +2950,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "f3a9c9bb5523ef1f27c1d96edb4f1cbf74e967cc13af093eb25708cc668233ef",
+      "fingerprint": "ac7b090f71a915f665e2535604ad0e9d61d5eedad379e6b5718a699c47a00550",
       "snapshot": {
-        "CHANGELOG.md": "29d0ddfed030bc54dec7c4298ed69e53d3413644eb7ec3af7d31a23007cf81c9"
+        "CHANGELOG.md": "1a4adc34203079b52d1e24529e549ba5662ec66c958da8dff391fa8e0868fba5"
       },
-      "head": "e7d8fe35b6a2c23e4e5e75c7d61da360e5841c45",
+      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
       "outcome": "no-change",
-      "reason": "Link the reviewed changelog entry to its assigned PR. Elysia guidance is unchanged.",
+      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
       "evidence": [
-        "Changed: CHANGELOG.md at e7d8fe35b6a2c23e4e5e75c7d61da360e5841c45"
+        "Changed: CHANGELOG.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
       ]
     },
     "source:COMMANDS.md": {
@@ -3283,15 +3283,15 @@
       ]
     },
     "source:docs/architecture/excel.md": {
-      "fingerprint": "44e5db94a4b70885cd43d2e78e5d4b86da1d1e78db0eef816f47f93bb49dff23",
+      "fingerprint": "5198bebd45b06d556c54679bc5ab520e8fe76612e999ad28bb6fdb90c74acab5",
       "snapshot": {
-        "docs/architecture/excel.md": "2dd25006f4c96a528fd7548fe30a93b6c8ea042b75658c9e26d1d512987b3bb0"
+        "docs/architecture/excel.md": "8831e2f52960e3f36f6181183705c8691578dfc84d34f17b275378f25bd39a76"
       },
-      "head": "13291d43b20d5fb9e93e0386a9fb5812a04f7650",
+      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
       "outcome": "no-change",
-      "reason": "The recovery runbook and Excel evidence note document existing routes, parser behavior, and operational boundaries. No Elysia skill changes are needed.",
+      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
       "evidence": [
-        "Changed: docs/architecture/excel.md at 13291d43b20d5fb9e93e0386a9fb5812a04f7650"
+        "Changed: docs/architecture/excel.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
       ]
     },
     "source:docs/architecture/first-run-admin.md": {
@@ -4825,15 +4825,15 @@
       ]
     },
     "source:docs/runbooks/ubuntu-server-deployment.md": {
-      "fingerprint": "5c624433e9551bd6e0667d0a5146b2353f645eab7081025deb732e4b5bef4477",
+      "fingerprint": "c248e5f9a0d37092b26d52c79535ccd222004fe7b8154db7a9a8b49f83daa930",
       "snapshot": {
-        "docs/runbooks/ubuntu-server-deployment.md": "0d0c1e04670d69953594ba35c1af7aca8e7038a3beac88374bdbfa1c240f2f04"
+        "docs/runbooks/ubuntu-server-deployment.md": "4ae91c9badf5fbd04f082f225b2ac1a59d5ec34585b22401d3a4849d98980ece"
       },
-      "head": "9f8ab3a72bbec8513712c2023b202ef0962cac5f",
+      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
       "outcome": "no-change",
-      "reason": "Remove the duplicate heading in the Excel recovery section. Elysia guidance is unchanged.",
+      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
       "evidence": [
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at 9f8ab3a72bbec8513712c2023b202ef0962cac5f"
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
       ]
     },
     "source:docs/security/ROTATION_RUNBOOK.md": {
@@ -10265,39 +10265,39 @@
       ]
     },
     "source:DECISIONS.md": {
-      "fingerprint": "9a8c715bc1a72379b0f1185ddec80dd567b033e5c6d76c2ab5c66c44ba5e252a",
+      "fingerprint": "2f59d99fa0c5d907d1cb549e8ce3975a51aa775d7a8d642ca2ea27f8df27a1dd",
       "snapshot": {
-        "DECISIONS.md": "b2764f680216713442f69dfa48f2c179e33e0e9a80777e3d9399e3588659ee20"
+        "DECISIONS.md": "dca31aed150bb5e5318c74a647e963a2589c8b4d7015131829aa803e3f549444"
       },
-      "head": "1cd6791e6289c09f9629f4ab1761f00092e360ba",
+      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
       "outcome": "no-change",
-      "reason": "Docker Compose production convergence; no agent skill library changes apply.",
+      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
       "evidence": [
-        "Changed: DECISIONS.md at 1cd6791e6289c09f9629f4ab1761f00092e360ba"
+        "Changed: DECISIONS.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
       ]
     },
     "source:MASTER_CHECKLIST.md": {
-      "fingerprint": "3d62a31c662ea18efd7d2053ea11ad613dddc74d2547b0008c47eeaf994ac867",
+      "fingerprint": "216242193e5a10364ae51c44e002cbac46024d5623b6ec4291b25abade314c14",
       "snapshot": {
-        "MASTER_CHECKLIST.md": "7ec4f4dfc9b86a564a5e7a588e07636c077bec21855e904647876373a17c2bb3"
+        "MASTER_CHECKLIST.md": "e753d8f6c1d4cbd1ab54375515bdbcba36598a1150b35f2dd4e0bd8af07d1bd9"
       },
-      "head": "8aa54fd377352b29847457cef90543c538654ec4",
+      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
       "outcome": "no-change",
-      "reason": "Reviewed the Docker release automation, runbook, and CI changes against the Elysia skill and planning records. This task adds release artifact handling and synthetic Docker qualification; it does not change Elysia application APIs, developer guidance, or the skill catalog, so no skill or planning update is needed.",
+      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
       "evidence": [
-        "Changed: MASTER_CHECKLIST.md at 8aa54fd377352b29847457cef90543c538654ec4"
+        "Changed: MASTER_CHECKLIST.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
       ]
     },
     "source:STABILITY_REPORT.md": {
-      "fingerprint": "d03c9bf89016d3359f166909d366ed64b01d691f9d050022d426eaaed83195dd",
+      "fingerprint": "33a791d1936405e21800e8f27a6204bcf3135e94eaf2d3db3fb4c54e5a0a1589",
       "snapshot": {
-        "STABILITY_REPORT.md": "d82664e0be1b6336f6e7206951e17743beba131c665a50832db2bd25758a6094"
+        "STABILITY_REPORT.md": "2e50289b6553c288db4a7676773cbf334e49d2e47ae45ce593fa0f95bc3828a6"
       },
-      "head": "8aa54fd377352b29847457cef90543c538654ec4",
+      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
       "outcome": "no-change",
-      "reason": "Reviewed the Docker release automation, runbook, and CI changes against the Elysia skill and planning records. This task adds release artifact handling and synthetic Docker qualification; it does not change Elysia application APIs, developer guidance, or the skill catalog, so no skill or planning update is needed.",
+      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
       "evidence": [
-        "Changed: STABILITY_REPORT.md at 8aa54fd377352b29847457cef90543c538654ec4"
+        "Changed: STABILITY_REPORT.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
       ]
     },
     "source:scripts/record-embedded-runtime.py": {
