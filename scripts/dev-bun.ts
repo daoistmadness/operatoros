@@ -7,6 +7,16 @@ import { parseTailnetOrigin } from "./operatoros-dev-runtime";
 import { buildFrontendAtomic } from "../apps/web/build-bun";
 
 const root = join(import.meta.dir, "..");
+const args = process.argv.slice(2);
+if (args.length > 0) {
+  const wrapper = Bun.spawn(["bash", join(root, "start-dev.sh"), ...args], {
+    cwd: root, stdin: "inherit", stdout: "inherit", stderr: "inherit",
+  });
+  process.once("SIGINT", () => wrapper.kill("SIGINT"));
+  process.once("SIGTERM", () => wrapper.kill("SIGTERM"));
+  process.exit(await wrapper.exited);
+}
+
 const host = "127.0.0.1";
 const port = Number(process.env.PORT ?? "8000");
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("PORT must be between 1 and 65535.");

@@ -1765,15 +1765,15 @@
       ]
     },
     "source:start-dev.sh": {
-      "fingerprint": "4a7d561d13cc1c6d3dcbfac4d2340a0f09fa0fa892bde3c44d8b55067c9b827f",
+      "fingerprint": "87c16022e4f43acb210787d72d41720fa433139cedeae3bfd1055f9e1447bf38",
       "snapshot": {
-        "start-dev.sh": "c6776b6aac7a67ecf8f7f3af054b4cebd7c53ca5c72b8e9911f77d86f55d8ecf"
+        "start-dev.sh": "ee51aebcbd9b2edbd6457a1254767a3f76f36b7b37c8ee6721af534465f4dd09"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "7ec42a3dc79655eeb318a20bd6afab22386ab643",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Checked that the single-listener launcher preserves its existing command-line preflight, starts no services for --check, and reports the actual shared application port. The change is confined to application tooling.",
       "evidence": [
-        "Changed: start-dev.sh at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: start-dev.sh at 7ec42a3dc79655eeb318a20bd6afab22386ab643"
       ]
     },
     "source:hk.pkl": {
@@ -12239,15 +12239,15 @@
       ]
     },
     "source:scripts/dev-bun.ts": {
-      "fingerprint": "3e8d6336245f04a1cbb3ce31ff0e290fb4c8da67d88468ed04ad6fa06d0b0804",
+      "fingerprint": "e3d262f53c408e1f265985d5acbbf3eadbbf91b6ef59a59ea28a34cf727ed9b5",
       "snapshot": {
-        "scripts/dev-bun.ts": "4c5426b53724776298dbc6a398bc7fc14d9d9ddcf8dc84adc7932bef735b113b"
+        "scripts/dev-bun.ts": "d1f5590c948da9d65d27e19737df93d81872ccdaa865613db70ba5ffd865e825"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "7ec42a3dc79655eeb318a20bd6afab22386ab643",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Checked that the single-listener launcher preserves its existing command-line preflight, starts no services for --check, and reports the actual shared application port. The change is confined to application tooling.",
       "evidence": [
-        "Changed: scripts/dev-bun.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: scripts/dev-bun.ts at 7ec42a3dc79655eeb318a20bd6afab22386ab643"
       ]
     }
   }

@@ -625,6 +625,8 @@ printf 'Data root   %s\nDatabase    %s\n' "$OPERATOROS_DATA_DIR" "$EXPECTED_PERS
 
 allocate_ports
 verify_tailnet_serve
+BACKEND_PORT="$FRONTEND_PORT"
+OPERATOROS_BACKEND_URL="$OPERATOROS_FRONTEND_URL"
 SESSION_ID="$(date -u +%Y%m%dT%H%M%SZ)-$$-$RANDOM"
 SESSION_TOKEN="operatoros-session-$SESSION_ID"
 SESSION_DIR="$RUNTIME_DIR/sessions/$SESSION_ID"
