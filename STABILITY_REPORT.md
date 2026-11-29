@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-22
+last_reviewed: 2026-11-29
 ---
 
 # OperatorOS stability report
@@ -10,6 +10,12 @@ registry-independent Docker candidate for Bun 1.4.5 / SQLite 3.54.1. The
 candidate passed its hosted Compose startup and image rollback rehearsal. It
 does not establish production host acceptance, encrypted recovery, access
 controls, monitoring, or deployment authorization.
+
+The approved attendance-focused Excel scope has completed engineering
+stabilization and is `FEATURE_FREEZE_READY`. The owner accepted its bounded
+Option A availability risk on 2026-11-29. The decision and exclusions are in
+[DECISIONS.md](DECISIONS.md). This feature-freeze state does not change the
+production `NO-GO` above.
 
 ## Current source and accepted runtime
 

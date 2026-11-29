@@ -3,6 +3,7 @@
 Notable user-facing changes are recorded here.
 
 ## [Unreleased]
+- Record the accepted attendance-focused Excel availability risk and feature-freeze readiness in [DECISIONS.md](DECISIONS.md), and link the capacity evidence and [recovery procedure](docs/runbooks/ubuntu-server-deployment.md#excel-admission-lockout-and-interrupted-import-recovery) ([#438](https://github.com/daoistmadness/operatoros/pull/438)).
 - Document recovery for Excel admission lockout and interrupted attendance imports, and link the bounded capacity evidence ([#437](https://github.com/daoistmadness/operatoros/pull/437)).
 - Protect legacy student routes with their existing capabilities and Staff class/date scope while preserving the documented limited open directory read; document current Excel resource limits, the unresolved capacity decision, and the feature-freeze boundary ([#436](https://github.com/daoistmadness/operatoros/pull/436)).
 - Route all production Excel `.xls`/`.xlsx` reads regardless of size through a short-lived `--smol` parser subprocess with parent-side RSS polling, enforce streaming multipart upload byte bounds before buffering, and extend shared admission plus output-buffer accounting across all Excel export routes ([#435](https://github.com/daoistmadness/operatoros/pull/435)).

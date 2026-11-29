@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-29
 ---
 
 # OperatorOS Excel architecture
@@ -109,18 +109,27 @@ templates keep their current compatibility behavior.
   depth rather than a hard OS memory limit. The child remains in the API
   container's resource domain; polling can overshoot or miss short-lived peaks.
   The owner approved verification of an attendance-only workload: a
-  5,000-row XLSX import, two import and assigned-class export pairs with
-  authenticated reads, a separate 1,000-row BIFF8 import, and controlled parser
-  cancellation and recovery. The [synthetic campaign][excel-capacity-run]
+  5,000-row XLSX import with one queued assigned-class attendance export,
+  authenticated API reads, a repeated import/export pair, a separate 1,000-row
+  BIFF8 attendance import, and controlled parser cancellation and recovery. The
+  [synthetic campaign][excel-capacity-run]
   reported four passes on source `13291d43b20d5fb9e93e0386a9fb5812a04f7650`
   at 512 MiB and one CPU. The peak was 188,604,416 bytes with zero cgroup
   maximum events, OOMs, OOM kills, or unexpected API errors.
   The [evidence bundle][excel-capacity-evidence] contains the manifest,
   fixture identities, raw counters, and checksums.
-  Final owner residual-risk acceptance remains pending for feature-freeze
-  closure. Larger workbooks, other Excel workflows, sustained load, and
-  API survival after a shared-cgroup OOM are outside this evidence.
-  See [Excel recovery](../runbooks/ubuntu-server-deployment.md#excel-admission-lockout-and-interrupted-import-recovery).
+  On 2026-11-29, the owner accepted the remaining Option A availability risk for
+  feature freeze at 512 MiB and one CPU. The accepted application-source
+  baseline is `2fd561ec182bd39d9f2a0f145f9df75628f4e875`. The bounded campaign
+  used unchanged application source
+  `13291d43b20d5fb9e93e0386a9fb5812a04f7650`. The decision, exact workload,
+  accepted risks, exclusions, evidence, and review triggers are recorded in
+  [DECISIONS.md](../../DECISIONS.md).
+  Larger workbooks, other Excel workflows, higher concurrency, sustained
+  endurance, unverified slow-consumer conditions, general workbook-capacity
+  guarantees, and guaranteed API survival after a shared-cgroup OOM are outside
+  this acceptance. Follow the [Excel recovery runbook](../runbooks/ubuntu-server-deployment.md#excel-admission-lockout-and-interrupted-import-recovery)
+  for interrupted operations and service recovery.
 - The parser subprocess holds its shared admission permit through confirmed
   termination and reaping. Timeout, abort, RSS threshold, or oversized IPC
   output requests `SIGKILL`; the permit is released only after `proc.exited`
