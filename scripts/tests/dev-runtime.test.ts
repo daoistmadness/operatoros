@@ -527,15 +527,20 @@ test("prepared launcher refuses legacy preflight without attempting session fina
   expect(result.output.split("No OperatorOS services were started.").length - 1).toBe(1);
   expect(result.output).not.toContain("Traceback"); expect(result.output).not.toContain("FileNotFoundError");
 });
-test("auto-port check creates only disposable data and reports selected ports", async () => {
+test("auto-port check selects one application port and ignores the old API port", async () => {
   const f = preparedLauncherFixture(), servers = [createServer(), createServer()];
   const frontend = Number(cli(f, "allocate", ["--preferred", "5173", "--maximum", "5198", "--auto"]).stdout);
   const backend = Number(cli(f, "allocate", ["--preferred", "8000", "--maximum", "8098", "--auto"]).stdout);
   try {
     for (const [index, port] of [frontend, backend].entries()) await new Promise<void>((done, reject) => { servers[index]!.once("error", reject); servers[index]!.listen(port, "127.0.0.1", done); });
     const result = launcher(f, join(f.root, "primary"), ["--auto-port"], { FRONTEND_PORT: String(frontend), BACKEND_PORT: String(backend) });
-    expect(result.code).toBe(0); expect(result.output).toContain("Requested ports are occupied."); expect(result.output).toContain("Selected:");
+    expect(result.code).toBe(0); expect(result.output).toContain("Requested application port is occupied."); expect(result.output).toContain("Selected:");
+    expect(result.output).not.toContain(`http://127.0.0.1:${backend}`);
     expect(result.output).toContain(`Data root   ${dirname(f.data)}`); expect(existsSync(f.data)).toBe(true);
     expect(result.output).not.toContain('"ownership_decision"');
+    await new Promise<void>((done, reject) => servers[0]!.close((error) => error ? reject(error) : done()));
+    const fixed = launcher(f, join(f.root, "primary"), [], { FRONTEND_PORT: String(frontend), BACKEND_PORT: String(backend) });
+    expect(fixed.code).toBe(0);
+    expect(fixed.output).toContain(`Backend   http://127.0.0.1:${frontend}`);
   } finally { for (const server of servers) server.close(); }
 });

@@ -3,15 +3,15 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "83211bcdbdb205a8ec639568c5c11e060fceb635067b2af4243be592c92c1f6a",
+      "fingerprint": "d0ddb941052f973fa0105a2faf5ba6ede4b8fcf8153ab81e6a887a16ddc81788",
       "snapshot": {
-        ".github/CI.md": "423974b535cfe19f95a42ab75d6c926e4b9fbe9a133a4eb3053ad72c8c766ee7",
+        ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "a7fc3b831b519b9c378607b57ee25aab08fc3574455877d2c84c33a17f5271aa",
         "AGENTS.md": "6635490f300f6ae13432c216dc654dbdba049472c8569c6e585e2b449231485f",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
         "bun.lock": "854f0d2e50b9662adcde6977d29fed629d066e76aecacdc75d5a17702b644aba",
-        "docs/architecture/change-safety-golden-path.md": "48a74183a9ab5d62e2a7bf1fad1439071422b35a63b47106876ebc837b86a87a",
+        "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "4b686205a31526c4916e4e9cf22476635f2e7f247b8b11b5cfece01d7dd9fe34",
         "docs/guides/testing.md": "db30f909763c9795cc663f066c800722249702368030ce462954e25a78bc52b3",
         "docs/reference/security-model.md": "91c2037d81f4eceb114a243b215f3e19a99a910a7bdfc3f4a221290b449c2d52",
@@ -44,17 +44,17 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
       "outcome": "no-change",
-      "reason": "The launcher typecheck now includes the Bun build and development entrypoints. This changes verification coverage without changing the Elysia skill or its planning scope.",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
-        "Changed: package.json at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: .github/CI.md, docs/architecture/change-safety-golden-path.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "21ea8c08d6caeae4299679b443d10b93bcf13bb90e8f281f4f9d60dea27b70a4",
+      "fingerprint": "35bbdecb1650d1914f961230ca7bf4993729355b3915d6f2d50f45f0f8bd4cff",
       "snapshot": {
-        ".github/CI.md": "423974b535cfe19f95a42ab75d6c926e4b9fbe9a133a4eb3053ad72c8c766ee7",
+        ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "a7fc3b831b519b9c378607b57ee25aab08fc3574455877d2c84c33a17f5271aa",
         "AGENTS.md": "6635490f300f6ae13432c216dc654dbdba049472c8569c6e585e2b449231485f",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
@@ -63,7 +63,7 @@
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
         "bun.lock": "854f0d2e50b9662adcde6977d29fed629d066e76aecacdc75d5a17702b644aba",
-        "docs/architecture/change-safety-golden-path.md": "48a74183a9ab5d62e2a7bf1fad1439071422b35a63b47106876ebc837b86a87a",
+        "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "4b686205a31526c4916e4e9cf22476635f2e7f247b8b11b5cfece01d7dd9fe34",
         "docs/guides/testing.md": "db30f909763c9795cc663f066c800722249702368030ce462954e25a78bc52b3",
         "docs/reference/security-model.md": "91c2037d81f4eceb114a243b215f3e19a99a910a7bdfc3f4a221290b449c2d52",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
       "outcome": "no-change",
-      "reason": "The launcher typecheck now includes the Bun build and development entrypoints. This changes verification coverage without changing the Elysia skill or its planning scope.",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
-        "Changed: package.json at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: .github/CI.md, docs/architecture/change-safety-golden-path.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -1493,15 +1493,15 @@
       ]
     },
     "source:scripts/tests/dev-runtime.test.ts": {
-      "fingerprint": "eb0b8ceba4a6c148bbc997484b0113418d8945f6a372d1c22318f17c87e1991e",
+      "fingerprint": "e2a5dc8bd238b17066906bae8b9a61645b43fd5813fa91f19ad16a6f62ad5251",
       "snapshot": {
-        "scripts/tests/dev-runtime.test.ts": "8b6cfbdbf2589e43568da4676c89e3f22b84ee32f21928aaf523a69e418cad5c"
+        "scripts/tests/dev-runtime.test.ts": "d1b2ca90770ee72dca653394bdd7ddada5c32abb9df7976dba17c1911a903847"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/dev-runtime.test.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: scripts/tests/dev-runtime.test.ts at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     },
     "source:scripts/validate-wsl-bun.sh": {
@@ -1758,15 +1758,15 @@
       ]
     },
     "source:start-dev.sh": {
-      "fingerprint": "87c16022e4f43acb210787d72d41720fa433139cedeae3bfd1055f9e1447bf38",
+      "fingerprint": "636ff3adce6793ed15d0ca5695d3875019391fbd007294c749ff422067729f9a",
       "snapshot": {
-        "start-dev.sh": "ee51aebcbd9b2edbd6457a1254767a3f76f36b7b37c8ee6721af534465f4dd09"
+        "start-dev.sh": "c30fcbf085f8e75d7d104deeb46fbe880e36afe798df83fb36c5d62ca8d0faaf"
       },
-      "head": "7ec42a3dc79655eeb318a20bd6afab22386ab643",
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
       "outcome": "no-change",
-      "reason": "Checked that the single-listener launcher preserves its existing command-line preflight, starts no services for --check, and reports the actual shared application port. The change is confined to application tooling.",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
-        "Changed: start-dev.sh at 7ec42a3dc79655eeb318a20bd6afab22386ab643"
+        "Changed: start-dev.sh at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     },
     "source:hk.pkl": {
@@ -3335,15 +3335,15 @@
       ]
     },
     "source:docs/architecture/overview.md": {
-      "fingerprint": "c25b1172698c2b688b2f05bc78f95faf4e3041d0941b90f806dbb0ca8e3f3e1b",
+      "fingerprint": "11f47102a1e88ad8e774ff4be052f6bbdeb0314fd61a97eab32dccf20a7a89a4",
       "snapshot": {
-        "docs/architecture/overview.md": "68ab5d11010d36b1470353397e7a781c0612707897606709cf6ae4b6b2358019"
+        "docs/architecture/overview.md": "b98e52b63bdfa5f18a7414ceb7e33ad4b61ff405c4cb22cf291f9ee13b8c95d6"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
-        "Changed: docs/architecture/overview.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: docs/architecture/overview.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     },
     "source:docs/architecture/phase-14-monorepo.md": {
@@ -4007,15 +4007,15 @@
       ]
     },
     "source:docs/guides/offline-install.md": {
-      "fingerprint": "23fb32c880fc3ee19d71d06e54366bdd9cd5c136187433f05c4d3b46e09018b7",
+      "fingerprint": "2b5930c14f20c39ad94f1b256f1c1ea0e94a1783ded72266d2b1a314c873f77b",
       "snapshot": {
-        "docs/guides/offline-install.md": "11156db12c5e0c54dd9426be49990a32fe4198d5565b0f5014373f250d971c5f"
+        "docs/guides/offline-install.md": "407135211248282787be72aa2f32749e51ac89e75c20666055ab2f32fec076b9"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
-        "Changed: docs/guides/offline-install.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: docs/guides/offline-install.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     },
     "source:docs/guides/real-case-review.md": {
@@ -4033,15 +4033,15 @@
       ]
     },
     "source:docs/guides/tailscale-https-development.md": {
-      "fingerprint": "56c46d8e0f8192dcb1c468c83901b5afe4b0ff1e36a73c0620a036caa7e03d77",
+      "fingerprint": "dca69aa289d72ee392af296f566588e108c65feca946d9b11a5e9593672471b5",
       "snapshot": {
-        "docs/guides/tailscale-https-development.md": "34a4100d38cdc18e82ec7104cd351bd7bf7173b1a51722b88c9218a0af8e7967"
+        "docs/guides/tailscale-https-development.md": "b8e2c3160485723de7503e8fc7dac024c1713ae1d6d6dca3d4f67672bc5c7240"
       },
-      "head": "e3fb995130ff18c085d8973c12db2a7875569735",
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
       "outcome": "no-change",
-      "reason": "Reviewed PR #364 runtime identity, explicit Podman store validation, related deployment guidance, and focused regression tests. These changes do not alter reusable skill guidance or planning records, so no skill update is warranted.",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
-        "Changed: docs/guides/tailscale-https-development.md at e3fb995130ff18c085d8973c12db2a7875569735"
+        "Changed: docs/guides/tailscale-https-development.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     },
     "source:docs/migration/legacy-tooling/README.md": {
@@ -4813,15 +4813,15 @@
       ]
     },
     "source:docs/runbooks/ubuntu-server-deployment.md": {
-      "fingerprint": "c248e5f9a0d37092b26d52c79535ccd222004fe7b8154db7a9a8b49f83daa930",
+      "fingerprint": "ca5974c201a9f4d0b3045d4aa192a6885c199a72ebbee4a57c7bf9455ac15723",
       "snapshot": {
-        "docs/runbooks/ubuntu-server-deployment.md": "4ae91c9badf5fbd04f082f225b2ac1a59d5ec34585b22401d3a4849d98980ece"
+        "docs/runbooks/ubuntu-server-deployment.md": "0755ea8877384a3aa2ae933f447d385c5c278cfb45f9b859feb4a7471e0488bf"
       },
-      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
       "outcome": "no-change",
-      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     },
     "source:docs/security/ROTATION_RUNBOOK.md": {
@@ -9886,17 +9886,15 @@
       ]
     },
     "source:scripts/doctor": {
-      "fingerprint": "a09d224bcd40e1a179b3a9272f936b9266b2603542b6897fdcde3bab64e628e3",
+      "fingerprint": "077cd3c2de74389c6307850d43e29e49a5fc7f5d94c102b97ea29d31b3c7816e",
       "snapshot": {
-        "scripts/doctor": "e79c1e782fec401515681fdca6cb3caa19823b5d178ae81f43a7b8d899ba1684"
+        "scripts/doctor": "93033c3a91cdd8b132a5b1886c891b4f285558b46d514abbd158443fb0da4bd5"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "outcome": "no-change",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
-        "scripts/doctor was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/doctor at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     },
     "source:scripts/stop": {
@@ -12241,6 +12239,30 @@
       "reason": "Checked that the single-listener launcher preserves its existing command-line preflight, starts no services for --check, and reports the actual shared application port. The change is confined to application tooling.",
       "evidence": [
         "Changed: scripts/dev-bun.ts at 7ec42a3dc79655eeb318a20bd6afab22386ab643"
+      ]
+    },
+    "source:docs/session/2026-11-29-bun-frontend-phase-1.md": {
+      "fingerprint": "5cbae5f3235dd8df6e1ec4b9da9735f73be28cf3a117f0b080184f63cb5f8bb1",
+      "snapshot": {
+        "docs/session/2026-11-29-bun-frontend-phase-1.md": "d13e2f0e8930a4bf5ec5c48f61419be7117b269859f5a7d5dde69bce257bee21"
+      },
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "outcome": "no-change",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "evidence": [
+        "Changed: docs/session/2026-11-29-bun-frontend-phase-1.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+      ]
+    },
+    "source:scripts/start-frontend.sh": {
+      "fingerprint": "dc0859d67ec2c8795be4ceb349684759d0d4b08d313ec2786a924f9d36f49daa",
+      "snapshot": {
+        "scripts/start-frontend.sh": "f2534cd3405a40eba609aa031b2099b2083c7f23d3f44abc201562ab9ce7d06b"
+      },
+      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "outcome": "no-change",
+      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "evidence": [
+        "Changed: scripts/start-frontend.sh at 19aeff2a7c1731d561aac64396c30cf683c17a90"
       ]
     }
   }

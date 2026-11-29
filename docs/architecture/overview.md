@@ -23,14 +23,10 @@ and the [Ubuntu server deployment runbook](../runbooks/ubuntu-server-deployment.
 | packages/ui | Domain-neutral UI primitives and source-owned shadcn components |
 | packages/excel | Excel infrastructure used by the API |
 
-The browser application uses React 19, Vite 8.3.4, and TanStack Start in SPA
-mode. The Start Vite plugin builds the route tree from `apps/web/src/routes/`;
-`apps/web/src/router.ts` creates a router instance per Start client and
-`apps/web/src/routes/__root.tsx` owns the document shell and browser providers.
-The app remains client-rendered and proxies same-origin API calls to the
-separately supervised Elysia process. See the
-[TanStack Start SPA decision](../decisions/tanstack-start-spa.md) for the
-hosting and ownership boundaries. The historical
+React renders the SPA with standalone TanStack Router. Bun builds the client
+from `apps/web/src/main.tsx`. One Elysia listener serves the client and API
+locally. Caddy serves prebuilt assets in production and proxies API requests
+to Elysia. See [Frontend architecture](frontend.md). The historical
 [Podman deployment proposal](../decisions/podman-deployment.md) is superseded
 and does not describe a supported runtime.
 

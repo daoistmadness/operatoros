@@ -45,9 +45,9 @@ Current ownership:
 
 | Area | Authority | Boundary |
 | --- | --- | --- |
-| Browser bootstrap | TanStack Start client entry | Hydrates the Start router in React Strict Mode; no custom client entry is needed. |
-| Application shell | `apps/web/src/routes/__root.tsx` | Start document shell, browser-only Query/auth/deployment providers, `SetupBoundary`, route-context bridge, and route error/loading handling. |
-| Router factory | `apps/web/src/router.ts` | Creates one router per Start client and configures shared URL search parsing. |
+| Browser bootstrap | `apps/web/src/main.tsx` | Mounts the router with React Strict Mode. |
+| Application shell | `apps/web/src/routes/__root.tsx` | Owns Query, auth, and deployment providers, `SetupBoundary`, route context, and route error and loading handling. |
+| Router factory | `apps/web/src/router.ts` | Creates the standalone router and configures shared URL search parsing. |
 | Route inventory | `apps/web/src/routes/routeDefinitions.tsx` | Reachable route modules and route authorization. |
 | API composition | `apps/api/src/app.ts` | Elysia application, security, database, and domain route composition. |
 | Persistence | `packages/db` | SQLite lifecycle, Drizzle schema, migrations, data paths, and schema manifest. |
@@ -594,12 +594,9 @@ registries, TypeBox, TanStack Query, and current tests are enough.
 
 Also do not introduce tRPC, Zod, Better Auth, TanStack Form, Dagger, a frontend
 rewrite, persisted analytics rollups, cloud sync, Hucre migration, command
-palette, or `nuqs` as part of this program. PR #351 completed the migration
-authorized by the [TanStack Start SPA decision](../decisions/tanstack-start-spa.md).
-The current web app uses Start in SPA mode. Preserve route behavior, use TypeBox
-for search validation, and keep Elysia as the separately supervised API behind
-the same-origin HTTP proxy. SSR, Start server routes or functions, and
-in-process Elysia are outside that decision.
+palette, or `nuqs` as part of this program. The web app uses the Bun-built
+SPA described in [Frontend architecture](frontend.md). Preserve route
+behavior, TypeBox search validation, and Elysia ownership of the API.
 
 ## 24. Documentation and implementation workflow
 

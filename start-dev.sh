@@ -73,8 +73,8 @@ Usage: ./start-dev.sh [options]
   --check             Validate without starting services
   --clean-stale       Enable safe cleanup (default)
   --no-clean-stale    Never clean; fail if a selected port is occupied
-  --auto-port         Select frontend 5173-5199 and backend 8000-8099
-  --fixed-port        Require the requested fixed ports on a secondary worktree
+  --auto-port         Select one application port from 5173-5199
+  --fixed-port        Require the requested fixed application port on a secondary worktree
   --tailnet-origin URL  Use one exact HTTPS *.ts.net origin through Tailscale Serve
   --mode browser      Fixed-port browser mode (default)
   --verbose           Show detailed ownership and checkout evidence
@@ -332,16 +332,12 @@ check_existing_session() {
 
 secondary_active_port_conflict() {
   [[ "$WORKTREE_ROLE" == SECONDARY && "$FIXED_PORT_REQUESTED" == 0 ]] || return 1
-  local port decision host
-  for port in "$FRONTEND_PORT" "$BACKEND_PORT"; do
-    host="$BACKEND_HOST"
-    [[ "$port" == "$FRONTEND_PORT" ]] && host="$FRONTEND_HOST"
-    port_is_free "$host" "$port" 2>/dev/null && continue
-    decision="$(bun "$RUNTIME_HELPER" classify-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --port "$port" --decision 2>/dev/null || printf UNKNOWN_OWNER)"
-    case "$decision" in
-      OTHER_WORKTREE_ACTIVE_SESSION|OPERATOROS_OTHER_WORKTREE) return 0 ;;
-    esac
-  done
+  local decision
+  port_is_free "$FRONTEND_HOST" "$FRONTEND_PORT" 2>/dev/null && return 1
+  decision="$(bun "$RUNTIME_HELPER" classify-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --port "$FRONTEND_PORT" --decision 2>/dev/null || printf UNKNOWN_OWNER)"
+  case "$decision" in
+    OTHER_WORKTREE_ACTIVE_SESSION|OPERATOROS_OTHER_WORKTREE) return 0 ;;
+  esac
   return 1
 }
 
@@ -364,17 +360,16 @@ allocate_ports() {
 
   if (( AUTO_PORT == 0 )) && secondary_active_port_conflict; then
     AUTO_PORT=1
-    printf '\nAnother OperatorOS worktree owns the requested default ports.\n'
-    printf 'Secondary worktree selected alternate ports automatically.\n'
+    printf '\nAnother OperatorOS worktree owns the requested default application port.\n'
+    printf 'Secondary worktree selected an alternate port automatically.\n'
   fi
 
   if (( AUTO_PORT == 0 )); then
     safe_cleanup_or_block "$FRONTEND_PORT" frontend
-    safe_cleanup_or_block "$BACKEND_PORT" backend
   else
     # Clean only proven stale listeners on preferred ports. Unknown/unrelated
     # listeners are preserved and automatic allocation skips them.
-    local _frontend_orig="$FRONTEND_PORT" _backend_orig="$BACKEND_PORT"
+    local _frontend_orig="$FRONTEND_PORT"
     if ! port_is_free "$FRONTEND_HOST" "$FRONTEND_PORT" 2>/dev/null && (( CLEAN_STALE == 1 )); then
       if (( VERBOSE == 1 )); then
         bun "$RUNTIME_HELPER" cleanup-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --timeout "$SHUTDOWN_TIMEOUT_SECONDS" --human --verbose || true
@@ -382,20 +377,10 @@ allocate_ports() {
         bun "$RUNTIME_HELPER" cleanup-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --timeout "$SHUTDOWN_TIMEOUT_SECONDS" > /dev/null 2>&1 || true
       fi
     fi
-    if ! port_is_free "$BACKEND_HOST" "$BACKEND_PORT" 2>/dev/null && (( CLEAN_STALE == 1 )); then
-      if (( VERBOSE == 1 )); then
-        bun "$RUNTIME_HELPER" cleanup-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --host "$BACKEND_HOST" --port "$BACKEND_PORT" --timeout "$SHUTDOWN_TIMEOUT_SECONDS" --human --verbose || true
-      else
-        bun "$RUNTIME_HELPER" cleanup-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --host "$BACKEND_HOST" --port "$BACKEND_PORT" --timeout "$SHUTDOWN_TIMEOUT_SECONDS" > /dev/null 2>&1 || true
-      fi
-    fi
     FRONTEND_PORT="$(bun "$RUNTIME_HELPER" allocate --host "$FRONTEND_HOST" --preferred "$FRONTEND_PORT" --maximum 5199 --auto)" || fail_preflight "No frontend port is available" "Allowed range: 5173-5199."
-    BACKEND_PORT="$(bun "$RUNTIME_HELPER" allocate --host "$BACKEND_HOST" --preferred "$BACKEND_PORT" --maximum 8099 --auto)" || fail_preflight "No backend port is available" "Allowed range: 8000-8099."
-    if [[ "$FRONTEND_PORT" != "$_frontend_orig" || "$BACKEND_PORT" != "$_backend_orig" ]]; then
-      printf '\nRequested ports are occupied.\n'
-      printf 'Selected:\n'
-      printf '  Frontend  http://%s:%s\n' "$FRONTEND_HOST" "$FRONTEND_PORT"
-      printf '  Backend   http://%s:%s\n' "$BACKEND_HOST" "$BACKEND_PORT"
+    if [[ "$FRONTEND_PORT" != "$_frontend_orig" ]]; then
+      printf '\nRequested application port is occupied.\n'
+      printf 'Selected: http://%s:%s\n' "$FRONTEND_HOST" "$FRONTEND_PORT"
       printf '\n'
     fi
   fi
@@ -437,8 +422,7 @@ allocate_ports() {
     fail_preflight "DEVELOPMENT_API_PROXY_TARGET_MISMATCH" "DEV_API_PROXY_TARGET must match the selected loopback backend: $expected_proxy."
   fi
 
-  # Browser development loads Vite, so API traffic stays same-origin and uses
-  # the synchronized proxy target below.
+  # Keep legacy environment validation while the application serves API traffic directly.
   export VITE_API_BASE_URL=""
   export DEV_API_PROXY_TARGET="$expected_proxy"
   export FRONTEND_HOST=127.0.0.1 BACKEND_HOST=127.0.0.1

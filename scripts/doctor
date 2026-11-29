@@ -117,21 +117,14 @@ port_owner() {
 }
 
 if command -v lsof >/dev/null 2>&1; then
-  for spec in "FRONTEND_PORT:5173:frontend" "BACKEND_PORT:8000:backend"; do
-    variable="${spec%%:*}"
-    rest="${spec#*:}"
-    default_port="${rest%%:*}"
-    role="${rest##*:}"
-    port="${!variable:-$default_port}"
-    owner="$(port_owner "$port")"
-    if [[ -n "$owner" ]]; then
-      printf 'WARN: %s port %s is in use by pid %s; protected listeners are never terminated automatically.\n' \
-        "$role" "$port" "$owner"
-      printf '      Use ./scripts/dev --auto-port, or set %s explicitly.\n' "$variable"
-    else
-      printf 'PASS: %s port %s is available\n' "$role" "$port"
-    fi
-  done
+  port="${PORT:-8000}"
+  owner="$(port_owner "$port")"
+  if [[ -n "$owner" ]]; then
+    printf 'WARN: application port %s is in use by pid %s.\n' "$port" "$owner"
+    printf '      Set PORT to a free loopback port before running bun run dev.\n'
+  else
+    printf 'PASS: application port %s is available\n' "$port"
+  fi
 else
   printf 'INFO: lsof unavailable; skipping development port diagnostics\n'
 fi

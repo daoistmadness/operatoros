@@ -84,9 +84,11 @@ repository. This sequence uses only local state.
    opens read-only. Ordinary service startup validates existing databases and
    never migrates them.
 
-3. Start the API directly:
+3. Build the client and start Elysia directly.
 
    ```bash
+   bun --filter @operatoros/web build
+   export OPERATOROS_FRONTEND_DIR="$PWD/apps/web/build/client"
    export AUTH_COOKIE_SECRET="$(bun -e 'console.log(require("node:crypto").randomBytes(48).toString("base64url"))')"
    export HOST=127.0.0.1
    export PORT=8090
@@ -107,23 +109,8 @@ repository. This sequence uses only local state.
    managed development setup flow. First-run setup is local and needs no
    network.
 
-4. Build and preview the prebuilt web assets:
-
-   ```bash
-   bun --filter @operatoros/web build
-   FRONTEND_PORT=5173 BACKEND_PORT=8090 DEV_API_PROXY_TARGET=http://127.0.0.1:8090 \
-     bun --filter @operatoros/web preview
-   ```
-
-   `apps/web` builds the TanStack Start SPA into `apps/web/build/client`,
-   including the generated `/_shell.html` and static assets. Use Vite preview
-   only for local smoke checks; it is not the proposed production web server.
-   Its `preview` script uses `vite.preview.config.js` to serve only that client directory,
-   rewrite HTML document requests to the shell, and proxy `/api`, `/health`,
-   `/ready`, and `/openapi` to the existing API. The preview server binds
-   `127.0.0.1`. `FRONTEND_PORT` defaults to 5173 and `DEV_API_PROXY_TARGET`
-   defaults to `http://127.0.0.1:${BACKEND_PORT}`. Open
-   `http://127.0.0.1:5173`.
+4. Open `http://127.0.0.1:8090` to preview the prebuilt client. The same
+   listener owns `/api`, `/health`, `/ready`, and `/openapi`.
 
 5. Optional verification after sign-in: create a manual backup once
    `BACKUP_ENCRYPTION_KEY` and `BACKUP_ENCRYPTION_KEY_ID` are configured; new
