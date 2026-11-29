@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-22
+last_reviewed: 2026-11-29
 ---
 
 # OperatorOS stability checklist
@@ -8,6 +8,24 @@ last_reviewed: 2026-11-22
 **Production decision: NO-GO.** This checklist records verified evidence and
 the remaining acceptance criteria. A green workflow or synthetic test does not
 close a real host, device, recovery, or deployment gate.
+
+## Excel feature-freeze status (2026-11-29)
+
+`ENGINEERING_STABILIZATION=COMPLETE` for the approved attendance-focused
+Excel scope. PR #436 records source acceptance. PR #437 records the recovery
+runbook and bounded capacity evidence. The owner accepted the Option A
+availability risk on 2026-11-29, recorded in [DECISIONS.md](DECISIONS.md).
+
+`FEATURE_FREEZE_READINESS=FEATURE_FREEZE_READY` for this scope. The owner
+acceptance, Excel architecture, and recovery runbook are synchronized.
+G17 directs agents to freeze the accepted scope after its criteria and
+documentation pass. It does not require a separate owner declaration, so
+`FEATURE_FREEZE_DECLARATION=NOT_REQUIRED_BY_G17`.
+
+`RELEASE_QUALIFICATION=NOT_STARTED` and
+`PRODUCTION_DEPLOYMENT=NOT_AUTHORIZED` remain unchanged. The production
+decision below remains `NO-GO` for the separate host, recovery, access, and
+release gates.
 
 | # | Task | State | Evidence and remaining acceptance |
 |---|---|---|---|

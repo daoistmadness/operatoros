@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-29
 ---
 
 # Ubuntu server deployment runbook
@@ -166,7 +166,8 @@ validates endpoint health. Never automatically restore an older production datab
    prefix is only for correlation. The legacy staged attendance commit accepts
    an exact replay of the same batch, full preview checksum, and selected row
    ID set, and returns the stored result for an already committed batch.
-   A different selection returns `ATTENDANCE_COMMIT_REPLAY_MISMATCH`.
+   A different selection returns HTTP `409 Conflict` with
+   `ATTENDANCE_COMMIT_REPLAY_MISMATCH`.
    Other conflicts, including source or record changes, require review before
    a fresh preview. If you cannot establish the persisted outcome, stop and
    escalate to the owner. See the

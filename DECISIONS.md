@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-22
+last_reviewed: 2026-11-29
 ---
 
 # OperatorOS stability decisions
@@ -231,6 +231,64 @@ production NO-GO boundary in place.
 
 These are status decisions, not replacements for the canonical architecture
 and operating procedures linked below.
+
+## Excel Option A residual-risk acceptance (2026-11-29)
+
+The owner accepted Option A for the approved attendance-focused Excel workload
+on 2026-11-29. The accepted application-source baseline is protected main
+`2fd561ec182bd39d9f2a0f145f9df75628f4e875`. The bounded capacity campaign
+used application source `13291d43b20d5fb9e93e0386a9fb5812a04f7650`, which
+remained unchanged through PR #437. [PR #436](https://github.com/daoistmadness/operatoros/pull/436)
+records source acceptance. [PR #437](https://github.com/daoistmadness/operatoros/pull/437)
+records the recovery procedure and capacity evidence.
+
+The accepted workload is a 5,000-row XLSX attendance import with one queued
+assigned-class attendance export, authenticated API reads, a repeated
+import/export pair, and controlled parser cancellation and recovery. It also
+includes a separate 1,000-row BIFF8 attendance import. Existing parser and
+admission controls remain at 512 MiB (`536870912` bytes) and one CPU.
+
+The owner accepts these residual risks within that boundary:
+
+- The parser subprocess and API share one memory cgroup. RSS sampling does not
+  enforce a separate hard memory limit.
+- Memory exhaustion can interrupt the API and in-flight operations.
+- If the API cannot confirm that it reaped the parser, Excel admission can
+  remain unavailable until service recovery.
+- Operators must verify persisted state before replaying an interrupted
+  mutating request. Any production restart needs separate authorization under
+  the [Ubuntu server deployment runbook](docs/runbooks/ubuntu-server-deployment.md#excel-admission-lockout-and-interrupted-import-recovery).
+
+This acceptance excludes larger workbooks, other Excel workflows, higher
+concurrency, sustained endurance, unverified slow-consumer conditions, general
+workbook-capacity guarantees, and guaranteed API survival after a shared-cgroup
+OOM.
+
+Review this decision after a confirmed OOM or OOM kill, repeated Excel admission
+lockout, material workload or concurrency growth, a change to resource limits
+or parser isolation, sustained memory growth or availability degradation, or
+evidence that contradicts the accepted envelope.
+
+The campaign reported four passing scenarios, a peak of `188604416` bytes,
+`536870912` bytes of memory, one CPU, and zero cgroup maximum events, OOMs, OOM
+kills, or unexpected API errors. See [capacity run
+46113936522](https://github.com/daoistmadness/operatoros/actions/runs/46113936522)
+and [evidence artifact
+15250372753](https://github.com/daoistmadness/operatoros/actions/runs/46113936522/artifacts/15250372753).
+PR #437's seven required checks passed on its exact head in [CI run
+46120839254](https://github.com/daoistmadness/operatoros/actions/runs/46120839254)
+and [CodeQL run
+46120836289](https://github.com/daoistmadness/operatoros/actions/runs/46120836289).
+Post-merge CI and CodeQL passed on
+`2fd561ec182bd39d9f2a0f145f9df75628f4e875` in [CI run
+46121216717](https://github.com/daoistmadness/operatoros/actions/runs/46121216717)
+and [CodeQL run
+46121216708](https://github.com/daoistmadness/operatoros/actions/runs/46121216708).
+
+This decision does not accept general production capacity, authorize release
+qualification, or authorize production deployment. See the
+[Excel architecture](docs/architecture/excel.md) and [recovery
+runbook](docs/runbooks/ubuntu-server-deployment.md#excel-admission-lockout-and-interrupted-import-recovery).
 
 ## Canonical decisions and runbooks
 
