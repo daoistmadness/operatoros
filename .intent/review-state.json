@@ -2950,15 +2950,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "ac7b090f71a915f665e2535604ad0e9d61d5eedad379e6b5718a699c47a00550",
+      "fingerprint": "93325ccced5bae5ad4b9f07a251b5146d2437dea03fe4e319ba78f2e5659c8e6",
       "snapshot": {
-        "CHANGELOG.md": "1a4adc34203079b52d1e24529e549ba5662ec66c958da8dff391fa8e0868fba5"
+        "CHANGELOG.md": "4dcb99f3e142ed21050f9c65607845fb1bf9155ff2448acc2b1fddceb7f1d6c3"
       },
-      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
+      "head": "d7838e97a0d192b52fcc55a14e67f07085ac3e69",
       "outcome": "no-change",
-      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
+      "reason": "The assigned PR link updates only the required Unreleased changelog attribution. It does not change the registered Elysia skill or its guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
+        "Changed: CHANGELOG.md at d7838e97a0d192b52fcc55a14e67f07085ac3e69"
       ]
     },
     "source:COMMANDS.md": {
