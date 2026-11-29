@@ -1493,15 +1493,15 @@
       ]
     },
     "source:scripts/tests/dev-runtime.test.ts": {
-      "fingerprint": "e2a5dc8bd238b17066906bae8b9a61645b43fd5813fa91f19ad16a6f62ad5251",
+      "fingerprint": "e6b22c80ca104f056a569038b33943450cf6f6741d4e17abe82ec121aa1f5011",
       "snapshot": {
-        "scripts/tests/dev-runtime.test.ts": "d1b2ca90770ee72dca653394bdd7ddada5c32abb9df7976dba17c1911a903847"
+        "scripts/tests/dev-runtime.test.ts": "abb8d5480da6f4faa533616872fc446fe1737b8fa16731773eece618ca38166d"
       },
-      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
       "outcome": "no-change",
-      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
       "evidence": [
-        "Changed: scripts/tests/dev-runtime.test.ts at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+        "Changed: scripts/tests/dev-runtime.test.ts at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
       ]
     },
     "source:scripts/validate-wsl-bun.sh": {
@@ -1746,15 +1746,15 @@
       ]
     },
     "source:scripts/operatoros-dev-runtime.ts": {
-      "fingerprint": "7d2d70d75e4d8d599b322fa1450b8d771ec7ad0328dae5e5ad22f7175e13a321",
+      "fingerprint": "d8d1951aef087404b01c87de4e220c352deb09dc89077215a18f10a0cf7ee663",
       "snapshot": {
-        "scripts/operatoros-dev-runtime.ts": "a4105f23b71ea1d6257d4de8561538fc727022e85368994f73d7cd785fd5b801"
+        "scripts/operatoros-dev-runtime.ts": "6af5f328b11afac9f4b61dc58ad54f29b9733e7da7211182343fc402741dc9d9"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
       "evidence": [
-        "Changed: scripts/operatoros-dev-runtime.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: scripts/operatoros-dev-runtime.ts at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
       ]
     },
     "source:start-dev.sh": {
@@ -9937,15 +9937,15 @@
       ]
     },
     "source:scripts/release-bundle.py": {
-      "fingerprint": "ded7bd321af716161ffac80c4f2298735ed07d59c3b350faa7027b1dfaee8e8c",
+      "fingerprint": "e29d79fa74aeeb01ae774135aff20968a178b5aed89c069079cc900293a29220",
       "snapshot": {
-        "scripts/release-bundle.py": "522449a54dd77fb66bfa75fc35179760d4eb26f52d6666b65ecd77bf6f511aee"
+        "scripts/release-bundle.py": "1196f138ec0833105097428a49918d9264d495219ccde3cd33607b74b596cd0b"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
       "evidence": [
-        "Changed: scripts/release-bundle.py at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: scripts/release-bundle.py at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
       ]
     },
     "source:scripts/test-release-consumer.sh": {
@@ -9963,15 +9963,15 @@
       ]
     },
     "source:scripts/tests/test_release_bundle.py": {
-      "fingerprint": "5af18701893f2c6049c8fe456d3120cac756e84bf5ef2f2f5dea4c466dd6c790",
+      "fingerprint": "2b165976d2b993cbb33721c9708b2ff63517a56b47b26d5fbe05dd054006a03e",
       "snapshot": {
-        "scripts/tests/test_release_bundle.py": "c5e01b84aac94c30da2f77c4a1570890b31427b469249d565b078e0ad5bf756b"
+        "scripts/tests/test_release_bundle.py": "e9516adc967d7950d31e158b7b08e2fde5f2532a610ce7fbbc4611fb723a3951"
       },
-      "head": "deceb0c634491a649a3c1ec19e08bcb3d196cf86",
+      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
       "outcome": "no-change",
-      "reason": "The follow-up workflow edit only retains the finalizer’s bounded failure JSON in the existing seven-day diagnostic artifact; it does not change app behavior, developer guidance, or planning records.",
+      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
       "evidence": [
-        "Changed: scripts/tests/test_release_bundle.py at deceb0c634491a649a3c1ec19e08bcb3d196cf86"
+        "Changed: scripts/tests/test_release_bundle.py at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
       ]
     },
     "source:apps/web/src/lib/cn.ts": {
@@ -10841,15 +10841,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "1accab4c1c9254428846f5a56443cfc816ff3651d682c3d46c3b6244b1433955",
+      "fingerprint": "bb03335cac371874f09d336b94ead4dd41e3c7968399d98e56d91eb092ea3e69",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "7f7ff3d8211b57814fb3ef1343ee35e010e9ffa8490b80dc8ed2fc715702eb74"
+        "scripts/docker-candidate-qualification.py": "001e14870ea6364a9da612d1f510b4a34852796ae3c710516897fe7566d6cdc1"
       },
-      "head": "85a0ce0c4f811b50a0a78a9cf1f3746588167d6a",
+      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
       "outcome": "no-change",
-      "reason": "Pin Caddy 2.11.9-alpine with OS package vulnerability scanning to eliminate upstream Trivy findings",
+      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 85a0ce0c4f811b50a0a78a9cf1f3746588167d6a"
+        "Changed: scripts/docker-candidate-qualification.py at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -12086,27 +12086,27 @@
       ]
     },
     "source:apps/api/src/security/frontend.ts": {
-      "fingerprint": "47aa237525e4bf1a8f3e9025d2a0356627e1b312e567010406433b0b79069501",
+      "fingerprint": "dd8e12ab3754e575245b1c02e22f7f92fe3fa4c9b7bebed61d49906429fd8a69",
       "snapshot": {
-        "apps/api/src/security/frontend.ts": "a9960d5e41835c43e89ff9692f15990a61c53017542fb41db637221e03d0800c"
+        "apps/api/src/security/frontend.ts": "f1b10fc4c9abb810e6ce80d9db6155784a14c01e73ea28c7b073baffb2eb968c"
       },
-      "head": "ed69d2863777fdc413fd0498e660b5499bd0056f",
+      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
       "outcome": "no-change",
-      "reason": "Verified that the final route generator runs under Bun without Node on PATH and that malformed Accept ranges fall through to the Elysia API. These application changes do not alter packaged Elysia guidance or domain planning.",
+      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
       "evidence": [
-        "Changed: apps/api/src/security/frontend.ts at ed69d2863777fdc413fd0498e660b5499bd0056f"
+        "Changed: apps/api/src/security/frontend.ts at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
       ]
     },
     "source:apps/api/tests/frontend-serving.test.ts": {
-      "fingerprint": "9227d10257afa00905c5ac5c80dcb5e4e292876c3d6c91b4d70cdeb842a13bcc",
+      "fingerprint": "b8b0267b43a82508cf9a56bee52aeee290e8d77748cea1e3ce108b75de02900f",
       "snapshot": {
-        "apps/api/tests/frontend-serving.test.ts": "3c8eba4fbd500493e0d728ad34870231acf763afa13ba5f7e440aa3cf78fb67a"
+        "apps/api/tests/frontend-serving.test.ts": "14fdb082f7d2535aad216e9e84c4d1ac72f9483e046a76e008d84b49b70c598a"
       },
-      "head": "ed69d2863777fdc413fd0498e660b5499bd0056f",
+      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
       "outcome": "no-change",
-      "reason": "Verified that the final route generator runs under Bun without Node on PATH and that malformed Accept ranges fall through to the Elysia API. These application changes do not alter packaged Elysia guidance or domain planning.",
+      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
       "evidence": [
-        "Changed: apps/api/tests/frontend-serving.test.ts at ed69d2863777fdc413fd0498e660b5499bd0056f"
+        "Changed: apps/api/tests/frontend-serving.test.ts at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
       ]
     },
     "source:apps/web/build-bun.ts": {

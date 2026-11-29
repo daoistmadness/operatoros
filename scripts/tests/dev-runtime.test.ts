@@ -544,3 +544,31 @@ test("auto-port check selects one application port and ignores the old API port"
     expect(fixed.output).toContain(`Backend   http://127.0.0.1:${frontend}`);
   } finally { for (const server of servers) server.close(); }
 });
+test("classifies and cleans a supervised child listener sharing the backend session process group", async () => {
+  const f = fixture();
+  write(join(f.repo, "scripts/dev-bun.ts"), `
+const child = Bun.spawn([process.execPath, "apps/api/src/server.ts"], { cwd: ${JSON.stringify(f.repo)}, stdout: "pipe", stderr: "inherit" });
+const reader = child.stdout.getReader();
+const chunk = await reader.read();
+console.log(new TextDecoder().decode(chunk.value).trim());
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => { child.kill(signal); process.exit(0); });
+await child.exited;
+`);
+  const supervisor = Bun.spawn(["setsid", process.execPath, join(f.repo, "scripts/dev-bun.ts")], { cwd: f.repo, env, stdout: "pipe", stderr: "inherit" });
+  children.push(supervisor);
+  let port = 0;
+  const reader = supervisor.stdout.getReader();
+  const { value } = await reader.read();
+  port = Number(new TextDecoder().decode(value).trim());
+  reader.releaseLock();
+  const launcherProc = init(f, "fixture", { backend: port, frontend: 45123 });
+  register(f, { role: "backend", port, child: supervisor });
+
+  expect(cli(f, "classify-port", ["--port", String(port), "--decision"]).stdout).toBe("OPERATOROS_ACTIVE");
+  launcherProc.kill();
+  await launcherProc.exited;
+  expect(cli(f, "classify-port", ["--port", String(port), "--decision"]).stdout).toBe("OPERATOROS_STALE");
+  expect(cli(f, "cleanup-port", ["--port", String(port), "--timeout", "1"]).code).toBe(0);
+  await supervisor.exited;
+  expect(alive(supervisor.pid)).toBe(false);
+});

@@ -107,3 +107,28 @@ test("managed development rejects foreign Host headers", async () => {
   expect((await server.handle(foreign)).status).toBe(403);
   expect(await (await server.handle(request("/", "text/html"))).text()).toBe(shell);
 });
+
+test("refreshes manifest after an in-place directory rebuild and survives absent dev roots", async () => {
+  const server = app();
+  expect((await server.handle(request("/assets/app-deadbeef.js", "text/javascript"))).status).toBe(200);
+
+  const stage = join(root, "client-next");
+  mkdirSync(join(stage, "assets"), { recursive: true });
+  writeFileSync(join(stage, "index.html"), shell);
+  writeFileSync(join(stage, ".frontend-assets.json"), JSON.stringify({ "assets/app-cafebabe.js": true }));
+  writeFileSync(join(stage, "assets/app-cafebabe.js"), "export const v = 2;");
+  rmSync(frontendDir, { recursive: true, force: true });
+  const { renameSync } = await import("node:fs");
+  renameSync(stage, frontendDir);
+
+  const rebuilt = await server.handle(request("/assets/app-cafebabe.js", "text/javascript"));
+  expect(rebuilt.status).toBe(200);
+  expect(rebuilt.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+  expect((await server.handle(request("/assets/app-deadbeef.js", "text/javascript"))).status).toBe(404);
+
+  rmSync(frontendDir, { recursive: true, force: true });
+  const devApp = createApp({ environment: "development", frontendDir, frontendDevReload: true, auth, port: 0 });
+  devApp.listen(0);
+  await Bun.sleep(200);
+  await devApp.stop();
+});

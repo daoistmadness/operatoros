@@ -349,6 +349,19 @@ def build(output, engine):
         raise
 
 
+def collect_client_bundle_files(client, sha):
+    allowed = {'_shell.html', 'index.html', 'desktop-failure.css', 'desktop-failure.js', 'assets', '.frontend-assets.json'}
+    if any(p.name not in allowed for p in client.iterdir()):
+        raise ValueError('unexpected client build output')
+    spa = {
+        'client/' + p.relative_to(client).as_posix(): p.read_bytes()
+        for p in client.rglob('*')
+        if p.is_file() and not any(part.startswith('.') for part in p.relative_to(client).parts)
+    }
+    spa['client/release.json'] = json.dumps({'source_commit': sha}).encode()
+    return spa
+
+
 def build_artifacts(output, engine, sha, diagnostics, tools):
     with tempfile.TemporaryDirectory(prefix='operatoros-release-') as temp:
         work = Path(temp)
@@ -359,12 +372,7 @@ def build_artifacts(output, engine, sha, diagnostics, tools):
         run('git', 'diff', '--exit-code', '--', 'apps/web/src/routeTree.gen.ts')
         run('bun', 'scripts/podman-source-manifest.mjs', 'assert-clean', '.')
         epoch = int(run('git', 'show', '-s', '--format=%ct', 'HEAD'))
-        client = Path('apps/web/build/client')
-        allowed = {'_shell.html', 'index.html', 'desktop-failure.css', 'desktop-failure.js', 'assets', '.frontend-assets.json'}
-        if any(p.name not in allowed for p in client.iterdir()):
-            raise ValueError('unexpected client build output')
-        spa = {'client/' + p.relative_to(client).as_posix(): p.read_bytes() for p in client.rglob('*') if p.is_file()}
-        spa['client/release.json'] = json.dumps({'source_commit': sha}).encode()
+        spa = collect_client_bundle_files(Path('apps/web/build/client'), sha)
         pack(work / 'operatoros-web-client.tar.gz', spa, epoch)
         image = 'operatoros-api:release-' + sha
         command = [engine, 'build', '--platform', 'linux/amd64', '-f', 'deploy/podman/Containerfile.api', '--build-arg', 'VCS_REF=' + sha, '--build-arg', 'SOURCE_TREE_SHA256=' + source_hash, '--build-arg', 'SOURCE_DIRTY=false', '-t', image, '.']

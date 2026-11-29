@@ -586,7 +586,7 @@ def create_bundle(
         web_root,
         client,
         dirs_exist_ok=True,
-        ignore=shutil.ignore_patterns(".vite"),
+        ignore=shutil.ignore_patterns(".vite", ".frontend-assets.json"),
     )
     (client / "release.json").write_text(json.dumps({"source_commit": source}) + "\n", encoding="utf-8")
     for name in ("docker-compose.yml", "Caddyfile", "api.env.example"):

@@ -56,7 +56,7 @@ export function explicitlyAcceptsHtml(accept: string | null): boolean {
 export function installFrontendServing(app: FrontendHooks, options: FrontendServingConfig): void {
   const frontendDir = resolve(options.frontendDir);
   const dataDir = options.dataDir && canonical(options.dataDir);
-  let cachedRoot: string | undefined;
+  let cachedManifestKey: string | undefined;
   let assets = new Map<string, boolean>();
 
   function buildRoot(): string {
@@ -67,17 +67,21 @@ export function installFrontendServing(app: FrontendHooks, options: FrontendServ
     return root;
   }
 
+  function currentRoot(): string | undefined {
+    try { return buildRoot(); } catch { return undefined; }
+  }
+
   const clients = new Set<ReadableStreamDefaultController<Uint8Array>>();
   if (options.devReload) {
     let timer: ReturnType<typeof setInterval> | undefined;
     app.onStart(() => {
-      let previous = buildRoot();
+      let previous = currentRoot();
       let heartbeat = Date.now();
       timer = setInterval(() => {
-        const next = buildRoot();
-        const changed = next !== previous;
+        const next = currentRoot();
+        const changed = next !== undefined && next !== previous;
         if (!changed && Date.now() - heartbeat < 4_000) return;
-        previous = next;
+        if (next !== undefined) previous = next;
         heartbeat = Date.now();
         const payload = enc.encode(changed ? "data: reload\n\n" : ": heartbeat\n\n");
         for (const client of clients) {
@@ -138,10 +142,12 @@ export function installFrontendServing(app: FrontendHooks, options: FrontendServ
     let root: string;
     try {
       root = buildRoot();
-      if (root !== cachedRoot) {
-        const manifest = publicFile(root, ".frontend-assets.json");
+      const manifest = publicFile(root, ".frontend-assets.json");
+      const manifestStat = manifest ? statSync(manifest) : undefined;
+      const manifestKey = manifestStat ? `${root}:${manifestStat.ino}:${manifestStat.mtimeMs}:${manifestStat.size}` : root;
+      if (manifestKey !== cachedManifestKey) {
         assets = manifest ? new Map(Object.entries(JSON.parse(readFileSync(manifest, "utf8")))) : new Map();
-        cachedRoot = root;
+        cachedManifestKey = manifestKey;
       }
     } catch { return missing(); }
 
