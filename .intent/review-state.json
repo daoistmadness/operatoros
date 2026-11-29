@@ -2941,15 +2941,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "25b32d131f1173da15b867c975dc7d471d37d86ac8c70c893c04c99d4643f743",
+      "fingerprint": "989e4ed1173341b8c7cdd6ebfc306d13514c75f462313b83493ae9b6d4d69c7d",
       "snapshot": {
-        "CHANGELOG.md": "a3dd82583bcfab7f6c64e2cdd078e9cdd8a02324cb36f384ae3a4bc68079e214"
+        "CHANGELOG.md": "e8c843001ed9a07d0c554cbf346a84afb963743a5c5582f36e45bc28cb4cdeb0"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "c1e689cd34f041d8af6e88cd8b1107d8ba107422",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Added the assigned PR number to the existing Phase 1 changelog entry. No application or Elysia guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: CHANGELOG.md at c1e689cd34f041d8af6e88cd8b1107d8ba107422"
       ]
     },
     "source:COMMANDS.md": {

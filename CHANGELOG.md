@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Build the React application with Bun and serve it through a single Elysia listener during development.
+- Build the React application with Bun and serve it through a single Elysia listener during development ([#439](https://github.com/daoistmadness/operatoros/pull/439)).
 - Record the accepted attendance-focused Excel availability risk and feature-freeze readiness in [DECISIONS.md](DECISIONS.md), and link the capacity evidence and [recovery procedure](docs/runbooks/ubuntu-server-deployment.md#excel-admission-lockout-and-interrupted-import-recovery) ([#438](https://github.com/daoistmadness/operatoros/pull/438)).
 - Document recovery for Excel admission lockout and interrupted attendance imports, and link the bounded capacity evidence ([#437](https://github.com/daoistmadness/operatoros/pull/437)).
 - Protect legacy student routes with their existing capabilities and Staff class/date scope while preserving the documented limited open directory read; document current Excel resource limits, the unresolved capacity decision, and the feature-freeze boundary ([#436](https://github.com/daoistmadness/operatoros/pull/436)).
