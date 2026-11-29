@@ -8076,15 +8076,15 @@
       ]
     },
     "source:scripts/frontend-bundle-report.test.mjs": {
-      "fingerprint": "752b72c38688808ccc6cafbc33178106e1a3a19ca2f9bf642ec3cb0f1c74a965",
+      "fingerprint": "e5df9abe700f1a0c0aa2cadcde1eccbb57eb5efcc4ed2170c07a726892ee3e3a",
       "snapshot": {
-        "scripts/frontend-bundle-report.test.mjs": "fdc027f47439122ba9b35b67424f43278ddf4ee82db325eb142249d0307a74ad"
+        "scripts/frontend-bundle-report.test.mjs": "68609d8e982c760f8156bdf3af22374e568f0a7c055b4eab85689ca527938e4b"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "7e78be65faeb312beed10230d1c8911fb485e2f5",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Static client output permission fix (0755/0644) and test only; no Elysia skill guidance affected.",
       "evidence": [
-        "Changed: scripts/frontend-bundle-report.test.mjs at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: scripts/frontend-bundle-report.test.mjs at 7e78be65faeb312beed10230d1c8911fb485e2f5"
       ]
     },
     "source:apps/web/src/api/academicConfig.ts": {
@@ -12110,15 +12110,15 @@
       ]
     },
     "source:apps/web/build-bun.ts": {
-      "fingerprint": "50c5760b69c9a9f1b8a5548d727b6d6b88a87a8c6f0b629e67797b189ff28898",
+      "fingerprint": "115f9bfc114915a0d91147e99454aeda6cfa40ab7a04d867d63a61609070d9e0",
       "snapshot": {
-        "apps/web/build-bun.ts": "2d1e063da330834d62ace46a60e3aafab20826d3c472aab3da7aca5ae3f65bb6"
+        "apps/web/build-bun.ts": "b81ffaa3e60c0d246726682ea17612aa3217a0ffda3c2279ea59f6dfda8d6c93"
       },
-      "head": "ed69d2863777fdc413fd0498e660b5499bd0056f",
+      "head": "7e78be65faeb312beed10230d1c8911fb485e2f5",
       "outcome": "no-change",
-      "reason": "Verified that the final route generator runs under Bun without Node on PATH and that malformed Accept ranges fall through to the Elysia API. These application changes do not alter packaged Elysia guidance or domain planning.",
+      "reason": "Static client output permission fix (0755/0644) and test only; no Elysia skill guidance affected.",
       "evidence": [
-        "Changed: apps/web/build-bun.ts at ed69d2863777fdc413fd0498e660b5499bd0056f"
+        "Changed: apps/web/build-bun.ts at 7e78be65faeb312beed10230d1c8911fb485e2f5"
       ]
     },
     "source:apps/web/src/browser.d.ts": {
