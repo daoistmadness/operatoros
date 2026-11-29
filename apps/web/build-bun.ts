@@ -42,7 +42,7 @@ export async function buildFrontendAtomic(options: {
   const started = performance.now();
 
   if (options.regenerateRoutes) {
-    const gen = spawnSync(join(webDir, "node_modules/.bin/tsr"), ["generate"], { cwd: webDir, encoding: "utf8" });
+    const gen = spawnSync(process.execPath, ["--no-env-file", join(webDir, "node_modules/.bin/tsr"), "generate"], { cwd: webDir, encoding: "utf8" });
     if (gen.status !== 0) {
       return { ok: false, durationMs: Math.round(performance.now() - started), error: gen.stderr || gen.stdout || "tsr generate failed" };
     }
