@@ -298,22 +298,15 @@
       ]
     },
     "source:e2e/readiness/setup-readiness.spec.ts": {
-      "fingerprint": "f4e7d9ddf9296fd8db6336866f1c71840f44062a5c2858451d365678f6d30318",
+      "fingerprint": "eadd29fe92b1b859f19fef432e4b2c023e24c880ec71bf551595733552e7fbf2",
       "snapshot": {
-        "e2e/readiness/setup-readiness.spec.ts": "4f4a4b38e377ceec3a47897ae47562e933910ffba96dd621cf2145c1b15c629e"
+        "e2e/readiness/setup-readiness.spec.ts": "81a740aec997854018f640b3e20dca26d0566172c23978ada92c5fac4e94f60f"
       },
-      "head": "b50074e5b0f9d01ba37ad390b17c83bd0e474ff7",
+      "head": "42463358627b9d931115a966c59caf3a11b4c8f0",
       "outcome": "no-change",
-      "reason": "Readiness-only extraction of Loop 97 commit 376e29703f2fdf2df7d6ca1e3d82ef94c36ceb89 onto fresh main. The four readiness source/test files are byte-identical. This changes the test loader only; the existing Elysia skill and all three planning records remain accurate. No backup-health changes or review records are copied.",
+      "reason": "The browser readiness test uses the student-search field accessible name. The existing scenario and assertions still cover setup and enrollment. The change does not alter the Elysia skill or planning scope.",
       "evidence": [
-        "e2e/readiness/package.json",
-        "e2e/readiness/playwright.config.ts",
-        "e2e/readiness/setup-readiness.spec.ts",
-        "scripts/tests/readiness-seeder.test.ts",
-        "_artifacts/domain_map.yaml",
-        "_artifacts/skill_spec.md",
-        "_artifacts/skill_tree.yaml",
-        "Loop 98 standalone candidate: 8 seeder/config-load tests, strict config TypeScript, 3 readiness browser scenarios, hk lint and architecture passed. Loop 97 full release exit 0 in 709.46 seconds is reused as supporting evidence for identical readiness sources on its combined candidate; standalone hosted CI is still pending."
+        "Changed: e2e/readiness/setup-readiness.spec.ts at 42463358627b9d931115a966c59caf3a11b4c8f0"
       ]
     },
     "source:scripts/tests/readiness-seeder.test.ts": {
