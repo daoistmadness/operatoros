@@ -2,7 +2,7 @@ import type { BunPlugin } from "bun";
 import { compile, Features, optimize } from "@tailwindcss/node";
 import { Scanner } from "@tailwindcss/oxide";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, lstatSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, lstatSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 const webDir = import.meta.dir;
@@ -104,6 +104,7 @@ export async function buildFrontendAtomic(options: {
       published = true;
       if (previous) rmSync(previous, { recursive: true, force: true });
     } else {
+      ensurePublicPermissions(stageDir);
       writeFileSync(join(dirname(publishDir), "metafile.json"), JSON.stringify(result.metafile, null, 2));
       rmSync(publishDir, { recursive: true, force: true });
       renameSync(stageDir, publishDir);
@@ -116,6 +117,15 @@ export async function buildFrontendAtomic(options: {
   } finally {
     if (!published) rmSync(stageDir, { recursive: true, force: true });
     rmSync(stagedLink, { force: true });
+  }
+}
+
+function ensurePublicPermissions(dir: string): void {
+  chmodSync(dir, 0o755);
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) ensurePublicPermissions(path);
+    else if (entry.isFile()) chmodSync(path, 0o644);
   }
 }
 

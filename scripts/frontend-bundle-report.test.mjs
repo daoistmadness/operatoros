@@ -1,4 +1,8 @@
 import { expect, test } from "bun:test";
+import { mkdtempSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buildFrontendAtomic } from "../apps/web/build-bun.ts";
 import { createBunBundleReport, createBundleReport, findRouteBudgetViolations } from "./frontend-bundle-report.mjs";
 
 const manifest = {
@@ -73,4 +77,18 @@ test("counts Bun boot dependencies and only newly loaded chunks for a route", ()
   expect(report.leakageFindings).toEqual([{ file: "../../packages/db/src/index.ts", marker: "server module" }]);
   delete metadata.outputs["./boot.js"];
   expect(() => createBunBundleReport(metadata, readAsset)).toThrow("Missing output metadata for static import ./boot.js.");
+});
+
+test("publishes static client builds with world-readable directory and asset permissions", async () => {
+  const root = mkdtempSync(join(tmpdir(), "operatoros-web-build-perms-"));
+  const publishDir = join(root, "client");
+  try {
+    const result = await buildFrontendAtomic({ publishDir, regenerateRoutes: false, minify: true });
+    expect(result).toMatchObject({ ok: true });
+    expect(statSync(publishDir).mode & 0o777).toBe(0o755);
+    expect(statSync(join(publishDir, "assets")).mode & 0o777).toBe(0o755);
+    expect(statSync(join(publishDir, "_shell.html")).mode & 0o777).toBe(0o644);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
