@@ -38,7 +38,7 @@ function request(path: string, accept?: string, method = "GET", origin?: string)
   return new Request(`http://localhost:8000${path}`, { headers, method });
 }
 
-test.each([undefined, "*/*", "application/json", "text/html;q=0", "text/html;q=0.5,application/json;q=0.5", "text/html;q=0.5,application/json", "text/html;q=1=0", 'application/json;profile="x,text/html"'])("legacy GET falls through with Accept %s", async (accept) => {
+test.each([undefined, "*/*", "application/json", "text/html;q=0", "text/html;q=0.5,application/json;q=0.5", "text/html;q=0.5,application/json", "text/html;q=1=0", 'application/json;profile="x,text/html"', 'application/json;profile="x,text/html'])("legacy GET falls through with Accept %s", async (accept) => {
   const response = await app().handle(request("/students", accept));
   expect(response.status).toBe(200);
   expect(response.headers.get("vary")).toBe("Accept");
@@ -48,7 +48,7 @@ test.each([undefined, "*/*", "application/json", "text/html;q=0", "text/html;q=0
 test("explicit browser navigation negotiates the shell and extends Vary", async () => {
   const server = app();
   for (const path of ["/", "/students", "/students/42", "/analytics/attendance", "/unknown-browser-location"]) {
-    const response = await server.handle(request(path, "application/json;q=0.4,text/html;q=0.7,*/*", "GET", localOrigin));
+    const response = await server.handle(request(path, 'application/json;q=0.4,text/html;profile="unused;q=0";q=0.7,*/*', "GET", localOrigin));
     expect(response.headers.get("vary")).toBe("Origin, Accept");
     expect(response.headers.get("access-control-allow-origin")).toBe(localOrigin);
     expect(response.headers.get("cache-control")).toBe("no-store");

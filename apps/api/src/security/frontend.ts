@@ -37,10 +37,11 @@ function publicFile(root: string, name: string): string | undefined {
 
 // Wildcards never opt in to HTML. Explicit JSON wins ties and higher quality.
 export function explicitlyAcceptsHtml(accept: string | null): boolean {
+  if (!accept || !/^(?:[^"]|"(?:[^"\\]|\\.)*")*$/.test(accept)) return false;
   let html = 0;
   let json = 0;
-  for (const range of accept?.match(/(?:[^",]|"(?:[^"\\]|\\.)*")+/g) ?? []) {
-    const [media, ...parameters] = range.split(";").map((part) => part.trim().toLowerCase());
+  for (const range of accept.match(/(?:[^",]|"(?:[^"\\]|\\.)*")+/g) ?? []) {
+    const [media, ...parameters] = (range.match(/(?:[^";]|"(?:[^"\\]|\\.)*")+/g) ?? []).map((part) => part.trim().toLowerCase());
     if (media !== "text/html" && media !== "application/json") continue;
     const weights = parameters.filter((part) => /^q\s*=/.test(part));
     const quality = weights[0]?.replace(/^q\s*=\s*/, "");
