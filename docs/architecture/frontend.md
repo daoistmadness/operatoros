@@ -1,22 +1,48 @@
 ---
 status: current
-last_reviewed: 2026-10-31
+last_reviewed: 2026-11-29
 ---
 
 # Frontend architecture
 
-The browser application lives in `apps/web` and uses React, Vite, TanStack
-Start in SPA mode, TanStack Query, and the shared OperatorOS UI package.
-Package versions are recorded in the web manifest and root Bun lockfile.
+The browser application lives in `apps/web`. React renders in the browser and
+standalone TanStack Router owns navigation. `tsr generate` produces
+`src/routeTree.gen.ts` from the file routes. The API retains responsibility for
+authentication, authorization, and domain logic.
+
+`bun run build` compiles the browser entry and split chunks with Bun. Tailwind
+4.2.2 compiles CSS using its Node compiler and Oxide scanner, including sources
+from the shared UI workspace. The build produces `apps/web/build/client/` with
+the shell and assets. The existing Caddy release consumes this directory with
+its existing `OPERATOROS_WEB_ROOT` mount and `_shell.html` entry point.
+Caddy applies the same asset cache policies and reserves the reload path.
+
+Elysia can serve the same artifacts directly. GET and HEAD select the shell
+when an explicit `text/html` range has positive quality and outranks explicit
+`application/json`. Each media type uses the highest valid quality in the header, and JSON wins ties. Wildcards and absent Accept preserve API
+routing. The response varies on Accept as well as any existing dimensions.
+The API, health, readiness, and OpenAPI namespaces bypass negotiation.
+
+Elysia serves only build-manifest assets and rejects symlinked files and
+output directories that overlap application data. HTML uses `no-store`.
+Hashed build assets are immutable for one year. Public files revalidate.
+Missing static assets return 404. The reload stream is development-only.
+
+The bundle report checks each lazy route at 160,000 raw bytes and 40,000 gzip
+bytes, with a 180,000-byte gzip limit for the entire static boot dependency
+closure. It also measures additional dependencies loaded by each route and
+rejects server dependencies in browser output. Production builds remain
+immutable. A lazy import failure can trigger one reload after the browser
+detects a newer shell.
+
+Vitest retirement, Docker image consolidation, and Caddy retirement are
+deferred.
 
 ## Routing
 
-The Start Vite plugin generates `src/routeTree.gen.ts` from file routes in
-`src/routes/`. `src/router.ts` exports `getRouter()` and the shared search
-parser. Start creates the router; `src/routes/__root.tsx` owns the document
-shell, browser-only providers, setup boundary, and auth/setup context bridge.
-The providers mount after client hydration, so shell generation does not make
-API or session requests.
+The static entry in `apps/web/index.html` loads `src/main.tsx`.
+The React root mounts the router and its providers. The root route owns the
+setup boundary and the auth/setup context bridge.
 
 Authenticated routes use `beforeLoad` guards and render through `AppShell`.
 `AppShell` checks the current path and auth state before it renders protected
@@ -26,12 +52,6 @@ authorization. Pages are lazy-loaded from their file routes.
 The route-tree test compares normalized generated paths with the authorization
 policy keys. A missing `authorizeRoute` policy denies that route. The generated
 `/$` route remains an authenticated fallback for unmatched URLs.
-
-The production build writes static assets and `/_shell.html` under
-`build/client/`. `vite.preview.config.js` omits the Start server plugin, serves
-that directory, gives existing assets and backend proxy paths precedence, and
-rewrites HTML document requests to the shell. The build's server directory is
-not a production request handler.
 
 See [UI and routing](ui-and-routing.md) for search-key behavior and URL policy
 coverage.

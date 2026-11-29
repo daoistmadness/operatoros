@@ -199,7 +199,10 @@ export function matchingService(info: ProcessInfo, repo: string, role: string): 
   const app = join(repo, role === "frontend" ? "apps/web" : "apps/api");
   if (!contained(info.cwd, app) && !(role === "backend" && info.cwd === repo)) return false;
   return role === "frontend" ? info.argv.some((word) => ["vite", "vite.js"].includes(basename(word)))
-    : info.argv.some((word) => resolve(info.cwd, word) === join(app, "src/server.ts"));
+    : info.argv.some((word) => {
+      const executable = resolve(info.cwd, word);
+      return executable === join(app, "src/server.ts") || executable === join(repo, "scripts/dev-bun.ts");
+    });
 }
 function records(runtime: string, repo: string): { dir: string; session: Json }[] {
   const found: { dir: string; session: Json }[] = [];

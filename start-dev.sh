@@ -288,7 +288,7 @@ run_preflight() {
   [[ -f "$PROJECT_ROOT/package.json" && -f "$PROJECT_ROOT/bun.lock" ]] || fail_preflight "Workspace manifest is incomplete" "Expected root package.json and bun.lock."
   [[ -f "$API_DIR/package.json" && -d "$API_DIR/node_modules" ]] || fail_preflight "Elysia backend dependencies are incomplete" "Run: bun install --frozen-lockfile from the repository root."
   [[ -f "$FRONTEND_DIR/package.json" && -d "$FRONTEND_DIR/node_modules" ]] || fail_preflight "Frontend dependencies are incomplete" "Run: bun install --frozen-lockfile from the repository root."
-  [[ -x "$FRONTEND_DIR/node_modules/.bin/vite" ]] || fail_preflight "Frontend dependency installation is incomplete" "Vite is missing. Run: bun install --frozen-lockfile from the repository root."
+  [[ -x "$FRONTEND_DIR/node_modules/.bin/tsr" ]] || fail_preflight "Frontend dependency installation is incomplete" "TanStack Router CLI is missing. Run: bun install --frozen-lockfile from the repository root."
   printf '  [ok] Backend and frontend dependencies\n'
 }
 
@@ -642,55 +642,19 @@ if (( CHECK_ONLY == 1 )) || [[ "${ASTRYX_DEV_PREPARE_ONLY:-0}" == 1 ]]; then
   exit 0
 fi
 BACKEND_LOG="$RUNTIME_DIR/backend.log"
-FRONTEND_LOG="$RUNTIME_DIR/frontend.log"
-: >"$BACKEND_LOG"; : >"$FRONTEND_LOG"
-printf '\nStarting services (session %s)...\n' "$SESSION_ID"
 LAUNCHER_STATE=STARTING_BACKEND
 (
   export ASTRYX_SETUP_TOKEN="$SETUP_TOKEN"
-  export OPERATOROS_MANAGED_DEV_SETUP=true
-  export HOST="$BACKEND_HOST"
-  export PORT="$BACKEND_PORT"
+  export OPERATOROS_DEV_TAILNET_ORIGIN="$TAILNET_ORIGIN"
+  export HOST="$FRONTEND_HOST" PORT="$FRONTEND_PORT"
   cd "$PROJECT_ROOT"
-    exec setsid "$BUN_EXECUTABLE" --no-env-file --watch "$API_DIR/src/server.ts"
+  exec setsid "$BUN_EXECUTABLE" --no-env-file scripts/dev-bun.ts
 ) >"$BACKEND_LOG" 2>&1 &
 BACKEND_PID=$!
 (( SHUTDOWN_REQUESTED == 0 )) || exit "$REQUESTED_EXIT_CODE"
-bun "$RUNTIME_HELPER" register --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --session "$SESSION_ID" --role backend --token "$SESSION_TOKEN" --pid "$BACKEND_PID" --port "$BACKEND_PORT" || true
+bun "$RUNTIME_HELPER" register --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --session "$SESSION_ID" --role backend --token "$SESSION_TOKEN" --pid "$BACKEND_PID" --port "$FRONTEND_PORT" || true
 
-# A first-run persistent database has no administrator yet, but that is still
-# a healthy backend.  Establish backend readiness before the frontend starts
-# so launcher failure attribution and lifecycle cleanup stay deterministic.
-if wait_until_ready Backend "$OPERATOROS_BACKEND_URL/health" "$BACKEND_PID" "$BACKEND_LOG"; then
-  :
-else
-  readiness_rc=$?
-  (( SHUTDOWN_REQUESTED == 1 )) && exit "$REQUESTED_EXIT_CODE"
-  exit "$readiness_rc"
-fi
-
-VITE_EXECUTABLE="$FRONTEND_DIR/node_modules/.bin/vite"
-[[ -x "$VITE_EXECUTABLE" ]] || fail_preflight "Frontend dependency installation is incomplete" "Vite is missing. Run: bun install --frozen-lockfile from the repository root."
-(( SHUTDOWN_REQUESTED == 0 )) || exit "$REQUESTED_EXIT_CODE"
-LAUNCHER_STATE=STARTING_FRONTEND
-(
-  cd "$FRONTEND_DIR"
-  export HOST="$FRONTEND_HOST"
-  export PORT="$FRONTEND_PORT"
-  exec setsid "$BUN_EXECUTABLE" --no-env-file run --bun vite --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort
-) >"$FRONTEND_LOG" 2>&1 &
-FRONTEND_PID=$!
-(( SHUTDOWN_REQUESTED == 0 )) || exit "$REQUESTED_EXIT_CODE"
-bun "$RUNTIME_HELPER" register --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --session "$SESSION_ID" --role frontend --token "$SESSION_TOKEN" --pid "$FRONTEND_PID" --port "$FRONTEND_PORT" || true
-
-if wait_until_ready Frontend "$OPERATOROS_FRONTEND_URL" "$FRONTEND_PID" "$FRONTEND_LOG"; then
-  :
-else
-  readiness_rc=$?
-  (( SHUTDOWN_REQUESTED == 1 )) && exit "$REQUESTED_EXIT_CODE"
-  exit "$readiness_rc"
-fi
-if wait_until_ready "API proxy" "$OPERATOROS_FRONTEND_URL/health" "$FRONTEND_PID" "$FRONTEND_LOG"; then
+if wait_until_ready OperatorOS "$OPERATOROS_FRONTEND_URL/ready" "$BACKEND_PID" "$BACKEND_LOG"; then
   :
 else
   readiness_rc=$?
@@ -699,30 +663,13 @@ else
 fi
 bun "$RUNTIME_HELPER" mark --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --session "$SESSION_ID" --status ready
 flock -u 9; LOCK_HELD=0
-
-GIT_COMMIT="$(git -C "$PROJECT_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
-GIT_BRANCH="$(git -C "$PROJECT_ROOT" branch --show-current 2>/dev/null || true)"
-if [[ -z "$GIT_BRANCH" ]]; then
-  GIT_BRANCH="$(git -C "$PROJECT_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo detached)"
-fi
-
-printf '\nOperatorOS Development Stack\nStatus          Ready\nMode            %s\nWorktree role   %s\nWorktree path   %s\nGit commit      %s\nBranch          %s\nFreshness       %s\nLocal frontend  %s\nLocal backend   %s (%s)\nAPI proxy       %s/health ready\nCookie mode     %s\nOrigin          %s\n' "$([[ -n "$TAILNET_ORIGIN" ]] && printf 'TAILNET HTTPS' || printf 'LOCAL')" "$WORKTREE_ROLE" "$PROJECT_ROOT" "$GIT_COMMIT" "$GIT_BRANCH" "$FRESHNESS" "$OPERATOROS_FRONTEND_URL" "$OPERATOROS_BACKEND_URL" "$BACKEND_RUNTIME" "$OPERATOROS_FRONTEND_URL" "$([[ "$COOKIE_SECURE" == true ]] && printf 'Secure' || printf 'local HTTP')" "$ALLOWED_ORIGINS"
-if [[ -n "$TAILNET_ORIGIN" ]]; then
-  printf 'Tailnet URL     %s (Serve/Funnel config validated; reachability not probed)\nHMR             WSS configured; remote upgrade not verified\n' "$TAILNET_ORIGIN"
-else
-  printf 'HMR             Local WebSocket\n'
-fi
-printf 'Session         %s\nDatabase        %s\nSchema          %s\nDevelopment data is retained across normal restarts. Runtime session files are removed when OperatorOS stops.\nDo not use this environment for operational student records.\n\n' "$SESSION_ID" "$DEV_DATABASE" "$CURRENT_SCHEMA_VERSION"
+printf '\nOperatorOS ready at %s\nSession %s\n' "$OPERATOROS_FRONTEND_URL" "$SESSION_ID"
+if [[ -n "$TAILNET_ORIGIN" ]]; then printf 'Tailnet %s\n' "$TAILNET_ORIGIN"; fi
 LAUNCHER_STATE=RUNNING
-while group_is_running "$BACKEND_PID" && group_is_running "$FRONTEND_PID"; do
+while group_is_running "$BACKEND_PID"; do
   (( SHUTDOWN_REQUESTED == 1 )) && exit "$REQUESTED_EXIT_CODE"
-  # Keep the launcher itself in an interruptible Bash wait. An external sleep
-  # joins the launcher's process group and can defer the INT trap when a real
-  # terminal delivers Ctrl-C to that whole group under load.
-  wait -n -t 1 "$BACKEND_PID" "$FRONTEND_PID" 2>/dev/null || true
+  wait -n -t 1 "$BACKEND_PID" 2>/dev/null || true
 done
-if (( SHUTDOWN_REQUESTED == 1 )); then exit "$REQUESTED_EXIT_CODE"; fi
-if ! group_is_running "$BACKEND_PID"; then error_box "Backend stopped unexpectedly"
-else error_box "Frontend stopped unexpectedly"
-fi
+(( SHUTDOWN_REQUESTED == 0 )) || exit "$REQUESTED_EXIT_CODE"
+error_box "OperatorOS stopped unexpectedly"
 exit 1

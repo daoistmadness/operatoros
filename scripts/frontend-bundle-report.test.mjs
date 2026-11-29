@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createBundleReport, findRouteBudgetViolations } from "./frontend-bundle-report.mjs";
+import { createBunBundleReport, createBundleReport, findRouteBudgetViolations } from "./frontend-bundle-report.mjs";
 
 const manifest = {
   "src/routes/_authenticated/analytics.tsx?tsr-split=component": {
@@ -47,4 +47,30 @@ test("checks raw and gzip page entry limits", () => {
     { source: "src/routes/LargeGzipRoute.tsx?tsr-split=component", rawBytes: 40_000, gzipBytes: 40_001 },
   ];
   expect(findRouteBudgetViolations(oversized, { rawBytes: 160_000, gzipBytes: 40_000 })).toEqual(oversized);
+});
+
+
+test("counts Bun boot dependencies and only newly loaded chunks for a route", () => {
+  const metadata = {
+    inputs: { "../../packages/db/src/index.ts": {} },
+    outputs: {
+      "./entry.js": { entryPoint: "index.html", imports: [
+        { kind: "import-statement", path: "./boot.js" },
+        { kind: "dynamic-import", path: "./page.js" },
+      ] },
+      "./boot.js": { imports: [] },
+      "./page.js": { entryPoint: "src/pages/Page.tsx", imports: [
+        { kind: "import-statement", path: "./shared.js" },
+        { kind: "import-statement", path: "./boot.js" },
+      ] },
+      "./shared.js": { imports: [{ kind: "import-statement", path: "./boot.js" }] },
+    },
+  };
+  const readAsset = (file) => Buffer.from(file);
+  const report = createBunBundleReport(metadata, readAsset);
+  expect(report.entry.initialClosure.rawBytes).toBe(Buffer.byteLength("entry.jsboot.js"));
+  expect(report.routeEntries[0].incrementalClosure.rawBytes).toBe(Buffer.byteLength("page.jsshared.js"));
+  expect(report.leakageFindings).toEqual([{ file: "../../packages/db/src/index.ts", marker: "server module" }]);
+  delete metadata.outputs["./boot.js"];
+  expect(() => createBunBundleReport(metadata, readAsset)).toThrow("Missing output metadata for static import ./boot.js.");
 });

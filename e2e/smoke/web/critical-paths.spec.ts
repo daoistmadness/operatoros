@@ -176,9 +176,10 @@ test("@operator-queue @release student management creates edits and links a synt
   await expect(page.getByText("E2E Browser Preferred")).toBeVisible();
 
   await page.getByRole("button", { name: "Manage Device ID" }).click();
-  await page.getByLabel("New Attendance Device ID").fill("990130");
-  await page.getByLabel("Reason").fill("E2E browser device assignment");
-  await page.getByRole("button", { name: "Confirm device change" }).click();
+  const deviceDialog = page.getByRole("dialog", { name: "Assign or replace Attendance Device ID", exact: true });
+  await deviceDialog.getByLabel("New Attendance Device ID", { exact: true }).fill("990130");
+  await deviceDialog.getByLabel("Reason", { exact: true }).fill("E2E browser device assignment");
+  await deviceDialog.getByRole("button", { name: "Confirm device change", exact: true }).click();
   await page.getByRole("tab", { name: "Attendance Device" }).click();
   await expect(page.getByText("990130")).toBeVisible();
   await expect(page.getByText("Active", { exact: true })).toBeVisible();

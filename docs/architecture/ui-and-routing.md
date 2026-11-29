@@ -5,12 +5,11 @@ last_reviewed: 2026-11-27
 
 # UI and routing
 
-The browser app uses TanStack Start in SPA mode with Vite as the development and
-static preview host. Start generates `src/routeTree.gen.ts` from file-based
-routes under `apps/web/src/routes/`, and `src/router.ts` exports the `getRouter`
-factory Start calls. `src/routes/__root.tsx` provides the document shell,
-browser-only Query/auth/deployment providers, setup boundary, route-context
-bridge, and route error UI. Authenticated routes are children of
+The browser app uses standalone TanStack Router. The Router CLI generates
+`src/routeTree.gen.ts` from file routes in `apps/web/src/routes/`. The browser
+entry mounts the router from `src/router.ts`, and `src/routes/__root.tsx`
+provides the query, auth, and deployment providers, setup boundary,
+route-context bridge, and route error UI. Authenticated routes are children of
 `_authenticated.tsx`, which renders `AppShell` and enforces route authorization
 in `beforeLoad`.
 
@@ -68,13 +67,9 @@ Existing page headings remain the only visible `<h1>` and can include
 record-specific names. Routes without a registry entry keep the generic
 OperatorOS document title and do not gain a synthetic breadcrumb.
 
-The production client output lives in `apps/web/build/client/`. The static
-preview config serves existing assets first, rewrites HTML document requests
-to `/_shell.html`, and proxies `/api`, `/health`, `/ready`, and `/openapi` to the
-standalone Elysia API. The generated Start server output is used only while
-building and prerendering the shell; preview and deployment do not run it. The
-accepted [TanStack Start SPA decision](../decisions/tanstack-start-spa.md)
-does not authorize SSR, Start server routes, or server functions.
+Bun builds the production client into `apps/web/build/client/`. See the
+[Frontend architecture](frontend.md) for Elysia content negotiation, artifact
+security, and the Caddy release layout.
 
 ## Authorization and page state
 

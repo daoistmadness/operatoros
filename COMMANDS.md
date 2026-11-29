@@ -17,7 +17,7 @@ Optional browser tooling is external to the workspace:
 
 ## Development
 
-- `mise run dev` — start the managed Elysia and Vite stack through `start-dev.sh`.
+- `mise run dev` — start the single-listener Bun and Elysia stack through `bun run dev`.
 - `./start-dev.sh --check` — validate startup prerequisites without starting services.
 - `make dev-db-status` — inspect the managed development database.
 - `make dev-sessions-status` — inspect managed development sessions.
@@ -85,4 +85,4 @@ Canonical OPRSERVER production roots reside on LUKS2-encrypted storage (`OPERATO
 
 Git and merge policy is owned by [AGENTS.md](AGENTS.md) and
 [CONTRIBUTING.md](CONTRIBUTING.md); hk provides local feedback. Worktree
-lifecycle remains owned by Worktrunk and Git. Normal application startup remains owned by `start-dev.sh`.
+lifecycle remains owned by Worktrunk and Git. Normal application startup uses `bun run dev`.

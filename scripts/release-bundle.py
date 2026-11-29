@@ -360,10 +360,10 @@ def build_artifacts(output, engine, sha, diagnostics, tools):
         run('bun', 'scripts/podman-source-manifest.mjs', 'assert-clean', '.')
         epoch = int(run('git', 'show', '-s', '--format=%ct', 'HEAD'))
         client = Path('apps/web/build/client')
-        allowed = {'_shell.html', 'index.html', 'desktop-failure.css', 'desktop-failure.js', 'assets', '.vite'}
+        allowed = {'_shell.html', 'index.html', 'desktop-failure.css', 'desktop-failure.js', 'assets', '.frontend-assets.json'}
         if any(p.name not in allowed for p in client.iterdir()):
             raise ValueError('unexpected client build output')
-        spa = {'client/' + p.relative_to(client).as_posix(): p.read_bytes() for p in client.rglob('*') if p.is_file() and '.vite' not in p.relative_to(client).parts}
+        spa = {'client/' + p.relative_to(client).as_posix(): p.read_bytes() for p in client.rglob('*') if p.is_file()}
         spa['client/release.json'] = json.dumps({'source_commit': sha}).encode()
         pack(work / 'operatoros-web-client.tar.gz', spa, epoch)
         image = 'operatoros-api:release-' + sha

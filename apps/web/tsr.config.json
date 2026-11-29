@@ -1,0 +1,6 @@
+{
+  "routesDirectory": "./src/routes",
+  "generatedRouteTree": "./src/routeTree.gen.ts",
+  "routeFileIgnorePattern": "\\.test\\.|RouteLoadingFallback|lazyRoute|routeGroups|routeDefinitions|AttendanceCompatibilityRedirect|ReportCompatibilityRedirect|RouteErrorBoundary",
+  "quoteStyle": "single"
+}

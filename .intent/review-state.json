@@ -3,19 +3,19 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "cd7e2b712bc851b11a095f29710b4222fe21bd49756a32abf843837072009829",
+      "fingerprint": "83211bcdbdb205a8ec639568c5c11e060fceb635067b2af4243be592c92c1f6a",
       "snapshot": {
         ".github/CI.md": "423974b535cfe19f95a42ab75d6c926e4b9fbe9a133a4eb3053ad72c8c766ee7",
         ".github/workflows/ci.yml": "a7fc3b831b519b9c378607b57ee25aab08fc3574455877d2c84c33a17f5271aa",
-        "AGENTS.md": "1254ac7812e4d3f721bf079e974123d574867c29b207ad85ffaf27c85de26bc8",
+        "AGENTS.md": "6635490f300f6ae13432c216dc654dbdba049472c8569c6e585e2b449231485f",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
-        "bun.lock": "f1b2983ec21f67a1a55294e3985c25729188310ec93bbef8176b60b45736d6ef",
+        "bun.lock": "854f0d2e50b9662adcde6977d29fed629d066e76aecacdc75d5a17702b644aba",
         "docs/architecture/change-safety-golden-path.md": "48a74183a9ab5d62e2a7bf1fad1439071422b35a63b47106876ebc837b86a87a",
-        "docs/guides/development.md": "8e85450aa32bad808bc907440ea6145d070ed752bb51390ae74c3675cca08b74",
-        "docs/guides/testing.md": "93fbf9f0197a55d594d69901ac4390ee5d33a3116887924afe7b7b4670d65ec3",
+        "docs/guides/development.md": "4b686205a31526c4916e4e9cf22476635f2e7f247b8b11b5cfece01d7dd9fe34",
+        "docs/guides/testing.md": "db30f909763c9795cc663f066c800722249702368030ce462954e25a78bc52b3",
         "docs/reference/security-model.md": "91c2037d81f4eceb114a243b215f3e19a99a910a7bdfc3f4a221290b449c2d52",
-        "package.json": "1affa1d69468002bd216f4874d9c2a93bc3f2cff6a8d29b63ff5cc89ab4b9456",
+        "package.json": "08182e161d5a8bd8bb8275adf65d8c395d734cf5379497b405af7d38430a7e5d",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -44,30 +44,30 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "The launcher typecheck now includes the Bun build and development entrypoints. This changes verification coverage without changing the Elysia skill or its planning scope.",
       "evidence": [
-        "Changed: docs/guides/testing.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: package.json at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "5a94e9443b2ed8cbad5b8114d890ecc0794d51c40e18dbb8824f0110e47b8db3",
+      "fingerprint": "21ea8c08d6caeae4299679b443d10b93bcf13bb90e8f281f4f9d60dea27b70a4",
       "snapshot": {
         ".github/CI.md": "423974b535cfe19f95a42ab75d6c926e4b9fbe9a133a4eb3053ad72c8c766ee7",
         ".github/workflows/ci.yml": "a7fc3b831b519b9c378607b57ee25aab08fc3574455877d2c84c33a17f5271aa",
-        "AGENTS.md": "1254ac7812e4d3f721bf079e974123d574867c29b207ad85ffaf27c85de26bc8",
+        "AGENTS.md": "6635490f300f6ae13432c216dc654dbdba049472c8569c6e585e2b449231485f",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
-        "bun.lock": "f1b2983ec21f67a1a55294e3985c25729188310ec93bbef8176b60b45736d6ef",
+        "bun.lock": "854f0d2e50b9662adcde6977d29fed629d066e76aecacdc75d5a17702b644aba",
         "docs/architecture/change-safety-golden-path.md": "48a74183a9ab5d62e2a7bf1fad1439071422b35a63b47106876ebc837b86a87a",
-        "docs/guides/development.md": "8e85450aa32bad808bc907440ea6145d070ed752bb51390ae74c3675cca08b74",
-        "docs/guides/testing.md": "93fbf9f0197a55d594d69901ac4390ee5d33a3116887924afe7b7b4670d65ec3",
+        "docs/guides/development.md": "4b686205a31526c4916e4e9cf22476635f2e7f247b8b11b5cfece01d7dd9fe34",
+        "docs/guides/testing.md": "db30f909763c9795cc663f066c800722249702368030ce462954e25a78bc52b3",
         "docs/reference/security-model.md": "91c2037d81f4eceb114a243b215f3e19a99a910a7bdfc3f4a221290b449c2d52",
-        "package.json": "1affa1d69468002bd216f4874d9c2a93bc3f2cff6a8d29b63ff5cc89ab4b9456",
+        "package.json": "08182e161d5a8bd8bb8275adf65d8c395d734cf5379497b405af7d38430a7e5d",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "The launcher typecheck now includes the Bun build and development entrypoints. This changes verification coverage without changing the Elysia skill or its planning scope.",
       "evidence": [
-        "Changed: docs/guides/testing.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: package.json at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -193,27 +193,27 @@
       ]
     },
     "source:apps/api/src/app.ts": {
-      "fingerprint": "25bb34c4bd8c5a97e18320b86de2a782ea71746f17fa10c4b5efff0c57aee4b7",
+      "fingerprint": "d8670f30067244620d4463d12addd1db2c2c69e59af59ef0b2304b1a32c66c77",
       "snapshot": {
-        "apps/api/src/app.ts": "383f7effd101d57dc2028567a08247e048044ca36a1ced06d5bd1ba02a4e08f3"
+        "apps/api/src/app.ts": "a7d727fc93d963e09da0d2efeaeadeaffade8af6945443a55790380435386866"
       },
-      "head": "0789fd9e78ed7c8786993080e5f0dd493860a6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Gate 5C Excel resource containment closure does not alter Elysia v1 skill guidance.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/api/src/app.ts at 0789fd9e78ed7c8786993080e5f0dd493860a6d5"
+        "Changed: apps/api/src/app.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/api/src/config.ts": {
-      "fingerprint": "831d089beba97969d6c94b4fe91d2356917414adefc6eddc5b47a083d5cfc82c",
+      "fingerprint": "c2e1673a0680bdacae495d623b9b300b6de257f0e67d354d5e1d76eb836e561a",
       "snapshot": {
-        "apps/api/src/config.ts": "53d742a3c4cfa5fadca264ecc5b7b00462e6fdd0b63dcedcc901ffadaebe6a13"
+        "apps/api/src/config.ts": "7577224e8ef000bf01bf9ef8ea605443af0e8fed5c700369ea907ecb95b121a1"
       },
-      "head": "4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/api/src/config.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
+        "Changed: apps/api/src/config.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/api/src/domains/restore-transaction.ts": {
@@ -589,15 +589,15 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "8216c580d8a1fa9c2cd8de3aa6d5b00ebc3d47bea30aa6e99f8b8809b6544995",
+      "fingerprint": "3f2b14fa92934510bc09ddd7ff853f8d197b41a9f98378f4010045b67366f7e2",
       "snapshot": {
-        "README.md": "3e599c4f6397c031605a47bf3ae58e8da97ecfda1f086c6c134550f515b828c4"
+        "README.md": "e95041049bb5d8a2f625e6e2426897ae3385ac6cda42b5cb6b1881c307e7ab13"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: README.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: README.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/api/src/backup-cli-runner.ts": {
@@ -916,27 +916,27 @@
       ]
     },
     "source:apps/web/src/vite-config.test.js": {
-      "fingerprint": "7e8e97fbfc14281ea28ae446bf293e07388eaadda5335a2910e734aa9062ae88",
+      "fingerprint": "2e202084ade3a4dc5d65b9df1c57b8536276c442666fdc1e1ae5c71216d34835",
       "snapshot": {
-        "apps/web/src/vite-config.test.js": "c5dd8651c86c00cc62a8bc0ffd53e9563c5276e2b4e4fc3864919e5772889e78"
+        "apps/web/src/vite-config.test.js": null
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/web/src/vite-config.test.js at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: apps/web/src/vite-config.test.js at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/web/vite.config.js": {
-      "fingerprint": "08db7779676f082f0d5a51b48e55d5bbeff8b81922ed6799d2a07ef69910432a",
+      "fingerprint": "db2012bd00afc6af87dd66d13a5ee9b446c153c4da9428088abb809ae4edc194",
       "snapshot": {
-        "apps/web/vite.config.js": "2635466495c5e34ee9754ac02cc6892bbc2f9a5c26a869e472b530a7365aadf7"
+        "apps/web/vite.config.js": null
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/web/vite.config.js at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: apps/web/vite.config.js at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:docs/architecture/FRONTEND_ARCHITECTURE.md": {
@@ -1182,15 +1182,15 @@
       ]
     },
     "source:apps/web/src/lib/api/client.ts": {
-      "fingerprint": "59f544646c6e9e964b4d31bb5a00f8820f6d380e70da516621cc49c803ff4c0c",
+      "fingerprint": "f9595393325edb3223ccadf132408bff1a62453309c5587313f438e0f6f74947",
       "snapshot": {
-        "apps/web/src/lib/api/client.ts": "4092141606331d29fc35c950049180dbd95d1a5163d2eda4b95a7b4f5fea064f"
+        "apps/web/src/lib/api/client.ts": "2664c58a45b3d27c932a02694785b5df62a14e1fc379de5ce1364cf67da19380"
       },
-      "head": "df94b6c1760669c8a67f318abcca050625081157",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Reviewed the pending snapshots. The branch changes application auth, dependency remediation, E2E coverage, and test guidance, but does not change the Elysia skill or require new authoring or planning guidance.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/web/src/lib/api/client.ts at df94b6c1760669c8a67f318abcca050625081157"
+        "Changed: apps/web/src/lib/api/client.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/web/postcss.config.mjs": {
@@ -1334,15 +1334,15 @@
       ]
     },
     "source:apps/web/README.md": {
-      "fingerprint": "bb90e80603b5509297165579aa6451fd53f10641d785a90f09ad94d748e47c43",
+      "fingerprint": "0e252eb7127a5a5f5121c39205f6716ac15aa57a22adf0f9e443b7e60d8092b1",
       "snapshot": {
-        "apps/web/README.md": "a392a44e2804ffe2b76fa16a478902f9c1da9ef57ea6480592bbfd7d7abd6304"
+        "apps/web/README.md": "f103ffc31a11b7452912656523110cfec37ba43ae0120ad7a5f23f719dfd6bff"
       },
-      "head": "41705fa0748a92c0339165d1e9095b9069b9f636",
-      "outcome": "out-of-scope",
-      "reason": "This file is part of the Bun 1.4.5 toolchain, CI/release qualification, current documentation, or its regression tests; it introduces no reusable agent skill guidance.",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Reviewed apps/web/README.md in the Bun 1.4.5 change; no Elysia skill or skill distribution update applies."
+        "Changed: apps/web/README.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:docs/architecture/decisions/BUN_TOOLCHAIN.md": {
@@ -1414,17 +1414,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "f80dae11839c1df8de2b70f546df34a2d8c6a2d17eb200596a61e915e9c58c08",
+      "fingerprint": "0a5253f0c62acb58081aba4189cf82e99ae23c2df56ae838b2aef99f58d94cf5",
       "snapshot": {
-        "mise.toml": "0231b786c1e99ba1034b89cc2535c5f81aef4944d9da17152242c93fdf65e660"
+        "mise.toml": "ef56246b36f59a9f0d5ed1468689fc75ce43ea9b2bca6fd003e5a62ada973676"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "mise.toml was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: mise.toml at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -1502,15 +1500,15 @@
       ]
     },
     "source:scripts/tests/dev-runtime.test.ts": {
-      "fingerprint": "172b3a8a6d1039ab356974e02a260313fa8d777233c29548d2a76d829e1a4484",
+      "fingerprint": "eb0b8ceba4a6c148bbc997484b0113418d8945f6a372d1c22318f17c87e1991e",
       "snapshot": {
-        "scripts/tests/dev-runtime.test.ts": "600cbaeeab8a8bad58e1a283817adb5312494b4667727a33c5fdcbbe1e28dac0"
+        "scripts/tests/dev-runtime.test.ts": "8b6cfbdbf2589e43568da4676c89e3f22b84ee32f21928aaf523a69e418cad5c"
       },
-      "head": "5cd0f7b459ee19c8a20bb266cd3371b241f7ddd6",
-      "outcome": "out-of-scope",
-      "reason": "These tests cover launcher process identity and reject a near-match entrypoint. No registered skill maps the process-manager test harness.",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "scripts/tests/dev-runtime.test.ts; commit 5cd0f7b459ee19c8a20bb266cd3371b241f7ddd6; mise run test:fast and check:affected passed."
+        "Changed: scripts/tests/dev-runtime.test.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:scripts/validate-wsl-bun.sh": {
@@ -1755,27 +1753,27 @@
       ]
     },
     "source:scripts/operatoros-dev-runtime.ts": {
-      "fingerprint": "f9882afd15ecd0bc89d953d9b49d2b86e428bdf0ecb5f894d1434390e91d364f",
+      "fingerprint": "7d2d70d75e4d8d599b322fa1450b8d771ec7ad0328dae5e5ad22f7175e13a321",
       "snapshot": {
-        "scripts/operatoros-dev-runtime.ts": "71db666870e8f67a2da41019ff1df3bf729f76eaa6e92288cb5072db3e9671b6"
+        "scripts/operatoros-dev-runtime.ts": "a4105f23b71ea1d6257d4de8561538fc727022e85368994f73d7cd785fd5b801"
       },
-      "head": "5cd0f7b459ee19c8a20bb266cd3371b241f7ddd6",
-      "outcome": "out-of-scope",
-      "reason": "This exact process-identity adjustment lets the managed development runtime recognize its backend from workspace-root CWD. It does not change Elysia APIs or the framework skill’s coverage.",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "scripts/operatoros-dev-runtime.ts; scripts/tests/dev-runtime.test.ts; 44/44 runtime matcher tests passed in prior prototype; commit 5cd0f7b459ee19c8a20bb266cd3371b241f7ddd6."
+        "Changed: scripts/operatoros-dev-runtime.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:start-dev.sh": {
-      "fingerprint": "163b7c20111411588e174dd90720c6e3f9d3b1dd87373a39a537275ae79952e6",
+      "fingerprint": "4a7d561d13cc1c6d3dcbfac4d2340a0f09fa0fa892bde3c44d8b55067c9b827f",
       "snapshot": {
-        "start-dev.sh": "6bc2f3e7b0a303c756ac2b050d2005e6b8e7a981b9443da95c5a34c6c16c1759"
+        "start-dev.sh": "c6776b6aac7a67ecf8f7f3af054b4cebd7c53ca5c72b8e9911f77d86f55d8ecf"
       },
-      "head": "5cd0f7b459ee19c8a20bb266cd3371b241f7ddd6",
-      "outcome": "out-of-scope",
-      "reason": "The launcher now starts Bun watch from the workspace root so atomically replaced imported workspace files are observed. This is development process supervision, not Elysia framework behavior.",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "start-dev.sh; docs/guides/development.md; synthetic contract watcher probe log from the prior prototype; commit 5cd0f7b459ee19c8a20bb266cd3371b241f7ddd6."
+        "Changed: start-dev.sh at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:hk.pkl": {
@@ -2950,30 +2948,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "93325ccced5bae5ad4b9f07a251b5146d2437dea03fe4e319ba78f2e5659c8e6",
+      "fingerprint": "25b32d131f1173da15b867c975dc7d471d37d86ac8c70c893c04c99d4643f743",
       "snapshot": {
-        "CHANGELOG.md": "4dcb99f3e142ed21050f9c65607845fb1bf9155ff2448acc2b1fddceb7f1d6c3"
+        "CHANGELOG.md": "a3dd82583bcfab7f6c64e2cdd078e9cdd8a02324cb36f384ae3a4bc68079e214"
       },
-      "head": "d7838e97a0d192b52fcc55a14e67f07085ac3e69",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "The assigned PR link updates only the required Unreleased changelog attribution. It does not change the registered Elysia skill or its guidance.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: CHANGELOG.md at d7838e97a0d192b52fcc55a14e67f07085ac3e69"
+        "Changed: CHANGELOG.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "fb0b632a7dcaac350ce3698c4f68ee9054666e471da42376d700941a1b91fabc",
+      "fingerprint": "0236f22473418c90b525bc3adbf7b57d171c6f023e3d99f8490395964edcd01c",
       "snapshot": {
-        "COMMANDS.md": "33d418b782fd4c15bb2b26cba35b4e911ec1fe0dc4c8a1d25c406a7395d425e7"
+        "COMMANDS.md": "97dfe2b37e9051d0c6732e8a6763a982077900b996472de7de05c5028fb1c01a"
       },
-      "head": "5f158ae7f1b14e4f26641ae0f9e8705a04d03ba6",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Release-lifecycle and operational documentation consolidation outside Elysia skill mapping scope.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "bun .github/scripts/check-markdown-links.ts",
-        "bun .github/scripts/check-markdown-organization.ts",
-        "bun .github/scripts/check-current-developer-docs.ts",
-        "bun run skills:validate"
+        "Changed: COMMANDS.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:ERRORS.md": {
@@ -3321,15 +3316,15 @@
       ]
     },
     "source:docs/architecture/frontend.md": {
-      "fingerprint": "dde9b940ad845fa767d2cbbae4dd41acc434371d9c7ebe63d8f999da5abbadea",
+      "fingerprint": "e18bddef7823dbb75bc95514089f465fdf851e937dcccc50ec3a5381629556e9",
       "snapshot": {
-        "docs/architecture/frontend.md": "fc2779fae63ce50ba778ea16cb79caa072a370965eea8751f743fccbc83ff0e1"
+        "docs/architecture/frontend.md": "0377b4ec69eba0de7be913351876a922c8df6312b3bcec48eda1cc7bf9dc26d4"
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: docs/architecture/frontend.md at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: docs/architecture/frontend.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:docs/architecture/module-boundaries.md": {
@@ -3373,15 +3368,15 @@
       ]
     },
     "source:docs/architecture/ui-and-routing.md": {
-      "fingerprint": "7429aabb747c53a9454a55e3cead5ec09a8ce99ea4af406cf6cdc14bc9875aa7",
+      "fingerprint": "ad7dca92037b66c6f671d666c2e64c3ca97b59f94e06382deb1770530c24b703",
       "snapshot": {
-        "docs/architecture/ui-and-routing.md": "ccd6da98d537d4bddb0406299a02de29658e5ed10cce18fe126898cc2a9e9d04"
+        "docs/architecture/ui-and-routing.md": "50ffdec27e2268ba5fde36949b3a8cb9b4f46e9c61357bd37f785b69911fa36d"
       },
-      "head": "c0a35ed3010d20adbac18874a993f37e9087488e",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Reviewed the directory filter allowlists, record links, visual refinements, and browser regression. No Elysia source or registered backend skill guidance changed.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: docs/architecture/ui-and-routing.md at c0a35ed3010d20adbac18874a993f37e9087488e"
+        "Changed: docs/architecture/ui-and-routing.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:docs/architecture/ui-styling.md": {
@@ -6070,15 +6065,15 @@
       ]
     },
     "source:apps/web/src/routeTree.gen.ts": {
-      "fingerprint": "2ecded08b499d0c3bbafb1b52cc14ee8daafb2c0c6839d77b4b812a239e6a416",
+      "fingerprint": "74a8aeb6f1df7f959b7c833281f2fbd4507634f3741094a9aaf64792378dad81",
       "snapshot": {
-        "apps/web/src/routeTree.gen.ts": "d07b7ab2d0f7b5f7bf07f99b253e5f31a3c6c75755ff8f5e3ed75973320fd4a1"
+        "apps/web/src/routeTree.gen.ts": "fd14602e3c37a00acaccbcc355d240919d4c0714e88bd7416b05432d7cd510b0"
       },
-      "head": "2abce0702f1109064495e60673de567771e44338",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Add inventory asset register and precision label printing v1",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/web/src/routeTree.gen.ts at 2abce0702f1109064495e60673de567771e44338"
+        "Changed: apps/web/src/routeTree.gen.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/web/src/router.ts": {
@@ -6094,15 +6089,15 @@
       ]
     },
     "source:apps/web/src/routes/__root.tsx": {
-      "fingerprint": "09d09bb5c70d126fe52d804f60c8ba58bdcd26f5ce07e247d7757e6a8bfeabff",
+      "fingerprint": "67a4d6b9e36032324f14cc44ee856383c45293d99604e7d94bef034ed6643447",
       "snapshot": {
-        "apps/web/src/routes/__root.tsx": "08d15e29cb7fdb53af7254ab9dd8b4e0dfec4ea4888ec035a9c873a7a1e7f6dc"
+        "apps/web/src/routes/__root.tsx": "e6074c637f336b1da095a67ea3772d935c408271421f8eb3a97046fa519a8b23"
       },
-      "head": "df94b6c1760669c8a67f318abcca050625081157",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Reviewed the pending snapshots. The branch changes application auth, dependency remediation, E2E coverage, and test guidance, but does not change the Elysia skill or require new authoring or planning guidance.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/web/src/routes/__root.tsx at df94b6c1760669c8a67f318abcca050625081157"
+        "Changed: apps/web/src/routes/__root.tsx at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/web/src/routes/_authenticated.tsx": {
@@ -7046,17 +7041,15 @@
       ]
     },
     "source:scripts/test-scope.ts": {
-      "fingerprint": "0c11e2b83239e456894ea2d3e5479c72e1479dc483fb79d7fa96dc810c3bc658",
+      "fingerprint": "79b7d5aa05274b3de9611f0e57e31c4596fe4e1bfad66b333a6456fa3dad0fe6",
       "snapshot": {
-        "scripts/test-scope.ts": "8cf9495133aaf790b82122258887160378192f6300618330092935d65ada6a90"
+        "scripts/test-scope.ts": "98ced3140af153f9458f127192e64b1d3cfa17835f0ca71d7f97d6871a02e18a"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "scripts/test-scope.ts was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/test-scope.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:scripts/tests/test-scope.test.ts": {
@@ -7842,17 +7835,15 @@
       ]
     },
     "source:apps/web/vite.redact.config.js": {
-      "fingerprint": "8d9025c890c054b68fd0239799f51fbb54357600537e6d5e09bc3fc7fa0d0f2d",
+      "fingerprint": "4697638441990c0156a85754ec7d9f5188419c9251c5626c8ac8d2aac0e8d455",
       "snapshot": {
-        "apps/web/vite.redact.config.js": "956e8df8d681e6cb9c15e90f203e3cba6524fe6bfd5379102d78d830b5b8d908"
+        "apps/web/vite.redact.config.js": null
       },
-      "head": "ddec4f5d1f36dd62e3198a7a1183f634f3805c0b",
-      "outcome": "out-of-scope",
-      "reason": "This changed file belongs to the React frontend optimization, its documentation, test fixtures, or frontend build tooling. The repository currently registers only Elysia backend guidance; this task did not request a new frontend skill, and no existing Elysia recommendation or task behavior is defined by this file.",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Reviewed apps/web/vite.redact.config.js in the diff from 4c855d2d14a1211a2c9d80488630da6fcaa3df7b to ddec4f5d1f36dd62e3198a7a1183f634f3805c0b; it contains no Elysia backend implementation or recommendation.",
-        "_artifacts/skill_tree.yaml and intent list show the only registered skill is @operatoros/agent-skills#elysiajs; _artifacts/skill_spec.md records frontend domains as outside the assessed skill scope.",
-        "The completed release validation is recorded in docs/reference/frontend-release-validation.md; mise run check:full and Chromium and Firefox smoke suites passed."
+        "Changed: apps/web/vite.redact.config.js at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:docs/decisions/tanstack-redact-research.md": {
@@ -7948,17 +7939,15 @@
       ]
     },
     "source:e2e/run-smoke.sh": {
-      "fingerprint": "187abde383fc622bceea29028206865077350d669d99174b2958d13a22092222",
+      "fingerprint": "1daac0e770a96b0d8ca84f01515df0c06289eed56122c1ecd9dab8395b33840b",
       "snapshot": {
-        "e2e/run-smoke.sh": "91595c8106eb6e92a740c93b65d7759af46dce12a598864edb200e495453fcd7"
+        "e2e/run-smoke.sh": "3e34d494827bc18209d4f7d58d1f35f3541aece585a414ce56a8675d7088f397"
       },
-      "head": "32821473657e657bb1ca34bcda483bbc340419ec",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "This adapts existing browser verification to Bun-compatible tooling; it changes test infrastructure, not application routes, business behavior, or the skill/domain map.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "mise run check:full passed (950 seconds): API 441 tests twice, database 63 tests, backend/browser smoke 8/67, readiness 3/3, package checks, and docs checks; no failures.",
-        "bun install --frozen-lockfile completed: 610 installs across 675 packages, no changes.",
-        "Local smoke passed with 8 backend and 67 browser tests; readiness passed 3/3."
+        "Changed: e2e/run-smoke.sh at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:e2e/smoke/web/attendance-followup-table.spec.ts": {
@@ -7986,15 +7975,15 @@
       ]
     },
     "source:e2e/smoke/web/frontend-performance-baseline.spec.ts": {
-      "fingerprint": "7447fe56f9753bfaaa2b40dae52d12f38eadf6eb3fc96e3c7c23c19016bdfe4c",
+      "fingerprint": "7d6b6aed8f6f1fe8015ad6ebd9b42aa05eb30378754203a5c9eba6be44496ae7",
       "snapshot": {
-        "e2e/smoke/web/frontend-performance-baseline.spec.ts": "35c042df7aeba1b045dd34d01a7847fc729ef0acf751edae041a2ffd99aae502"
+        "e2e/smoke/web/frontend-performance-baseline.spec.ts": "b9e8314a591ceb7aa55df65e675f21967a55c2200e1b1cbbecd19b407fd755e8"
       },
-      "head": "1dea2e4ccd61757b5477b1bfdfd58e6f93e11f95",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Reviewed the 19 Phase 1 navigation UX modernization changes (apps/web navigation registry, AppShell, SidebarNav, DomainSubNav, NavigationCommandSearch, AttendanceDestination segmented tabs, unit tests, E2E smoke specs, and CHANGELOG.md) against base 2b41a14c384b2bae76e2e5c01e5ac70b5b9b30fd. Only frontend React/TanStack Router shell, unit tests, Playwright E2E specs, and CHANGELOG.md changed; no Elysia backend, Drizzle schema, or packaged agent-skill guidance is affected. Recorded verified checks: lint, check:typescript, check:typebox, check:architecture, test:architecture (37 pass), check:contracts, check:ui, all package typechecks, @operatoros/web build and bundle budget, @operatoros/web Vitest suite (127 files / 600 tests + 2 bundle report tests), Markdown checks, and targeted Playwright E2E smoke (8 backend + 26 web tests).",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: e2e/smoke/web/frontend-performance-baseline.spec.ts at 1dea2e4ccd61757b5477b1bfdfd58e6f93e11f95"
+        "Changed: e2e/smoke/web/frontend-performance-baseline.spec.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:e2e/smoke/web/management-analytics-overview.spec.ts": {
@@ -8070,39 +8059,39 @@
       ]
     },
     "source:e2e/start-elysia-test-stack.sh": {
-      "fingerprint": "489f90092e77112af62ab2f5888abfa089a8fafa1635a0489b3bef6505e7df33",
+      "fingerprint": "a66fcb8e51e0dab02f4f8bc53f1a92cbb10ff7b41d6780f7dd64abb233b13fc0",
       "snapshot": {
-        "e2e/start-elysia-test-stack.sh": "21146f7e25e1eec7bfb901c9d3cb0765a51a3341a715db11ab1b387a24c346e6"
+        "e2e/start-elysia-test-stack.sh": "7a1b323e37028d6c795f5353bd01229593dc3b5a6ad97b46d1ed683ddebec786"
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: e2e/start-elysia-test-stack.sh at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: e2e/start-elysia-test-stack.sh at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:scripts/frontend-bundle-report.mjs": {
-      "fingerprint": "4834abd157a99ad6133ec457452ef0f2ccd2a97405849e312cbe97cf6c6a1a31",
+      "fingerprint": "6ac9bf9b6d5d717d4d431dec25b7c8c22f94911b5fc1a7e4edd63b720ba6051e",
       "snapshot": {
-        "scripts/frontend-bundle-report.mjs": "6d1ec7ca21a692f5b947cbbd4405c78bf773e49c39997f9d584081e1a99821ac"
+        "scripts/frontend-bundle-report.mjs": "ff062ae57a67b9e030a9decb3c0d67e52ce821d166854444a475eb1b1005410b"
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: scripts/frontend-bundle-report.mjs at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: scripts/frontend-bundle-report.mjs at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:scripts/frontend-bundle-report.test.mjs": {
-      "fingerprint": "02f4526bae9eee5385040baf89aba87e3339697dd64c05e7345a3349245b815d",
+      "fingerprint": "752b72c38688808ccc6cafbc33178106e1a3a19ca2f9bf642ec3cb0f1c74a965",
       "snapshot": {
-        "scripts/frontend-bundle-report.test.mjs": "a599370b58272a6cc9e9e3fc102dfa38d9e878b622ea50986807d869d545e482"
+        "scripts/frontend-bundle-report.test.mjs": "fdc027f47439122ba9b35b67424f43278ddf4ee82db325eb142249d0307a74ad"
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: scripts/frontend-bundle-report.test.mjs at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: scripts/frontend-bundle-report.test.mjs at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/web/src/api/academicConfig.ts": {
@@ -8470,63 +8459,63 @@
       ]
     },
     "source:apps/web/index.html": {
-      "fingerprint": "7907ac6ef722505e967547a76012aee99c053f48968e7ca88287389424193d37",
+      "fingerprint": "8fcc423ca07d21e300d2db0538a53e07177cad7e20f05b2e24b138ae06bf1c71",
       "snapshot": {
-        "apps/web/index.html": null
+        "apps/web/index.html": "f1fd5d058267ab72a24d80217e6ef709ee705d93a8d53f4d84a83c53f3aa8e5f"
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/web/index.html at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: apps/web/index.html at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/web/vite.preview.config.js": {
-      "fingerprint": "7b1ed7e30088f2c8f418a36e74b8697b9bcb99369d55494bfed27c237a8e12e5",
+      "fingerprint": "04ea7d56fe91e00e56832f1f0df598395020d522cdff2f8dd66c22c688623cee",
       "snapshot": {
-        "apps/web/vite.preview.config.js": "559a74b377d9e7fa3c1d140022fc23c1fd409e8922210b85122ccfa7ae5a586a"
+        "apps/web/vite.preview.config.js": null
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/web/vite.preview.config.js at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: apps/web/vite.preview.config.js at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/web/vite.redact.preview.config.js": {
-      "fingerprint": "649cf36f45f32ee02cf3d8c3daccde98ad49a974e98c19edf5235477805324c4",
+      "fingerprint": "fc49fc871f1746bcd16123c5b3a5f62829fc51ad12e24d967baa5651ed5a6bc6",
       "snapshot": {
-        "apps/web/vite.redact.preview.config.js": "35d159798978deb9927a949609ec63adf0e2c2f47718b68fce3ea06f667f2e9c"
+        "apps/web/vite.redact.preview.config.js": null
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/web/vite.redact.preview.config.js at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: apps/web/vite.redact.preview.config.js at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:apps/web/vite.shared.js": {
-      "fingerprint": "4db74af062307a0c34d214dee3421f1ed13b3cd01b2e3707fe8bb766da5a676d",
+      "fingerprint": "3d8aecb244815c57972898e95a1a5837dd87fec8b7cd9fe83f0d57779629d4da",
       "snapshot": {
-        "apps/web/vite.shared.js": "e7effc919416640b3f2b184a1761966948d575b84940d9a1ab735d4865b41ff0"
+        "apps/web/vite.shared.js": null
       },
-      "head": "dde04dc1d742cd91311c5d2a7f34383ccd75c6d5",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "No Elysia backend, API contract, TypeBox, database, or reusable Elysia guidance changed; the Start SPA migration preserves the supervised Elysia boundary. Other flagged files are application migration and project documentation, not a library skill batch; all behavior and boundary checks are recorded in docs/session/tanstack-start-migration.tsv.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: apps/web/vite.shared.js at dde04dc1d742cd91311c5d2a7f34383ccd75c6d5"
+        "Changed: apps/web/vite.shared.js at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:docs/decisions/tanstack-start-spa.md": {
-      "fingerprint": "701b749635672f9d03f2cb40af7c7e5a51bfcd1a9d4c18f60ed98b83f74ab976",
+      "fingerprint": "0321e634eb45a3a534ee5c6e63fa8f299a27cd00b429e7f177c79d2dd916ddec",
       "snapshot": {
-        "docs/decisions/tanstack-start-spa.md": "93e37e51ad680d4c80c88c6fdaeb6b075877c1bf9773012bf9b23585cb3396ad"
+        "docs/decisions/tanstack-start-spa.md": "1c336b326fde6732040ac6053858c87e77a6d340a841f49a654dd3ae5900cfab"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: docs/decisions/tanstack-start-spa.md at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: docs/decisions/tanstack-start-spa.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:docs/session/tanstack-start-migration.tsv": {
@@ -8664,15 +8653,15 @@
       ]
     },
     "source:e2e/smoke/web/critical-paths.spec.ts": {
-      "fingerprint": "651c65872d19d7b4dedc4303705c85a03d0f2e954382d8c110e60b91b30990b4",
+      "fingerprint": "d22ac12942ff3b518b99aa74614264ef73450eb13eb55ea36665ef091c7b63d7",
       "snapshot": {
-        "e2e/smoke/web/critical-paths.spec.ts": "73675a01374c5803b067474ec49d9b1e107cf3a4ebfde350c2f3d89c6ad078a3"
+        "e2e/smoke/web/critical-paths.spec.ts": "501eb197ba51037a9cb192f21384ea6019a7f6959425918ad9780f03c2845cd8"
       },
-      "head": "1d738d939068d44afeca50754fb1f3509b34e01d",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Scoped the existing Dashboard period smoke assertion to its exact label and added assertions for the new summary heading and recap link. This browser regression changes no Elysia source or skill guidance.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: e2e/smoke/web/critical-paths.spec.ts at 1d738d939068d44afeca50754fb1f3509b34e01d"
+        "Changed: e2e/smoke/web/critical-paths.spec.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:e2e/smoke/web/daily-attendance-operations.spec.ts": {
@@ -9892,15 +9881,15 @@
       ]
     },
     "source:scripts/dev": {
-      "fingerprint": "19db76d67a993ee85831067cc61631f64111a82e356d6ddcc188da126da9fa72",
+      "fingerprint": "d4106cb89fed8c85d22a1b45bb45ccf591b8cc7ded133a97b3ab5d75c093cacd",
       "snapshot": {
-        "scripts/dev": "45707aaf048db81f0a94f20b7fa47bb652942ee4023b50d06cd6a8944bc7212f"
+        "scripts/dev": "cd35cc2d14f5e2c41661b7b76807d3f70c56d370c365f22a3791edfb6eba5444"
       },
-      "head": "56744b4f294f7e5b6e27d0889e35159659e84540",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Dev tooling, documentation, and tests only; no agent skill or product guidance changed.",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: scripts/dev at 56744b4f294f7e5b6e27d0889e35159659e84540"
+        "Changed: scripts/dev at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:scripts/doctor": {
@@ -9957,15 +9946,15 @@
       ]
     },
     "source:scripts/release-bundle.py": {
-      "fingerprint": "2d17bfd827fc8c7aa7f12b23f67bc86505460da1e75113767c87731b384d71f6",
+      "fingerprint": "ded7bd321af716161ffac80c4f2298735ed07d59c3b350faa7027b1dfaee8e8c",
       "snapshot": {
-        "scripts/release-bundle.py": "9a6bed12d2d1e9772075a7add7d0ae62e4ea7e8106b3b45cb214b505d97c6979"
+        "scripts/release-bundle.py": "522449a54dd77fb66bfa75fc35179760d4eb26f52d6666b65ecd77bf6f511aee"
       },
-      "head": "41705fa0748a92c0339165d1e9095b9069b9f636",
-      "outcome": "out-of-scope",
-      "reason": "This file is part of the Bun 1.4.5 toolchain, CI/release qualification, current documentation, or its regression tests; it introduces no reusable agent skill guidance.",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Reviewed scripts/release-bundle.py in the Bun 1.4.5 change; no Elysia skill or skill distribution update applies."
+        "Changed: scripts/release-bundle.py at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:scripts/test-release-consumer.sh": {
@@ -10799,15 +10788,15 @@
       ]
     },
     "source:deploy/docker/Caddyfile": {
-      "fingerprint": "1362553768e3c1117213ccec33ea6f53a5910c334d99cfdc3bdd28ebe949ac23",
+      "fingerprint": "015d3c01c6a9b2b9062834f4fda6f220e3efc0a885e0eb087b052f59a949e2bf",
       "snapshot": {
-        "deploy/docker/Caddyfile": "6ffc448c2029166223fc47d8f276beb2d111d5e24c0c6cde482f7a37212f5510"
+        "deploy/docker/Caddyfile": "206c06933772df55c5119d888c39dd0c2a729da3652de4467d70d84b35000440"
       },
-      "head": "832cb01961b6d60620fe56e672f6a42cc8939fbd",
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
       "outcome": "no-change",
-      "reason": "Targeted deployment remediation: schema-aware rollback, compose resolution, and Caddy ingress",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
-        "Changed: deploy/docker/Caddyfile at 832cb01961b6d60620fe56e672f6a42cc8939fbd"
+        "Changed: deploy/docker/Caddyfile at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
     "source:deploy/docker/api.env.example": {
@@ -12091,6 +12080,174 @@
       "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
       "evidence": [
         "Changed: apps/api/tests/student-legacy-auth.test.ts at f3e6c413ecef65a949e59562200be904b04d758b"
+      ]
+    },
+    "source:CONVENTIONS.md": {
+      "fingerprint": "7549fc559f75146df3d8c6213bf819849a640bd935a6545103ce6f3fc781b345",
+      "snapshot": {
+        "CONVENTIONS.md": "ea791a7c1439241ae5652d5d597e22e557f0eaf34872585a73c4462488593af1"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: CONVENTIONS.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/api/src/security/frontend.ts": {
+      "fingerprint": "0ae62c7f263a6e54d580e14471364975598f50bd9c7cca0683713309a5f8877a",
+      "snapshot": {
+        "apps/api/src/security/frontend.ts": "8f9f19d4a3e39279b5f276e9348595e934154c09d9849d56c6f1f6b572e4fab6"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/api/src/security/frontend.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/api/tests/frontend-serving.test.ts": {
+      "fingerprint": "23a645e4c9557b5d72f77db0057ccff1533a038fec9e269b9c660b76c27ab76b",
+      "snapshot": {
+        "apps/api/tests/frontend-serving.test.ts": "7958faa3cf225a1d7d6e4e0124f9374153cd61e8407f0f430f6ea78a6fe0c650"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/api/tests/frontend-serving.test.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/build-bun.ts": {
+      "fingerprint": "47f074998060a612c4ccd4393700ae8307ac3f953f7abd5087b81ca27fab9835",
+      "snapshot": {
+        "apps/web/build-bun.ts": "f86af28fefc7b68b79279949a12a6615938cabd626e5bbc48d910b39d7a8e8a9"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/build-bun.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/src/browser.d.ts": {
+      "fingerprint": "ac6e12ada05757f459a2153204923fc8db99b446e511bdab1055087e0a498469",
+      "snapshot": {
+        "apps/web/src/browser.d.ts": "b732b12b58c02ba94bb33b04af1c9f7d4ed527dc93e16644a5ac8bb901a2e25c"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/src/browser.d.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/src/frontend-build.test.js": {
+      "fingerprint": "917d4b3fa34725d408251b8da7278b533df555c01d09b5995eb2e101906793e7",
+      "snapshot": {
+        "apps/web/src/frontend-build.test.js": "727cd54957c10d79f0417f3266cb1136954f42cc6b2963c3c56d3ba6d9f2d60f"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/src/frontend-build.test.js at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/src/lib/api/routing.test.ts": {
+      "fingerprint": "e0dc760b9c76c101d2cde9bdb346503fc0acf87c58b85802f6a8cb481f7bd532",
+      "snapshot": {
+        "apps/web/src/lib/api/routing.test.ts": "2253f4ab07cd4c9d5104e38a2995ea56f3aad62cd4137941b319c1e4b65914fb"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/src/lib/api/routing.test.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/src/lib/router/chunk-recovery.test.ts": {
+      "fingerprint": "920f3130dc61325b17a6513ff34ba1842aea3095da5d88fb8f94a2023c705765",
+      "snapshot": {
+        "apps/web/src/lib/router/chunk-recovery.test.ts": "5b8b1299a7e5e1cebfb72dd7d1b1f4ab4af842806e77c9ef9e56a67f7a0fb3b0"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/src/lib/router/chunk-recovery.test.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/src/lib/router/chunk-recovery.ts": {
+      "fingerprint": "4316a567d885fd2b4791457c234e545767d333cf61c972c0fc273bd1fce210d2",
+      "snapshot": {
+        "apps/web/src/lib/router/chunk-recovery.ts": "bcdabbddf73695c864ba407167221c56253bc0468b0eba343bf9a9d4635392cd"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/src/lib/router/chunk-recovery.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/src/main.tsx": {
+      "fingerprint": "101e6f2c6ceb19cf8ac303f5e0bfc6d013e2de81dba8d96937d1e4507ce81825",
+      "snapshot": {
+        "apps/web/src/main.tsx": "3f452883f0b967878242db94fd291474d2f4c33dd6b21475b89481fb68327352"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/src/main.tsx at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/src/vite-env.d.ts": {
+      "fingerprint": "d4f885ea5d83454c3c41752415f7cf29aec4c8eaf55adfaf8e6a1594df2a326b",
+      "snapshot": {
+        "apps/web/src/vite-env.d.ts": null
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/src/vite-env.d.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/tsr.config.json": {
+      "fingerprint": "4521f727f25c18c9cfe06c63d153bd9a9448a0ed627acedf8e7a8f6cfd69eb78",
+      "snapshot": {
+        "apps/web/tsr.config.json": "a757edf0b47141472098eb9942bcccad53e4790c2495adca7fcd2861208cb02d"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/tsr.config.json at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:apps/web/vitest.config.ts": {
+      "fingerprint": "0cf3b6bdbc5ecab07135460faf162b186362621dba86b662f1c246951ae51762",
+      "snapshot": {
+        "apps/web/vitest.config.ts": "1135a62380f5f9459e8d864a2b7e5e2ebf531acd690691e51466d5a0da34a3b7"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: apps/web/vitest.config.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+      ]
+    },
+    "source:scripts/dev-bun.ts": {
+      "fingerprint": "3e8d6336245f04a1cbb3ce31ff0e290fb4c8da67d88468ed04ad6fa06d0b0804",
+      "snapshot": {
+        "scripts/dev-bun.ts": "4c5426b53724776298dbc6a398bc7fc14d9d9ddcf8dc84adc7932bef735b113b"
+      },
+      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "outcome": "no-change",
+      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "evidence": [
+        "Changed: scripts/dev-bun.ts at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     }
   }
