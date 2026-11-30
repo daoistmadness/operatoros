@@ -105,7 +105,7 @@ The automated deployment procedure executes the following steps:
 5. **Pre-deploy schema compatibility validation:** Runs `db-cli.ts validate` inside the candidate API image; fails closed if a schema migration is required.
 6. **Protected pre-deploy SQLite snapshot:** Creates a `0600` SQLite online backup snapshot inside `<data-dir>/.snapshots/` (`0700`), leaving `<data-dir>/backups/` strictly for encrypted backups.
 7. **Atomic activation:** Extracts `releases/<source-sha>`, records `.previous_release`, switches the `current` symlink, and starts the release's versioned Compose and Caddy configuration with the attested image references.
-8. **Service reconstitution & verification:** Runs `docker compose up -d --remove-orphans` and polls `/health` and `/ready` on Caddy (`18088`) and `/health` on API (`18090`).
+8. **Service reconstitution & verification:** Runs Compose with the `local` profile (`docker compose --profile local up -d --remove-orphans`) and polls `/health` and `/ready` on Caddy (`18088`) and `/health` on API (`18090`).
 9. **Automated rollback on failure:** Invokes `cmd_rollback` if health probes fail within the timeout window.
 
 ### 3. Operational schema migration and release activation
@@ -121,11 +121,11 @@ under one continuous deployment lock and writer-exclusion boundary (fail-closed 
 1. **Lock & verification:** Acquires `<deploy-dir>/.deploy.lock`, rejects any leftover `.maintenance_lock`, and verifies `<candidate-archive.tar>` against `<source-sha>`.
 2. **Authoritative configuration resolution:** Resolves `docker-compose.yml` and `api.env` (`0600`, required `BACKUP_ENCRYPTION_KEY`, `BACKUP_ENCRYPTION_KEY_ID`, `AUTH_COOKIE_SECRET`) and validates `docker compose config --quiet`.
 3. **Image loading & maintenance boundary:** Loads candidate images and creates `<deploy-dir>/.maintenance_lock` (`0600`).
-4. **Writer shutdown & restart exclusion:** Stops `operatoros-api` via `docker compose stop`, sets `--restart=no` on `operatoros-api` to prevent daemon restart during maintenance, and rejects any other running container mounting `<data-dir>`.
+4. **Writer shutdown & restart exclusion:** Stops `operatoros-api` via `docker compose --profile local stop`, sets `--restart=no` on `operatoros-api` to prevent daemon restart during maintenance, and rejects any other running container mounting `<data-dir>`.
 5. **Independent writer quiescence verification:** Verifies via `scripts/verify-writer-quiescence.py` that zero processes hold open handles on `operatoros.sqlite*` (`lsof` and `/proc/*/fd`), no `-journal` or non-empty `-wal` sidecar exists, and a non-blocking `BEGIN EXCLUSIVE` SQLite lock probe succeeds.
 6. **Mandatory recovery prerequisite (attachment-aware encrypted backup + disposable restore):** Runs `apps/api/src/backup-cli.ts backup` inside the verified API image (`--env-file <api.env>`), verifies `0600` artifact/metadata permissions, and verifies independent decryption, schema, and attachment integrity via `apps/api/src/backup-cli.ts restore-disposable` into an ephemeral `0700` container-tmp directory.
 7. **Operational migration & validation:** Re-verifies quiescence, executes `packages/db/src/db-cli.ts migrate-operational --authorize-target <target-schema>`, and runs `db-cli.ts validate`. On migration failure, checks `scripts/verify-rollback-schema.py` before any restart and refuses to restart an incompatible application against a migrated or uncertain database.
-8. **Release activation & health verification:** Extracts the verified release, updates symlinks and Compose image tags, clears `.maintenance_lock`, starts the qualified containers via `docker compose up -d --remove-orphans`, and verifies `/health` and `/ready` before releasing the deployment lock.
+8. **Release activation & health verification:** Extracts the verified release, updates symlinks and Compose image tags, clears `.maintenance_lock`, starts the qualified containers via `docker compose --profile local up -d --remove-orphans`, and verifies `/health` and `/ready` before releasing the deployment lock.
 
 ### 4. Service status inspection
 
@@ -279,11 +279,15 @@ curl -sI https://oprserver.taile856.ts.net:8447
 
 ### Caddy reverse proxy
 
-Caddy serves as the internal reverse proxy:
-- Handles static asset delivery for the prebuilt Bun SPA client.
-- Proxies `/api/*` requests to the Elysia API container (`127.0.0.1:18090`).
+Caddy runs in the Compose `local` profile as the internal reverse proxy:
+- Proxies all requests to the single Elysia application container (`operatoros-api:8090`), which serves the API and prebuilt Bun SPA.
 - Exposes health endpoints on `/health` and `/ready`.
 - Enforces security headers, blocks dotfile access, and returns 404 for missing assets.
+
+The optional Cloudflare Tunnel profile routes directly to Elysia over its
+private Docker network. It does not replace Caddy or Tailscale Serve. See the
+[optional Cloudflare Tunnel ingress runbook](cloudflare-tunnel.md) for the
+offline behavior, token handling, and trusted-proxy configuration.
 
 ## Historical Podman & Quadlet architecture (Archived / Superseded)
 

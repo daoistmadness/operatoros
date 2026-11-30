@@ -17,6 +17,23 @@ spec.loader.exec_module(qualification)
 
 
 class DockerCandidatePathTests(unittest.TestCase):
+    def test_compose_commands_enable_local_profile_by_default(self):
+        command = qualification.compose_command(
+            "synthetic-project", Path("compose.env"), Path("compose.override.yml"), "config", "--quiet"
+        )
+        self.assertIn(["--profile", "local"], [command[index:index + 2] for index in range(len(command) - 1)])
+
+    def test_compose_template_keeps_tunnel_opt_in_and_without_host_ports(self):
+        compose = (ROOT / "deploy/docker/docker-compose.yml").read_text(encoding="utf-8")
+        tunnel = compose.split("  operatoros-cloudflared:\n", 1)[1].split("\nnetworks:\n", 1)[0]
+        self.assertIn("profiles: [cloudflare]", tunnel)
+        self.assertIn("operatoros-tunnel-origin", tunnel)
+        self.assertIn("operatoros-tunnel-egress", tunnel)
+        self.assertNotIn("ports:", tunnel)
+        self.assertIn("create_host_path: false", tunnel)
+        self.assertIn("internal: true", compose.split("  operatoros-tunnel-origin:\n", 1)[1])
+        self.assertIn("profiles: [local]", compose.split("  operatoros-caddy:\n", 1)[1].split("\n  operatoros-cloudflared:", 1)[0])
+
     def test_run_reports_only_a_safe_failure_category(self):
         for message, expected in (
             ("bind: address already in use", "port_conflict"),
@@ -162,6 +179,7 @@ class DockerCandidatePathTests(unittest.TestCase):
             "AUTH_COOKIE_SECRET=synthetic-auth\n"
             "BACKUP_ENCRYPTION_KEY=synthetic-backup\n"
             "BACKUP_ENCRYPTION_KEY_ID=synthetic-ci\n"
+            "TRUSTED_PROXY_ADDRESSES=172.30.240.0/24,172.30.241.0/24\n"
             "ENABLE_DESTRUCTIVE_OPERATIONS=false\n",
         )
 

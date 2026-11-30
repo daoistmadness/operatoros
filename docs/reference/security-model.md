@@ -17,10 +17,12 @@ database semantics.
   attempts per direct IP, 10 attempts per trimmed account identifier, and 100
   attempts globally. The limiter keeps at most 10,000 keys and prunes them
   lazily. Successful login clears only the account bucket.
-- The direct socket peer is the IP authority. `X-Forwarded-For` and
-  `Forwarded` are ignored unless `TRUSTED_PROXY_ADDRESSES` lists the exact
-  direct peer IP. A limited login returns 429 and `Retry-After` without
-  revealing account status.
+- The direct socket peer is the IP authority. `CF-Connecting-IP`,
+  `X-Forwarded-For`, and `Forwarded` are ignored unless that peer matches an
+  address or CIDR in `TRUSTED_PROXY_ADDRESSES`. A limited login returns 429 and
+  `Retry-After` without revealing account status. Caddy strips any incoming
+  `CF-Connecting-IP` on local/Tailscale traffic; the optional Cloudflare Tunnel
+  path uses that header only from its dedicated private network.
 
 ### Legacy student-route exception
 

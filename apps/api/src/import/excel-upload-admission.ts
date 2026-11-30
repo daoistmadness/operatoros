@@ -5,6 +5,8 @@ export const EXCEL_UPLOAD_ADMISSION_LIMITS = {
   machineMaxUploadBytes: 10 * 1024 * 1024,
 } as const;
 
+const MULTIPART_ENVELOPE_ALLOWANCE_BYTES = 256 * 1024;
+
 const EXCEL_UPLOAD_ROUTE_LIMITS: Array<{ pattern: RegExp; maxBytes: number }> = [
   { pattern: /^\/api\/uploads\/preview$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
   { pattern: /^\/api\/attendance\/machine-import\/preview$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.machineMaxUploadBytes },
@@ -49,14 +51,16 @@ export function admitExcelUploadRequest(
     if (!Number.isFinite(parsedLength) || parsedLength < 0) {
       return { admitted: false, status: 400, detail: "Invalid Content-Length header." };
     }
-    if (parsedLength > maxBytes) {
+    if (parsedLength > maxBytes + MULTIPART_ENVELOPE_ALLOWANCE_BYTES) {
       return {
         admitted: false,
         status: 413,
         detail: `Uploaded workbook exceeds maximum limit of ${maxBytes} bytes.`,
       };
     }
-    reservedBytes = parsedLength;
+    // Content-Length includes multipart boundaries and form fields. Keep the
+    // file-size limit authoritative while allowing that bounded envelope.
+    reservedBytes = Math.min(parsedLength, maxBytes);
   }
 
   if (
@@ -111,8 +115,7 @@ export async function readBoundedUploadFormData(
   const chunks: Uint8Array[] = [];
   let totalBytes = 0;
   // Multipart envelope adds boundary/field headers around the uploaded file.
-  const envelopeAllowanceBytes = 256 * 1024;
-  const hardLimit = maxBytes + envelopeAllowanceBytes;
+  const hardLimit = maxBytes + MULTIPART_ENVELOPE_ALLOWANCE_BYTES;
 
   try {
     while (true) {

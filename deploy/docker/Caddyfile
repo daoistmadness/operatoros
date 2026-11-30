@@ -12,5 +12,9 @@ http://:18088 {
 		respond 404
 	}
 
-	reverse_proxy operatoros-api:8090
+	reverse_proxy operatoros-api:8090 {
+		# CF-Connecting-IP is trusted only on the dedicated cloudflared path.
+		# Do not forward a client-supplied value from local/LAN/Tailscale ingress.
+		header_up -CF-Connecting-IP
+	}
 }
