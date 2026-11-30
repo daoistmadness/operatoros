@@ -2939,15 +2939,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "ca4c14dcf08033fa7f46fa74fef889994c53581792a91222f0c428fedb808e3f",
+      "fingerprint": "ba4a7767acca2dadfcce5cd5054ef339116b7abadb1345610ccbe699621e1934",
       "snapshot": {
-        "CHANGELOG.md": "48c6143e9380f840bd2dc80e257a5ecb9100b4bf599a8b876795cc565af91d2a"
+        "CHANGELOG.md": "88f9732c3d7eeced6a1856aaa4d9a280ef303fa0f2ea69526d89d9dfa4dae9fa"
       },
-      "head": "a073a217048559d19841892a74a85f888844879b",
+      "head": "6cae1d6df20f2678ff6487cd8a05ab427451a555",
       "outcome": "no-change",
-      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
+      "reason": "Assigned PR #442 in the Unreleased changelog; no agent skill guidance change is needed.",
       "evidence": [
-        "Changed: CHANGELOG.md at a073a217048559d19841892a74a85f888844879b"
+        "Changed: CHANGELOG.md at 6cae1d6df20f2678ff6487cd8a05ab427451a555"
       ]
     },
     "source:COMMANDS.md": {
