@@ -178,6 +178,41 @@ class DockerCandidatePathTests(unittest.TestCase):
             with self.subTest(body=body), patch.object(qualification, "urlopen", return_value=response):
                 self.assertEqual(qualification.is_sqlite_ready("http://127.0.0.1/ready"), expected)
 
+    def test_route_qualification_accepts_json_success_for_negotiated_legacy_routes(self):
+        def response(url, accept=None):
+            if url.endswith("/assets/app-12345678.js"):
+                return 200, {"Cache-Control": "public, max-age=31536000, immutable"}, b"export {};"
+            if url.endswith(("/", "/students", "/attendance")) and accept == "text/html":
+                return 200, {"Content-Type": "text/html", "Vary": "Accept"}, (
+                    b'<!doctype html><script src="/assets/app-12345678.js"></script>'
+                )
+            if url.endswith("/openapi/json"):
+                return 200, {"Content-Type": "application/json"}, b"{}"
+            if url.endswith(("/health", "/ready")):
+                return 200, {"Content-Type": "application/json"}, b"{}"
+            if url.endswith("/students") and accept in ("application/json", "*/*"):
+                return 200, {"Content-Type": "application/json", "Vary": "Accept"}, b'{"students":[]} '
+            return 404, {}, b""
+
+        with (
+            patch.object(qualification, "response", side_effect=response),
+            patch.object(
+                qualification,
+                "status_code",
+                side_effect=lambda url: 200 if url.endswith(("/health", "/ready")) else 404,
+            ),
+        ):
+            qualification.verify_routes(18080)
+
+    def test_rollback_route_qualification_checks_api_readiness_without_bundled_spa(self):
+        with patch.object(
+            qualification,
+            "response",
+            return_value=(200, {"Content-Type": "application/json"}, b"{}"),
+        ) as response:
+            qualification.verify_rollback_routes(18080)
+        self.assertEqual(response.call_count, 3)
+
     def test_rollback_source_uses_dispatched_main_parent_if_main_has_advanced(self):
         source = "a" * 40
         parent = "b" * 40
@@ -346,39 +381,10 @@ class DockerCandidatePathTests(unittest.TestCase):
 
             self.assertFalse((runner_temp / "target").exists())
 
-    def test_refuses_a_symlink_static_client_root(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            output = root / "output"
-            output.mkdir()
-            client_target = root / "client-target"
-            client_target.mkdir()
-            client = root / "client"
-            client.symlink_to(client_target, target_is_directory=True)
-
-            with self.assertRaisesRegex(
-                qualification.QualificationFailure,
-                "built_client_symlink_found",
-            ):
-                qualification.create_bundle(
-                    output,
-                    source="a" * 40,
-                    rollback_source="b" * 40,
-                    api_image="localhost/operatoros-api:candidate",
-                    api_config_digest="sha256:" + "c" * 64,
-                    caddy_image="localhost/operatoros-caddy:candidate",
-                    caddy_config_digest="sha256:" + "d" * 64,
-                    runtime={},
-                    web_root=client,
-                )
-
     def test_candidate_bundle_excludes_synthetic_secrets_and_database_files(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "output"
             output.mkdir()
-            web_root = Path(temporary) / "client"
-            web_root.mkdir()
-            (web_root / "index.html").write_text("synthetic web client\n", encoding="utf-8")
             (output / "api.env").write_text(
                 "AUTH_COOKIE_SECRET=synthetic-secret-sentinel\n", encoding="utf-8"
             )
@@ -406,7 +412,6 @@ class DockerCandidatePathTests(unittest.TestCase):
                     "fts5": True,
                     "findingStatus": "RESOLVED_BY_FIXED_VERSION",
                 },
-                web_root=web_root,
             )
 
             with tarfile.open(archive_path, "r:") as archive:
@@ -424,6 +429,8 @@ class DockerCandidatePathTests(unittest.TestCase):
             self.assertEqual(manifest["api_image"]["config_digest"], "sha256:" + "c" * 64)
             self.assertEqual(manifest["caddy_image"]["config_digest"], "sha256:" + "d" * 64)
             self.assertIn("operatoros-docker-candidate/deploy/docker/api.env.example", members)
+            self.assertFalse(any("/client/" in member for member in members))
+            self.assertNotIn(b"OPERATOROS_WEB_ROOT", contents)
             for member in members:
                 self.assertFalse(member.endswith(("/api.env", "/compose.env", "/operatoros.sqlite")))
             for sentinel in (

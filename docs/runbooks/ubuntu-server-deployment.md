@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 ---
 
 # Ubuntu server deployment runbook
@@ -27,9 +27,9 @@ the configured `OPERATOROS_DATA_DIR` and ingress routed through Caddy and Tailsc
 | **Container runtime user** | UID/GID `1000:1000` (`bun` / user 1000) | Matches host user `1000:1000` for seamless bind-mount access to persistent SQLite volume |
 | **Persistent storage** | Encrypted host data root (`OPERATOROS_DATA_DIR=/var/lib/operatoros/data`) | Ext4 host directory on LUKS2-backed volume (`dm_crypt-0`, `>= 10 GiB` reserve); mounted read-write to `/var/lib/operatoros/data` |
 | **Database** | SQLite 3.54.1 `operatoros.sqlite` | Current source target is `20261127_s57`; latest documented production acceptance is S56 (`20261126_s56`). Verify the exact deployment receipt before migration. |
-| **Deployment root** | `OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy` | Houses releases, `current` symlink, `api.env` (`0600`), and active `docker-compose.yml` |
+| **Deployment root** | `OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy` | Houses releases, `current` symlink, `api.env` (`0600`), and release-specific Compose/Caddy files |
 | **Reverse proxy** | Caddy `2.11.9-alpine` | Binds to `127.0.0.1:18088` (loopback only) |
-| **API service** | Elysia backend (Bun 1.4.5) | Binds to `127.0.0.1:18090` (mapped to internal `8090`) |
+| **Application service** | Elysia API and SPA (Bun 1.4.5) | Binds to `127.0.0.1:18090` (mapped to internal `8090`); SPA assets ship in the same immutable image |
 | **HTTPS ingress** | Tailscale Serve | Forwards `https://oprserver.taile856.ts.net:8447` to `http://127.0.0.1:18088` |
 | **Network posture** | Private tailnet only | Loopback-only service binds; no public WAN exposure |
 
@@ -46,7 +46,7 @@ export OPERATOROS_DATA_DIR=/var/lib/operatoros/data
 
 Before production mutation, verify only the checks applicable to the deployment scope:
 
-1. **Release requirements (Phase 3):** Approved exact source SHA; mandatory CI and `docker_qualification=true` completion; immutable archive SHA-256 and `gh attestation verify`; `scripts/docker-deploy.sh verify` `PASS` (matching API/Caddy image config digests, SPA `client/release.json`, SBOM, and 0 CRITICAL/HIGH Trivy scan); schema compatibility.
+1. **Release requirements (Phase 3):** Approved exact source SHA; mandatory CI and `docker_qualification=true` completion; immutable archive SHA-256 and `gh attestation verify`; `scripts/docker-deploy.sh verify` `PASS` (matching application/Caddy image config digests, runtime identity, SBOM, and 0 CRITICAL/HIGH Trivy scan); schema compatibility. The app image contains the SPA; no separate client archive or `client/release.json` is used.
 2. **Production host requirements:** Correct host (`oprserver`); current live release symlink and live SQLite schema; authoritative Compose, `ALLOWED_ORIGINS`, and `0600` `api.env`; current `/health` and `/ready`; encrypted LUKS2 active storage + `1000:1000` permissions; minimum `10 GiB` free-space reserve on `/`; valid recovery custody; exclusive operational ownership (no active `.deploy.lock` / `.maintenance_lock`).
 3. **Migration-specific requirements (omit when schema is unchanged):** Verified direct upgrade path from current live schema; confirmed writer shutdown & quiescence; fresh consistent attachment-aware encrypted backup and independent `restore-disposable`; post-migration `integrity_check`, `foreign_key_check`, and existing record/attachment preservation.
 
@@ -57,6 +57,27 @@ Reuse valid unchanged evidence (attested candidate archive, CI feature acceptanc
 ### Deployment exclusivity
 
 Only one execution context may hold `<deploy-dir>/.deploy.lock` and `<deploy-dir>/.maintenance_lock`. Operators MUST NOT run parallel production mutations, remove another active operation's locks, or restart `operatoros-api` while another maintenance operation holds it stopped under `--restart=no`.
+
+### Offline maintenance boundary
+
+`backup-cli.ts` backup/restore and operational migrations take exclusive data
+directory locks. Run them with the exact qualified application image after the
+API container has stopped and restart exclusion is active. The canonical
+`scripts/docker-deploy.sh migrate` sequence establishes that boundary, checks
+writer quiescence, runs the encrypted backup and disposable restore, applies
+the authorized migration, validates the database, then activates the release.
+Its maintenance containers use UID/GID `1000:1000`, no network, a read-only
+image filesystem, dropped capabilities, and only the required host data bind.
+Do not use `docker exec` for these exclusive operations while the server is
+running; the API may hold the same `flock` and cause maintenance to fail closed.
+
+`apps/api/src/cli/admin-recovery.ts` is also an offline operator tool. Stop the
+application and establish the maintenance writer-exclusion boundary before
+using it against the data directory. Run it from the exact qualified image as
+UID/GID `1000:1000`, without network access, with a read-only image filesystem
+and only the required data bind. Keep its password prompt attached to a
+private operator TTY; never pass recovery passwords in arguments, environment
+variables, or logs. Do not use `docker exec` against the running application.
 
 ### 1. Release artifact verification
 
@@ -83,7 +104,7 @@ The automated deployment procedure executes the following steps:
 4. **Extraction & image loading:** Loads the embedded container image tarballs into Docker (`docker load`).
 5. **Pre-deploy schema compatibility validation:** Runs `db-cli.ts validate` inside the candidate API image; fails closed if a schema migration is required.
 6. **Protected pre-deploy SQLite snapshot:** Creates a `0600` SQLite online backup snapshot inside `<data-dir>/.snapshots/` (`0700`), leaving `<data-dir>/backups/` strictly for encrypted backups.
-7. **Atomic activation:** Updates `releases/<source-sha>`, `.previous_release`, `current` symlink, `web/current` symlink (if present), and active `docker-compose.yml` image tags.
+7. **Atomic activation:** Extracts `releases/<source-sha>`, records `.previous_release`, switches the `current` symlink, and starts the release's versioned Compose and Caddy configuration with the attested image references.
 8. **Service reconstitution & verification:** Runs `docker compose up -d --remove-orphans` and polls `/health` and `/ready` on Caddy (`18088`) and `/health` on API (`18090`).
 9. **Automated rollback on failure:** Invokes `cmd_rollback` if health probes fail within the timeout window.
 
@@ -198,7 +219,7 @@ validates endpoint health. Never automatically restore an older production datab
 
 Verify and report after activation:
 
-1. **Identity & Schema:** Deployed `/var/lib/operatoros/deploy/current`, `web/current`, `client/release.json`, loaded container image IDs, `operatoros_schema_migrations` version/fingerprint, `PRAGMA integrity_check = ok`, `PRAGMA foreign_key_check = []`, and preservation of existing rows/attachments.
+1. **Identity & Schema:** Deployed `/var/lib/operatoros/deploy/current`, application and Caddy image config digests, `operatoros_schema_migrations` version/fingerprint, `PRAGMA integrity_check = ok`, `PRAGMA foreign_key_check = []`, and preservation of existing rows/attachments.
 2. **Health, Auth, CORS & Ingress:** Loopback (`18088`, `18090`) and Tailscale HTTPS (`/health`, `/ready`); unauthenticated `401` on protected routes (e.g. `/api/auth/me`, `/api/staff`, `/api/inventory/*`, `/api/admin/backups*` — never infer auth enforcement from `200` on open SPA/read routes); exact `ALLOWED_ORIGINS` match and `403` on foreign origins.
 3. **Feature Smoke & Workloads:** Core SPA/feature asset availability without creating synthetic business records or dummy personnel documents; cleanup of `.maintenance_lock`; all unrelated OPRSERVER workloads (`adguard`, `beszel`, `beszel-agent`, `homarr`, `uptime-kuma`, `veraset-mysql`) healthy; DNS/Tailscale routes intact; `>= 10 GiB` free space on `/`; original repo working tree preserved.
 

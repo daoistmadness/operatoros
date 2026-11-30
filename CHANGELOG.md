@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Build and qualify one immutable OperatorOS application image containing the API and Bun-built SPA; keep Caddy as ingress and run exclusive backup/migration maintenance only after stopping the app container.
 - Build the React application with Bun and serve it through a single Elysia listener during development ([#439](https://github.com/daoistmadness/operatoros/pull/439)).
 - Record the accepted attendance-focused Excel availability risk and feature-freeze readiness in [DECISIONS.md](DECISIONS.md), and link the capacity evidence and [recovery procedure](docs/runbooks/ubuntu-server-deployment.md#excel-admission-lockout-and-interrupted-import-recovery) ([#438](https://github.com/daoistmadness/operatoros/pull/438)).
 - Document recovery for Excel admission lockout and interrupted attendance imports, and link the bounded capacity evidence ([#437](https://github.com/daoistmadness/operatoros/pull/437)).

@@ -1,6 +1,6 @@
 name: operatoros
 
-# This file contains no secret values. The API reads its secrets from a
+# This file contains no secret values. The application reads its secrets from a
 # host-managed env file named by OPERATOROS_API_ENV_FILE, outside the repository
 # with mode 0600. Host paths and image tags are supplied through the environment.
 #
@@ -8,7 +8,6 @@ name: operatoros
 #   OPERATOROS_API_ENV_FILE    host-managed env file (required)
 #   OPERATOROS_DATA_DIR        SQLite and API-owned files (required)
 #   OPERATOROS_DEPLOY_DIR      Caddy data/config directories (required)
-#   OPERATOROS_WEB_ROOT        built SPA client directory (required)
 #   OPERATOROS_CADDYFILE       reviewed Caddyfile (defaults to this directory)
 #   OPERATOROS_API_PORT        loopback API port (defaults to 18090)
 #   OPERATOROS_HTTP_PORT       loopback Caddy port (defaults to 18088)
@@ -33,6 +32,7 @@ services:
       - PORT=8090
       - NODE_ENV=production
       - OPERATOROS_DATA_DIR=/var/lib/operatoros/data
+      - OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client
       - ALLOWED_ORIGINS=${OPERATOROS_ALLOWED_ORIGIN:-http://127.0.0.1:18088}
     env_file:
       - ${OPERATOROS_API_ENV_FILE:?set OPERATOROS_API_ENV_FILE to the host-managed env file}
@@ -73,7 +73,6 @@ services:
       - ${OPERATOROS_DEPLOY_DIR:?set OPERATOROS_DEPLOY_DIR}/caddy-data:/data:rw
       - ${OPERATOROS_DEPLOY_DIR:?set OPERATOROS_DEPLOY_DIR}/caddy-config:/config:rw
       - ${OPERATOROS_CADDYFILE:-./Caddyfile}:/etc/caddy/Caddyfile:ro
-      - ${OPERATOROS_WEB_ROOT:?set OPERATOROS_WEB_ROOT}:/srv/operatoros/current/client:ro
     tmpfs:
       - /tmp:rw,nosuid,nodev,noexec,mode=1777,size=16m
     healthcheck:

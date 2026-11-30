@@ -306,11 +306,11 @@ class BundleTests(unittest.TestCase):
             for flag in ['--source-digest', '--signer-workflow', '--source-ref', '--deny-self-hosted-runners']: self.assertIn(flag, args)
             self.assertIn(SHA, args)
 
-    def test_non_release_contexts_rejected_before_build(self):
-        for event, ref in [('pull_request', 'refs/heads/main'), ('schedule', 'refs/heads/main'), ('push', 'refs/heads/main'), ('workflow_dispatch', 'refs/heads/feature')]:
-            with self.subTest(event=event, ref=ref), patch.dict('os.environ', {'GITHUB_EVENT_NAME': event, 'GITHUB_REF': ref}), patch.object(m, 'run', return_value=SHA) as command:
-                with self.assertRaisesRegex(ValueError, 'trusted manual main'): m.build('/unused', 'podman')
-                self.assertEqual(command.call_count, 1)
+    def test_standalone_api_and_client_bundle_builder_is_retired(self):
+        with patch.object(m, 'run') as command:
+            with self.assertRaisesRegex(ValueError, 'standalone API plus client bundle format is retired'):
+                m.build('/unused', 'podman')
+            command.assert_not_called()
 
 
 class ReleasePipelineAndDeploymentRehearsalTests(unittest.TestCase):
@@ -1586,26 +1586,26 @@ class ReleasePipelineAndDeploymentRehearsalTests(unittest.TestCase):
 
     def test_failure_upload_contains_only_diagnostics_not_failed_bundles(self):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
-        job = workflow.split('  release-bundle:\n')[1].split('\n  changes:')[0]
-        diagnostics = job.split('      - name: Retain build and scan failure diagnostics')[1]
+        job = workflow.split('  docker-candidate-qualification:\n')[1].split('\n\n  docker-candidate-consumer:')[0]
+        diagnostics = job.split('      - name: Retain bounded Docker scan failure diagnostics')[1]
         self.assertIn('if: failure()', diagnostics)
         self.assertIn('release-diagnostics/*.json', diagnostics)
         self.assertIn('release-diagnostics/*.log', diagnostics)
         self.assertIn('release-diagnostics/*.txt', diagnostics)
-        self.assertNotIn('operatoros-release.tar', diagnostics)
+        self.assertNotIn('operatoros-docker-candidate.tar\n', diagnostics)
         self.assertNotIn('continue-on-error', job)
         self.assertIn('python3 scripts/tests/check_trivy_oci.py', workflow)
 
     def test_workflow_requires_success_and_exact_checkout(self):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
-        job = workflow.split('  release-bundle:\n')[1].split('\n  changes:')[0]
-        self.assertIn("if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'", job)
-        self.assertIn('needs: [release, result]', job)
-        self.assertNotIn('always()', job)
+        self.assertNotIn('\n  release-bundle:\n', workflow)
+        self.assertIn('default: true', workflow.split('  workflow_dispatch:\n')[1].split('  schedule:')[0])
+        job = workflow.split('  docker-candidate-qualification:\n')[1].split('\n\n  docker-candidate-consumer:')[0]
+        self.assertIn("if: github.event_name == 'workflow_dispatch' && inputs.docker_qualification == true", job)
+        self.assertIn('needs: [preflight, release, result]', job)
         self.assertIn('ref: ${{ github.sha }}', job)
-        self.assertIn('cancel-in-progress: false', job)
-        self.assertLess(job.index('Attest the complete release bundle'), job.index('Retain immutable release bundle'))
-        release = workflow.split('  release:\n')[1].split('  release-bundle:')[0]
+        self.assertLess(job.index('Build and rehearse Docker candidate'), job.index('Scan and bind Docker image evidence'))
+        release = workflow.split('  release:\n')[1].split('  docker-candidate-qualification:')[0]
         self.assertIn('ref: ${{ github.sha }}', release)
         self.assertIn('run: mise run check:full', release)
         api = workflow.split('  api:\n')[1].split('\n  frontend:')[0]
@@ -2238,41 +2238,34 @@ class RehearsalUnitCleanupTests(unittest.TestCase):
 class ReleaseQualificationWorkflowTests(unittest.TestCase):
     def test_embedded_runtime_gate_runs_before_provenance_attestation(self):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
-        release_job = workflow.split('  release-bundle:\n', 1)[1]
-        qualification = release_job.index('Verify embedded runtime and mandatory evidence before signing')
-        attestation = release_job.index('Attest the complete release bundle')
-        consumer = release_job.index('Verify provenance and start an isolated consumer')
-        self.assertLess(release_job.index('Build and inspect release artifacts'), qualification)
-        self.assertLess(qualification, attestation)
-        self.assertLess(attestation, consumer)
-
-    def test_candidate_qualification_requires_manual_non_main_dispatch_and_is_unattested(self):
-        workflow = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
-        candidate = workflow.split('  candidate-qualification:\n', 1)[1].split(
-            '\n\n  docker-candidate-qualification:', 1
+        qualification = workflow.split('  docker-candidate-qualification:\n', 1)[1].split(
+            '\n\n  docker-candidate-consumer:', 1
         )[0]
-        self.assertIn("github.event_name == 'workflow_dispatch'", candidate)
-        self.assertIn("github.ref != 'refs/heads/main'", candidate)
-        self.assertIn('contents: read', candidate)
-        self.assertIn('scripts/check-bun-sqlite-runtime.py', candidate)
-        self.assertIn('scripts/record-embedded-runtime.py', candidate)
-        self.assertIn('reports/embedded-runtime.json', candidate)
-        self.assertIn('release.scan_image(', candidate)
-        self.assertIn('actions/upload-artifact@', candidate)
-        self.assertNotIn('id-token: write', candidate)
-        self.assertNotIn('attest-build-provenance', candidate)
-        self.assertNotIn('podman push', candidate)
-        retained = candidate.split('      - name: Retain non-image candidate reports', 1)[1]
-        self.assertNotIn('image.oci.tar', retained)
-        self.assertIn('RUNTIME_GATE_PASS', candidate)
+        consumer = workflow.split('  docker-candidate-consumer:\n', 1)[1].split(
+            '\n\n  docker-candidate-attestation:', 1
+        )[0]
+        attestation = workflow.split('  docker-candidate-attestation:\n', 1)[1].split(
+            '\n\n  changes:', 1
+        )[0]
+        self.assertIn('scripts/docker-candidate-qualification.py', qualification)
+        self.assertIn('scripts/check-bun-sqlite-runtime.py', (ROOT / 'scripts/docker-candidate-qualification.py').read_text(encoding='utf-8'))
+        self.assertLess(qualification.index('Build and rehearse Docker candidate'), qualification.index('Scan and bind Docker image evidence'))
+        self.assertIn('Verify and consume the archived Docker release', consumer)
+        self.assertIn('Attest the protected-main Docker candidate', attestation)
+        self.assertLess(workflow.index('  docker-candidate-qualification:'), workflow.index('  docker-candidate-consumer:'))
+        self.assertLess(workflow.index('  docker-candidate-consumer:'), workflow.index('  docker-candidate-attestation:'))
+
+    def test_workflow_defaults_to_docker_candidate_and_retires_old_bundle_jobs(self):
+        workflow = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
+        self.assertNotIn('\n  candidate-qualification:\n', workflow)
+        self.assertNotIn('\n  release-bundle:\n', workflow)
+        dispatch = workflow.split('  workflow_dispatch:\n', 1)[1].split('  schedule:', 1)[0]
+        self.assertIn('default: true', dispatch)
+        self.assertIn('single-application Docker candidate', dispatch)
 
     def test_docker_rehearsal_is_unprivileged_and_attestation_is_main_only(self):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
-        podman_candidate = workflow.split('  candidate-qualification:\n', 1)[1].split(
-            '\n\n  docker-candidate-qualification:', 1
-        )[0]
-        self.assertIn("inputs.docker_qualification != true", podman_candidate)
-        self.assertNotIn("codex/loop19-docker-startup-20261121", podman_candidate)
+        self.assertNotIn('\n  candidate-qualification:\n', workflow)
         candidate = workflow.split('  docker-candidate-qualification:\n', 1)[1].split(
             '\n\n  docker-candidate-attestation:', 1
         )[0]
@@ -2306,7 +2299,7 @@ class ReleaseQualificationWorkflowTests(unittest.TestCase):
         self.assertIn('operatoros-docker-candidate.tar', consumer)
 
         attestation = workflow.split('  docker-candidate-attestation:\n', 1)[1].split(
-            '\n\n  release-bundle:', 1
+            '\n\n  changes:', 1
         )[0]
         self.assertIn("github.ref == 'refs/heads/main'", attestation)
         self.assertIn('inputs.docker_qualification == true', attestation)
@@ -2319,8 +2312,7 @@ class ReleaseQualificationWorkflowTests(unittest.TestCase):
         self.assertIn('--source-digest "$GITHUB_SHA"', attestation)
         self.assertIn('--deny-self-hosted-runners', attestation)
         self.assertIn('docker-candidate-release.py', attestation)
-        release = workflow.split('  release-bundle:\n', 1)[1]
-        self.assertIn('inputs.docker_qualification != true', release)
+        self.assertNotIn('\n  release-bundle:\n', workflow)
 
     def test_collect_client_bundle_files_excludes_frontend_assets_manifest(self):
         with tempfile.TemporaryDirectory() as temp:

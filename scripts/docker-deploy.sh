@@ -135,14 +135,14 @@ resolve_compose_file() {
   local deploy_dir="$1"
   local release_dir="${2:-}"
   local fallback_compose="${OPERATOROS_COMPOSE_FALLBACK_FILE:-/home/mikhailryu/docker/operatoros/docker-compose.yml}"
-  if [[ -f "$deploy_dir/docker-compose.yml" ]]; then
-    printf '%s\n' "$deploy_dir/docker-compose.yml"
-  elif [[ -f "$fallback_compose" ]]; then
-    printf '%s\n' "$fallback_compose"
-  elif [[ -n "$release_dir" && -f "$release_dir/deploy/docker/docker-compose.yml" ]]; then
+  if [[ -n "$release_dir" && -f "$release_dir/deploy/docker/docker-compose.yml" ]]; then
     printf '%s\n' "$release_dir/deploy/docker/docker-compose.yml"
   elif [[ -d "$deploy_dir/current" && -f "$deploy_dir/current/deploy/docker/docker-compose.yml" ]]; then
     printf '%s\n' "$deploy_dir/current/deploy/docker/docker-compose.yml"
+  elif [[ -f "$deploy_dir/docker-compose.yml" ]]; then
+    printf '%s\n' "$deploy_dir/docker-compose.yml"
+  elif [[ -f "$fallback_compose" ]]; then
+    printf '%s\n' "$fallback_compose"
   else
     return 1
   fi
@@ -206,6 +206,23 @@ export_compose_env() {
   local caddy_image="${5:-}"
   local api_env_file="${6:-}"
 
+  if [[ -z "$api_image" || -z "$caddy_image" ]]; then
+    local release_dir
+    release_dir="$(dirname "$(dirname "$(dirname "$compose_file")")")"
+    if [[ -f "$release_dir/manifest.json" ]]; then
+      local release_images
+      release_images="$(python3 - "$release_dir/manifest.json" <<'PY'
+import json, pathlib, sys
+manifest = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+print(manifest.get("api_image", {}).get("reference", ""))
+print(manifest.get("caddy_image", {}).get("reference", ""))
+PY
+)"
+      [[ -n "$api_image" ]] || api_image="$(printf '%s\n' "$release_images" | sed -n '1p')"
+      [[ -n "$caddy_image" ]] || caddy_image="$(printf '%s\n' "$release_images" | sed -n '2p')"
+    fi
+  fi
+
   if [[ -n "$api_image" ]]; then
     export OPERATOROS_API_IMAGE="$api_image"
   fi
@@ -217,25 +234,23 @@ export_compose_env() {
   if [[ -n "$api_env_file" ]]; then
     export OPERATOROS_API_ENV_FILE="$api_env_file"
   fi
-  local default_web_root
-  default_web_root="$(dirname "$deploy_dir")/web/current/client"
-  if [[ -z "${OPERATOROS_WEB_ROOT:-}" ]]; then
+  if [[ -z "${OPERATOROS_WEB_ROOT:-}" ]] && grep -q 'OPERATOROS_WEB_ROOT' "$compose_file"; then
+    local default_web_root
+    default_web_root="$(dirname "$deploy_dir")/web/current/client"
     if [[ -d "$default_web_root" ]]; then
       export OPERATOROS_WEB_ROOT="$default_web_root"
     else
       export OPERATOROS_WEB_ROOT="$deploy_dir/current/client"
     fi
   fi
-  if [[ -z "${OPERATOROS_CADDYFILE:-}" ]]; then
-    local compose_dir
-    compose_dir="$(dirname "$compose_file")"
-    if [[ -f "$compose_dir/Caddyfile" ]]; then
-      export OPERATOROS_CADDYFILE="$compose_dir/Caddyfile"
-    elif [[ -f "$deploy_dir/Caddyfile" ]]; then
-      export OPERATOROS_CADDYFILE="$deploy_dir/Caddyfile"
-    else
-      export OPERATOROS_CADDYFILE="$ROOT_DIR/deploy/docker/Caddyfile"
-    fi
+  local compose_dir
+  compose_dir="$(dirname "$compose_file")"
+  if [[ -f "$compose_dir/Caddyfile" ]]; then
+    export OPERATOROS_CADDYFILE="$compose_dir/Caddyfile"
+  elif [[ -z "${OPERATOROS_CADDYFILE:-}" && -f "$deploy_dir/Caddyfile" ]]; then
+    export OPERATOROS_CADDYFILE="$deploy_dir/Caddyfile"
+  elif [[ -z "${OPERATOROS_CADDYFILE:-}" ]]; then
+    export OPERATOROS_CADDYFILE="$ROOT_DIR/deploy/docker/Caddyfile"
   fi
 }
 
@@ -369,11 +384,7 @@ create_and_verify_encrypted_backup() {
 
   printf 'Creating attachment-aware encrypted backup via %s...\n' "$api_image"
   local backup_output
-  if ! backup_output="$(run_docker run --rm --entrypoint bun --user 1000:1000 \
-      --env-file "$api_env_file" \
-      -e OPERATOROS_DATA_DIR=/var/lib/operatoros/data \
-      -v "$data_dir:/var/lib/operatoros/data:rw" \
-      "$api_image" \
+  if ! backup_output="$(run_offline_app_cli "$api_image" "$api_env_file" "$data_dir" rw bun \
       apps/api/src/backup-cli.ts backup)"; then
     printf 'Error: Attachment-aware encrypted backup creation failed.\n' >&2
     return 1
@@ -401,12 +412,9 @@ for raw in sys.argv[1:]:
         raise SystemExit(f"Error: Encrypted backup artifact permissions too permissive ({oct(mode)}): {p}")
 PY
   local restore_output
-  if ! restore_output="$(run_docker run --rm --entrypoint sh --user 1000:1000 \
-      --env-file "$api_env_file" \
-      -e OPERATOROS_DATA_DIR=/var/lib/operatoros/data \
-      -v "$data_dir:/var/lib/operatoros/data:rw" \
-      "$api_image" \
-      -c 'set -eu; d=$(mktemp -d /tmp/operatoros-restore-verify-XXXXXX); chmod 700 "$d"; trap "rm -rf \"$d\"" EXIT; bun apps/api/src/backup-cli.ts restore-disposable "$1" "$d"' -- "$backup_filename")"; then
+  if ! restore_output="$(run_offline_app_cli "$api_image" "$api_env_file" "$data_dir" rw sh \
+      -c 'set -eu; d=$(mktemp -d /tmp/operatoros-restore-verify-XXXXXX); chmod 700 "$d"; trap '\''rm -rf "$d"'\'' EXIT; bun apps/api/src/backup-cli.ts restore-disposable "$1" "$d"' \
+      -- "$backup_filename")"; then
     printf 'Error: Independent disposable restore verification failed for %s.\n' "$backup_filename" >&2
     return 1
   fi
@@ -415,6 +423,31 @@ PY
     printf 'Error: Disposable restore verification did not report RESTORED_DISPOSABLE.\n' >&2
     return 1
   fi
+}
+
+run_offline_app_cli() {
+  local image="$1"
+  local api_env_file="$2"
+  local data_dir="$3"
+  local data_access="$4"
+  shift 4
+
+  local -a extra_env=()
+  while [[ "${1:-}" == "--env" ]]; do
+    extra_env+=(-e "$2")
+    shift 2
+  done
+  local entrypoint="$1"
+  shift
+
+  # Offline maintenance must not share the API's exclusive backup/migration flock.
+  run_docker run --rm --network none --read-only --cap-drop ALL \
+    --security-opt no-new-privileges --user 1000:1000 \
+    --env-file "$api_env_file" "${extra_env[@]}" \
+    -e OPERATOROS_DATA_DIR=/var/lib/operatoros/data \
+    -v "$data_dir:/var/lib/operatoros/data:$data_access" \
+    --tmpfs /tmp:rw,nosuid,nodev,noexec,mode=1777,size=64m \
+    --entrypoint "$entrypoint" "$image" "$@"
 }
 
 sync_compose_images() {
@@ -481,6 +514,7 @@ activate_release() {
   local releases_dir="$deploy_dir/releases"
   local target_release="$releases_dir/$sha"
   local current_link="$deploy_dir/current"
+  local release_compose="$target_release/deploy/docker/docker-compose.yml"
   local prev_release=""
 
   mkdir -p "$releases_dir"
@@ -491,6 +525,10 @@ activate_release() {
   printf 'Extracting release to %s...\n' "$target_release"
   rm -rf "$target_release"
   python3 "$ROOT_DIR/scripts/docker-candidate-release.py" extract "$archive" "$sha" "$target_release"
+  if [[ ! -f "$release_compose" || ! -f "$target_release/deploy/docker/Caddyfile" ]]; then
+    printf 'Error: Candidate release is missing its Compose or Caddy configuration.\n' >&2
+    return 1
+  fi
 
   for img in "$target_release"/*.tar; do
     if [[ -f "$img" && "$img" != "$archive" ]]; then
@@ -514,20 +552,9 @@ activate_release() {
 
   ln -sfn "$target_release" "$current_link"
 
-  local web_dir
-  web_dir="$(dirname "$deploy_dir")/web"
-  if [[ -d "$web_dir" ]]; then
-    ln -sfn "$target_release" "$web_dir/current" || sudo -n ln -sfn "$target_release" "$web_dir/current"
-  fi
-
-  if [[ "$compose_file" == "$deploy_dir/docker-compose.yml" ]]; then
-    cp -f "$compose_file" "$deploy_dir/.previous_compose.yml"
-    sync_compose_images "$compose_file" "$api_image" "$caddy_image"
-  fi
-
-  export_compose_env "$compose_file" "$deploy_dir" "$data_dir" "$api_image" "$caddy_image" "${OPERATOROS_API_ENV_FILE:-}"
-  printf 'Applying Docker Compose configuration from %s (API=%s, Caddy=%s)...\n' "$compose_file" "$api_image" "$caddy_image"
-  run_compose -p operatoros -f "$compose_file" up -d --remove-orphans
+  export_compose_env "$release_compose" "$deploy_dir" "$data_dir" "$api_image" "$caddy_image" "${OPERATOROS_API_ENV_FILE:-}"
+  printf 'Applying Docker Compose configuration from %s (application=%s, Caddy=%s)...\n' "$release_compose" "$api_image" "$caddy_image"
+  run_compose -p operatoros -f "$release_compose" up -d --remove-orphans
 }
 
 cmd_verify() {
@@ -590,16 +617,11 @@ cmd_migrate() {
     return 1
   fi
 
-  local compose_file=""
-  if ! compose_file="$(resolve_compose_file "$deploy_dir" "")"; then
+  local active_compose=""
+  if ! active_compose="$(resolve_compose_file "$deploy_dir" "")"; then
     printf 'Error: Authoritative docker-compose.yml could not be resolved for migration in %s\n' "$deploy_dir" >&2
     return 1
   fi
-
-  local api_env_file
-  api_env_file="$(resolve_api_env_file "$compose_file" "$deploy_dir")"
-  export_compose_env "$compose_file" "$deploy_dir" "$data_dir" "$api_image" "$caddy_image" "$api_env_file"
-  validate_compose_config "$compose_file"
 
   local tmp_extract
   tmp_extract="$(mktemp -d "${TMPDIR:-/tmp}/operatoros-migrate-extract-XXXXXX")"
@@ -607,46 +629,53 @@ cmd_migrate() {
   trap 'rm -rf "$tmp_extract"' RETURN
   local extract_payload="$tmp_extract/payload"
   python3 "$ROOT_DIR/scripts/docker-candidate-release.py" extract "$archive" "$sha" "$extract_payload" >/dev/null
+  local candidate_compose="$extract_payload/deploy/docker/docker-compose.yml"
+  if [[ ! -f "$candidate_compose" ]]; then
+    printf 'Error: Candidate release is missing deploy/docker/docker-compose.yml\n' >&2
+    return 1
+  fi
+
+  local api_env_file
+  api_env_file="$(resolve_api_env_file "$candidate_compose" "$deploy_dir")"
+  export_compose_env "$candidate_compose" "$deploy_dir" "$data_dir" "$api_image" "$caddy_image" "$api_env_file"
+  validate_compose_config "$candidate_compose"
   if [[ -f "$extract_payload/docker-images.tar" ]]; then
     run_docker load -i "$extract_payload/docker-images.tar"
   fi
 
   enter_maintenance_mode "$deploy_dir" "$sha" "$target_schema"
-  if ! stop_and_exclude_writers "$compose_file" "$data_dir"; then
+  export_compose_env "$active_compose" "$deploy_dir" "$data_dir" "$api_image" "$caddy_image" "$api_env_file"
+  if ! stop_and_exclude_writers "$active_compose" "$data_dir"; then
     exit_maintenance_mode "$deploy_dir"
     return 1
   fi
 
   if ! verify_writer_quiescence "$data_dir" "$deploy_dir"; then
-    recover_from_failed_migration "$deploy_dir" "$data_dir" "$compose_file" || true
+    recover_from_failed_migration "$deploy_dir" "$data_dir" "$active_compose" || true
     return 1
   fi
 
   if ! create_and_verify_encrypted_backup "$api_image" "$api_env_file" "$data_dir"; then
-    recover_from_failed_migration "$deploy_dir" "$data_dir" "$compose_file" || true
+    recover_from_failed_migration "$deploy_dir" "$data_dir" "$active_compose" || true
     return 1
   fi
 
   if ! verify_writer_quiescence "$data_dir" "$deploy_dir"; then
-    recover_from_failed_migration "$deploy_dir" "$data_dir" "$compose_file" || true
+    recover_from_failed_migration "$deploy_dir" "$data_dir" "$active_compose" || true
     return 1
   fi
 
   printf 'Executing operational migration to %s using %s...\n' "$target_schema" "$api_image"
-  if ! run_docker run --rm --entrypoint bun --user 1000:1000 \
-      -e OPERATOROS_OPERATIONAL_MIGRATION_WRAPPER=docker-deploy-v1 \
-      -v "$data_dir:/var/lib/operatoros/data:rw" \
-      "$api_image" \
+  if ! run_offline_app_cli "$api_image" "$api_env_file" "$data_dir" rw \
+      --env OPERATOROS_OPERATIONAL_MIGRATION_WRAPPER=docker-deploy-v1 bun \
       packages/db/src/db-cli.ts migrate-operational --data-dir /var/lib/operatoros/data --authorize-target "$target_schema"; then
     printf 'Error: Operational migration failed.\n' >&2
-    recover_from_failed_migration "$deploy_dir" "$data_dir" "$compose_file" || true
+    recover_from_failed_migration "$deploy_dir" "$data_dir" "$active_compose" || true
     return 1
   fi
 
   printf 'Validating migrated database against %s...\n' "$api_image"
-  if ! run_docker run --rm --entrypoint bun --user 1000:1000 \
-      -v "$data_dir:/var/lib/operatoros/data:ro" \
-      "$api_image" \
+  if ! run_offline_app_cli "$api_image" "$api_env_file" "$data_dir" ro bun \
       packages/db/src/db-cli.ts validate --data-dir /var/lib/operatoros/data; then
     printf 'Error: Migrated database failed post-migration validation. Keeping writer stopped.\n' >&2
     return 1
@@ -657,7 +686,7 @@ cmd_migrate() {
     return 1
   fi
 
-  if ! activate_release "$archive" "$sha" "$deploy_dir" "$data_dir" "$compose_file" "$api_image" "$caddy_image" "$target_schema"; then
+  if ! activate_release "$archive" "$sha" "$deploy_dir" "$data_dir" "$candidate_compose" "$api_image" "$caddy_image" "$target_schema"; then
     printf 'Error: Release activation failed after database migration. Refusing automatic rollback to incompatible release.\n' >&2
     return 1
   fi
@@ -690,20 +719,16 @@ cmd_deploy() {
   api_image="$(python3 -c 'import json, sys; payload = sys.argv[1].split("\n", 1)[1] if sys.argv[1].startswith("Verifying ") else sys.argv[1]; d=json.loads(payload); print(d["manifest"]["api_image"]["reference"])' "$verify_json")"
   caddy_image="$(python3 -c 'import json, sys; payload = sys.argv[1].split("\n", 1)[1] if sys.argv[1].startswith("Verifying ") else sys.argv[1]; d=json.loads(payload); print(d["manifest"]["caddy_image"]["reference"])' "$verify_json")"
 
-  local compose_file=""
-  compose_file="$(resolve_compose_file "$deploy_dir" "$deploy_dir/releases/$sha" || true)"
-
   local tmp_extract
   tmp_extract="$(mktemp -d "${TMPDIR:-/tmp}/operatoros-deploy-extract-XXXXXX")"
   chmod 0700 "$tmp_extract"
   trap 'rm -rf "$tmp_extract"' RETURN
   local extract_payload="$tmp_extract/payload"
   python3 "$ROOT_DIR/scripts/docker-candidate-release.py" extract "$archive" "$sha" "$extract_payload" >/dev/null
-  if [[ -z "$compose_file" ]]; then
-    compose_file="$(resolve_compose_file "$deploy_dir" "$extract_payload")" || {
-      printf 'Error: No docker-compose.yml found in %s, fallback, or %s\n' "$deploy_dir" "$extract_payload" >&2
-      return 1
-    }
+  local compose_file="$extract_payload/deploy/docker/docker-compose.yml"
+  if [[ ! -f "$compose_file" ]]; then
+    printf 'Error: Candidate release is missing deploy/docker/docker-compose.yml\n' >&2
+    return 1
   fi
 
   local api_env_file
@@ -717,9 +742,7 @@ cmd_deploy() {
 
   if [[ -f "$data_dir/operatoros.sqlite" ]]; then
     printf 'Validating database compatibility against %s...\n' "$api_image"
-    if ! run_docker run --rm --entrypoint bun --user 1000:1000 \
-        -v "$data_dir:/var/lib/operatoros/data:ro" \
-        "$api_image" \
+    if ! run_offline_app_cli "$api_image" "$api_env_file" "$data_dir" ro bun \
         packages/db/src/db-cli.ts validate --data-dir /var/lib/operatoros/data; then
       printf 'Error: Database schema is not compatible with %s; run scripts/docker-deploy.sh migrate instead.\n' "$api_image" >&2
       return 1
@@ -761,19 +784,41 @@ cmd_rollback() {
   fi
 
   local fallback_compose="${OPERATOROS_COMPOSE_FALLBACK_FILE:-/home/mikhailryu/docker/operatoros/docker-compose.yml}"
-  local compose_file=""
-  if [[ -f "$deploy_dir/docker-compose.yml" ]]; then
-    compose_file="$deploy_dir/docker-compose.yml"
-  elif [[ -f "$fallback_compose" ]]; then
+  local compose_file="$prev_release/deploy/docker/docker-compose.yml"
+  if [[ ! -f "$compose_file" && -f "$fallback_compose" ]]; then
     compose_file="$fallback_compose"
-  elif [[ -f "$prev_release/deploy/docker/docker-compose.yml" ]]; then
-    compose_file="$prev_release/deploy/docker/docker-compose.yml"
   fi
 
   if [[ -z "$compose_file" || ! -f "$compose_file" ]]; then
-    printf 'Error: No docker-compose.yml found for rollback in %s, %s, or %s\n' "$deploy_dir" "$fallback_compose" "$prev_release" >&2
+    printf 'Error: No docker-compose.yml found in previous release %s or fallback %s\n' "$prev_release" "$fallback_compose" >&2
     return 1
   fi
+
+  local api_image caddy_image
+  api_image="$(python3 - "$prev_release/manifest.json" <<'PY'
+import json, pathlib, sys
+try:
+    manifest = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+    print(manifest["api_image"]["reference"])
+except (OSError, KeyError, json.JSONDecodeError, TypeError):
+    raise SystemExit(1)
+PY
+)" || {
+    printf 'Error: Previous release has no verified application image reference.\n' >&2
+    return 1
+  }
+  caddy_image="$(python3 - "$prev_release/manifest.json" <<'PY'
+import json, pathlib, sys
+try:
+    manifest = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+    print(manifest["caddy_image"]["reference"])
+except (OSError, KeyError, json.JSONDecodeError, TypeError):
+    raise SystemExit(1)
+PY
+)" || {
+    printf 'Error: Previous release has no verified Caddy image reference.\n' >&2
+    return 1
+  }
 
   if [[ -f "$ROOT_DIR/scripts/verify-rollback-schema.py" ]]; then
     python3 "$ROOT_DIR/scripts/verify-rollback-schema.py" "$data_dir" "$prev_release" "$deploy_dir" || \
@@ -782,18 +827,7 @@ cmd_rollback() {
 
   printf 'Rolling back to previous release: %s\n' "$prev_release"
   ln -sfn "$prev_release" "$current_link"
-
-  local web_dir
-  web_dir="$(dirname "$deploy_dir")/web"
-  if [[ -d "$web_dir" ]]; then
-    ln -sfn "$prev_release" "$web_dir/current" || sudo -n ln -sfn "$prev_release" "$web_dir/current"
-  fi
-
-  if [[ -f "$deploy_dir/.previous_compose.yml" && "$compose_file" == "$deploy_dir/docker-compose.yml" ]]; then
-    cp -f "$deploy_dir/.previous_compose.yml" "$compose_file"
-  fi
-
-  export_compose_env "$compose_file" "$deploy_dir" "$data_dir"
+  export_compose_env "$compose_file" "$deploy_dir" "$data_dir" "$api_image" "$caddy_image"
   printf 'Applying Docker Compose configuration from %s...\n' "$compose_file"
   run_compose -p operatoros -f "$compose_file" up -d --remove-orphans
   printf 'Rollback complete. Checking health...\n'

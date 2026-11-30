@@ -260,6 +260,10 @@ class TestRollbackComposeResolution(unittest.TestCase):
         compose_dir = self.prev_release / "deploy/docker"
         compose_dir.mkdir(parents=True)
         (compose_dir / "docker-compose.yml").write_text("name: operatoros\n")
+        (self.prev_release / "manifest.json").write_text(json.dumps({
+            "api_image": {"reference": "localhost/operatoros-api:previous"},
+            "caddy_image": {"reference": "localhost/operatoros-caddy:previous"},
+        }))
 
         # Mock docker command with a dummy script that echoes success
         mock_docker = self.work / "mock-docker.sh"
@@ -303,7 +307,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
             env=env,
         )
         self.assertEqual(res.returncode, 1)
-        self.assertIn("No docker-compose.yml found for rollback", res.stderr)
+        self.assertIn("No docker-compose.yml found in previous release", res.stderr)
         # Verify symlink was NOT mutated (pre-mutation validation constraint)
         self.assertEqual(self.current_link.resolve(), self.curr_release.resolve())
 
@@ -312,6 +316,10 @@ class TestRollbackComposeResolution(unittest.TestCase):
         compose_dir = self.prev_release / "deploy/docker"
         compose_dir.mkdir(parents=True)
         (compose_dir / "docker-compose.yml").write_text("name: operatoros\n")
+        (self.prev_release / "manifest.json").write_text(json.dumps({
+            "api_image": {"reference": "localhost/operatoros-api:previous"},
+            "caddy_image": {"reference": "localhost/operatoros-caddy:previous"},
+        }))
 
         # Create incompatible database: DB at S54, previous release expects S53
         db_path = self.data_dir / "operatoros.sqlite"
@@ -477,7 +485,11 @@ class TestFailClosedOperationalMigration(unittest.TestCase):
             {
                 "architecture": "amd64",
                 "os": "linux",
-                "config": {"Labels": {"org.opencontainers.image.revision": self.SOURCE_SHA}},
+                "config": {
+                    "User": "1000:1000",
+                    "Env": ["OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client"],
+                    "Labels": {"org.opencontainers.image.revision": self.SOURCE_SHA},
+                },
             },
             sort_keys=True,
         ).encode()
@@ -508,12 +520,9 @@ class TestFailClosedOperationalMigration(unittest.TestCase):
             }
         )
         files = {
-            "client/_shell.html": b"<main>synthetic</main>",
-            "client/release.json": json.dumps({"source_commit": self.SOURCE_SHA}).encode(),
-            "client/assets/app.js": b"synthetic app",
             "compose.env.example": b"OPERATOROS_API_IMAGE=replace\n",
-            "deploy/docker/docker-compose.yml": b"services:\n  operatoros-api:\n    image: x\n",
-            "deploy/docker/Caddyfile": b":18088 { respond 200 }\n",
+            "deploy/docker/docker-compose.yml": b"services:\n  operatoros-api:\n    image: ${OPERATOROS_API_IMAGE:?required}\n    environment:\n      - OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client\n  operatoros-caddy:\n    image: ${OPERATOROS_CADDY_IMAGE:-localhost/caddy:2.11.9-alpine}\n",
+            "deploy/docker/Caddyfile": b":18088 { reverse_proxy operatoros-api:8090 }\n",
             "deploy/docker/api.env.example": b"AUTH_COOKIE_SECRET=replace\n",
             "docker-images.tar": images_tar,
         }
@@ -856,15 +865,18 @@ sys.exit(0)
             target_release = self.deploy_dir / "releases" / self.SOURCE_SHA
             self.assertEqual((self.deploy_dir / "current").resolve(), target_release.resolve())
             self.assertEqual((target_release / ".schema_version").read_text().strip(), "20261126_s56")
-            compose_text = self.compose_file.read_text(encoding="utf-8")
-            self.assertIn(f"localhost/operatoros-api:candidate-{self.SOURCE_SHA}", compose_text)
-            self.assertIn(f"localhost/operatoros-caddy:candidate-{self.SOURCE_SHA}", compose_text)
+            compose_text = (target_release / "deploy/docker/docker-compose.yml").read_text(encoding="utf-8")
+            self.assertIn("OPERATOROS_API_IMAGE", compose_text)
+            self.assertIn("OPERATOROS_CADDY_IMAGE", compose_text)
             log = self.docker_log.read_text(encoding="utf-8")
             self.assertLess(log.index("stop operatoros-api"), log.index("backup-cli.ts backup"))
             self.assertLess(log.index("backup-cli.ts backup"), log.index("restore-disposable"))
             self.assertLess(log.index("restore-disposable"), log.index("migrate-operational"))
             self.assertLess(log.index("migrate-operational"), log.index("db-cli.ts validate"))
             self.assertLess(log.index("db-cli.ts validate"), log.index("up -d --remove-orphans"))
+            maintenance = next(line for line in log.splitlines() if "apps/api/src/backup-cli.ts backup" in line)
+            self.assertIn("--network none --read-only --cap-drop ALL", maintenance)
+            self.assertIn("--security-opt no-new-privileges --user 1000:1000", maintenance)
         finally:
             http_srv.shutdown()
             api_srv.shutdown()

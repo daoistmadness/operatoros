@@ -12,36 +12,5 @@ http://:18088 {
 		respond 404
 	}
 
-	@api path /api /api/* /health /ready /openapi /openapi/*
-	handle @api {
-		reverse_proxy operatoros-api:8090
-	}
-
-	@root path /
-	handle @root {
-		root * /srv/operatoros/current/client
-		header Cache-Control no-store
-		rewrite * /_shell.html
-		file_server
-	}
-
-	@static_file path_regexp static_file \.[^/]+$
-	handle @static_file {
-		root * /srv/operatoros/current/client
-		@shell path /index.html /_shell.html
-		@hashed path_regexp hashed ^/assets/[^/]+-[a-z0-9]{8}[.][a-z0-9]+$
-		header Cache-Control no-cache
-		header @shell >Cache-Control no-store
-		header @hashed Cache-Control "public, max-age=31536000, immutable" {
-			match status 2xx 304
-		}
-		file_server
-	}
-
-	handle {
-		root * /srv/operatoros/current/client
-		header Cache-Control no-store
-		try_files {path} /_shell.html
-		file_server
-	}
+	reverse_proxy operatoros-api:8090
 }
