@@ -2929,15 +2929,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "1aaa09e48b8f845d11f5dc72f661ffd4f293920049eeab7ccac904f163ae2360",
+      "fingerprint": "239698275b9338f40e5f516eb2011710b61a966582953e3c50cb1c3efc152138",
       "snapshot": {
-        "CHANGELOG.md": "67e5d774c835f171fca829cc9207f4ddfbdf585f9c7559d4ea82690fd954a671"
+        "CHANGELOG.md": "509bb28a80f40e40f78e8ccb5889f69f46d915ee19a41dfaee618a799c984250"
       },
-      "head": "cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c",
+      "head": "dfb96577bc9fcf35511a085bc72c1ebd4523e21c",
       "outcome": "no-change",
-      "reason": "Synthetic Docker qualification metadata inspection only. Framework guidance and application behavior are unchanged.",
+      "reason": "Add the assigned PR link to the changelog. Framework guidance is unchanged.",
       "evidence": [
-        "Changed: CHANGELOG.md at cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c"
+        "Changed: CHANGELOG.md at dfb96577bc9fcf35511a085bc72c1ebd4523e21c"
       ]
     },
     "source:COMMANDS.md": {
