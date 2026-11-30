@@ -28,3 +28,11 @@ its watchers.
 Run `bun run build` to generate and validate production frontend artifacts.
 See [Frontend architecture](../architecture/frontend.md) for serving and bundle
 policies and [Test strategy](testing.md) for browser and package checks.
+
+For a local production-mode smoke run, build first, set a synthetic
+`OPERATOROS_DATA_DIR`, create that directory, set the required
+`AUTH_COOKIE_SECRET`, bootstrap a new synthetic database with
+`bun packages/db/src/db-cli.ts bootstrap --data-dir "$OPERATOROS_DATA_DIR"`,
+then run `bun run start`. It serves the built SPA and API from the same Elysia
+listener without the development watcher. Production deployments use the
+verified Docker Compose release interface instead.

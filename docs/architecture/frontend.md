@@ -14,7 +14,9 @@ authentication, authorization, and domain logic.
 4.2.2 compiles CSS using its Node compiler and Oxide scanner, including sources
 from the shared UI workspace. The build produces `apps/web/build/client/` with
 the shell, assets, and private asset manifest. The application OCI image
-includes this output and sets `OPERATOROS_FRONTEND_DIR` to it. Elysia serves
+includes this output and sets `OPERATOROS_FRONTEND_DIR` to it; the standalone
+`bun run start` command accepts the equivalent `OPERATOROS_WEB_ROOT` setting.
+Elysia serves
 the shell and assets from the same listener as the API; Caddy remains the
 ingress proxy and forwards requests to that listener. Compose does not mount a
 separate host client directory.
@@ -38,10 +40,11 @@ rejects server dependencies in browser output. Production builds remain
 immutable. A lazy import failure can trigger one reload after the browser
 detects a newer shell.
 
-Bun Test runs the web unit suite with happy-dom and per-file isolation. Caddy
-retirement remains deferred. The single-application image change is a release
-qualification change; this source documentation does not establish production
-deployment or acceptance.
+Bun Test runs the web unit suite with happy-dom and per-file isolation. The
+single immutable application image is the current Compose application
+artifact; Caddy remains the ingress proxy, and the optional Cloudflare Tunnel
+profile routes directly to Elysia. Production qualification and deployment
+acceptance remain separate from this source architecture.
 
 ## Routing
 

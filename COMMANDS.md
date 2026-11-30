@@ -1,7 +1,33 @@
 # Commands
 
-`mise tasks` is the current command index. Mise owns developer-facing
-commands; the underlying tools retain their existing responsibilities.
+`mise tasks` is the current command index. Mise owns developer-facing task
+aliases and pinned tools; the root Bun commands are the canonical application
+and test entry points.
+
+## Core Bun workflow
+
+Run these commands from the workspace root:
+
+```sh
+bun install --frozen-lockfile
+bun run dev
+bun run build
+bun run start
+bun run test
+```
+
+`bun run dev` starts the single Elysia listener with the serialized frontend
+watcher. Run `bun run build` before `bun run start`; start uses production mode
+and serves that SPA from Elysia. Configure and create an isolated
+`OPERATOROS_DATA_DIR` (`mkdir -p "$OPERATOROS_DATA_DIR"`) and provide required
+runtime secrets for a local start. For a new synthetic local database, run
+`bun packages/db/src/db-cli.ts bootstrap --data-dir "$OPERATOROS_DATA_DIR"`
+once before starting. This is not a deployment command; production uses the
+verified Docker Compose release. Root `bun run test`
+invokes package-scoped Bun test suites with their own isolation and preload
+configuration, then runs script tests with two workers. Playwright E2E stays on
+its separate runner. Neither Vite nor Vitest is part of the workspace dependency
+graph.
 
 ## Install
 

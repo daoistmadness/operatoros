@@ -3,19 +3,19 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "2d9f1c84bdcbbbad79f7144819c2db663932596606aee0a393024f437d0a8734",
+      "fingerprint": "46e90dc5cc0d4e7f48d27499da30dab4947c362179327e470e642ed9bd7a20bb",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
-        "AGENTS.md": "6635490f300f6ae13432c216dc654dbdba049472c8569c6e585e2b449231485f",
+        "AGENTS.md": "e2d8350fe8ca267da2cd8abbee7a26f30df536c6b59ec7afb8e7676f8e556a7c",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
         "bun.lock": "0b0d34285d4b3bdf889a88ba8f2bde5307d2b5976fab8250f82710daee27160a",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
-        "docs/guides/development.md": "4b686205a31526c4916e4e9cf22476635f2e7f247b8b11b5cfece01d7dd9fe34",
-        "docs/guides/testing.md": "d09ce7fc6878484d42cb3a741ba474fc0bae9bc3e9c8ca0a193c786a316f39ec",
+        "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
+        "docs/guides/testing.md": "ea4c1edfded2f0d7a4b957b2931a6361f54ed13c7ccc2272a6e8e45b6fc29b44",
         "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
-        "package.json": "08182e161d5a8bd8bb8275adf65d8c395d734cf5379497b405af7d38430a7e5d",
+        "package.json": "d054e99792926656504c8dfed8ff92b4baf05145ebd30a1b0ec86d541deb11a1",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -44,19 +44,19 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml, bun.lock, docs/guides/testing.md at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: package.json at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "d7795f3db566d686b7536aa6192ad9bb9214661f410fbaf92544fc6d78b3b86e",
+      "fingerprint": "95f0a3a015ac4fb6b8b004461a902ac85a4cdce2c82be344f56bde72cc295be6",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
-        "AGENTS.md": "6635490f300f6ae13432c216dc654dbdba049472c8569c6e585e2b449231485f",
+        "AGENTS.md": "e2d8350fe8ca267da2cd8abbee7a26f30df536c6b59ec7afb8e7676f8e556a7c",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
@@ -64,10 +64,10 @@
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
         "bun.lock": "0b0d34285d4b3bdf889a88ba8f2bde5307d2b5976fab8250f82710daee27160a",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
-        "docs/guides/development.md": "4b686205a31526c4916e4e9cf22476635f2e7f247b8b11b5cfece01d7dd9fe34",
-        "docs/guides/testing.md": "d09ce7fc6878484d42cb3a741ba474fc0bae9bc3e9c8ca0a193c786a316f39ec",
+        "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
+        "docs/guides/testing.md": "ea4c1edfded2f0d7a4b957b2931a6361f54ed13c7ccc2272a6e8e45b6fc29b44",
         "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
-        "package.json": "08182e161d5a8bd8bb8275adf65d8c395d734cf5379497b405af7d38430a7e5d",
+        "package.json": "d054e99792926656504c8dfed8ff92b4baf05145ebd30a1b0ec86d541deb11a1",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml, bun.lock, docs/guides/testing.md at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: package.json at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -310,17 +310,15 @@
       ]
     },
     "source:scripts/tests/readiness-seeder.test.ts": {
-      "fingerprint": "3fb37e1827bf37b9673ca26bf524242a27c5a783d7d24f40efe8e4f91f68910e",
+      "fingerprint": "1faae524180f8e7b09e884b033f11fded5e8f7abe5d6e2a8261f2a39476edad5",
       "snapshot": {
-        "scripts/tests/readiness-seeder.test.ts": "42295688a1176d0c6185d8395eef4a1930cba8d8bba340a76dcff0ed7998be6e"
+        "scripts/tests/readiness-seeder.test.ts": "99144a47a3efa66b055b8ba506425ea23a7cea4827b6b5693af1f05cafb142dd"
       },
-      "head": "32821473657e657bb1ca34bcda483bbc340419ec",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
       "outcome": "no-change",
-      "reason": "This is runtime, build, CI, or release-evidence plumbing for the existing Bun application; the release guidance was updated, with no new product domain or Intent skill task.",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "mise run check:full passed (950 seconds): API 441 tests twice, database 63 tests, backend/browser smoke 8/67, readiness 3/3, package checks, and docs checks; no failures.",
-        "bun install --frozen-lockfile completed: 610 installs across 675 packages, no changes.",
-        "The release checks continue to require exact image/source identity and keep host qualification and production authorization open."
+        "Changed: scripts/tests/readiness-seeder.test.ts at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:apps/api/tests/backup-health.test.ts": {
@@ -582,15 +580,15 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "8d8be772c46569ee82f8fd352d572d14afd577a399a535e2015545f274b7b9cd",
+      "fingerprint": "a2e96ed098a40a8810bbb97556869de4c1bd345f38aee327c1eca66e03639f0d",
       "snapshot": {
-        "README.md": "fcc30955c11f9a92b92bbf62624f3903f82ed27ab6110dabbe3216f3941aedfd"
+        "README.md": "7f8d922d8c2be1601cbf6f016034c52b0c14daa827a24bbae1206498eea119cc"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Changed: README.md at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: README.md at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:apps/api/src/backup-cli-runner.ts": {
@@ -711,15 +709,15 @@
       ]
     },
     "source:apps/api/src/server.ts": {
-      "fingerprint": "dd346ffed9bc662c1899678c2da976f99eabc3c85130df88a396d0711556b5f5",
+      "fingerprint": "6f4638d28ab30d2e9a2ad0cc0876d87915dddc20e68cad0d5325fb3c74faa740",
       "snapshot": {
-        "apps/api/src/server.ts": "c2c1503fa96f2acdfe6e0f4cb7d2a9e06652eb426800982f9b59ed17f5a53191"
+        "apps/api/src/server.ts": "7cf9fa639be7d963afbfd6abc33509a1b6f7cf48c762ca86b101cc68e174d4d8"
       },
-      "head": "3c59b2073a64dcf92196eb2063cab1ee1a7698f2",
-      "outcome": "out-of-scope",
-      "reason": "The only behavior change passes an explicit development-only watchdog option into the existing lock acquisition. It does not change Elysia route, hook, or server lifecycle APIs, and no registered skill mapping covers this lock-policy wiring.",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
+      "outcome": "no-change",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "apps/api/src/server.ts; apps/api/tests/backup-operation-lock.test.ts; production configuration sets environment=production and passes watchdog=false; 446/446 affected API tests passed."
+        "Changed: apps/api/src/server.ts at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "source:apps/api/tests/backup-operation-lock.test.ts": {
@@ -747,15 +745,15 @@
       ]
     },
     "source:apps/api/tests/lifecycle.test.ts": {
-      "fingerprint": "f31320310b1759225fa68b5680bb7a3a47a46ad38cf31ce7b13a24990501aa0c",
+      "fingerprint": "a0bad1a5da6924f7f93dad0b6fa4931a412432d1ea11ffd07aac38e2371bc408",
       "snapshot": {
-        "apps/api/tests/lifecycle.test.ts": "ed6f37f5d35cad8cd23c610cd720c0057bcf373e7f8835853e0733fad2aca3a8"
+        "apps/api/tests/lifecycle.test.ts": "b60e9ddc746af4c24672f54da4e4091863c9195093f5a564af8482c5351bb789"
       },
-      "head": "4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
       "outcome": "no-change",
-      "reason": "The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "Changed: apps/api/tests/lifecycle.test.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
+        "Changed: apps/api/tests/lifecycle.test.ts at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "source:apps/web/src/hooks/useBackupQueries.ts": {
@@ -1309,15 +1307,15 @@
       ]
     },
     "source:Containerfile.podman": {
-      "fingerprint": "b30e0b802838aa662e62fb170bd158cdcf2aa16d107fe1c19d14423d2d979935",
+      "fingerprint": "0c4c1cd6f6269449179f8772fbc25962d405164d4a843b8600669a71c4343283",
       "snapshot": {
-        "Containerfile.podman": "c176921c0c9104dfe0d302dfada0f3aa78cba69e8988d306ae863026f61395fe"
+        "Containerfile.podman": null
       },
-      "head": "41705fa0748a92c0339165d1e9095b9069b9f636",
-      "outcome": "out-of-scope",
-      "reason": "This file is part of the Bun 1.4.5 toolchain, CI/release qualification, current documentation, or its regression tests; it introduces no reusable agent skill guidance.",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "outcome": "no-change",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Reviewed Containerfile.podman in the Bun 1.4.5 change; no Elysia skill or skill distribution update applies."
+        "Changed: Containerfile.podman at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:apps/web/README.md": {
@@ -1375,15 +1373,15 @@
       ]
     },
     "source:docs/deployment/systemd/operatoros-api.service": {
-      "fingerprint": "b8197ca63f1d898af02a92432356c1d6d238ee6f7cb5a5f92a7b69ed90e58377",
+      "fingerprint": "5aba118b624334d4521679d60edc87faa814ddf2f46f7bf1bb137280039d2d67",
       "snapshot": {
-        "docs/deployment/systemd/operatoros-api.service": "9763ca95bd71c5744ed83de6c4834b491140246bd673ed3f69f39237d3594a4c"
+        "docs/deployment/systemd/operatoros-api.service": null
       },
-      "head": "41705fa0748a92c0339165d1e9095b9069b9f636",
-      "outcome": "out-of-scope",
-      "reason": "This file is part of the Bun 1.4.5 toolchain, CI/release qualification, current documentation, or its regression tests; it introduces no reusable agent skill guidance.",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "outcome": "no-change",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Reviewed docs/deployment/systemd/operatoros-api.service in the Bun 1.4.5 change; no Elysia skill or skill distribution update applies."
+        "Changed: docs/deployment/systemd/operatoros-api.service at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:mise.lock": {
@@ -1714,15 +1712,15 @@
       ]
     },
     "source:docs/README.md": {
-      "fingerprint": "1e4261d58fd30f531fb46f4046f577b5817eaaf61bc25042a30c6744997ad6a9",
+      "fingerprint": "bf35279d93ea27ee77070d9a9c89512f3eb1e1223d2d9fbbd8e43ea41b282920",
       "snapshot": {
-        "docs/README.md": "9a57abda97e4d6d869fafbafe27ceba6538102a96cad5c4f70bd93d6f4d5aa5e"
+        "docs/README.md": "d3e99b24831a99f10326ce0051ab5ab2ecd8408845d047a300ba88179c15508d"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Changed: docs/README.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: docs/README.md at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:docs/development/tailscale.md": {
@@ -2931,27 +2929,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "d64ac4b456980c6c4bb6eb0c0ffb893f6db9570fbf73608d0c98e903efa63cf6",
+      "fingerprint": "128c4dda30eccdac5c89413c96993fa80697b46ddaab28eed11208568126e043",
       "snapshot": {
-        "CHANGELOG.md": "18dd6d6f80176c4f47d810da85cfcdbb7a1b4f54006eeaaac6105e904a0e1ad0"
+        "CHANGELOG.md": "8432d342ab5c694498750633d2114eee08b3b043d87d98b71d4505f0a0019fea"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "Changed: CHANGELOG.md at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: CHANGELOG.md at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "0236f22473418c90b525bc3adbf7b57d171c6f023e3d99f8490395964edcd01c",
+      "fingerprint": "d3669604da4fb38b27e473787fd3d1a111a8cbfa5faa499ae3d5238afecf6e26",
       "snapshot": {
-        "COMMANDS.md": "97dfe2b37e9051d0c6732e8a6763a982077900b996472de7de05c5028fb1c01a"
+        "COMMANDS.md": "accb0537ffb5eacd4461be323f03593fea8879c9e4786610ebb5d4e87a9aaef6"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Changed: COMMANDS.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: COMMANDS.md at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:ERRORS.md": {
@@ -3297,15 +3295,15 @@
       ]
     },
     "source:docs/architecture/frontend.md": {
-      "fingerprint": "fbe3ce14215a232940edce82bbfb7c78ff6e5f0a7c5851b45ee3291f049a0983",
+      "fingerprint": "3870f0086d64c23e476bfa7c1a1394570fd7ce29e152a4ec9e1e1f54449cddf8",
       "snapshot": {
-        "docs/architecture/frontend.md": "07a66a88da4bf205b5ba817450d3c9abab224ee31db0abefd0b724b20cd8ae53"
+        "docs/architecture/frontend.md": "7a324db0e6a8ec3d6f438483c7039998191eecb9059db68ad01ffcca6ddf2ca2"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Changed: docs/architecture/frontend.md at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: docs/architecture/frontend.md at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:docs/architecture/module-boundaries.md": {
@@ -3415,15 +3413,15 @@
       ]
     },
     "source:docs/decisions/bun-toolchain.md": {
-      "fingerprint": "ae95b95421e70534441a90a40fd52e611ea6b00e3e18fd3c522ab0bc6313b913",
+      "fingerprint": "b91ee98425938f0e2ecafc54af03f1461fb3d48ba37519ed07b12f5b2dcb76cb",
       "snapshot": {
-        "docs/decisions/bun-toolchain.md": "151df444d4eaf8b5f96da0a82a05ed65f009615335174c45ec47736b80d466d3"
+        "docs/decisions/bun-toolchain.md": "e9e023a5731e37b0ba73b8c7e6185f9b6f7b3d14601a7725c4091c3cbe76faa1"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Changed: docs/decisions/bun-toolchain.md at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: docs/decisions/bun-toolchain.md at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:docs/decisions/documentation-system.md": {
@@ -7790,15 +7788,15 @@
       ]
     },
     "source:docs/decisions/tanstack-redact-research.md": {
-      "fingerprint": "2f269d3047e4c5aa59df7227465621b93a9b69bc5c4e23bf0dbd3276a358374f",
+      "fingerprint": "9836718ec0b501f81c7342e791c6dc43c566f5348b972b88aac8b3e772f11e6b",
       "snapshot": {
-        "docs/decisions/tanstack-redact-research.md": "5f51fde5929638b05c6836c30701801a1ee7f3de569dd68f59473ed1d226fa39"
+        "docs/decisions/tanstack-redact-research.md": "b3930a0e932aa22f83f6e4d768434adbd5cf5cc5f4529c9c3871453c29dc0f8a"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Changed: docs/decisions/tanstack-redact-research.md at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: docs/decisions/tanstack-redact-research.md at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:docs/reference/frontend-performance-baseline-samples.json": {
@@ -8448,15 +8446,15 @@
       ]
     },
     "source:docs/decisions/tanstack-start-spa.md": {
-      "fingerprint": "0321e634eb45a3a534ee5c6e63fa8f299a27cd00b429e7f177c79d2dd916ddec",
+      "fingerprint": "6ed27cd82e8e36a234403c6deed206ccc729c79abcb3eed494c00ba582cd0ddd",
       "snapshot": {
-        "docs/decisions/tanstack-start-spa.md": "1c336b326fde6732040ac6053858c87e77a6d340a841f49a654dd3ae5900cfab"
+        "docs/decisions/tanstack-start-spa.md": "b1ab64caee8f438cb835de6825412bda5a4044a33159cbc7686de7c740928723"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Changed: docs/decisions/tanstack-start-spa.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: docs/decisions/tanstack-start-spa.md at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:docs/session/tanstack-start-migration.tsv": {
@@ -12196,15 +12194,15 @@
       ]
     },
     "source:scripts/start-frontend.sh": {
-      "fingerprint": "dc0859d67ec2c8795be4ceb349684759d0d4b08d313ec2786a924f9d36f49daa",
+      "fingerprint": "5c077663a2470ff9666e04738d2f94b19d9d9e4f4bd5497512412f2b5d835b7a",
       "snapshot": {
-        "scripts/start-frontend.sh": "f2534cd3405a40eba609aa031b2099b2083c7f23d3f44abc201562ab9ce7d06b"
+        "scripts/start-frontend.sh": null
       },
-      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
       "outcome": "no-change",
-      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
-        "Changed: scripts/start-frontend.sh at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+        "Changed: scripts/start-frontend.sh at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     },
     "source:.dockerignore": {
@@ -12781,6 +12779,18 @@
       "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
       "evidence": [
         "Changed: apps/web/vitest.setup.js at 5d02512062cc73665289d654ab83bd69f625735d"
+      ]
+    },
+    "source:scripts/start-backend.sh": {
+      "fingerprint": "5b6619cba9a3a02d2b7050e771320390a829d6a2922a88c6dc471f7a77c38c30",
+      "snapshot": {
+        "scripts/start-backend.sh": null
+      },
+      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "outcome": "no-change",
+      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
+      "evidence": [
+        "Changed: scripts/start-backend.sh at 5710511e7469a50ba2d56c4e209b04778776461c"
       ]
     }
   }

@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-23
+last_reviewed: 2026-11-30
 ---
 
 # ADR: Bun-native frontend and tooling environment
@@ -34,6 +34,28 @@ the pinned Node.js compatibility runtime. Development uses the repository's
 managed launcher and native Linux Bun; optional HTTPS development follows the
 Tailscale guide. WSL is not a supported onboarding workflow. Rollback follows
 the protected Git workflow.
+
+## Final Bun-native application and test workflow (Phase 4, PR #443)
+
+The frontend is built by Bun and served with the API from one Elysia listener.
+The web unit suite runs under `bun test` with happy-dom and per-file isolation.
+Vite and Vitest are removed from manifests and the root `bun.lock`. The
+canonical commands are `bun install --frozen-lockfile`, `bun run dev`,
+`bun run build`, `bun run start` after build and runtime configuration, and
+`bun run test`. The aggregate uses each package's Bun Test configuration.
+
+Node.js remains pinned for the active Tailwind Node compiler and compatibility
+tools. Playwright runs browser E2E, `openapi-typescript` generates checked
+contracts, Turborepo selects package tasks, Mise pins tools and exposes the
+task index, and hk runs repository checks. These consumers remain active. Bun
+is the application runtime, package manager, frontend builder, and unit-test
+runner.
+
+The Podman-named release bundle Containerfile and source-manifest helper remain
+because release bundling, embedded-runtime metadata, and candidate-qualification
+tests still consume them. They preserve artifact provenance and compatibility;
+Docker Compose remains the supported deployment runtime. Unreferenced
+single-listener-era shell launchers and the obsolete systemd unit were removed.
 
 ## Bun 1.4.5 security update
 

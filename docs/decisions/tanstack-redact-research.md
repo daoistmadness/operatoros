@@ -1,20 +1,20 @@
 ---
-status: current
-last_reviewed: 2026-10-29
+status: deprecated
+last_reviewed: 2026-11-30
 ---
 
 # TanStack Redact research
 
-This study predates the TanStack Start migration. OperatorOS now uses Start in
-SPA mode while React remains the production renderer. The Redact decision still
-stands, but the route counts and bundle measurements below do not describe the
-current Start release.
+This is a historical renderer study. Its no-adoption decision remains current:
+OperatorOS keeps React. The Bun-native frontend consolidation superseded its
+Vite build and the route counts and bundle measurements below do not describe
+the current application.
 
 ## Decision
 
 Keep React 19 as OperatorOS's production renderer. Do not adopt TanStack Redact
-based on this evaluation. The isolated Redact build is opt-in research tooling
-and is not part of the production Vite configuration.
+based on this evaluation. The isolated Redact build was opt-in research tooling
+and is not part of the current Bun-native build.
 
 The Redact build reduced emitted JavaScript and initial browser transfer, and
 the first Academic Analytics SPA visit was faster in the two local Redact

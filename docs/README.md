@@ -86,10 +86,10 @@ Dated session logs and the reusable session template are exempt from the index.
 - [Ingestion dependency strategy](decisions/ingestion-dependency-strategy.md).
 - [Vendored SheetJS fork and lazy legacy loading](decisions/sheetjs-vendored-fork.md).
 - [Persistent development database](decisions/persistent-development-database.md).
-- [TanStack Start SPA migration](decisions/tanstack-start-spa.md).
+- [TanStack Start SPA migration](decisions/tanstack-start-spa.md) — Superseded by the Bun-native frontend consolidation.
 - [Docker Compose deployment](decisions/docker-compose-deployment.md).
 - [Podman single-host deployment](decisions/podman-deployment.md) — Superseded.
-- [TanStack Redact research](decisions/tanstack-redact-research.md) — Historical pre-Start measurements; the no-adoption decision remains.
+- [TanStack Redact research](decisions/tanstack-redact-research.md) — Deprecated Vite-era measurements; the no-adoption decision remains.
 - [Report artifact preservation](decisions/report-artifact-preservation.md) — Draft.
 - [SQLite-only local runtime](decisions/sqlite-only-runtime.md).
 - [ADR: Tauri v2 Desktop Architecture](decisions/tauri-desktop-architecture.md) — Deprecated.
