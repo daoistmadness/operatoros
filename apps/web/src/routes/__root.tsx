@@ -26,7 +26,7 @@ function RouterError({ error, reset }: { error: unknown; reset: () => void }) {
   const destination = pathname === '/login' ? '/login' : '/';
   return (
     <div role="alert" className="mx-auto mt-16 max-w-xl rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm">
-      <h1 className="text-2xl font-black text-slate-900">This page could not be loaded</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">This page could not be loaded</h1>
       <p className="mt-2 text-sm font-semibold text-slate-600">The page encountered a temporary problem. Retry it, or return to a safe workspace.</p>
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
         <button type="button" onClick={reset} className="min-h-11 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">Retry</button>

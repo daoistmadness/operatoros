@@ -11,7 +11,7 @@ export function FormSection({ title, description, className, children, ...props 
   return (
     <section aria-labelledby={titleId} className={cn("space-y-4", className)} {...props}>
       <div className="space-y-1">
-        <h2 id={titleId} className="text-base font-black text-foreground">{title}</h2>
+        <h2 id={titleId} className="text-lg font-semibold text-foreground">{title}</h2>
         {description && <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>}
       </div>
       {children}

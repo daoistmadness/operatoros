@@ -17,12 +17,12 @@ export default function SetupReadiness() {
   return <div className="space-y-7 pb-16">
     <PageHeader eyebrow="System setup" title="Setup & Readiness" description="See which canonical foundations are ready, which need action, and which workflows are available." actions={<Button variant="outline" onClick={() => void readiness.refetch()} disabled={readiness.isFetching}><RefreshCw aria-hidden="true" className="size-4" />Refresh</Button>} />
     <div className="rounded-xl border border-border bg-surface-muted/40 p-4" role="status" aria-live="polite">
-      <p className="font-black text-foreground">{readiness.data.overall.summary}</p>
+      <p className="font-semibold text-foreground">{readiness.data.overall.summary}</p>
       <p className="mt-1 text-sm font-semibold text-muted-foreground">Overall state: {readiness.data.overall.state.replaceAll("_", " ")}</p>
     </div>
     <ReadinessChecklist items={readiness.data.foundation} />
     {machineImport && <section aria-labelledby="feature-readiness-title" className="space-y-4">
-      <div><h2 id="feature-readiness-title" className="text-xl font-black text-foreground">Feature readiness</h2><p className="mt-1 text-sm font-semibold text-muted-foreground">Each workflow uses the same server-derived foundation state.</p></div>
+      <div><h2 id="feature-readiness-title" className="text-xl font-semibold text-foreground">Feature readiness</h2><p className="mt-1 text-sm font-semibold text-muted-foreground">Each workflow uses the same server-derived foundation state.</p></div>
       <FeatureReadinessCard feature={machineImport} />
     </section>}
   </div>;

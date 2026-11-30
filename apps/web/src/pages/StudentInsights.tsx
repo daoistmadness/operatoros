@@ -90,7 +90,7 @@ export default function StudentInsights() {
   if (!allowed) return <PermissionRestrictedState title="Access restricted" description="Your account cannot view student insights." />;
   if (scopeError) return <ErrorState title="Student Insights could not be loaded" description="The available analytics scope could not be loaded." action={<Button onClick={() => { void filtersQuery.refetch(); void attendanceOptions.refetch(); void academicOptions.refetch(); }}>Try again</Button>} />;
 
-  return <main className="space-y-6 p-4 sm:p-6">
+  return <div className="space-y-6">
     <PageHeader title="Student Insights" description="Review Student trends over time and current measurable indicators." />
     <Card>
       <CardHeader><CardTitle>Shared filters</CardTitle><CardDescription>Comparison window means a date window. “Current Term Comparison” is not a configured Term ID.</CardDescription></CardHeader>
@@ -114,5 +114,5 @@ export default function StudentInsights() {
       <TabsContent value="trends"><StudentTrendInsights filters={sharedFilters as StudentInsightsScopeFilters} enabled={view === "trends"} /></TabsContent>
       <TabsContent value="indicators"><StudentIndicatorInsights filters={sharedFilters as StudentInsightsScopeFilters} enabled={view === "indicators"} /></TabsContent>
     </Tabs>}
-  </main>;
+  </div>;
 }

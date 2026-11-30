@@ -74,7 +74,7 @@ function ResolutionWorkspace({ scope, can }: { scope: Record<string, string | un
   const pageCount = Math.max(1, Math.ceil(total / (query.data?.pageSize ?? 10)));
   const reset = () => setPage(1);
   return <div className="space-y-4" aria-labelledby="data-quality-resolution-heading">
-    <div><h2 id="data-quality-resolution-heading" className="text-xl font-black">Resolution workspace</h2><p className="text-sm text-muted-foreground">Derived findings with a controlled path to the canonical source. Corrected findings disappear after refresh.</p></div>
+    <div><h2 id="data-quality-resolution-heading" className="text-xl font-semibold">Resolution workspace</h2><p className="text-sm text-muted-foreground">Derived findings with a controlled path to the canonical source. Corrected findings disappear after refresh.</p></div>
     <div className="flex flex-wrap items-end gap-3">
       <div><FieldLabel htmlFor="quality-resolution-search">Search entity or issue</FieldLabel><input id="quality-resolution-search" className="mt-1 h-10 rounded-md border border-input bg-background px-3 text-sm" value={search} onChange={(event) => { setSearch(event.target.value); reset(); }} /></div>
       <div><FieldLabel htmlFor="quality-resolution-state">Quality state</FieldLabel><NativeSelect id="quality-resolution-state" value={qualityState} onChange={(event) => { setQualityState(event.target.value); reset(); }}><option value="">All states</option>{Object.entries(qualityStateLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</NativeSelect></div>
@@ -84,9 +84,9 @@ function ResolutionWorkspace({ scope, can }: { scope: Record<string, string | un
     {query.isError && <ErrorState title="Resolution findings could not be loaded" description={query.error?.message} />}
     {query.data && <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {([["Issues", query.data.summary.totalIssues], ["Editable here", query.data.summary.editableIssues], ["View only", query.data.summary.viewOnlyIssues], ["External source", query.data.summary.externalIssues], ["No workflow", query.data.summary.unsupportedIssues]] as const).map(([label, value]) => <Card key={label}><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">{label}</CardTitle></CardHeader><CardContent className="text-2xl font-black">{value}</CardContent></Card>)}
+        {([["Issues", query.data.summary.totalIssues], ["Editable here", query.data.summary.editableIssues], ["View only", query.data.summary.viewOnlyIssues], ["External source", query.data.summary.externalIssues], ["No workflow", query.data.summary.unsupportedIssues]] as const).map(([label, value]) => <Card key={label}><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">{label}</CardTitle></CardHeader><CardContent className="text-2xl font-semibold">{value}</CardContent></Card>)}
       </div>
-      {query.data.items.length === 0 ? <p className="text-sm text-muted-foreground">No data-quality issues found in this scope.</p> : <Card><CardHeader><CardTitle>Findings</CardTitle></CardHeader><CardContent><div className="overflow-x-auto"><table className="w-full text-sm"><caption className="sr-only">Data-quality resolution findings</caption><thead><tr className="border-b border-slate-200 text-left"><th scope="col" className="py-2 pr-4 font-black">Entity</th><th scope="col" className="py-2 pr-4 font-black">Field</th><th scope="col" className="py-2 pr-4 font-black">Issue</th><th scope="col" className="py-2 pr-4 font-black">Current value</th><th scope="col" className="py-2 pr-4 font-black">Resolution</th><th scope="col" className="py-2 pr-4 font-black">Action</th></tr></thead><tbody>{query.data.items.map((item) => <ResolutionRow key={item.issueKey} item={item} can={can} />)}</tbody></table></div><div className="mt-4 flex items-center justify-between"><p className="text-sm text-muted-foreground">Page {query.data.page} of {pageCount} · {query.data.total} findings</p><div className="flex gap-2"><Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</Button><Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>Next</Button></div></div></CardContent></Card>}
+      {query.data.items.length === 0 ? <p className="text-sm text-muted-foreground">No data-quality issues found in this scope.</p> : <Card><CardHeader><CardTitle>Findings</CardTitle></CardHeader><CardContent><div className="overflow-x-auto"><table className="w-full text-sm"><caption className="sr-only">Data-quality resolution findings</caption><thead><tr className="border-b border-slate-200 text-left"><th scope="col" className="py-2 pr-4 font-semibold">Entity</th><th scope="col" className="py-2 pr-4 font-semibold">Field</th><th scope="col" className="py-2 pr-4 font-semibold">Issue</th><th scope="col" className="py-2 pr-4 font-semibold">Current value</th><th scope="col" className="py-2 pr-4 font-semibold">Resolution</th><th scope="col" className="py-2 pr-4 font-semibold">Action</th></tr></thead><tbody>{query.data.items.map((item) => <ResolutionRow key={item.issueKey} item={item} can={can} />)}</tbody></table></div><div className="mt-4 flex items-center justify-between"><p className="text-sm text-muted-foreground">Page {query.data.page} of {pageCount} · {query.data.total} findings</p><div className="flex gap-2"><Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>Previous</Button><Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>Next</Button></div></div></CardContent></Card>}
     </>}
   </div>;
 }
@@ -94,7 +94,7 @@ function ResolutionWorkspace({ scope, can }: { scope: Record<string, string | un
 function ResolutionRow({ item, can }: { item: DataQualityResolutionItem; can: (capability: string) => boolean }) {
   const target = item.resolutionTarget;
   const action = target && can(target.capability)
-    ? <Link className="font-black text-brand hover:underline" to={resolutionPath(target)}>Fix source</Link>
+    ? <Link className="font-semibold text-brand hover:underline" to={resolutionPath(target)}>Fix source</Link>
     : <span className="text-muted-foreground">{item.resolutionClass === "EDITABLE_IN_OPERATOROS" ? "Permission required" : "No local edit"}</span>;
   return <tr className="border-b border-slate-100"><th scope="row" className="py-2 pr-4 text-left font-semibold">{item.entityLabel}<span className="block text-xs font-normal text-muted-foreground">{item.entityType} · {item.context}</span></th><td className="py-2 pr-4">{fieldLabels[item.field] ?? item.field}</td><td className="py-2 pr-4">{item.label}<span className="block text-xs text-muted-foreground">{qualityStateLabels[item.qualityState] ?? item.qualityState}</span></td><td className="py-2 pr-4">{item.currentValue ?? "Not recorded"}</td><td className="py-2 pr-4"><span>{resolutionLabels[item.resolutionClass] ?? item.resolutionClass}</span><span className="block text-xs text-muted-foreground">{item.resolutionNote}</span></td><td className="py-2 pr-4">{action}</td></tr>;
 }
@@ -214,10 +214,10 @@ export default function DataQuality() {
       {overview && (
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">{tab === "students" ? "Students" : "Staff"}</CardTitle></CardHeader><CardContent className="text-2xl font-black">{tab === "students" ? (overview as any).totalStudents : (overview as any).totalStaff}</CardContent></Card>
-            <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">Fully complete</CardTitle></CardHeader><CardContent className="text-2xl font-black">{overview.cleanRecords}</CardContent></Card>
-            <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">Needs attention</CardTitle></CardHeader><CardContent className="text-2xl font-black">{tab === "students" ? (overview as any).recordsWithRequiredIssues + (overview as any).recordsWithOptionalIssues : (overview as any).recordsWithIssues}</CardContent></Card>
-            {tab === "students" && <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">Missing current enrollment</CardTitle></CardHeader><CardContent className="text-2xl font-black">{(overview as any).missingEnrollmentCount}</CardContent></Card>}
+            <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">{tab === "students" ? "Students" : "Staff"}</CardTitle></CardHeader><CardContent className="text-2xl font-semibold">{tab === "students" ? (overview as any).totalStudents : (overview as any).totalStaff}</CardContent></Card>
+            <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">Fully complete</CardTitle></CardHeader><CardContent className="text-2xl font-semibold">{overview.cleanRecords}</CardContent></Card>
+            <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">Needs attention</CardTitle></CardHeader><CardContent className="text-2xl font-semibold">{tab === "students" ? (overview as any).recordsWithRequiredIssues + (overview as any).recordsWithOptionalIssues : (overview as any).recordsWithIssues}</CardContent></Card>
+            {tab === "students" && <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">Missing current enrollment</CardTitle></CardHeader><CardContent className="text-2xl font-semibold">{(overview as any).missingEnrollmentCount}</CardContent></Card>}
           </div>
 
           <Card>
@@ -227,12 +227,12 @@ export default function DataQuality() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 text-left">
-                      <th scope="col" className="py-2 pr-4 font-black">Field</th>
-                      <th scope="col" className="py-2 pr-4 font-black">Applicability</th>
-                      <th scope="col" className="py-2 pr-4 font-black">Applicable</th>
-                      <th scope="col" className="py-2 pr-4 font-black">Complete</th>
-                      <th scope="col" className="py-2 pr-4 font-black">Missing</th>
-                      <th scope="col" className="py-2 pr-4 font-black">Completeness %</th>
+                      <th scope="col" className="py-2 pr-4 font-semibold">Field</th>
+                      <th scope="col" className="py-2 pr-4 font-semibold">Applicability</th>
+                      <th scope="col" className="py-2 pr-4 font-semibold">Applicable</th>
+                      <th scope="col" className="py-2 pr-4 font-semibold">Complete</th>
+                      <th scope="col" className="py-2 pr-4 font-semibold">Missing</th>
+                      <th scope="col" className="py-2 pr-4 font-semibold">Completeness %</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -275,12 +275,12 @@ export default function DataQuality() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-slate-200 text-left">
-                        <th scope="col" className="py-2 pr-4 font-black">Class</th>
-                        <th scope="col" className="py-2 pr-4 font-black">Students</th>
-                        <th scope="col" className="py-2 pr-4 font-black">Fully complete</th>
-                        <th scope="col" className="py-2 pr-4 font-black">With required issues</th>
-                        <th scope="col" className="py-2 pr-4 font-black">Missing optional fields</th>
-                        <th scope="col" className="py-2 pr-4 font-black">Completeness %</th>
+                        <th scope="col" className="py-2 pr-4 font-semibold">Class</th>
+                        <th scope="col" className="py-2 pr-4 font-semibold">Students</th>
+                        <th scope="col" className="py-2 pr-4 font-semibold">Fully complete</th>
+                        <th scope="col" className="py-2 pr-4 font-semibold">With required issues</th>
+                        <th scope="col" className="py-2 pr-4 font-semibold">Missing optional fields</th>
+                        <th scope="col" className="py-2 pr-4 font-semibold">Completeness %</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -318,9 +318,9 @@ export default function DataQuality() {
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b border-slate-200 text-left">
-                          <th scope="col" className="py-2 pr-4 font-black">{tab === "students" ? "Student" : "Staff"}</th>
-                          <th scope="col" className="py-2 pr-4 font-black">Context</th>
-                          <th scope="col" className="py-2 pr-4 font-black">Issues</th>
+                          <th scope="col" className="py-2 pr-4 font-semibold">{tab === "students" ? "Student" : "Staff"}</th>
+                          <th scope="col" className="py-2 pr-4 font-semibold">Context</th>
+                          <th scope="col" className="py-2 pr-4 font-semibold">Issues</th>
                         </tr>
                       </thead>
                       <tbody>

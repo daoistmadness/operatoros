@@ -9,12 +9,12 @@ function value(input: number | null, unit = ""): string {
 }
 
 function Metrics({ values }: { values: Array<[string, string]> }) {
-  return <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">{values.map(([label, item]) => <div key={label}><dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{label}</dt><dd className="mt-1 text-lg font-black">{item}</dd></div>)}</dl>;
+  return <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">{values.map(([label, item]) => <div key={label}><dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{label}</dt><dd className="mt-1 text-lg font-semibold">{item}</dd></div>)}</dl>;
 }
 
 function Trend({ label, metric }: { label: string; metric: StudentOverviewResponse["trends"]["attendance"] }) {
   if (!metric || metric.previous === null || metric.current === null) return <div className="rounded-lg border border-border p-3"><h3 className="text-sm font-bold">{label}</h3><p className="mt-1 text-sm text-muted-foreground">Insufficient comparison data</p></div>;
-  return <div className="rounded-lg border border-border p-3"><h3 className="text-sm font-bold">{label}</h3><p className="mt-1 text-lg font-black">{metric.previous}% → {metric.current}%</p><p className="text-xs text-muted-foreground">Delta {value(metric.delta, " pp")} · samples {metric.previousSampleSize} → {metric.currentSampleSize}</p></div>;
+  return <div className="rounded-lg border border-border p-3"><h3 className="text-sm font-bold">{label}</h3><p className="mt-1 text-lg font-semibold">{metric.previous}% → {metric.current}%</p><p className="text-xs text-muted-foreground">Delta {value(metric.delta, " pp")} · samples {metric.previousSampleSize} → {metric.currentSampleSize}</p></div>;
 }
 
 function AcademicTrend({ metric }: { metric: StudentOverviewResponse["trends"]["academic"] }) {

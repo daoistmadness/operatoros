@@ -3,11 +3,11 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "46e90dc5cc0d4e7f48d27499da30dab4947c362179327e470e642ed9bd7a20bb",
+      "fingerprint": "1bb326dbe9b35c21b350134fadfc0989172e962ba1d5d7a7396ba2fb44015691",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
-        "AGENTS.md": "e2d8350fe8ca267da2cd8abbee7a26f30df536c6b59ec7afb8e7676f8e556a7c",
+        "AGENTS.md": "ae52efb2aa7aa061a7d8957be756c6336e2dc8a29201cd319a69659ad3ad527e",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
         "bun.lock": "0b0d34285d4b3bdf889a88ba8f2bde5307d2b5976fab8250f82710daee27160a",
@@ -44,19 +44,19 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: package.json at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
+        "Changed: AGENTS.md at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "95f0a3a015ac4fb6b8b004461a902ac85a4cdce2c82be344f56bde72cc295be6",
+      "fingerprint": "8bb4cbb7d9a699eb7283df0eb56cd2457aa07054c06d2a3c62203b6e1e1bd9d8",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
-        "AGENTS.md": "e2d8350fe8ca267da2cd8abbee7a26f30df536c6b59ec7afb8e7676f8e556a7c",
+        "AGENTS.md": "ae52efb2aa7aa061a7d8957be756c6336e2dc8a29201cd319a69659ad3ad527e",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: package.json at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
+        "Changed: AGENTS.md at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -143,15 +143,15 @@
       ]
     },
     "source:apps/web/src/pages/StudentManagement.tsx": {
-      "fingerprint": "529db6909279dd5301214574dffebff2816d0e40e601bed6e858e18bdeb900e1",
+      "fingerprint": "99f212bf95492382a2bbf5f4b2d8ae2956127e57872340124250928f3cf52e2d",
       "snapshot": {
-        "apps/web/src/pages/StudentManagement.tsx": "55cee33b6844f8323128deb371230062251a4aa95d14790ddb4e70835e203e59"
+        "apps/web/src/pages/StudentManagement.tsx": "f2a87358adceaa59ccfdb000aca608073a0ad57b382eb958ce3dada4bb10dbb6"
       },
-      "head": "c0a35ed3010d20adbac18874a993f37e9087488e",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the directory filter allowlists, record links, visual refinements, and browser regression. No Elysia source or registered backend skill guidance changed.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/StudentManagement.tsx at c0a35ed3010d20adbac18874a993f37e9087488e"
+        "Changed: apps/web/src/pages/StudentManagement.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/StudentTrendInsights.test.tsx": {
@@ -346,15 +346,15 @@
       ]
     },
     "source:apps/web/src/pages/BackupManagement.tsx": {
-      "fingerprint": "4e2723004397b2597a14fff6772358351bc4c8f32e548a6b304d79864c99f99f",
+      "fingerprint": "4f8840e3b2830b30853d2243fcfccc24610c24834682bd86f8ed5d8700f9f215",
       "snapshot": {
-        "apps/web/src/pages/BackupManagement.tsx": "b8f130bfe5e446a8b18bfe1aa101ca85e3b434d4569f590fc1abdb974f6b901e"
+        "apps/web/src/pages/BackupManagement.tsx": "0bb6735a07d171d790e0faae7f2602fbf4b4940f2a552bbfda310e50e04ddfe9"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/BackupManagement.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/BackupManagement.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/api/src/backup-cli.ts": {
@@ -1069,15 +1069,15 @@
       ]
     },
     "source:apps/web/src/components/SidebarNav.tsx": {
-      "fingerprint": "728d1f888c738a1868186cb243c02e00da15fd66a79c23128f0939543b0c630e",
+      "fingerprint": "3fc15817c74a0e3b0c99db32c2d15da3040a3d4013ea4ba3f9e896d1310289d1",
       "snapshot": {
-        "apps/web/src/components/SidebarNav.tsx": "f8d00e2495cdf8a5179b630df59c875119d1515e7906f201a67d2dd3ec6b905e"
+        "apps/web/src/components/SidebarNav.tsx": "c51fa03b47f49daeb4ba47a3091f5ce18a875bb5eed8c46daf1f972331c93fef"
       },
-      "head": "1dea2e4ccd61757b5477b1bfdfd58e6f93e11f95",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the 19 Phase 1 navigation UX modernization changes (apps/web navigation registry, AppShell, SidebarNav, DomainSubNav, NavigationCommandSearch, AttendanceDestination segmented tabs, unit tests, E2E smoke specs, and CHANGELOG.md) against base 2b41a14c384b2bae76e2e5c01e5ac70b5b9b30fd. Only frontend React/TanStack Router shell, unit tests, Playwright E2E specs, and CHANGELOG.md changed; no Elysia backend, Drizzle schema, or packaged agent-skill guidance is affected. Recorded verified checks: lint, check:typescript, check:typebox, check:architecture, test:architecture (37 pass), check:contracts, check:ui, all package typechecks, @operatoros/web build and bundle budget, @operatoros/web Vitest suite (127 files / 600 tests + 2 bundle report tests), Markdown checks, and targeted Playwright E2E smoke (8 backend + 26 web tests).",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/SidebarNav.tsx at 1dea2e4ccd61757b5477b1bfdfd58e6f93e11f95"
+        "Changed: apps/web/src/components/SidebarNav.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/context/AuthContext.test.tsx": {
@@ -1219,15 +1219,15 @@
       ]
     },
     "source:apps/web/src/pages/Dashboard.tsx": {
-      "fingerprint": "0eb07ed8fce15f6306f59003b072d6a6273a3cce298b7e985934be72c4b3d770",
+      "fingerprint": "a134f1820ab5de00737d2e171a5a52c1817e6753c4c1662052060132ed8fb676",
       "snapshot": {
-        "apps/web/src/pages/Dashboard.tsx": "97f0567ad50555ef56180d3fb9b97da7dcd2bdb32b0f5f4405c2bed386256251"
+        "apps/web/src/pages/Dashboard.tsx": "47e219c49d67615ef71aabb4296605d581e78e78781e8fa48893890d557ec128"
       },
-      "head": "456a787bb2c11129ee22fa4cfada1a252b821b14",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed Home and queue presentation, existing route links, browser regression coverage, and UI documentation. The changes reuse the existing Elysia responses without touching the API, and no registered Elysia skill or planning artifact requires revision.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/Dashboard.tsx at 456a787bb2c11129ee22fa4cfada1a252b821b14"
+        "Changed: apps/web/src/pages/Dashboard.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/api/src/domains/attendance-analytics.ts": {
@@ -1269,15 +1269,15 @@
       ]
     },
     "source:apps/web/src/pages/AttendanceAnalytics.tsx": {
-      "fingerprint": "2c6cb5ecf5a9e3dcf286dbb9bdcdd1bf4326277865b3464672b1e9ff74422e7b",
+      "fingerprint": "0b003c5de8aefc37f4038a229d9fd6d898eb7124729c54cca554f3e5ff4b2998",
       "snapshot": {
-        "apps/web/src/pages/AttendanceAnalytics.tsx": "2b4009b6dc12b759710d223a36198fc933063ba666e771d0d71f3555d922ca78"
+        "apps/web/src/pages/AttendanceAnalytics.tsx": "7ea7092b8a3a8eaa368bc443791db5b87af31ec8a1065f4941347e46a84a6518"
       },
-      "head": "cad11976d88a2be75adbd10db663a5a490a1f883",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "The Attendance Overview reflow fix and viewport regression test stay in the web application. Elysia API behavior and owned skill guidance are unchanged.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/AttendanceAnalytics.tsx at cad11976d88a2be75adbd10db663a5a490a1f883"
+        "Changed: apps/web/src/pages/AttendanceAnalytics.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:packages/ui/tests/ui.test.tsx": {
@@ -1800,15 +1800,15 @@
       ]
     },
     "source:apps/web/src/components/auth/RouteGuards.tsx": {
-      "fingerprint": "f6081a5ba847ed84f1ff351b87dac27bb29b8966658b69dbabe57267c0e59820",
+      "fingerprint": "a4b129593e2d25590ebdac675f04e94d1e1436905f2a48f0ec973f194a46c4e8",
       "snapshot": {
-        "apps/web/src/components/auth/RouteGuards.tsx": "908f05172da59982da4b47459c115704f588faf387bc66053d2583473f4a304b"
+        "apps/web/src/components/auth/RouteGuards.tsx": "0dfec46f72735501a706e27e0b55d929871c8caa6e16fc9260677050255ef0f2"
       },
-      "head": "df94b6c1760669c8a67f318abcca050625081157",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the pending snapshots. The branch changes application auth, dependency remediation, E2E coverage, and test guidance, but does not change the Elysia skill or require new authoring or planning guidance.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/auth/RouteGuards.tsx at df94b6c1760669c8a67f318abcca050625081157"
+        "Changed: apps/web/src/components/auth/RouteGuards.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/components/auth/SetupBoundary.test.tsx": {
@@ -1836,27 +1836,27 @@
       ]
     },
     "source:apps/web/src/components/students/Student360Overview.tsx": {
-      "fingerprint": "3a4000c6c15b7bfe75b09b65022545f1b0c0c085e170106eb0c669c709f4bad8",
+      "fingerprint": "7ade709bae947950288c8a3a57028ecc06abf605ae00ddfa89d4bef553ce0680",
       "snapshot": {
-        "apps/web/src/components/students/Student360Overview.tsx": "fd19cbdb8b48a09adffacdd76676e0f3b1ec7fa6c3a1ce2a114cf41a3c2f1c32"
+        "apps/web/src/components/students/Student360Overview.tsx": "85fae705357f8f68ff75c6dede6b988ef6220a4b2a284f7a15d51ced9b133b61"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/students/Student360Overview.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/components/students/Student360Overview.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/components/upload/NeedsAttentionPanel.tsx": {
-      "fingerprint": "6bd2e55bc7e36a1eb2ca3ff3f0ed852f25abd06ba8fe49ec95c1c91b88cd9a37",
+      "fingerprint": "fdb8b229394060d69634ab9d96e74456b5ad2f871d1b8db9395fcb4e599dad5d",
       "snapshot": {
-        "apps/web/src/components/upload/NeedsAttentionPanel.tsx": "6bf79b1e6638dabc74ecb2d7cac20177f9a1ff2a81a65c460237209ee4c34798"
+        "apps/web/src/components/upload/NeedsAttentionPanel.tsx": "55d010e36e7854c6f649fea26ac83c78cda5d0d91947ff702d2eac3783cd0f85"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/upload/NeedsAttentionPanel.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/components/upload/NeedsAttentionPanel.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/components/upload/UploadHistoryPanel.test.tsx": {
@@ -1872,15 +1872,15 @@
       ]
     },
     "source:apps/web/src/components/upload/UploadHistoryPanel.tsx": {
-      "fingerprint": "a1dec0eefaf0ecf2924018cd4ab998ff1d0af385539dbcbdc2aca1691300da54",
+      "fingerprint": "32f58b497a74147d9a0ef723b5055bb86f4f52b35125d3d063bbd1507a85d6d6",
       "snapshot": {
-        "apps/web/src/components/upload/UploadHistoryPanel.tsx": "afd0c61eada965db01b369bf7a19049d262597d0f23bedc2385bfcfa6e9cf93d"
+        "apps/web/src/components/upload/UploadHistoryPanel.tsx": "6579995368629ac6a0254293e82b560efaff0bde664b7ce469e21935ca274f09"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/upload/UploadHistoryPanel.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/components/upload/UploadHistoryPanel.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/features/jenjang-config/pages/JenjangConfig.test.tsx": {
@@ -1920,15 +1920,15 @@
       ]
     },
     "source:apps/web/src/features/machine-import/components/MachineImportWorkflow.tsx": {
-      "fingerprint": "ff47020f1ba42cd5596f1aac8c218807e01acc2214c082ed5a6b74a69802a916",
+      "fingerprint": "35e83780fd66426ab22fd3244f3e2a9bd41ed65dbfa963b8711b0c283f21a3d3",
       "snapshot": {
-        "apps/web/src/features/machine-import/components/MachineImportWorkflow.tsx": "dc618f6dde02ab38d730c1dffd8e1535292f2d3424ed205b73abd36b7ebeae13"
+        "apps/web/src/features/machine-import/components/MachineImportWorkflow.tsx": "8bdfd5bf09e7e277f9fd3264251f18e08935b9101917be3575f40258200e9e15"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/features/machine-import/components/MachineImportWorkflow.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/features/machine-import/components/MachineImportWorkflow.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/features/readiness/components/ReadinessChecklist.test.tsx": {
@@ -1944,15 +1944,15 @@
       ]
     },
     "source:apps/web/src/features/readiness/components/ReadinessChecklist.tsx": {
-      "fingerprint": "48adef40480b3fe6ed40a50bdc2516d5e4f0238c37c980b8c404c1c74b17ebbe",
+      "fingerprint": "7b895e718b7f95d821b19544e25b519acdee281d9e858a014bf0b086b20e02aa",
       "snapshot": {
-        "apps/web/src/features/readiness/components/ReadinessChecklist.tsx": "5929c8fb40fe552b4de2141f728d8a8f1c88ad3604b82399ad48640b423f4a16"
+        "apps/web/src/features/readiness/components/ReadinessChecklist.tsx": "359ef7818fa921d393199af21e4f24fd7317245f1263728f1b6abcd7891500d1"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/features/readiness/components/ReadinessChecklist.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/features/readiness/components/ReadinessChecklist.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/features/readiness/components/SetupOverview.test.tsx": {
@@ -1968,15 +1968,15 @@
       ]
     },
     "source:apps/web/src/features/readiness/components/SetupOverview.tsx": {
-      "fingerprint": "d02869c56bd0d3316bef691e7b294637e6886fb2d760f48483a3be7b0a6394c1",
+      "fingerprint": "46582d1a5c4e4a3bfe8f1241061cbbbd7b805d384706243fc01d35b740ce3828",
       "snapshot": {
-        "apps/web/src/features/readiness/components/SetupOverview.tsx": "f4699eed435ff66cc6159cc7da7df10d88083d6e73f5d6e87bc7e00e14ab49e0"
+        "apps/web/src/features/readiness/components/SetupOverview.tsx": "e496e38cedff055f5b2eea69bef443d55bb545b181b87f777c981d6f8fbe1a7b"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/features/readiness/components/SetupOverview.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/features/readiness/components/SetupOverview.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/AbsenceReasons.test.tsx": {
@@ -2016,15 +2016,15 @@
       ]
     },
     "source:apps/web/src/pages/AcademicAnalytics.tsx": {
-      "fingerprint": "e4da55eaf2b8928cc6834e7f5f9a60e85b8ca14f469b0d023baba45977341967",
+      "fingerprint": "494e2e5ab6a1caaea8ab27ecd0a2c87d088e6eb093c80e67536702999644a1c5",
       "snapshot": {
-        "apps/web/src/pages/AcademicAnalytics.tsx": "026806c4c6924e5baad19fc714e4b508223fd6379e55d0bff8a62778135327c9"
+        "apps/web/src/pages/AcademicAnalytics.tsx": "3a76c3b82f0a5aac00961d3ea9e304aa1a75161ca2f749c854fc62dfd3c79e3c"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/AcademicAnalytics.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/AcademicAnalytics.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/AcademicAssessmentOperations.test.tsx": {
@@ -2040,27 +2040,27 @@
       ]
     },
     "source:apps/web/src/pages/AcademicAssessmentOperations.tsx": {
-      "fingerprint": "511dacfcbe8e0a5d55b7e9c03e703a1df9d5917d6a6ce3e6138c9dc6f00e81a4",
+      "fingerprint": "ea8b3474cb4eba5eef31a3fdd07b90436b485f8bbd6b8b1461518158f502b4b7",
       "snapshot": {
-        "apps/web/src/pages/AcademicAssessmentOperations.tsx": "d0782d61a127c877eac9b85d2ddf04e6b9a49cf7280054b1c943c91c9ec80f2d"
+        "apps/web/src/pages/AcademicAssessmentOperations.tsx": "1dd183e987ef834f820cc09e40100a7d670ca0f13db589edc397b2ff0530e2f0"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/AcademicAssessmentOperations.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/AcademicAssessmentOperations.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/AcademicManagement.tsx": {
-      "fingerprint": "c448c7e709689d955460c3567caa8df3589799f558976261ea5ba0fbbb2c23f0",
+      "fingerprint": "8073cb051feb8f7561d421ddfab6d0d3755171291ef81f4c8304e3fa4e4dfa44",
       "snapshot": {
-        "apps/web/src/pages/AcademicManagement.tsx": "ec410dc6ca1d4dad395592bab525f21b2134a99e6f81cb99c27fc6fb151210e6"
+        "apps/web/src/pages/AcademicManagement.tsx": "d8c55b1a23523f95ed2db373a88150ce98082273dbf9dbdf15eb1cb1a95292bb"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/AcademicManagement.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/AcademicManagement.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/AttendanceCalendar.test.tsx": {
@@ -2076,15 +2076,15 @@
       ]
     },
     "source:apps/web/src/pages/AttendanceCalendar.tsx": {
-      "fingerprint": "95f004b6b0ffee316de5759e37ea0e5e29634b788e9ef6a24e866828cba6d35d",
+      "fingerprint": "5d73cd9ec3fb19adca07a1b2583fed204ec186cf38c3628e0dbf80547aeff320",
       "snapshot": {
-        "apps/web/src/pages/AttendanceCalendar.tsx": "0212ef52b2ca149f9786363a9ca4fd399b5e022a7d55d3107693bfb3823d4297"
+        "apps/web/src/pages/AttendanceCalendar.tsx": "67b97b1d56d42a53896d4643b440e5a5ba88a66e2a190da51b852b7d8acac742"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/AttendanceCalendar.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/AttendanceCalendar.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/AttendanceCorrectionReview.test.tsx": {
@@ -2100,17 +2100,15 @@
       ]
     },
     "source:apps/web/src/pages/AttendanceCorrectionReview.tsx": {
-      "fingerprint": "ad5a9d52b40d99fdfdbeff848395956b0d4e38e74b07ce5732b455f3237e752c",
+      "fingerprint": "415a7c2d714a1a9003cbd052ec1fbb880cd398dbaffe58cfb5f25558353ecabf",
       "snapshot": {
-        "apps/web/src/pages/AttendanceCorrectionReview.tsx": "52230f2842d6b8886aedfdd22dd35aec3efb868f2be75e895398019a2ca6dbd2"
+        "apps/web/src/pages/AttendanceCorrectionReview.tsx": "7e745fed7cf23447e0d43a10112376e086bd9fe1b8fdd14c7fd57f432bf5a1d4"
       },
-      "head": "ddec4f5d1f36dd62e3198a7a1183f634f3805c0b",
-      "outcome": "out-of-scope",
-      "reason": "This changed file belongs to the React frontend optimization, its documentation, test fixtures, or frontend build tooling. The repository currently registers only Elysia backend guidance; this task did not request a new frontend skill, and no existing Elysia recommendation or task behavior is defined by this file.",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Reviewed apps/web/src/pages/AttendanceCorrectionReview.tsx in the diff from 4c855d2d14a1211a2c9d80488630da6fcaa3df7b to ddec4f5d1f36dd62e3198a7a1183f634f3805c0b; it contains no Elysia backend implementation or recommendation.",
-        "_artifacts/skill_tree.yaml and intent list show the only registered skill is @operatoros/agent-skills#elysiajs; _artifacts/skill_spec.md records frontend domains as outside the assessed skill scope.",
-        "The completed release validation is recorded in docs/reference/frontend-release-validation.md; mise run check:full and Chromium and Firefox smoke suites passed."
+        "Changed: apps/web/src/pages/AttendanceCorrectionReview.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/AttendanceDestination.test.tsx": {
@@ -2150,15 +2148,15 @@
       ]
     },
     "source:apps/web/src/pages/AttendanceReconciliation.tsx": {
-      "fingerprint": "1f488e4c41694ff651b9812bec74940e05f43d8561b531e7b8763bb985c53536",
+      "fingerprint": "56a2c0d3550cee7217c70c0d8a08de3ec7c0abcfd530cc0ef3fe76d840d2c78f",
       "snapshot": {
-        "apps/web/src/pages/AttendanceReconciliation.tsx": "b008270312721bf448c4b2f3d0bb73288325f1dd445cec2ec137ccf3c1cc56cc"
+        "apps/web/src/pages/AttendanceReconciliation.tsx": "319ce4b32598ed435e16cc610e599d3929563a3b82fe3458cd16c4203fefa73a"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/AttendanceReconciliation.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/AttendanceReconciliation.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/AttendanceReport.tsx": {
@@ -2174,63 +2172,63 @@
       ]
     },
     "source:apps/web/src/pages/AttendanceReview.tsx": {
-      "fingerprint": "ec2aebd852b9db9c342538211212dddb347f37020a7e486f22e7d3404de92add",
+      "fingerprint": "109c93813f8d7bb6de9b20929aac388447ac0410201f7820f6cd777208240d4e",
       "snapshot": {
-        "apps/web/src/pages/AttendanceReview.tsx": "df5ca7375ec700cf90b5156463d8e0b14674d2c9bbd721873c2cfad32aa4e392"
+        "apps/web/src/pages/AttendanceReview.tsx": "a481698fbbaddd1b09f9e6b5317200d94931590560ee779ace195c810e367459"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/AttendanceReview.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/AttendanceReview.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/CanonicalStudentProfile.tsx": {
-      "fingerprint": "de0fe21d205e3524978c92588bca7325f68dc6a916bb1476780295255b6a8fa4",
+      "fingerprint": "5a2f5336e434358519f9ed35ff2e2bb297ab33ee424bd4431e23a51b5a00592c",
       "snapshot": {
-        "apps/web/src/pages/CanonicalStudentProfile.tsx": "2500f5c0f27bdda5bee645d413797510ad43a891fa1d94df7b6b684e5469d77f"
+        "apps/web/src/pages/CanonicalStudentProfile.tsx": "f3dcb4f16aefaee7390018d7813f8d87fa6c8c834765c7351847e04a463f5c8b"
       },
-      "head": "c0a35ed3010d20adbac18874a993f37e9087488e",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the directory filter allowlists, record links, visual refinements, and browser regression. No Elysia source or registered backend skill guidance changed.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/CanonicalStudentProfile.tsx at c0a35ed3010d20adbac18874a993f37e9087488e"
+        "Changed: apps/web/src/pages/CanonicalStudentProfile.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/ClassAttendanceEntry.tsx": {
-      "fingerprint": "4f5748ac476f43ba2f4c16c3f2e1ad66b4d756a7d77d062381d1fe8a756d35c1",
+      "fingerprint": "cf3e4ba68248abfa00c6e7a0a3b9a5d642f7f8d645d98473470436338bbf49ff",
       "snapshot": {
-        "apps/web/src/pages/ClassAttendanceEntry.tsx": "7253e12d6c66f370968512475d5877aeef8b98e08248e60dc2605f10d0ff064c"
+        "apps/web/src/pages/ClassAttendanceEntry.tsx": "11c87b1512b372b80c83b1ad92fe22ea508c6a49dac43bbbf620ec391b462d69"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/ClassAttendanceEntry.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/ClassAttendanceEntry.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/ClassMapping.tsx": {
-      "fingerprint": "675ed024b924af0c21cab2a86b1b0d1aa8989c681c76465cc65240a1e8985a21",
+      "fingerprint": "91bab367faffeb1e89b2ec8fc0e4d59c5820d84e1eaee18f0449d32d8c260d0a",
       "snapshot": {
-        "apps/web/src/pages/ClassMapping.tsx": "bfc71b8b1df3a893bc64e1ae3e7bd0851294123718bd91fa0fa1654efa687807"
+        "apps/web/src/pages/ClassMapping.tsx": "fe0cb5a81f0e2dd58cbd8b0d6619406de96e9fb28fb8c0a8b0772b468f7e2096"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/ClassMapping.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/ClassMapping.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/ClassOverview.tsx": {
-      "fingerprint": "103afa14d1df3223c7184f41b2adbb766997ae69b55436225de64b9353ea1e66",
+      "fingerprint": "465946b00cfc1312f8092df37aa91c0ffab480d1506f5caa3815bbca44e1fc1f",
       "snapshot": {
-        "apps/web/src/pages/ClassOverview.tsx": "51134f10d868c3986b8c68cde83017fcda77aab4f07c5fb9f78863b459838c16"
+        "apps/web/src/pages/ClassOverview.tsx": "5a475a3eae4b4d072466667e1ebbdd9a922512504c87729dbb8536e62a42b726"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/ClassOverview.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/ClassOverview.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/DailyAttendanceOperations.test.tsx": {
@@ -2270,39 +2268,39 @@
       ]
     },
     "source:apps/web/src/pages/DataPortability.tsx": {
-      "fingerprint": "3cd793c37b1570e5ea4e48dc3b3a7b43f14a4f88526fb99d31819153f1ccb35d",
+      "fingerprint": "e7720115765db482df323c10289447a988dcb22099de0a823bf66582f5895e58",
       "snapshot": {
-        "apps/web/src/pages/DataPortability.tsx": "ebe6616592ce237e6eef7f7f0bb505420dc73ae7a222e86c2fa265769f5b8f78"
+        "apps/web/src/pages/DataPortability.tsx": "31bdf1dfc35a56fb15f88fc18c6706a898e0821be0e2ed618005733b5a4f58a0"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/DataPortability.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/DataPortability.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/DataQuality.tsx": {
-      "fingerprint": "c7180e7860ef4175e2e21ba51af9f86bbab6a5e7dcdda720926c99c9c1e57481",
+      "fingerprint": "f5be412832e096fd46d31c5f082f2ad7ba7cf0e4de68b38e9dcb4ec17be6d298",
       "snapshot": {
-        "apps/web/src/pages/DataQuality.tsx": "5cec247d6888799dddf363587b1a0f30da114de34ad9d4df177cf9b9aa73d694"
+        "apps/web/src/pages/DataQuality.tsx": "49f6b3902df980510521c73a75194bcb696f61cfe815631a41b56baddf52e703"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/DataQuality.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/DataQuality.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/DataRecapitulation.tsx": {
-      "fingerprint": "ea69d3633fc0c0d7f162c23a745f27f7671610722c682406167e3a84fcd646b5",
+      "fingerprint": "69d15dcb6d435e340960b6f281102a3c92aadbdf2efbb72770203c55de4c0dd0",
       "snapshot": {
-        "apps/web/src/pages/DataRecapitulation.tsx": "375aff1905c89923b5676072b4fd99d8f74352a57fa01b7fe33e7eb1c26bc507"
+        "apps/web/src/pages/DataRecapitulation.tsx": "ad9f6dd384a41586cb4551fab3ae74ac5a8612e559a79e87ec67c1750ab07ad4"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/DataRecapitulation.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/DataRecapitulation.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/ExecutiveReports.test.tsx": {
@@ -2318,39 +2316,39 @@
       ]
     },
     "source:apps/web/src/pages/ExecutiveReports.tsx": {
-      "fingerprint": "6c6431f8688252964baf6e878f524d7f8262f876d0e75a1db18a25776644fcc0",
+      "fingerprint": "d2c612dfab7f4d4f1c52f62b4252331a333c0657614675cb928554a488d15f89",
       "snapshot": {
-        "apps/web/src/pages/ExecutiveReports.tsx": "bb6e647936b282cf2f9f6178f8bce014164d68ef45686a97e4482854fff77758"
+        "apps/web/src/pages/ExecutiveReports.tsx": "1d2be1ebe73b10c2d5b2015c997d0f3914bd95f1700d27e01b4397a43da878f6"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/ExecutiveReports.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/ExecutiveReports.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/GradeLedger.tsx": {
-      "fingerprint": "7ec59ce6fff1cdbb811ef2bfb264b18db5a53f6cd9f27c6d1752b75dd38ec365",
+      "fingerprint": "8087e02dd46f49873c89e9ede0a8101b25018effc0cccea4ed7416658e1aaf63",
       "snapshot": {
-        "apps/web/src/pages/GradeLedger.tsx": "43222e40ba5cab8dbe4a310e3216fd0ceb69b13a442bf0bd592861fadd158c78"
+        "apps/web/src/pages/GradeLedger.tsx": "8cc87eb2006f8a54e5aad54c0fa1fe025976f0a0aa5eaca365ede2a361866d55"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/GradeLedger.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/GradeLedger.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/Login.tsx": {
-      "fingerprint": "1687e17f93491923e3408bd0c3c80ec89994b9db7e8ba253cfc249f5af66be9b",
+      "fingerprint": "096473a5c06c544a3ee2ffcb1557cd4d10a4dfe26732692efbc57e1f55d7d500",
       "snapshot": {
-        "apps/web/src/pages/Login.tsx": "9d7953a6f60dc0e475b061e038f7988fb4174fc8b1680829e79745bf3ff500d9"
+        "apps/web/src/pages/Login.tsx": "be7dd37ad66ee6ef6fddfdc42a99f99f1ee3300c59c3780695c04ddf34705b3f"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/Login.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/Login.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/ManagementAnalytics.test.tsx": {
@@ -2366,27 +2364,27 @@
       ]
     },
     "source:apps/web/src/pages/ManagementAnalytics.tsx": {
-      "fingerprint": "3c76bd475aaeead609b89703cdcbbc207ec251c30f0e791b5762bc6d68f1db53",
+      "fingerprint": "12404c6ed27749f7bb711d9115fa7cf6d4f07bc4ccd45b3e61d27383ecc3121d",
       "snapshot": {
-        "apps/web/src/pages/ManagementAnalytics.tsx": "d3c6954a5e51691db5a467bac5e396b9de8ced482b586cc86912c354f8a03a41"
+        "apps/web/src/pages/ManagementAnalytics.tsx": "5727769d998a5350475ee683d5d2cfebd3391293e8a2e83b0640143d90d98d85"
       },
-      "head": "eedc76af02d74c2a2c96f35bd7d87f41b58f8cad",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Phase 5 changes only web analytics presentation, report controls, and their tests. The Elysia API, owned skill sources, and report contracts are unchanged.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/ManagementAnalytics.tsx at eedc76af02d74c2a2c96f35bd7d87f41b58f8cad"
+        "Changed: apps/web/src/pages/ManagementAnalytics.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/ManagementReviewStudentProfile.tsx": {
-      "fingerprint": "a500043c374a69b05244279cdccd5862420231e86d9b8c0694594c13c10fe036",
+      "fingerprint": "6e4de87e8cf9b2de23f8550a34df4855e394c5cab380a8998d2e12e054d884b8",
       "snapshot": {
-        "apps/web/src/pages/ManagementReviewStudentProfile.tsx": "9cc43f79236a4bf01ac8bcf3bc7e961c3cc11154a43f80a9df78962b441e0f72"
+        "apps/web/src/pages/ManagementReviewStudentProfile.tsx": "8bc0a4d9f1de535fc86fce21b68aca5ebc314bf0d6e772c93e8ba1992ae4d4e9"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/ManagementReviewStudentProfile.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/ManagementReviewStudentProfile.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/MonthlyReport.test.tsx": {
@@ -2402,15 +2400,15 @@
       ]
     },
     "source:apps/web/src/pages/MonthlyReport.tsx": {
-      "fingerprint": "654c9b738e0e9eb554c198656733ebf329918926017809f87a1569588c54b278",
+      "fingerprint": "c026593d9a45726a2b4cf53cc524944f77a908ed8363b75f85221df38b0dce7b",
       "snapshot": {
-        "apps/web/src/pages/MonthlyReport.tsx": "40a46296d3a5bba7a17403baf105deb6552704082a8521adb6eb350e79d147f9"
+        "apps/web/src/pages/MonthlyReport.tsx": "adff626d94c33695adc70c9216e22e029028835ef21cb8ead7ff867242b99796"
       },
-      "head": "eedc76af02d74c2a2c96f35bd7d87f41b58f8cad",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Phase 5 changes only web analytics presentation, report controls, and their tests. The Elysia API, owned skill sources, and report contracts are unchanged.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/MonthlyReport.tsx at eedc76af02d74c2a2c96f35bd7d87f41b58f8cad"
+        "Changed: apps/web/src/pages/MonthlyReport.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/RekapAbsensi.tsx": {
@@ -2438,27 +2436,27 @@
       ]
     },
     "source:apps/web/src/pages/ReportsReviews.tsx": {
-      "fingerprint": "f6f129a167351d8920eb3e5930f81d743bb1576a3f2040032f8dae80841cf1be",
+      "fingerprint": "8d81085c8c642b5c2e3899d86775492e921207b5aca672807b810a55072acf55",
       "snapshot": {
-        "apps/web/src/pages/ReportsReviews.tsx": "a368f5d61577d58fe71b4c13d827cd5ab38ef7bd34f4831655e1335bf4d4418b"
+        "apps/web/src/pages/ReportsReviews.tsx": "22c6098fb1868fc8afa7f9c3260ff6cd2541a9d38b9f386630496b01ad560180"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/ReportsReviews.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/ReportsReviews.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/Settings.tsx": {
-      "fingerprint": "3faee6a224970d0f633cdff0c78704b819da4436bdd53b98e4350323f5d98d4e",
+      "fingerprint": "90e4714e478210671a6799b629ca6c6d952aac44dee0fea633772d33ba87287d",
       "snapshot": {
-        "apps/web/src/pages/Settings.tsx": "306724d958959cd5b290c88ff046e3193124d75aba2a38497189f9f051e804da"
+        "apps/web/src/pages/Settings.tsx": "dc376aed272825eeda55104c98ab9be560ebcb771103a6e8d04c9ba24c250937"
       },
-      "head": "8e0a4b4681a624946637074377a20d491040f221",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 2 frontend source, visual conventions, and keyboard regression. The diff changes browser presentation and reset-dialog focus only. It touches no Elysia routes, middleware, framework examples, or backend guidance references, so the registered Elysia skill and its domain map, skill specification, and skill tree still describe their existing scope.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/Settings.tsx at 8e0a4b4681a624946637074377a20d491040f221"
+        "Changed: apps/web/src/pages/Settings.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/SetupAdmin.test.tsx": {
@@ -2474,27 +2472,27 @@
       ]
     },
     "source:apps/web/src/pages/SetupAdmin.tsx": {
-      "fingerprint": "15e38e264b69216a77b208cae2396930e22d9ef34c00973a08539882ffd12fdd",
+      "fingerprint": "1bbfca8ce97a70f645f398f5a4c91d1351d360393c58bf58c6c9a7b2e396dea1",
       "snapshot": {
-        "apps/web/src/pages/SetupAdmin.tsx": "ff8ed849c75d12dc2c35508a362d47384b08f010e7b26cd4ff2ef5a792d904b5"
+        "apps/web/src/pages/SetupAdmin.tsx": "8b0a49d61b58185a2241019926f2c168dc103a0a1e8a9ce55e41088547f2281d"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/SetupAdmin.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/SetupAdmin.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/StaffAnalytics.tsx": {
-      "fingerprint": "6bc60e145442e797872d4baf7edfe9da6fc37b9c49120346d5ba9b99cf6d5342",
+      "fingerprint": "07de5af21a4d01a45122ac846fbe63a50606a1c51bada3d2fc483c231cbe3638",
       "snapshot": {
-        "apps/web/src/pages/StaffAnalytics.tsx": "b3fa3f9effa701d00c6b77863895fa650bfa870478d2ffdc985ce749ef1c34f6"
+        "apps/web/src/pages/StaffAnalytics.tsx": "485f68cb7d5e082d8019ec71a4d0eb30c59226c1e05be5685eeca84d50f5bfb6"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffAnalytics.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/StaffAnalytics.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/StaffDetail.test.tsx": {
@@ -2510,15 +2508,15 @@
       ]
     },
     "source:apps/web/src/pages/StaffDetail.tsx": {
-      "fingerprint": "b41ed56dd0bdeae23c891240427b7dda44cf54e47ed20764c462a09c3639e84e",
+      "fingerprint": "00d8ad03e860002bf1f5f3d2ef840daf3cd108f83af9736725856a4c03e70ff3",
       "snapshot": {
-        "apps/web/src/pages/StaffDetail.tsx": "f4e3c05c6a6e6ba5a52de4f651d3e4097ead85d812919aa9f8247111b8687b1b"
+        "apps/web/src/pages/StaffDetail.tsx": "8337144a62d0cc0368906f9ec9bc9958e085e55e443f6eb7320d51c0b7f37a6a"
       },
-      "head": "c0a35ed3010d20adbac18874a993f37e9087488e",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the directory filter allowlists, record links, visual refinements, and browser regression. No Elysia source or registered backend skill guidance changed.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffDetail.tsx at c0a35ed3010d20adbac18874a993f37e9087488e"
+        "Changed: apps/web/src/pages/StaffDetail.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/StaffForm.tsx": {
@@ -2534,15 +2532,15 @@
       ]
     },
     "source:apps/web/src/pages/StaffImport.tsx": {
-      "fingerprint": "03395dc700a146c7017cecf41925a81690d89f26b03634cbe38bf1fa1a4f7d3c",
+      "fingerprint": "73803f772c57b2eff83f5ab4e6ffbc2a4a0dac615068e5831c02649e7b418d53",
       "snapshot": {
-        "apps/web/src/pages/StaffImport.tsx": "27ff555c31ee7fa274b8ef70fe1972c71cbdc82da55a4c0d24c16dc4d39fa652"
+        "apps/web/src/pages/StaffImport.tsx": "adad3747235c425779bab43c1cf9ace96e931a95acb3bf2abc2028c21ca8ee07"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffImport.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/StaffImport.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/StaffManagement.test.tsx": {
@@ -2558,15 +2556,15 @@
       ]
     },
     "source:apps/web/src/pages/StaffManagement.tsx": {
-      "fingerprint": "7a9a23871414e5c2f0eb4b12d3d80c0974bbb10e72b04bfb26686620e27e46c3",
+      "fingerprint": "b1def20085bbead58d671926bb063488c3156c52655740df6b75d792d3fc289a",
       "snapshot": {
-        "apps/web/src/pages/StaffManagement.tsx": "9b7a59d35e40248938bb9e599b3c9f515d46f514d7c189f3c03bdf41bd2a165e"
+        "apps/web/src/pages/StaffManagement.tsx": "45cd1b641cb39465f0cd463a640ba03f584ce35a23a14331ed6c7b1ff83cad97"
       },
-      "head": "c0a35ed3010d20adbac18874a993f37e9087488e",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the directory filter allowlists, record links, visual refinements, and browser regression. No Elysia source or registered backend skill guidance changed.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffManagement.tsx at c0a35ed3010d20adbac18874a993f37e9087488e"
+        "Changed: apps/web/src/pages/StaffManagement.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/StaffWorkflows.test.tsx": {
@@ -2618,27 +2616,27 @@
       ]
     },
     "source:apps/web/src/pages/StudentInsights.tsx": {
-      "fingerprint": "0253d9a6e5dec87f9acc5c8c08f2484c097a1c2c3297f4b750a794b3aec74613",
+      "fingerprint": "9558eb4fd92a83777f69306c8ee819bd3ca1022fc37c94cc1275e0159c220b70",
       "snapshot": {
-        "apps/web/src/pages/StudentInsights.tsx": "964be728688e0410029c1d42102a8ff3074b1c51afd60657138a56fca07e9f27"
+        "apps/web/src/pages/StudentInsights.tsx": "0cc84b40a9b8e16125ce9c036838d772e3cab49111c8520040c8c773f2c2aa38"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/StudentInsights.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/StudentInsights.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/StudentProfile.tsx": {
-      "fingerprint": "0f8fccc95fe2a961b7b44449f05756e2aca22fe0fe192243c9c94a948c058ebb",
+      "fingerprint": "ea0fcd247c7567960d5af4b7bdf022b05ed5fa429b0de490bf1eac335adba625",
       "snapshot": {
-        "apps/web/src/pages/StudentProfile.tsx": "8def7b602f936bf4df6f2c8d80eee9b5d33a789121d09044281d40db819f2cab"
+        "apps/web/src/pages/StudentProfile.tsx": "f0f82568298f92d67b3fc01ac1a3af56e5ec4feb1a1de2b230b1925b87758916"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/StudentProfile.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/pages/StudentProfile.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/StudentUpdatePanel.test.tsx": {
@@ -2654,15 +2652,15 @@
       ]
     },
     "source:apps/web/src/pages/TardinessReport.tsx": {
-      "fingerprint": "60b84384d54000faea2317dbf8e38379e4368869e2c3877fb7f3ac2d5158a9eb",
+      "fingerprint": "b7b292e86098f80dbc9b03a377212db9c079416e1899ab792c3004454bf58804",
       "snapshot": {
-        "apps/web/src/pages/TardinessReport.tsx": "3300b17859774ee2d9e8bacc5950d5c1415df57719ba8e7e316572a57281dafd"
+        "apps/web/src/pages/TardinessReport.tsx": "10b28ba082af7f12faf25a95c952814681c5872dc95028e5e442486e0f799346"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/TardinessReport.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/TardinessReport.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/UploadCenter.improved.test.tsx": {
@@ -2929,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "d2130e15983a8247f7920fc0271fc09c8f6dd491e2a418b1bc2cbe35b3ab8867",
+      "fingerprint": "6e0e8099f40dbd1b7fa7f7e619cd949d6d397a1bc8fc289a3cdf5c252685f215",
       "snapshot": {
-        "CHANGELOG.md": "b6dbc9b6b68573ab8ae48a74e99e4cae527dca60378309695c628c752136f900"
+        "CHANGELOG.md": "ba57d2b290bd578390371f24ab07a5c55cdf947c8b6ba8fec673396a1e6349fd"
       },
-      "head": "0a0090a7cd8489fb03808aaeeed89d497434eae2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Link the inventory layout changelog entry to its assigned PR.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: CHANGELOG.md at 0a0090a7cd8489fb03808aaeeed89d497434eae2"
+        "Changed: CHANGELOG.md at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:COMMANDS.md": {
@@ -5438,15 +5436,15 @@
       ]
     },
     "source:apps/web/src/pages/StaffMonthlyActivities.tsx": {
-      "fingerprint": "a1f5ae90b082436d3d9036ebd8029fe6b33bce460c866bcd9c3d5391487e7f15",
+      "fingerprint": "36dea85f091e13046020aaa5b18d8063d9b607282087a8c79bcf41ccfefba58b",
       "snapshot": {
-        "apps/web/src/pages/StaffMonthlyActivities.tsx": "29ed3fc16dd4f47136a7019f2d5350ef42febc349e24cceb8b8c23900970c499"
+        "apps/web/src/pages/StaffMonthlyActivities.tsx": "8870e618d18298a1da8339a7feeaa6081825adfe5c4df14a6d41d64280e6b52e"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffMonthlyActivities.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/StaffMonthlyActivities.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/routes/routeDefinitions.test.tsx": {
@@ -5936,27 +5934,27 @@
       ]
     },
     "source:apps/web/src/components/AppShell.tsx": {
-      "fingerprint": "bd5969e5a9288ff2aca6a52c4c650794e4cb0facb440c436d57ef429d7156026",
+      "fingerprint": "2c6de6791a53d197b34bada27fdced9c6698ff837ef6bc2f3b638a3be11237a1",
       "snapshot": {
-        "apps/web/src/components/AppShell.tsx": "0ed3b4139c68fa2a8523be1a4c4293c212d549534b3dace7cb80b237d4bf2793"
+        "apps/web/src/components/AppShell.tsx": "65395be7708bdc3f2abd1d271352d23fc05511f9c9026f1167d5334619e2182a"
       },
-      "head": "1dea2e4ccd61757b5477b1bfdfd58e6f93e11f95",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the 19 Phase 1 navigation UX modernization changes (apps/web navigation registry, AppShell, SidebarNav, DomainSubNav, NavigationCommandSearch, AttendanceDestination segmented tabs, unit tests, E2E smoke specs, and CHANGELOG.md) against base 2b41a14c384b2bae76e2e5c01e5ac70b5b9b30fd. Only frontend React/TanStack Router shell, unit tests, Playwright E2E specs, and CHANGELOG.md changed; no Elysia backend, Drizzle schema, or packaged agent-skill guidance is affected. Recorded verified checks: lint, check:typescript, check:typebox, check:architecture, test:architecture (37 pass), check:contracts, check:ui, all package typechecks, @operatoros/web build and bundle budget, @operatoros/web Vitest suite (127 files / 600 tests + 2 bundle report tests), Markdown checks, and targeted Playwright E2E smoke (8 backend + 26 web tests).",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/AppShell.tsx at 1dea2e4ccd61757b5477b1bfdfd58e6f93e11f95"
+        "Changed: apps/web/src/components/AppShell.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/components/NotFoundPage.tsx": {
-      "fingerprint": "17015ca8f4a64b5d1607b02a4c9b7a8893beaafe0308dfba54599c1aa725b983",
+      "fingerprint": "2bb33f2fc12747829c1ad966161246f0766fa34e8f18a97a3ca5b82430ff46af",
       "snapshot": {
-        "apps/web/src/components/NotFoundPage.tsx": "87335de04d0daeec0916010768f5e6b61e9ae6fbbd6af99b5c0ee58dacc3cb1a"
+        "apps/web/src/components/NotFoundPage.tsx": "0b35b28c92e5024346baff424951345259f8f227e22bb7484809ffb71f39b809"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/NotFoundPage.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/components/NotFoundPage.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/index.tsx": {
@@ -6058,15 +6056,15 @@
       ]
     },
     "source:apps/web/src/routes/__root.tsx": {
-      "fingerprint": "67a4d6b9e36032324f14cc44ee856383c45293d99604e7d94bef034ed6643447",
+      "fingerprint": "d9903909ed993fe207170f2aa544e691fd23f91b96fc7231670ca29caabd4884",
       "snapshot": {
-        "apps/web/src/routes/__root.tsx": "e6074c637f336b1da095a67ea3772d935c408271421f8eb3a97046fa519a8b23"
+        "apps/web/src/routes/__root.tsx": "2de952f669450d31abd38a62fb8058404e9b68d06e49e05fc8be8b190d90ba8f"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/routes/__root.tsx at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: apps/web/src/routes/__root.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/routes/_authenticated.tsx": {
@@ -7084,29 +7082,27 @@
       ]
     },
     "source:apps/web/src/components/ui/label.tsx": {
-      "fingerprint": "8c03f5ff4cc01a6ee199bf5f6096fd7e2cd6c45aadd0ecbc702c6460ab701443",
+      "fingerprint": "60813f3962e5457edaef7b1302348bae432be6d0fece1c0f93e79575ebb4b9aa",
       "snapshot": {
-        "apps/web/src/components/ui/label.tsx": "118987ac101b17a778d3f2cb279064c5393c0239c6cb6b3ad605c268d1cd7619"
+        "apps/web/src/components/ui/label.tsx": "9c95b78fcc45c83220bb7be35248bf4684578a75bf59d3c37e068f4a6e4d13ae"
       },
-      "head": "3971f1f1baf3983df620328bc8fee6670ebda16e",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Dependency optimization changed manifests, web code, and audit docs; no Elysia skill or planning guidance changed. The Elysia skill examples compile, and workspace typechecks pass.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/ui/label.tsx at 3971f1f1baf3983df620328bc8fee6670ebda16e"
+        "Changed: apps/web/src/components/ui/label.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/index.css": {
-      "fingerprint": "41808ecc36442a3ee561868dd0679b0f3d552b3d839552a3c66efaab634ed955",
+      "fingerprint": "a4b7b00a12962a9f167baafb67d60d6dd0162cfa71088c6d5f14d9291edbcd7a",
       "snapshot": {
-        "apps/web/src/index.css": "8900a8accc1f0de2824b73c4e97417c616499a952c9c3e36a2db312d83124e45"
+        "apps/web/src/index.css": "6a6533880faccf31c5672e386a5ce85cde6015ce0a8c8b17470c3c3b002149c6"
       },
-      "head": "ddec4f5d1f36dd62e3198a7a1183f634f3805c0b",
-      "outcome": "out-of-scope",
-      "reason": "This changed file belongs to the React frontend optimization, its documentation, test fixtures, or frontend build tooling. The repository currently registers only Elysia backend guidance; this task did not request a new frontend skill, and no existing Elysia recommendation or task behavior is defined by this file.",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Reviewed apps/web/src/index.css in the diff from 4c855d2d14a1211a2c9d80488630da6fcaa3df7b to ddec4f5d1f36dd62e3198a7a1183f634f3805c0b; it contains no Elysia backend implementation or recommendation.",
-        "_artifacts/skill_tree.yaml and intent list show the only registered skill is @operatoros/agent-skills#elysiajs; _artifacts/skill_spec.md records frontend domains as outside the assessed skill scope.",
-        "The completed release validation is recorded in docs/reference/frontend-release-validation.md; mise run check:full and Chromium and Firefox smoke suites passed."
+        "Changed: apps/web/src/index.css at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:docs/audits/dependency-optimization.md": {
@@ -7146,15 +7142,15 @@
       ]
     },
     "source:apps/web/DESIGN.md": {
-      "fingerprint": "51022326b626807ef5d5a4a2be4c008b158d3e29887bec82a7841457f604ee5a",
+      "fingerprint": "0a2441f970e54727ec8f191101de9538bef4e3f8ba6336a10a135a4e618213dd",
       "snapshot": {
-        "apps/web/DESIGN.md": "404227beb7fff23a258c7c160955dff49e4c46fe2e63f0ac68dd3f5435b332fe"
+        "apps/web/DESIGN.md": "610076f41c5286ba0988abb083a66a585d5a2199a7f098cb32c206e7dd021159"
       },
-      "head": "8e0a4b4681a624946637074377a20d491040f221",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 2 frontend source, visual conventions, and keyboard regression. The diff changes browser presentation and reset-dialog focus only. It touches no Elysia routes, middleware, framework examples, or backend guidance references, so the registered Elysia skill and its domain map, skill specification, and skill tree still describe their existing scope.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/DESIGN.md at 8e0a4b4681a624946637074377a20d491040f221"
+        "Changed: apps/web/DESIGN.md at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/api/attendanceCalendar.ts": {
@@ -7306,17 +7302,15 @@
       ]
     },
     "source:apps/web/src/components/common/state-message.tsx": {
-      "fingerprint": "0eb77b62aed253c88d995e1d4f8e2c2b13d62032ff3187131477adaf82ba1be3",
+      "fingerprint": "2600339ef1f1b935da845ce3d139c7c7351a9bdf21ce57f665215304b2a0afd8",
       "snapshot": {
-        "apps/web/src/components/common/state-message.tsx": "6fd9720f100c382f5caeaa326f69e880f046d11a8fc2efa1cc75303a5d490b4a"
+        "apps/web/src/components/common/state-message.tsx": "1da94818d218701b796c417f7f9e66a4d2bec95ce0d0c124f797161d6ea60d6d"
       },
-      "head": "ddec4f5d1f36dd62e3198a7a1183f634f3805c0b",
-      "outcome": "out-of-scope",
-      "reason": "This changed file belongs to the React frontend optimization, its documentation, test fixtures, or frontend build tooling. The repository currently registers only Elysia backend guidance; this task did not request a new frontend skill, and no existing Elysia recommendation or task behavior is defined by this file.",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Reviewed apps/web/src/components/common/state-message.tsx in the diff from 4c855d2d14a1211a2c9d80488630da6fcaa3df7b to ddec4f5d1f36dd62e3198a7a1183f634f3805c0b; it contains no Elysia backend implementation or recommendation.",
-        "_artifacts/skill_tree.yaml and intent list show the only registered skill is @operatoros/agent-skills#elysiajs; _artifacts/skill_spec.md records frontend domains as outside the assessed skill scope.",
-        "The completed release validation is recorded in docs/reference/frontend-release-validation.md; mise run check:full and Chromium and Firefox smoke suites passed."
+        "Changed: apps/web/src/components/common/state-message.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/components/common/virtualized-data-table.tsx": {
@@ -7386,17 +7380,15 @@
       ]
     },
     "source:apps/web/src/components/ui/dialog.tsx": {
-      "fingerprint": "eeb5cc05b1b3e21237b676840009336dabba971dacda872d81384b464e2761d3",
+      "fingerprint": "18b0d2b80d1e3d83b605247c7d97206e8d574345245e13e70a5235e1df100015",
       "snapshot": {
-        "apps/web/src/components/ui/dialog.tsx": "609a14467f697b330427275cccddc64e893b28ee606908e4013b568e60dedacb"
+        "apps/web/src/components/ui/dialog.tsx": "d26c8780399906933f7ea3da9f23ce13f15aa8f6de004bb0d254b500a2d80a0f"
       },
-      "head": "ddec4f5d1f36dd62e3198a7a1183f634f3805c0b",
-      "outcome": "out-of-scope",
-      "reason": "This changed file belongs to the React frontend optimization, its documentation, test fixtures, or frontend build tooling. The repository currently registers only Elysia backend guidance; this task did not request a new frontend skill, and no existing Elysia recommendation or task behavior is defined by this file.",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Reviewed apps/web/src/components/ui/dialog.tsx in the diff from 4c855d2d14a1211a2c9d80488630da6fcaa3df7b to ddec4f5d1f36dd62e3198a7a1183f634f3805c0b; it contains no Elysia backend implementation or recommendation.",
-        "_artifacts/skill_tree.yaml and intent list show the only registered skill is @operatoros/agent-skills#elysiajs; _artifacts/skill_spec.md records frontend domains as outside the assessed skill scope.",
-        "The completed release validation is recorded in docs/reference/frontend-release-validation.md; mise run check:full and Chromium and Firefox smoke suites passed."
+        "Changed: apps/web/src/components/ui/dialog.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/context/UiPreferencesContext.tsx": {
@@ -7748,31 +7740,27 @@
       ]
     },
     "source:apps/web/src/pages/OperationsAudit.tsx": {
-      "fingerprint": "dbb0d0bd9ba7fd07898dd78a8cf9b95cbbfb732cac11de134ad139a0e72850a5",
+      "fingerprint": "aace43e5efb3d0d1b79d68b6805dbb43fcede0af13435d9f0639b9f7d2772081",
       "snapshot": {
-        "apps/web/src/pages/OperationsAudit.tsx": "a341c416d7cfb2aec75e15b0a5727e0d36929f1ca81a851fdbe6ca77f9de37b9"
+        "apps/web/src/pages/OperationsAudit.tsx": "9d4c4f8d1cf6928fe09b51341131ce68da09ab2a6918aa43b1f009d74177d5dc"
       },
-      "head": "ddec4f5d1f36dd62e3198a7a1183f634f3805c0b",
-      "outcome": "out-of-scope",
-      "reason": "This changed file belongs to the React frontend optimization, its documentation, test fixtures, or frontend build tooling. The repository currently registers only Elysia backend guidance; this task did not request a new frontend skill, and no existing Elysia recommendation or task behavior is defined by this file.",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Reviewed apps/web/src/pages/OperationsAudit.tsx in the diff from 4c855d2d14a1211a2c9d80488630da6fcaa3df7b to ddec4f5d1f36dd62e3198a7a1183f634f3805c0b; it contains no Elysia backend implementation or recommendation.",
-        "_artifacts/skill_tree.yaml and intent list show the only registered skill is @operatoros/agent-skills#elysiajs; _artifacts/skill_spec.md records frontend domains as outside the assessed skill scope.",
-        "The completed release validation is recorded in docs/reference/frontend-release-validation.md; mise run check:full and Chromium and Firefox smoke suites passed."
+        "Changed: apps/web/src/pages/OperationsAudit.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/TeacherClassAssignments.tsx": {
-      "fingerprint": "9c1e53e84b19398a0a3c67011e613769830d9e2313752388fc87f6974a5ea98e",
+      "fingerprint": "32d2de8944453ab5621e89433fac2a5dcfb0cd3e15b60eabda65672b828761e1",
       "snapshot": {
-        "apps/web/src/pages/TeacherClassAssignments.tsx": "b1d9fbfed859660908f732ba068e876b8ea3b0e91ae78df8636008eadc2688a0"
+        "apps/web/src/pages/TeacherClassAssignments.tsx": "53853f14d0692563ad1e85823b0cc63d1a3148a3a332b4871e05a6c2279b3bbb"
       },
-      "head": "ddec4f5d1f36dd62e3198a7a1183f634f3805c0b",
-      "outcome": "out-of-scope",
-      "reason": "This changed file belongs to the React frontend optimization, its documentation, test fixtures, or frontend build tooling. The repository currently registers only Elysia backend guidance; this task did not request a new frontend skill, and no existing Elysia recommendation or task behavior is defined by this file.",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Reviewed apps/web/src/pages/TeacherClassAssignments.tsx in the diff from 4c855d2d14a1211a2c9d80488630da6fcaa3df7b to ddec4f5d1f36dd62e3198a7a1183f634f3805c0b; it contains no Elysia backend implementation or recommendation.",
-        "_artifacts/skill_tree.yaml and intent list show the only registered skill is @operatoros/agent-skills#elysiajs; _artifacts/skill_spec.md records frontend domains as outside the assessed skill scope.",
-        "The completed release validation is recorded in docs/reference/frontend-release-validation.md; mise run check:full and Chromium and Firefox smoke suites passed."
+        "Changed: apps/web/src/pages/TeacherClassAssignments.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/vite.redact.config.js": {
@@ -8228,15 +8216,15 @@
       ]
     },
     "source:apps/web/src/components/upload/RosterImportPanel.tsx": {
-      "fingerprint": "92b02f4672ee8a590b0d3a2d019bf42624e0be8fba638d9573a7609ac7e719fc",
+      "fingerprint": "0a57749b6d052ef374fbbec8f916a0ee7b6271eda4735c176f558cd75e40c4ab",
       "snapshot": {
-        "apps/web/src/components/upload/RosterImportPanel.tsx": "4b76dc5618802cedaedf3ced784f87ddbe35c349ecc48b882a3938520dc43471"
+        "apps/web/src/components/upload/RosterImportPanel.tsx": "b7cea4a9c102384d1bbadb38c17c55ec63c081e2d14ac539753bfae12674690f"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/upload/RosterImportPanel.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/components/upload/RosterImportPanel.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/components/upload/StudentUpdatePanel.tsx": {
@@ -9502,15 +9490,15 @@
       ]
     },
     "source:apps/web/src/components/enrollment/EnrollmentPanel.tsx": {
-      "fingerprint": "369ae0050cf018b376d812f21e2dd21c582d169a5fe81bfc3c5fb0274032d879",
+      "fingerprint": "213188cf174e8f4b0b5dff260c1b53cbb5859f29fd8756b6e3908b7c8e0a8a99",
       "snapshot": {
-        "apps/web/src/components/enrollment/EnrollmentPanel.tsx": "00d30c106baceb5584fbedea882333aba6240a3669de347ddd0014576ca078bd"
+        "apps/web/src/components/enrollment/EnrollmentPanel.tsx": "11b4ae523b4d2a142392203bbaf41f14b72e9f6400efdd301d0faf4e586ea87e"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/enrollment/EnrollmentPanel.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/components/enrollment/EnrollmentPanel.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/lib/defaultReportMonth.test.ts": {
@@ -9562,39 +9550,39 @@
       ]
     },
     "source:apps/web/src/pages/AttendanceCorrections.tsx": {
-      "fingerprint": "61dfba11d303997cf71afc78de888c1753cdac3b7abc054b95125071cf89d3e7",
+      "fingerprint": "3e9d4fe6a64937383250816e510da45ec074cdbe861385c77f5d1e2a37b879de",
       "snapshot": {
-        "apps/web/src/pages/AttendanceCorrections.tsx": "3f3903dfadd349d2a95c56b9a089b0df6b358dad592b20ccec552a5e8b6c950a"
+        "apps/web/src/pages/AttendanceCorrections.tsx": "e5899f7b5b439c8a9eb342f309a0323198d87f52599f7423dc0a98b229c1858f"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/AttendanceCorrections.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/AttendanceCorrections.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/ClassEarlyDeparture.tsx": {
-      "fingerprint": "0f14cc49e523f53fc071723d8afd94fcfaafca131435a65987e21275702ac277",
+      "fingerprint": "fc8e31a32988e7bda4df33ebfeff6f095333f2c44c8fb2c81710e168f751129c",
       "snapshot": {
-        "apps/web/src/pages/ClassEarlyDeparture.tsx": "a2d837d9a8926b23f20dee1a2d20b40c2b1b3a5a72cdfe919b8935ad28ea4e67"
+        "apps/web/src/pages/ClassEarlyDeparture.tsx": "fd1a4efedde3b63dc9a924a0e6435694fe72ab4066003fdce88cc2a8c2f42aaf"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/ClassEarlyDeparture.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/ClassEarlyDeparture.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/pages/DismissalPolicies.tsx": {
-      "fingerprint": "619bc1fc94b2a8f2f253e5ce9989d7476396c33d262e5b180c670c3b9268cb6f",
+      "fingerprint": "998e162d2d743d156a68009b2ca2c6b50aba1f4fe050eb08c2fce32b88f043b4",
       "snapshot": {
-        "apps/web/src/pages/DismissalPolicies.tsx": "3c65d82eeccb33b825c8ed366265a50c197ee608106f1adb06480033bcf2c65d"
+        "apps/web/src/pages/DismissalPolicies.tsx": "1b05f9ed84c65385d8d753b081aa82e99a5afb968fdd2fe560f36eed12135891"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/DismissalPolicies.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/pages/DismissalPolicies.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:deploy/podman/.containerignore": {
@@ -11630,39 +11618,39 @@
       ]
     },
     "source:apps/web/src/components/navigation/DomainSubNav.tsx": {
-      "fingerprint": "251234f421440ca0c91a2484595722732439bd77b61d6f394cb72fdb96804a84",
+      "fingerprint": "43dce5ce51476e1b504796a2c828a89df2e485ac0dc52005812c39a39c078498",
       "snapshot": {
-        "apps/web/src/components/navigation/DomainSubNav.tsx": "71f3cd5041bc7472d643195fcf3f9fc8869e2db591805ab01fd9543d9103bfa1"
+        "apps/web/src/components/navigation/DomainSubNav.tsx": "32c0267e9a00936bf2a814924b945575386e5e1a393ca1d618c0aa6e3e4311d0"
       },
-      "head": "1dea2e4ccd61757b5477b1bfdfd58e6f93e11f95",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the 19 Phase 1 navigation UX modernization changes (apps/web navigation registry, AppShell, SidebarNav, DomainSubNav, NavigationCommandSearch, AttendanceDestination segmented tabs, unit tests, E2E smoke specs, and CHANGELOG.md) against base 2b41a14c384b2bae76e2e5c01e5ac70b5b9b30fd. Only frontend React/TanStack Router shell, unit tests, Playwright E2E specs, and CHANGELOG.md changed; no Elysia backend, Drizzle schema, or packaged agent-skill guidance is affected. Recorded verified checks: lint, check:typescript, check:typebox, check:architecture, test:architecture (37 pass), check:contracts, check:ui, all package typechecks, @operatoros/web build and bundle budget, @operatoros/web Vitest suite (127 files / 600 tests + 2 bundle report tests), Markdown checks, and targeted Playwright E2E smoke (8 backend + 26 web tests).",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/navigation/DomainSubNav.tsx at 1dea2e4ccd61757b5477b1bfdfd58e6f93e11f95"
+        "Changed: apps/web/src/components/navigation/DomainSubNav.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/components/common/data-table.tsx": {
-      "fingerprint": "eadbd01ea7dcdd9a04b3f53771f0cf4daba15ec00d4b9aba21dfd5ffd9a1d942",
+      "fingerprint": "97ff73e5f26318b5731162b457cc9bb09193aeae123b12f90f0dd6f397ed352c",
       "snapshot": {
-        "apps/web/src/components/common/data-table.tsx": "c72fe3599eeb7ae056105be211dd8235f8e6500838fbf262b0e672b9e1713a56"
+        "apps/web/src/components/common/data-table.tsx": "3b1b7f4a25a5b638e77983f535ea26c871fe15347ebaa220ec082bd7b4fa87b9"
       },
-      "head": "8e0a4b4681a624946637074377a20d491040f221",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 2 frontend source, visual conventions, and keyboard regression. The diff changes browser presentation and reset-dialog focus only. It touches no Elysia routes, middleware, framework examples, or backend guidance references, so the registered Elysia skill and its domain map, skill specification, and skill tree still describe their existing scope.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/common/data-table.tsx at 8e0a4b4681a624946637074377a20d491040f221"
+        "Changed: apps/web/src/components/common/data-table.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:apps/web/src/components/common/page-header.tsx": {
-      "fingerprint": "d8235b510050b4921545c7ab8325350394e40982a651735d9e43d41a801e1617",
+      "fingerprint": "c47c39e757d3e9deff602a66f71098398ab60a4f91d8c47435192bb271001254",
       "snapshot": {
-        "apps/web/src/components/common/page-header.tsx": "6727e182904ed18fbb483a753d39b70e4e76098a64db89c9cf0d3344b774784e"
+        "apps/web/src/components/common/page-header.tsx": "56ffdd58b0051d62f36169fbbe7505f4e846c7aab94e66911893d21209c9456a"
       },
-      "head": "8e0a4b4681a624946637074377a20d491040f221",
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 2 frontend source, visual conventions, and keyboard regression. The diff changes browser presentation and reset-dialog focus only. It touches no Elysia routes, middleware, framework examples, or backend guidance references, so the registered Elysia skill and its domain map, skill specification, and skill tree still describe their existing scope.",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/common/page-header.tsx at 8e0a4b4681a624946637074377a20d491040f221"
+        "Changed: apps/web/src/components/common/page-header.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     },
     "source:e2e/smoke/web/z-data-reset.spec.ts": {
@@ -12791,6 +12779,318 @@
       "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
       "evidence": [
         "Changed: scripts/start-backend.sh at 5710511e7469a50ba2d56c4e209b04778776461c"
+      ]
+    },
+    "source:apps/web/src/components/academic/AcademicConfigPanel.tsx": {
+      "fingerprint": "cb0008c1f11c77fe643df955396d16111655ee2b3ed5e3658711a5baec1d1dd2",
+      "snapshot": {
+        "apps/web/src/components/academic/AcademicConfigPanel.tsx": "7d5981972b97413f03d275c543eea45d1d596493a13148d923077911dd41563f"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/academic/AcademicConfigPanel.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/academic/AcademicFoundationPanel.tsx": {
+      "fingerprint": "3aa6f5d6e5b9c7d1f7b79e3852b0bb18066c7a548255717f9af9ff650ba9b6fb",
+      "snapshot": {
+        "apps/web/src/components/academic/AcademicFoundationPanel.tsx": "0fffb436420f77ac71b70f815195b61813d2a767bc3607bfced66f56765ec1f2"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/academic/AcademicFoundationPanel.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/auth/SetupBoundary.tsx": {
+      "fingerprint": "a0246b1708e385225e1e55179f61d1744ee8b6d40d2c28e9f3cc0575d73c447c",
+      "snapshot": {
+        "apps/web/src/components/auth/SetupBoundary.tsx": "4391011c7b56f05e9428a1bec71c14499274c05922c7e45d35c9ca446827d76b"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/auth/SetupBoundary.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/common/filter-bar.tsx": {
+      "fingerprint": "3b96544eae16b4d08a9cbf0283739170a33a2946d6ac9c57d92c68aa52359912",
+      "snapshot": {
+        "apps/web/src/components/common/filter-bar.tsx": "bd86c402aa40342947c031936b577572ba74bc4ccbfcc0110c8d2958e3650ea7"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/common/filter-bar.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/common/form-section.tsx": {
+      "fingerprint": "f3cd843c95fff51deccd327bb8ef4ff908f195ddaca21b59d4e655c2a5f3d3ea",
+      "snapshot": {
+        "apps/web/src/components/common/form-section.tsx": "408dc9c5c0daf62c19cd56d40c9e48c07ab0c0bdabdec5fc62033de4f64a42e3"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/common/form-section.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/common/stat-card.tsx": {
+      "fingerprint": "6f1b2ea65962652a735c8cf62d3f0be48d94f286674c48c28e82659f80107d64",
+      "snapshot": {
+        "apps/web/src/components/common/stat-card.tsx": "ac80f53279c786c2d5a2b7858da48135e01968aa284facec8d7dd0284bb09fc3"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/common/stat-card.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/grades/GradeMatrix.tsx": {
+      "fingerprint": "fd0e6f1a8804b02214655aecb5af060d409dea00d74c5e3e1137c391a41dc21b",
+      "snapshot": {
+        "apps/web/src/components/grades/GradeMatrix.tsx": "b26d9556350a74f4e4319170f7eded648fc99f8c28f3460f183bcd43c12d6a96"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/grades/GradeMatrix.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/progression/ProgressionPanel.tsx": {
+      "fingerprint": "8621d25b98621296b9407042541b120aae318df0bb5128885b5d7c633beb80a2",
+      "snapshot": {
+        "apps/web/src/components/progression/ProgressionPanel.tsx": "79b7ca8fe1ad7f642248ad72904f8737dc0f914117a64e4e31b22a8ab3ac2557"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/progression/ProgressionPanel.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/report-builder/ReportBuilderPanel.tsx": {
+      "fingerprint": "6dc46640cca42c3aac613ca7e32a1c4f24b9cfca3c7f836955f6fb80f5d11b16",
+      "snapshot": {
+        "apps/web/src/components/report-builder/ReportBuilderPanel.tsx": "3c06e70c169c6747846c95b0ef730638b587f480fee84adeecbef54531739380"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/report-builder/ReportBuilderPanel.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/ui/alert.tsx": {
+      "fingerprint": "3934c2cce0f4d142125608854bb05f7ff046bebca08bec75f577ff219d2a9740",
+      "snapshot": {
+        "apps/web/src/components/ui/alert.tsx": "b623c2037daffc24716c6e18f78668a6ed5d9ba88cbaac437f133f33458ea55a"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/ui/alert.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/ui/badge.tsx": {
+      "fingerprint": "c9aef139196471264c859ac515fa986c21b068b764391ab11c4987f918b8fbe6",
+      "snapshot": {
+        "apps/web/src/components/ui/badge.tsx": "a3a761e7606a028b734ff9f314ebb0ef8962adc85c340554cb27ed7bc8599953"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/ui/badge.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/ui/button.tsx": {
+      "fingerprint": "399d3d44df84da00b625cba70233cc5c441b5874ddad2d6ba78b1926a0ae1889",
+      "snapshot": {
+        "apps/web/src/components/ui/button.tsx": "d007ac5de81a3347f1b7881cdcf21ce29bfe59d5418ee8901b4c14a2b60a84c1"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/ui/button.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/ui/card.tsx": {
+      "fingerprint": "e39eb4cccf0f04697ed65ad7558de5c839cbc06c30aa900132f533ad85db3153",
+      "snapshot": {
+        "apps/web/src/components/ui/card.tsx": "d59fd59595b7ae387c9859830f952c579c6cfe2e07dbbb6ae04ff4a2949f1e1c"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/ui/card.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/ui/input.tsx": {
+      "fingerprint": "554d27604ed22f5757e93be9b48db0e8f5a1f80c0b4382b9b304068d0f9e9b08",
+      "snapshot": {
+        "apps/web/src/components/ui/input.tsx": "3440d6a8262f3ae00e0b4eed07c9c2799776c2c07217a1d0f42e1b0f0b71e445"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/ui/input.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/ui/native-select.tsx": {
+      "fingerprint": "08355a135b3706e8e40af7c503fa369d047846bb7a0df51993579d78d014e50b",
+      "snapshot": {
+        "apps/web/src/components/ui/native-select.tsx": "3578b2fc35e9db94621fa11103b6cd50632ab088944e83973f75e5b81fcb363e"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/ui/native-select.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/ui/select.tsx": {
+      "fingerprint": "2812ef68e2f9146dc9eeefe485e7c68a016a836fa6294b3f666b70839a5c8bc3",
+      "snapshot": {
+        "apps/web/src/components/ui/select.tsx": "4694e94eec903def93775a691ced397d623c17c797aa73ee5d418fcb588c4c7a"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/ui/select.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/components/ui/tabs.tsx": {
+      "fingerprint": "bc0f5af258c4b53583061524caa792a467a4a2b65b1528e41322fc56edc93c8a",
+      "snapshot": {
+        "apps/web/src/components/ui/tabs.tsx": "fde56ffa6a162310cf0268a43d17a8f276e099b8f1e4cd38343d07d69f93737f"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/components/ui/tabs.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/features/readiness/pages/SetupReadiness.tsx": {
+      "fingerprint": "157b6592f574f6a2327ccc432416c0c9f6ee7d990f8b923bc8d85ca75a91fdd1",
+      "snapshot": {
+        "apps/web/src/features/readiness/pages/SetupReadiness.tsx": "a6d3f884a54367aa505ba17691aad82dba028607158cdaa1df7407ea2b15c9e8"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/features/readiness/pages/SetupReadiness.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/web/src/routes/RouteLoadingFallback.tsx": {
+      "fingerprint": "71ea2581623517cf28e2cce0f4864202cdc465f6de621f2322aad3f7fd4da038",
+      "snapshot": {
+        "apps/web/src/routes/RouteLoadingFallback.tsx": "771513dd518b19730a923929135f057170e7e68e7e30905f3f28cb0eef379508"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: apps/web/src/routes/RouteLoadingFallback.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:e2e/smoke/web/visual-refinement.spec.ts": {
+      "fingerprint": "9efb42e272ff9e8fd387df23cc80a7388f66cf22dacf815deb5a5946149314d7",
+      "snapshot": {
+        "e2e/smoke/web/visual-refinement.spec.ts": "6da9d626e6e82b929dbeb248b6c6896503d8e87ada261156b60fb7b852c5cb6b"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: e2e/smoke/web/visual-refinement.spec.ts at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:packages/ui/src/components/alert.tsx": {
+      "fingerprint": "a4ccf278bbb043092fc5a719256bd234dc21807b81afd71e20ceea5f20097dc3",
+      "snapshot": {
+        "packages/ui/src/components/alert.tsx": "c8d7cc3a0ba6b36df1f1ab45b5035053657e5e639345c69b175f6d3ceb2e4e68"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: packages/ui/src/components/alert.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:packages/ui/src/components/badge.tsx": {
+      "fingerprint": "ab16fc908b21db010464299b253d5ffb56097b067da70ecbfcc9b45fb3914eaf",
+      "snapshot": {
+        "packages/ui/src/components/badge.tsx": "5fef750763abd3031370b80c2d9ee2d240d8e6b20b8e1ee7d43cc515f54b6c28"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: packages/ui/src/components/badge.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:packages/ui/src/components/button.tsx": {
+      "fingerprint": "a272fdae501f63c485def73a473dbaf3cd42b0ec3008b4f0d53ff384bbc472f9",
+      "snapshot": {
+        "packages/ui/src/components/button.tsx": "ddbb3d091928ca5786c9bed6841be1cc508a08622721e787dc5d99781c8d554d"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: packages/ui/src/components/button.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:packages/ui/src/components/card.tsx": {
+      "fingerprint": "b8149ddd348156760a7808f6f3727c3cabfdfae59f692007b496bf6934cda499",
+      "snapshot": {
+        "packages/ui/src/components/card.tsx": "0e6fa956d3bac5f1f10a98b42417861cc589e99e5536d37e64632a3f26ed4b1f"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: packages/ui/src/components/card.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:packages/ui/src/components/data-table.tsx": {
+      "fingerprint": "acec339c388a39d5b8f2235e1b8a319b7ecada37e2811d60c95c61f406d5ed0b",
+      "snapshot": {
+        "packages/ui/src/components/data-table.tsx": "1e4dee4075a73edca8b5eba5d1140a6ac6b2ae8a413cc98d76b2445bfaaba4da"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: packages/ui/src/components/data-table.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:packages/ui/src/components/input.tsx": {
+      "fingerprint": "c6bca9286ae8f18f46e705a1dfba7a932fa8f437b31c4688410186d328f37856",
+      "snapshot": {
+        "packages/ui/src/components/input.tsx": "1837b2472ee5adbe74d0d10dbbd773ad9fb56632091b5c8d5d7f853f5905fb95"
+      },
+      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "outcome": "no-change",
+      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "evidence": [
+        "Changed: packages/ui/src/components/input.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
       ]
     }
   }

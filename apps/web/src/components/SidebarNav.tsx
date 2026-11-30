@@ -98,12 +98,12 @@ function SidebarNav({ groups, open = false, collapsed = false, onClose, onNaviga
     >
       <div className={cn('flex h-16 shrink-0 items-center border-b border-sidebar-border px-4', isCollapsed ? 'justify-center' : 'justify-between')}>
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand text-lg font-bold text-white shadow-sm shadow-brand/20">O</div>
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand text-lg font-bold text-white ">O</div>
           <span className={cn('truncate text-lg font-bold tracking-tight text-sidebar-foreground', isCollapsed && 'sr-only')}>OperatorOS</span>
         </div>
-        {open && <button type="button" onClick={onClose} aria-label="Close navigation" className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand xl:hidden"><X aria-hidden="true" className="size-5" /></button>}
-        {!isCollapsed && <button type="button" onClick={onToggleCollapsed} aria-label="Collapse sidebar" className="hidden size-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand xl:inline-flex"><ChevronLeft aria-hidden="true" className="size-4" /></button>}
-        {isCollapsed && <button type="button" onClick={onToggleCollapsed} aria-label="Expand sidebar" className="hidden size-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand xl:inline-flex"><ChevronRight aria-hidden="true" className="size-4" /></button>}
+        {open && <button type="button" onClick={onClose} aria-label="Close navigation" className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand xl:hidden"><X aria-hidden="true" className="size-5" /></button>}
+        {!isCollapsed && <button type="button" onClick={onToggleCollapsed} aria-label="Collapse sidebar" className="hidden size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand xl:inline-flex"><ChevronLeft aria-hidden="true" className="size-4" /></button>}
+        {isCollapsed && <button type="button" onClick={onToggleCollapsed} aria-label="Expand sidebar" className="hidden size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand xl:inline-flex"><ChevronRight aria-hidden="true" className="size-4" /></button>}
       </div>
 
       <nav aria-label="Primary navigation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
@@ -134,14 +134,14 @@ function SidebarNav({ groups, open = false, collapsed = false, onClose, onNaviga
                   aria-current={active ? 'page' : undefined}
                   title={isCollapsed ? group.title : undefined}
                   className={cn(
-                    'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
+                    'flex min-h-control items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                     isCollapsed && 'justify-center px-0',
                     active
-                      ? 'bg-brand/10 font-bold text-brand ring-1 ring-brand/20'
-                      : 'font-semibold text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                      ? 'bg-primary/10 font-semibold text-primary'
+                      : 'font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
                   )}
                 >
-                  <Icon aria-hidden="true" className="size-5 shrink-0" />
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
                   <span className={cn('min-w-0 truncate leading-tight', isCollapsed && 'sr-only')}>{group.title}</span>
                 </Link>
               </li>
@@ -151,15 +151,15 @@ function SidebarNav({ groups, open = false, collapsed = false, onClose, onNaviga
       </nav>
 
       <div className="shrink-0 border-t border-sidebar-border p-3">
-        <div className={cn('rounded-xl border border-sidebar-border bg-sidebar-accent p-3', isCollapsed && 'p-2 text-center')}>
+        <div className={cn('rounded-lg border border-sidebar-border bg-sidebar-accent p-3', isCollapsed && 'p-2 text-center')}>
           <p className={cn('truncate text-sm font-bold text-sidebar-foreground', isCollapsed && 'sr-only')}>{user?.username}</p>
           {!isCollapsed && <Badge className="mt-1" variant="default">{user?.role}</Badge>}
           {logoutError && <p role="alert" className={cn('mt-2 rounded-lg border border-danger/20 bg-danger-surface px-2 py-2 text-left text-xs font-semibold text-danger', isCollapsed && 'sr-only')}>{logoutError}</p>}
           <Button aria-label={loggingOut ? 'Signing out' : 'Logout'} variant="outline" size="sm" onClick={handleLogout} disabled={loggingOut} className={cn('mt-2 text-xs hover:border-danger/40 hover:text-danger', isCollapsed ? 'w-11 px-0' : 'w-full')}><LogOut aria-hidden="true" size={14} /><span className={isCollapsed ? 'sr-only' : undefined}>{loggingOut ? 'Signing out…' : 'Logout'}</span></Button>
         </div>
-        <div className={cn('mt-2 flex min-h-9 items-center rounded-xl border border-sidebar-border bg-sidebar-accent px-3', isCollapsed ? 'justify-center px-0' : 'justify-between')} title={isCollapsed ? `Server ${serverStatus}` : undefined}>
+        <div className={cn('mt-2 flex min-h-9 items-center rounded-lg border border-sidebar-border bg-sidebar-accent px-3', isCollapsed ? 'justify-center px-0' : 'justify-between')} title={isCollapsed ? `Server ${serverStatus}` : undefined}>
           <div className="flex items-center gap-2"><Server aria-hidden="true" size={14} className="text-muted-foreground" /><span className={isCollapsed ? 'sr-only' : 'text-[10px] font-bold uppercase tracking-wider text-muted-foreground'}>Server</span></div>
-          {!isCollapsed && <span className={cn('text-[10px] font-black uppercase', serverStatus === 'online' ? 'text-success' : serverStatus === 'offline' ? 'text-danger' : 'text-warning')}>{serverStatus}</span>}
+          {!isCollapsed && <span className={cn('text-[10px] font-semibold uppercase', serverStatus === 'online' ? 'text-success' : serverStatus === 'offline' ? 'text-danger' : 'text-warning')}>{serverStatus}</span>}
         </div>
       </div>
     </aside>

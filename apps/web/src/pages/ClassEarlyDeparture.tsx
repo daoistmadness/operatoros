@@ -165,7 +165,7 @@ export function ClassEarlyDeparture() {
             <Clock className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl md:text-2xl font-bold tracking-tight">Workspace Kepulangan Awal Siswa</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Workspace Kepulangan Awal Siswa</h1>
             <p className="text-sm text-slate-400">Deteksi otomatis pulang lebih awal, pengelolaan izin (excuses), dan verifikasi jadwal.</p>
           </div>
         </div>

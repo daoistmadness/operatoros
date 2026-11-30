@@ -69,7 +69,7 @@ function AddStudentDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
       <DialogHeader><DialogTitle>Add Student</DialogTitle><DialogDescription>Create the canonical profile first, with optional attendance device and academic enrollment.</DialogDescription></DialogHeader>
       {create.error && <Alert variant="danger"><AlertTitle>Student was not created</AlertTitle><AlertDescription>{create.error.message}</AlertDescription></Alert>}
       {!confirming ? <form id="student-create-form" className="mt-5 space-y-6" onSubmit={(event) => { event.preventDefault(); setConfirming(true); }}>
-        <fieldset className="grid gap-4 sm:grid-cols-2"><legend className="mb-3 text-base font-black sm:col-span-2">Student identity</legend>
+        <fieldset className="grid gap-4 sm:grid-cols-2"><legend className="mb-3 text-base font-semibold sm:col-span-2">Student identity</legend>
           <div className="sm:col-span-2"><Label htmlFor="student-full-name">Legal name</Label><Input id="student-full-name" value={values.full_name} onChange={set("full_name")} required autoFocus /></div>
           <div><Label htmlFor="student-preferred-name">Preferred name</Label><Input id="student-preferred-name" value={values.preferred_name} onChange={set("preferred_name")} /></div>
           <div><Label htmlFor="student-nipd">NIPD</Label><Input id="student-nipd" value={values.nipd} onChange={set("nipd")} /></div>
@@ -81,18 +81,18 @@ function AddStudentDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
           <div><Label htmlFor="student-religion">Religion</Label><Input id="student-religion" value={values.religion} onChange={set("religion")} /></div>
           <div className="sm:col-span-2"><Label htmlFor="student-duplicate-reason">Duplicate review reason (only when confirming a separate same-name student)</Label><Input id="student-duplicate-reason" minLength={3} value={values.duplicate_override_reason} onChange={set("duplicate_override_reason")} /></div>
         </fieldset>
-        <fieldset className="grid gap-4 sm:grid-cols-2"><legend className="mb-3 text-base font-black sm:col-span-2">Contact and guardian</legend>
+        <fieldset className="grid gap-4 sm:grid-cols-2"><legend className="mb-3 text-base font-semibold sm:col-span-2">Contact and guardian</legend>
           <div className="sm:col-span-2"><Label htmlFor="student-address">Address</Label><Input id="student-address" value={values.address} onChange={set("address")} /></div>
           <div><Label htmlFor="student-phone">Phone</Label><Input id="student-phone" type="tel" value={values.phone} onChange={set("phone")} /></div>
           <div><Label htmlFor="student-email">Email</Label><Input id="student-email" type="email" value={values.email} onChange={set("email")} /></div>
           <div><Label htmlFor="guardian-name">Guardian name</Label><Input id="guardian-name" value={values.guardian_name} onChange={set("guardian_name")} /></div>
           <div><Label htmlFor="guardian-phone">Guardian phone</Label><Input id="guardian-phone" type="tel" value={values.guardian_phone} onChange={set("guardian_phone")} /></div>
         </fieldset>
-        <fieldset className="grid gap-4 sm:grid-cols-2"><legend className="mb-3 text-base font-black sm:col-span-2">Attendance device (optional)</legend>
+        <fieldset className="grid gap-4 sm:grid-cols-2"><legend className="mb-3 text-base font-semibold sm:col-span-2">Attendance device (optional)</legend>
           <div><Label htmlFor="device-id">Attendance Device ID</Label><Input id="device-id" inputMode="numeric" value={values.device_identifier} onChange={set("device_identifier")} /></div>
           <div><Label htmlFor="device-effective">Effective from</Label><Input id="device-effective" type="date" value={values.device_effective_from} onChange={set("device_effective_from")} /></div>
         </fieldset>
-        <fieldset className="grid gap-4 sm:grid-cols-3"><legend className="mb-3 text-base font-black sm:col-span-3">Academic enrollment (optional)</legend>
+        <fieldset className="grid gap-4 sm:grid-cols-3"><legend className="mb-3 text-base font-semibold sm:col-span-3">Academic enrollment (optional)</legend>
           <div><Label htmlFor="academic-year-id">Academic year ID</Label><Input id="academic-year-id" type="number" min="1" value={values.academic_year_id} onChange={set("academic_year_id")} /></div>
           <div><Label htmlFor="academic-class-id">Academic class ID</Label><Input id="academic-class-id" type="number" min="1" value={values.academic_class_id} onChange={set("academic_class_id")} /></div>
           <div><Label htmlFor="enrollment-effective">Effective from</Label><Input id="enrollment-effective" type="date" value={values.enrollment_effective_from} onChange={set("enrollment_effective_from")} /></div>
@@ -201,7 +201,7 @@ export default function StudentManagement() {
           <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground">Page {students.data.page} of {Math.max(1, students.data.total_pages)} · {students.data.total} students</p><div className="flex gap-2"><Button variant="outline" disabled={page <= 1 || students.isFetching} onClick={() => setFilter("page", String(page - 1))}>Previous</Button><Button variant="outline" disabled={page >= students.data.total_pages || students.isFetching} onClick={() => setFilter("page", String(page + 1))}>Next</Button></div></div>
         </>}
       </TabsContent>
-      <TabsContent value="quality">{quality.isPending ? <LoadingState title="Calculating data quality" /> : quality.isError ? <ErrorState title="Data quality could not be loaded" /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Object.entries(quality.data || {}).map(([key, value]) => <Card key={key}><CardHeader><CardTitle className="text-sm capitalize">{key.replaceAll("_", " ")}</CardTitle></CardHeader><CardContent><p className="text-3xl font-black tabular-nums">{value}</p></CardContent></Card>)}</div>}</TabsContent>
+      <TabsContent value="quality">{quality.isPending ? <LoadingState title="Calculating data quality" /> : quality.isError ? <ErrorState title="Data quality could not be loaded" /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Object.entries(quality.data || {}).map(([key, value]) => <Card key={key}><CardHeader><CardTitle className="text-sm capitalize">{key.replaceAll("_", " ")}</CardTitle></CardHeader><CardContent><p className="text-3xl font-semibold tabular-nums">{value}</p></CardContent></Card>)}</div>}</TabsContent>
       <TabsContent value="history"><Card><CardHeader><CardTitle>Student import and update history</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Roster previews and student update workbooks are available in Data Import &amp; Export. Every commit is retained with its checksum and operator.</p>{can("import_student_roster") ? <Button onClick={() => { window.location.href = "/upload?section=roster"; }}>Open Data Import &amp; Export</Button> : <p className="text-sm font-semibold text-slate-600">An administrator manages student imports and update workbooks.</p>}</CardContent></Card></TabsContent>
     </Tabs>
     {can("create_student") && <AddStudentDialog open={addOpen} onOpenChange={setAddOpen} />}

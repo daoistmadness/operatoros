@@ -220,7 +220,7 @@ export default function DataPortability({ initialLoading = true, embedded = fals
       {!embedded && (
         <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Data Import &amp; Export</h1>
+            <h1 className="text-2xl font-semibold text-slate-900">Data Import &amp; Export</h1>
             <p className="mt-1 text-sm text-slate-600">
               Controlled CSV data exchange, template downloads, and operational data portability.
             </p>
@@ -245,7 +245,7 @@ export default function DataPortability({ initialLoading = true, embedded = fals
 
       {/* Tab Controls */}
       <div className="mb-6 border-b border-slate-200">
-        <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+        <nav className="-mb-px flex flex-wrap gap-x-4" aria-label="Tabs">
           <button
             onClick={() => setActiveTab('export')}
             className={`flex items-center gap-2 border-b-2 py-4 px-1 text-sm font-medium ${

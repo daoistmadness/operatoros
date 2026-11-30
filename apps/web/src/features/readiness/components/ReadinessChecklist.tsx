@@ -61,7 +61,7 @@ export function ReadinessChecklist({ items }: { items: ReadinessItem[] }) {
             <StateIcon state={item.state} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-black text-foreground">{item.label}</h3>
+                <h3 className="font-semibold text-foreground">{item.label}</h3>
                 <Badge variant={stateVariant[item.state]}>{stateLabel[item.state]}</Badge>
                 {item.count !== undefined && <span className="text-xs font-bold text-muted-foreground">{item.count}</span>}
               </div>

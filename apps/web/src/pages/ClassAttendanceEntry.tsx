@@ -303,7 +303,7 @@ export default function ClassAttendanceEntry() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-4">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-slate-900">
             <CalendarDays className="h-7 w-7 text-indigo-600" />
             Input Absensi Kelas
           </h1>
@@ -311,7 +311,7 @@ export default function ClassAttendanceEntry() {
             Pencatatan absensi harian siswa untuk kelas terdaftar dalam wewenang penugasan guru.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"

@@ -67,7 +67,7 @@ export function DomainSubNav({ domain, pathname, activeItemPath }: DomainSubNavP
     return (
       <nav
         aria-label={`${domain.title} navigation`}
-        className="mb-4 max-w-full rounded-xl border border-border bg-surface p-1.5 shadow-[var(--shadow-surface)] no-print"
+        className="mb-4 max-w-full rounded-lg border border-border bg-surface p-1.5 no-print"
       >
         <ul
           ref={groupListRef}
@@ -89,8 +89,8 @@ export function DomainSubNav({ domain, pathname, activeItemPath }: DomainSubNavP
                   className={cn(
                     'flex min-h-9 w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex sm:min-h-10 sm:w-auto sm:gap-2 sm:px-3 sm:text-sm',
                     isSectionActive
-                      ? 'bg-brand/10 font-bold text-brand ring-1 ring-brand/20'
-                      : 'font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground',
+                      ? 'bg-primary/10 font-semibold text-primary'
+                      : 'font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground',
                   )}
                 >
                   <Icon aria-hidden="true" className="size-4 shrink-0" />
@@ -118,8 +118,8 @@ export function DomainSubNav({ domain, pathname, activeItemPath }: DomainSubNavP
                     className={cn(
                       'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       active
-                        ? 'bg-surface-muted font-bold text-foreground ring-1 ring-border'
-                        : 'font-semibold text-muted-foreground hover:bg-surface-muted/70 hover:text-foreground',
+                        ? 'bg-surface-muted font-semibold text-foreground'
+                        : 'font-medium text-muted-foreground hover:bg-surface-muted/70 hover:text-foreground',
                     )}
                   >
                     <Icon aria-hidden="true" className="size-3.5 shrink-0" />
@@ -137,7 +137,7 @@ export function DomainSubNav({ domain, pathname, activeItemPath }: DomainSubNavP
   return (
     <nav
       aria-label={`${domain.title} navigation`}
-      className="mb-4 max-w-full rounded-xl border border-border bg-surface p-1.5 shadow-[var(--shadow-surface)] no-print"
+      className="mb-4 max-w-full rounded-lg border border-border bg-surface p-1.5 no-print"
     >
       <ul
         ref={itemListRef}
@@ -155,8 +155,8 @@ export function DomainSubNav({ domain, pathname, activeItemPath }: DomainSubNavP
                 className={cn(
                   'inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-10 sm:px-3 sm:text-sm',
                   active
-                    ? 'bg-brand/10 font-bold text-brand ring-1 ring-brand/20'
-                    : 'font-semibold text-muted-foreground hover:bg-surface-muted hover:text-foreground',
+                    ? 'bg-primary/10 font-semibold text-primary'
+                    : 'font-medium text-muted-foreground hover:bg-surface-muted hover:text-foreground',
                 )}
               >
                 <Icon aria-hidden="true" className="size-4 shrink-0" />

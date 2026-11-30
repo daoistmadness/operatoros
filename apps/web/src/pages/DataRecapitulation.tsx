@@ -37,9 +37,9 @@ function RecapTable({ rows, matrix }: { rows: { key: string; label: string; coun
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-slate-200 text-left">
-            <th scope="col" className="py-2 pr-4 font-black">Category</th>
-            <th scope="col" className="py-2 pr-4 font-black">Count</th>
-            <th scope="col" className="py-2 pr-4 font-black">Percentage</th>
+            <th scope="col" className="py-2 pr-4 font-semibold">Category</th>
+            <th scope="col" className="py-2 pr-4 font-semibold">Count</th>
+            <th scope="col" className="py-2 pr-4 font-semibold">Percentage</th>
           </tr>
         </thead>
         <tbody>
@@ -50,7 +50,7 @@ function RecapTable({ rows, matrix }: { rows: { key: string; label: string; coun
               <td className="py-2 pr-4">{row.percentage}%</td>
             </tr>
           ))}
-          <tr className="border-t-2 border-slate-300 font-black">
+          <tr className="border-t-2 border-slate-300 font-semibold">
             <td className="py-2 pr-4">Total</td>
             <td className="py-2 pr-4">{rows.reduce((sum, row) => sum + row.count, 0)}</td>
             <td className="py-2 pr-4">100%</td>
@@ -62,11 +62,11 @@ function RecapTable({ rows, matrix }: { rows: { key: string; label: string; coun
           <caption className="sr-only">Recapitulation matrix by class</caption>
           <thead>
             <tr className="border-b border-slate-200 text-left">
-              <th scope="col" className="py-2 pr-4 font-black">Class / Rombel</th>
+              <th scope="col" className="py-2 pr-4 font-semibold">Class / Rombel</th>
               {matrix.columns.map((column: any) => (
-                <th scope="col" key={column.key} className="py-2 pr-4 font-black">{column.label}</th>
+                <th scope="col" key={column.key} className="py-2 pr-4 font-semibold">{column.label}</th>
               ))}
-              <th scope="col" className="py-2 pr-4 font-black">Total</th>
+              <th scope="col" className="py-2 pr-4 font-semibold">Total</th>
             </tr>
           </thead>
           <tbody>
@@ -77,7 +77,7 @@ function RecapTable({ rows, matrix }: { rows: { key: string; label: string; coun
                 <td className="py-2 pr-4 font-bold">{row.rowTotal}</td>
               </tr>
             ))}
-            <tr className="border-t-2 border-slate-300 font-black">
+            <tr className="border-t-2 border-slate-300 font-semibold">
               <td className="py-2 pr-4">Total</td>
               {matrix.columnTotals.map((total: number, index: number) => <td key={index} className="py-2 pr-4">{total}</td>)}
               <td className="py-2 pr-4">{matrix.grandTotal}</td>
@@ -213,16 +213,16 @@ export default function DataRecapitulation() {
         <div className="space-y-4">
           {tab === "students" && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">Students</CardTitle></CardHeader><CardContent className="text-2xl font-black">{(studentQuery.data as any).total}</CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">Male</CardTitle></CardHeader><CardContent className="text-2xl font-black">{(studentQuery.data as any).summary.male}</CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">Female</CardTitle></CardHeader><CardContent className="text-2xl font-black">{(studentQuery.data as any).summary.female}</CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">Classes</CardTitle></CardHeader><CardContent className="text-2xl font-black flex items-center gap-2"><School className="size-5 text-muted-foreground" />{(studentQuery.data as any).summary.classes}</CardContent></Card>
+              <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">Students</CardTitle></CardHeader><CardContent className="text-2xl font-semibold">{(studentQuery.data as any).total}</CardContent></Card>
+              <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">Male</CardTitle></CardHeader><CardContent className="text-2xl font-semibold">{(studentQuery.data as any).summary.male}</CardContent></Card>
+              <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">Female</CardTitle></CardHeader><CardContent className="text-2xl font-semibold">{(studentQuery.data as any).summary.female}</CardContent></Card>
+              <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">Classes</CardTitle></CardHeader><CardContent className="text-2xl font-semibold flex items-center gap-2"><School className="size-5 text-muted-foreground" />{(studentQuery.data as any).summary.classes}</CardContent></Card>
             </div>
           )}
           {tab === "staff" && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">Staff</CardTitle></CardHeader><CardContent className="text-2xl font-black">{(staffQuery.data as any).total}</CardContent></Card>
-              <Card><CardHeader><CardTitle className="text-sm font-black text-muted-foreground">Dimension</CardTitle></CardHeader><CardContent className="text-2xl font-black flex items-center gap-2"><Layers className="size-5 text-muted-foreground" />{dimensionTitles[staffDimension]}</CardContent></Card>
+              <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">Staff</CardTitle></CardHeader><CardContent className="text-2xl font-semibold">{(staffQuery.data as any).total}</CardContent></Card>
+              <Card><CardHeader><CardTitle className="text-sm font-semibold text-muted-foreground">Dimension</CardTitle></CardHeader><CardContent className="text-2xl font-semibold flex items-center gap-2"><Layers className="size-5 text-muted-foreground" />{dimensionTitles[staffDimension]}</CardContent></Card>
             </div>
           )}
           <Card>

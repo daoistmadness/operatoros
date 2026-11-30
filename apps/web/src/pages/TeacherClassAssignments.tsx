@@ -219,7 +219,7 @@ export default function TeacherClassAssignments() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-slate-900">
             <UserCheck className="h-7 w-7 text-indigo-600" />
             Penugasan Guru & Kelas
           </h1>

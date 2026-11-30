@@ -49,10 +49,10 @@ function GradeLedgerSkeleton() {
     <div className="space-y-5">
       <div className="grid gap-4 md:grid-cols-3">
         {[0, 1, 2].map((item) => (
-          <div key={item} className="h-28 animate-pulse rounded-3xl bg-slate-100" />
+          <div key={item} className="h-28 animate-pulse rounded-lg bg-slate-100" />
         ))}
       </div>
-      <div className="h-96 animate-pulse rounded-3xl bg-slate-100" />
+      <div className="h-96 animate-pulse rounded-lg bg-slate-100" />
     </div>
   );
 }
@@ -75,11 +75,11 @@ class GradeLedgerErrorBoundary extends Component<React.PropsWithChildren, Bounda
   render() {
     if (this.state.error) {
       return (
-        <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-rose-800">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-rose-800">
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5" />
             <div>
-              <h2 className="text-lg font-black">Grade Ledger could not be displayed</h2>
+              <h2 className="text-lg font-semibold">Grade Ledger could not be displayed</h2>
               <p className="mt-1 text-sm font-semibold">{this.state.error.message}</p>
             </div>
           </div>
@@ -386,30 +386,30 @@ function GradeLedgerContent() {
 
   return (
     <div className="space-y-6 pb-16">
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-950 text-white shadow-sm">
-        <div className="grid gap-6 p-6 lg:grid-cols-[1fr_30rem] lg:p-8">
+      <section className="overflow-hidden rounded-lg border border-border bg-surface text-foreground">
+        <div className="grid gap-6 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] sm:p-6">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-[9999px] border border-white/10 bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.2em] text-slate-200">
+            <div className="inline-flex items-center gap-2  text-xs font-semibold uppercase tracking-wide text-primary">
               <GraduationCap className="h-4 w-4" />
               Grade Ledger
             </div>
-            <h1 className="mt-5 max-w-3xl text-3xl font-black tracking-tight md:text-4xl">
+            <h1 className="mt-2 max-w-3xl text-2xl font-semibold tracking-tight">
               Dynamic normalized grade matrix
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
+            <p className="mt-1 max-w-prose text-sm leading-6 text-muted-foreground">
               Subject-aware assessment entry for enrolled students. This view writes only to the normalized grade
               record and does not mutate daily attendance scan records.
             </p>
           </div>
 
-          <div className="grid gap-3 rounded-3xl border border-white/10 bg-white/10 p-4">
+          <div className="grid gap-3 rounded-lg border border-border bg-surface-muted p-4">
             <div className="grid gap-3 md:grid-cols-2">
-              <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-300">
+              <label className="grid min-w-0 gap-1.5 text-sm font-medium text-foreground">
                 Academic Year
                 <select
                   value={selectedAcademicYearId ?? ""}
                   onChange={(event) => { setSelectedAcademicYearId(Number(event.target.value) || null); setSelectedAssessmentSessionId(null); }}
-                  className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-sm font-black normal-case tracking-normal text-slate-950 outline-none focus:ring-2 focus:ring-white/40"
+                  className="h-control w-full min-w-0 rounded-md border border-border bg-surface px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {academicYears.length === 0 ? <option value="">No year data</option> : null}
                   {academicYears.map((year) => (
@@ -421,12 +421,12 @@ function GradeLedgerContent() {
                 </select>
               </label>
 
-              <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-300">
+              <label className="grid min-w-0 gap-1.5 text-sm font-medium text-foreground">
                 Jenjang
                 <select
                   value={jenjangId}
                   onChange={(event) => setJenjangId(Number(event.target.value))}
-                  className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-sm font-black normal-case tracking-normal text-slate-950 outline-none focus:ring-2 focus:ring-white/40"
+                  className="h-control w-full min-w-0 rounded-md border border-border bg-surface px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {jenjangs.map((jenjang) => (
                     <option key={jenjang.id} value={jenjang.id}>
@@ -438,12 +438,12 @@ function GradeLedgerContent() {
             </div>
 
             <div className="flex gap-2">
-              <label className="grid min-w-0 flex-1 gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-300">
+              <label className="grid min-w-0 flex-1 gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                 Subject
                 <select
                   value={selectedSubjectId ?? ""}
                   onChange={(event) => setSelectedSubjectId(Number(event.target.value) || null)}
-                  className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-sm font-black normal-case tracking-normal text-slate-950 outline-none focus:ring-2 focus:ring-white/40"
+                  className="h-control w-full min-w-0 rounded-md border border-border bg-surface px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {subjects.length === 0 ? <option value="">No subjects available</option> : null}
                   {subjects.map((subject) => (
@@ -456,55 +456,55 @@ function GradeLedgerContent() {
               <button
                 type="button"
                 onClick={loadLedgerData}
-                className="mt-6 inline-flex items-center justify-center rounded-2xl bg-white px-4 py-3 text-sm font-black text-slate-950 transition-colors hover:bg-slate-100"
+                className="mt-6 inline-flex items-center justify-center rounded-lg bg-white px-4 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-slate-100"
                 aria-label="Refresh grade ledger"
               >
                 <RefreshCw className="h-4 w-4" />
               </button>
             </div>
 
-            <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-300">
+            <label className="grid min-w-0 gap-1.5 text-sm font-medium text-foreground">
               Assessment session
               <select
                 value={selectedAssessmentSessionId ?? ""}
                 onChange={(event) => setSelectedAssessmentSessionId(Number(event.target.value) || null)}
-                className="rounded-2xl border border-white/10 bg-white px-4 py-3 text-sm font-black normal-case tracking-normal text-slate-950 outline-none focus:ring-2 focus:ring-white/40"
+                className="h-control w-full min-w-0 rounded-md border border-border bg-surface px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="">Select a session</option>
                 {assessmentSessions.map((session) => <option key={session.id} value={session.id}>{session.label} · Term {session.term_number}{session.assessment_date ? ` · ${session.assessment_date}` : ""}</option>)}
               </select>
             </label>
 
-            <form className="grid gap-2 border-t border-white/10 pt-3" onSubmit={handleCreateSession}>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-300">Create assessment session</p>
-              <div className="grid gap-2 sm:grid-cols-[7rem_1fr_10rem_auto]">
-                <select aria-label="New assessment term" value={newSessionTerm} onChange={(event) => setNewSessionTerm(Number(event.target.value))} className="rounded-2xl border border-white/10 bg-white px-3 py-2 text-sm font-bold text-slate-950">
+            <form className="grid gap-2 border-t border-border pt-3" onSubmit={handleCreateSession}>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Create assessment session</p>
+              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                <select aria-label="New assessment term" value={newSessionTerm} onChange={(event) => setNewSessionTerm(Number(event.target.value))} className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-slate-950">
                   {[1, 2, 3, 4].map((term) => <option key={term} value={term}>Term {term}</option>)}
                 </select>
-                <input aria-label="New assessment label" value={newSessionLabel} onChange={(event) => setNewSessionLabel(event.target.value)} placeholder="e.g. Midterm" className="rounded-2xl border border-white/10 bg-white px-3 py-2 text-sm font-bold text-slate-950 placeholder:text-slate-400" />
-                <input aria-label="Assessment date" type="date" value={newSessionDate} onChange={(event) => setNewSessionDate(event.target.value)} className="rounded-2xl border border-white/10 bg-white px-3 py-2 text-sm font-bold text-slate-950" />
-                <button type="submit" disabled={!selectedAcademicYearId || !newSessionLabel.trim()} className="rounded-2xl bg-white px-3 py-2 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-50">Create</button>
+                <input aria-label="New assessment label" value={newSessionLabel} onChange={(event) => setNewSessionLabel(event.target.value)} placeholder="e.g. Midterm" className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-slate-950 placeholder:text-slate-400" />
+                <input aria-label="Assessment date" type="date" value={newSessionDate} onChange={(event) => setNewSessionDate(event.target.value)} className="rounded-lg border border-border bg-white px-3 py-2 text-sm font-bold text-slate-950" />
+                <button type="submit" disabled={!selectedAcademicYearId || !newSessionLabel.trim()} className="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-950 disabled:cursor-not-allowed disabled:opacity-50">Create</button>
               </div>
-              <p className="text-[11px] leading-4 text-slate-300">Term is required. The date is optional and must fall within the selected term.</p>
+              <p className="text-[11px] leading-4 text-muted-foreground">Term is required. The date is optional and must fall within the selected term.</p>
             </form>
           </div>
         </div>
       </section>
 
       {error ? (
-        <div className="flex items-start gap-3 rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
           <AlertTriangle className="mt-0.5 h-5 w-5" />
           <div>
-            <p className="font-black">Grade Ledger data failure</p>
+            <p className="font-semibold">Grade Ledger data failure</p>
             <p className="mt-1 text-sm font-semibold">{error}</p>
           </div>
         </div>
       ) : null}
 
       {statusMessage ? (
-        <div className="flex items-center gap-3 rounded-3xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800">
+        <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800">
           <ShieldCheck className="h-5 w-5" />
-          <p className="text-sm font-black">{statusMessage}</p>
+          <p className="text-sm font-semibold">{statusMessage}</p>
         </div>
       ) : null}
 
@@ -513,27 +513,27 @@ function GradeLedgerContent() {
       ) : (
         <>
           <section className="grid gap-4 md:grid-cols-3">
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="rounded-lg border border-slate-200 bg-white p-5">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Enrollments</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Enrollments</p>
                 <Database className="h-5 w-5 text-slate-400" />
               </div>
-              <p className="mt-3 text-3xl font-black text-slate-950">{ledgerRows.length}</p>
+              <p className="mt-3 text-3xl font-semibold text-slate-950">{ledgerRows.length}</p>
               <p className="mt-1 text-sm font-semibold text-slate-500">
                 {selectedAcademicYear ? selectedAcademicYear.label : "No academic year selected"}
               </p>
             </div>
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="rounded-lg border border-slate-200 bg-white p-5">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Subjects</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Subjects</p>
                 <BookOpenCheck className="h-5 w-5 text-slate-400" />
               </div>
-              <p className="mt-3 text-3xl font-black text-slate-950">{subjects.length}</p>
+              <p className="mt-3 text-3xl font-semibold text-slate-950">{subjects.length}</p>
               <p className="mt-1 text-sm font-semibold text-slate-500">Available for selected jenjang</p>
             </div>
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Filled Cells</p>
-              <p className="mt-3 text-3xl font-black text-slate-950">{populatedCellCount}</p>
+            <div className="rounded-lg border border-slate-200 bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Filled Cells</p>
+              <p className="mt-3 text-3xl font-semibold text-slate-950">{populatedCellCount}</p>
               <p className="mt-1 text-sm font-semibold text-slate-500">Persisted cells for selected subject</p>
             </div>
           </section>
@@ -548,8 +548,8 @@ function GradeLedgerContent() {
           />
 
           {selectedAssessmentSessionId === null ? (
-            <section className="rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-900">
-              <h2 className="font-black">Select or create an assessment session</h2>
+            <section className="rounded-lg border border-amber-200 bg-amber-50 p-6 text-amber-900">
+              <h2 className="font-semibold">Select or create an assessment session</h2>
               <p className="mt-1 text-sm font-semibold">New score entries require an explicit term. Older period-unknown records remain available through student academic history.</p>
             </section>
           ) : <GradeMatrix

@@ -397,14 +397,14 @@ export default function ReportBuilderPanel() {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Report Builder</p>
-          <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">Operator templates and branding</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Report Builder</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">Operator templates and branding</h2>
         </div>
         <button
           type="button"
           onClick={load}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-black text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <RefreshCw className={isLoading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
           Refresh
@@ -412,30 +412,30 @@ export default function ReportBuilderPanel() {
       </div>
 
       {error ? (
-        <div className="rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-semibold text-rose-800">
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-semibold text-rose-800">
           {error}
         </div>
       ) : null}
       {statusMessage ? (
-        <div className="rounded-3xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-black text-emerald-800">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">
           {statusMessage}
         </div>
       ) : null}
 
       <div className="grid gap-5 xl:grid-cols-[18rem_1fr]">
-        <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <section className="rounded-lg border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-4 py-4">
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Templates</p>
-            <h3 className="mt-1 text-lg font-black text-slate-900">Saved presets</h3>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Templates</p>
+            <h3 className="mt-1 text-lg font-semibold text-slate-900">Saved presets</h3>
           </div>
           <div className="max-h-[38rem] overflow-auto p-3">
             {isLoading ? (
-              <div className="flex items-center gap-2 rounded-2xl bg-slate-50 px-4 py-4 text-sm font-bold text-slate-500">
+              <div className="flex items-center gap-2 rounded-lg bg-slate-50 px-4 py-4 text-sm font-bold text-slate-500">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Loading templates
               </div>
             ) : templates.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-200 px-4 py-10 text-center text-sm font-semibold text-slate-400">
+              <div className="rounded-lg border border-dashed border-slate-200 px-4 py-10 text-center text-sm font-semibold text-slate-400">
                 No templates available.
               </div>
             ) : (
@@ -447,14 +447,14 @@ export default function ReportBuilderPanel() {
                     onClick={() => setSelectedTemplateId(template.id)}
                     className={
                       selectedTemplateId === template.id
-                        ? "w-full rounded-2xl border border-slate-950 bg-slate-950 px-4 py-3 text-left text-white"
-                        : "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left text-slate-800 hover:bg-slate-50"
+                        ? "w-full rounded-lg border border-slate-950 bg-slate-950 px-4 py-3 text-left text-white"
+                        : "w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-left text-slate-800 hover:bg-slate-50"
                     }
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-black">{template.name}</span>
+                      <span className="text-sm font-semibold">{template.name}</span>
                       {template.is_default ? (
-                        <span className="rounded-[9999px] bg-emerald-50 px-2 py-0.5 text-[10px] font-black uppercase text-emerald-700">
+                        <span className="rounded-[9999px] bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-700">
                           Default
                         </span>
                       ) : null}
@@ -470,18 +470,18 @@ export default function ReportBuilderPanel() {
         </section>
 
         <div className="space-y-5">
-          <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <section className="rounded-lg border border-slate-200 bg-white">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Template Editor</p>
-                <h3 className="mt-1 text-lg font-black text-slate-900">{templateDraft.id ? "Edit template" : "Create template"}</h3>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Template Editor</p>
+                <h3 className="mt-1 text-lg font-semibold text-slate-900">{templateDraft.id ? "Edit template" : "Create template"}</h3>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={handleDuplicateTemplate} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-50">
+                <button type="button" onClick={handleDuplicateTemplate} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
                   <Copy className="h-4 w-4" />
                   Duplicate
                 </button>
-                <button type="button" onClick={handleDeleteTemplate} className="inline-flex items-center gap-2 rounded-2xl border border-rose-200 px-3 py-2 text-xs font-black text-rose-700 hover:bg-rose-50">
+                <button type="button" onClick={handleDeleteTemplate} className="inline-flex items-center gap-2 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
                   <Trash2 className="h-4 w-4" />
                   Deactivate
                 </button>
@@ -489,7 +489,7 @@ export default function ReportBuilderPanel() {
                   type="button"
                   onClick={handleSaveTemplate}
                   disabled={isSavingTemplate}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-3 py-2 text-xs font-black text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSavingTemplate ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Save template
@@ -500,21 +500,21 @@ export default function ReportBuilderPanel() {
             <div className="grid gap-5 p-5 lg:grid-cols-[1fr_20rem]">
               <div className="space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                  <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                     Name
                     <input
                       type="text"
                       value={templateDraft.name}
                       onChange={(event) => setTemplateDraft((current) => ({ ...current, name: event.target.value }))}
-                      className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                      className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                     />
                   </label>
-                  <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                  <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                     Type
                     <select
                       value={templateDraft.template_type}
                       onChange={(event) => setTemplateDraft((current) => ({ ...current, template_type: event.target.value as ReportTemplateType }))}
-                      className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                      className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                     >
                       <option value="management_summary">management_summary</option>
                       <option value="academic_review">academic_review</option>
@@ -523,30 +523,30 @@ export default function ReportBuilderPanel() {
                     </select>
                   </label>
                 </div>
-                <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                   Description
                   <textarea
                     value={templateDraft.description}
                     onChange={(event) => setTemplateDraft((current) => ({ ...current, description: event.target.value }))}
                     rows={3}
-                    className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                    className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-800 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                   />
                 </label>
                 <div className="grid gap-4 md:grid-cols-2">
-                  <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                  <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                     Output
                     <select
                       value={templateDraft.output_format}
                       onChange={(event) => setTemplateDraft((current) => ({ ...current, output_format: event.target.value as ReportOutputFormat }))}
-                      className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                      className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                     >
                       <option value="pdf">pdf</option>
                       <option value="excel">excel</option>
                       <option value="both">both</option>
                     </select>
                   </label>
-                  <div className="grid gap-2 rounded-2xl border border-slate-200 px-4 py-3">
-                    <label className="flex items-center gap-3 text-sm font-black text-slate-700">
+                  <div className="grid gap-2 rounded-lg border border-slate-200 px-4 py-3">
+                    <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
                       <input
                         type="checkbox"
                         checked={templateDraft.is_default}
@@ -554,7 +554,7 @@ export default function ReportBuilderPanel() {
                       />
                       Default template
                     </label>
-                    <label className="flex items-center gap-3 text-sm font-black text-slate-700">
+                    <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
                       <input
                         type="checkbox"
                         checked={templateDraft.is_active}
@@ -568,18 +568,18 @@ export default function ReportBuilderPanel() {
                 <div>
                   <div className="flex items-center gap-2">
                     <Settings2 className="h-4 w-4 text-slate-400" />
-                    <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">Section visibility and order</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Section visibility and order</p>
                   </div>
                   <div className="mt-3 grid gap-2">
                     {sectionKeys.map((key) => {
                       const meta = sections[key];
                       const visible = templateDraft.section_visibility_json[key] ?? false;
                       return (
-                        <div key={key} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 px-3 py-2">
+                        <div key={key} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2">
                           <label className="flex flex-1 items-start gap-3 text-sm font-semibold text-slate-700">
                             <input type="checkbox" checked={visible} onChange={() => toggleSection(key)} className="mt-1" />
                             <span>
-                              <span className="block font-black text-slate-900">{meta?.label ?? key}</span>
+                              <span className="block font-semibold text-slate-900">{meta?.label ?? key}</span>
                               <span className="block text-xs text-slate-500">{meta?.description ?? key}</span>
                             </span>
                           </label>
@@ -599,55 +599,55 @@ export default function ReportBuilderPanel() {
               </div>
 
               <div className="space-y-4">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                   <div className="flex items-center gap-2">
                     <Eye className="h-4 w-4 text-slate-500" />
-                    <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">Preview</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Preview</p>
                   </div>
                   <div className="mt-3 grid gap-3">
-                    <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                    <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Academic Year ID
                       <input
                         type="number"
                         value={previewFilters.academic_year_id}
                         onChange={(event) => setPreviewFilters((current) => ({ ...current, academic_year_id: event.target.value }))}
-                        className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                        className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                       />
                     </label>
-                    <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                    <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Jenjang ID
                       <input
                         type="number"
                         value={previewFilters.jenjang_id}
                         onChange={(event) => setPreviewFilters((current) => ({ ...current, jenjang_id: event.target.value }))}
-                        className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                        className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                       />
                     </label>
-                    <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                    <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Class
                       <input
                         type="text"
                         value={previewFilters.class_name}
                         onChange={(event) => setPreviewFilters((current) => ({ ...current, class_name: event.target.value }))}
-                        className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                        className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                       />
                     </label>
-                    <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                    <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Subject ID
                       <input
                         type="number"
                         value={previewFilters.subject_id}
                         onChange={(event) => setPreviewFilters((current) => ({ ...current, subject_id: event.target.value }))}
-                        className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                        className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                       />
                     </label>
-                    <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                    <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Term
                       <input
                         type="text"
                         value={previewFilters.term}
                         onChange={(event) => setPreviewFilters((current) => ({ ...current, term: event.target.value }))}
-                        className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                        className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                       />
                     </label>
                   </div>
@@ -655,7 +655,7 @@ export default function ReportBuilderPanel() {
                     type="button"
                     onClick={handlePreview}
                     disabled={isPreviewing}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-black text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {isPreviewing ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}
                     Preview
@@ -663,10 +663,10 @@ export default function ReportBuilderPanel() {
                 </div>
 
                 {preview ? (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <div className="rounded-lg border border-slate-200 bg-white p-4">
                     <div className="flex items-center gap-2">
                       <Palette className="h-4 w-4 text-slate-500" />
-                      <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">Resolved preview</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Resolved preview</p>
                     </div>
                     <div className="mt-3 grid gap-2 text-sm font-semibold text-slate-700">
                       <p>Sections: {preview.resolved_sections.join(", ") || "none"}</p>
@@ -675,7 +675,7 @@ export default function ReportBuilderPanel() {
                       <p>Warnings: {preview.warnings.length > 0 ? preview.warnings.join(" | ") : "none"}</p>
                     </div>
                     {preview.data_quality_diagnostics.length > 0 ? (
-                      <div className="mt-3 rounded-2xl bg-slate-50 p-3 text-xs font-semibold text-slate-600">
+                      <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs font-semibold text-slate-600">
                         {preview.data_quality_diagnostics.map((item, index) => (
                           <p key={`${item.code ?? "diag"}-${index}`}>{item.message}</p>
                         ))}
@@ -687,75 +687,75 @@ export default function ReportBuilderPanel() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <section className="rounded-lg border border-slate-200 bg-white">
             <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Branding</p>
-                <h3 className="mt-1 text-lg font-black text-slate-900">Report identity</h3>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Branding</p>
+                <h3 className="mt-1 text-lg font-semibold text-slate-900">Report identity</h3>
               </div>
               <button
                 type="button"
                 onClick={handleSaveBranding}
                 disabled={isSavingBranding}
-                className="inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-3 py-2 text-xs font-black text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSavingBranding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 Save branding
               </button>
             </div>
             <div className="grid gap-4 p-5 lg:grid-cols-2">
-              <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+              <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                 School Name
                 <input
                   type="text"
                   value={brandingDraft.school_name}
                   onChange={(event) => setBrandingDraft((current) => ({ ...current, school_name: event.target.value }))}
-                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                  className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                 />
               </label>
-              <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+              <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                 Foundation
                 <input
                   type="text"
                   value={brandingDraft.foundation_name}
                   onChange={(event) => setBrandingDraft((current) => ({ ...current, foundation_name: event.target.value }))}
-                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                  className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                 />
               </label>
-              <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+              <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                 Report Title
                 <input
                   type="text"
                   value={brandingDraft.report_header_title}
                   onChange={(event) => setBrandingDraft((current) => ({ ...current, report_header_title: event.target.value }))}
-                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                  className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                 />
               </label>
-              <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+              <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                 Subtitle
                 <input
                   type="text"
                   value={brandingDraft.report_subtitle}
                   onChange={(event) => setBrandingDraft((current) => ({ ...current, report_subtitle: event.target.value }))}
-                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                  className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                 />
               </label>
-              <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+              <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                 Prepared By
                 <input
                   type="text"
                   value={brandingDraft.prepared_by}
                   onChange={(event) => setBrandingDraft((current) => ({ ...current, prepared_by: event.target.value }))}
-                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                  className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                 />
               </label>
-              <label className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+              <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                 Footer
                 <input
                   type="text"
                   value={brandingDraft.footer_text}
                   onChange={(event) => setBrandingDraft((current) => ({ ...current, footer_text: event.target.value }))}
-                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                  className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                 />
               </label>
               <div className="grid gap-3 md:grid-cols-3 lg:col-span-2">
@@ -764,13 +764,13 @@ export default function ReportBuilderPanel() {
                   ["secondary_color", "Secondary"],
                   ["accent_color", "Accent"],
                 ].map(([key, label]) => (
-                  <label key={key} className="grid gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                  <label key={key} className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                     {label}
                     <input
                       type="text"
                       value={brandingDraft[key as BrandingColorField]}
                       onChange={(event) => updateBrandingField(key as BrandingColorField, event.target.value)}
-                      className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                      className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
                     />
                   </label>
                 ))}

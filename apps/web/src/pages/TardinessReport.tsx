@@ -615,7 +615,7 @@ function TardinessReport() {
       {!loading && report && hasData && (
         <section className="report-print-area space-y-8">
           <Card className="rounded-2xl report-section px-6 py-10 text-center print:border print:shadow-none print:rounded-none">
-            <h2 className="text-2xl md:text-3xl font-black tracking-wide text-slate-900 uppercase">{report.report_title}</h2>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-wide text-slate-900 uppercase">{report.report_title}</h2>
             <p className="mt-2 text-lg font-semibold text-slate-700 uppercase">{report.school_name}</p>
             <p className="mt-2 text-base text-slate-500">{report.period.label}</p>
             <div className="flex justify-center mt-4 no-print">
@@ -647,16 +647,16 @@ function TardinessReport() {
               <p className="text-sm text-slate-500">Late events, affected students, and late minutes for the active report filter.</p>
             </div>
 
-            <div className="rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-600 to-emerald-500 px-6 py-5 text-white shadow-lg shadow-emerald-900/10">
+            <div className="rounded-lg border border-border bg-surface-muted p-4 text-foreground">
               <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-emerald-100">Executive Summary</p>
-                  <h4 className="mt-2 text-4xl font-black tracking-tight md:text-5xl">{managementSummary.late_events}</h4>
-                  <p className="mt-2 text-lg font-semibold text-white">Late Events</p>
-                  <p className="mt-1 text-sm text-emerald-50">Accumulated late arrivals for the active report filter.</p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">Executive Summary</p>
+                  <h4 className="mt-2 text-2xl font-semibold tracking-tight">{managementSummary.late_events}</h4>
+                  <p className="mt-2 text-lg font-semibold text-foreground">Late Events</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Accumulated late arrivals for the active report filter.</p>
                 </div>
-                <div className="rounded-2xl bg-white/10 px-4 py-3 text-sm text-emerald-50 backdrop-blur-sm md:max-w-sm">
-                  <p className="font-semibold text-white">Filter-aware summary</p>
+                <div className="border-l border-border pl-4 text-sm text-muted-foreground md:max-w-sm">
+                  <p className="font-semibold text-foreground">Filter-aware summary</p>
                   <p className="mt-1">This number always follows the active reporting period and filters.</p>
                 </div>
               </div>

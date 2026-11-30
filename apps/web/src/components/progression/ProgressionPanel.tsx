@@ -206,42 +206,42 @@ export function ProgressionPanel() {
     finally { setIsCommitting(false); }
   };
 
-  if (isLoading) return <div className="flex min-h-48 items-center justify-center rounded-3xl border border-slate-200 bg-white"><Loader2 className="h-6 w-6 animate-spin text-slate-500" /><span className="ml-3 text-sm font-bold text-slate-600">Loading progression configuration…</span></div>;
+  if (isLoading) return <div className="flex min-h-48 items-center justify-center rounded-lg border border-slate-200 bg-white"><Loader2 className="h-6 w-6 animate-spin text-slate-500" /><span className="ml-3 text-sm font-bold text-slate-600">Loading progression configuration…</span></div>;
 
   return (
     <div className="min-w-0 space-y-5">
-      <section className="rounded-3xl border border-slate-200 bg-slate-950 p-5 text-white shadow-sm sm:p-6">
+      <section className="rounded-lg border border-slate-200 bg-slate-950 p-5 text-white sm:p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-slate-300"><Repeat2 className="h-4 w-4" /> Preview-first rollover</div>
-            <h2 className="mt-3 text-2xl font-black tracking-tight">Student Progression</h2>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-300"><Repeat2 className="h-4 w-4" /> Preview-first rollover</div>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight">Student Progression</h2>
             <p className="mt-2 max-w-3xl text-sm font-semibold leading-6 text-slate-300">Create a versioned preview, resolve every mapping conflict, then apply one atomic batch. Source enrollments and historical academic evidence remain intact.</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-xs font-bold text-slate-200">Device identity is optional and never blocks academic progression.</div>
+          <div className="rounded-lg border border-white/10 bg-white/10 px-4 py-3 text-xs font-bold text-slate-200">Device identity is optional and never blocks academic progression.</div>
         </div>
       </section>
 
       <ol aria-label="Progression workflow" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         {["Select source year", "Select destination year", "Generate preview", "Review summary", "Resolve conflicts", "Assign classes", "Review outcomes", "Confirm", "Apply", "View result"].map((label, index) => (
-          <li key={label} className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-xs font-black text-slate-700"><span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-slate-950 text-white">{index + 1}</span><span>{label}</span></li>
+          <li key={label} className="flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-3 text-xs font-semibold text-slate-700"><span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-slate-950 text-white">{index + 1}</span><span>{label}</span></li>
         ))}
       </ol>
 
-      {error ? <div role="alert" className="flex items-start gap-3 rounded-3xl border border-rose-200 bg-rose-50 p-4 text-rose-800"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" /><div><p className="font-black">Progression action blocked</p><p className="mt-1 text-sm font-semibold">{error}</p></div></div> : null}
+      {error ? <div role="alert" className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" /><div><p className="font-semibold">Progression action blocked</p><p className="mt-1 text-sm font-semibold">{error}</p></div></div> : null}
 
-      <section className="grid gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+      <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
         <FormField id="progression-source-year"><FieldLabel>Source academic year</FieldLabel><NativeSelect value={sourceYearId} onChange={(event) => setSourceYearId(event.target.value)} disabled={isGenerating || Boolean(batch)}><option value="">Select source year</option>{years.map((year) => <option key={year.id} value={year.id}>{year.label} · {year.status}</option>)}</NativeSelect></FormField>
         <FormField id="progression-destination-year"><FieldLabel>Destination academic year</FieldLabel><NativeSelect value={destinationYearId} onChange={(event) => setDestinationYearId(event.target.value)} disabled={isGenerating || Boolean(batch)}><option value="">Select destination year</option>{years.filter((year) => year.status !== "closed").map((year) => <option key={year.id} value={year.id}>{year.label} · {year.status}</option>)}</NativeSelect></FormField>
         <Button onClick={generatePreview} disabled={isGenerating || Boolean(batch)} className="w-full lg:w-auto">{isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}{isGenerating ? "Generating…" : "Generate Preview"}</Button>
       </section>
 
-      {!batch ? <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center"><UsersRound className="mx-auto h-8 w-8 text-slate-400" /><p className="mt-3 font-black text-slate-800">No progression preview yet</p><p className="mt-1 text-sm font-semibold text-slate-500">Select two academic years to inspect mappings without changing enrollment data.</p></div> : (
+      {!batch ? <div className="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center"><UsersRound className="mx-auto h-8 w-8 text-slate-400" /><p className="mt-3 font-semibold text-slate-800">No progression preview yet</p><p className="mt-1 text-sm font-semibold text-slate-500">Select two academic years to inspect mappings without changing enrollment data.</p></div> : (
         <>
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            {[{ label: "Students", value: batch.summary.total }, { label: "Ready", value: batch.summary.valid }, { label: "Conflicts", value: batch.summary.conflict }, { label: "Manual review", value: batch.summary.manual_review }, { label: "Version", value: batch.preview_version }].map((metric) => <div key={metric.label} className="rounded-2xl border border-slate-200 bg-white p-4"><p className="text-xs font-black uppercase tracking-wider text-slate-400">{metric.label}</p><p className="mt-2 text-2xl font-black text-slate-900">{metric.value}</p></div>)}
+            {[{ label: "Students", value: batch.summary.total }, { label: "Ready", value: batch.summary.valid }, { label: "Conflicts", value: batch.summary.conflict }, { label: "Manual review", value: batch.summary.manual_review }, { label: "Version", value: batch.preview_version }].map((metric) => <div key={metric.label} className="rounded-lg border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{metric.label}</p><p className="mt-2 text-2xl font-semibold text-slate-900">{metric.value}</p></div>)}
           </section>
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+          <section className="rounded-lg border border-slate-200 bg-white p-4">
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
               <FormField id="progression-outcome-filter"><FieldLabel>Outcome</FieldLabel><NativeSelect value={outcomeFilter} onChange={(event) => setOutcomeFilter(event.target.value)}><option value="">All outcomes</option>{outcomes.map((outcome) => <option key={outcome}>{outcome}</option>)}</NativeSelect></FormField>
               <FormField id="progression-conflict-filter"><FieldLabel>Conflict</FieldLabel><NativeSelect value={conflictFilter} onChange={(event) => setConflictFilter(event.target.value)}><option value="">All conflicts</option>{conflictCodes.map((code) => <option key={code}>{code}</option>)}</NativeSelect></FormField>
@@ -262,15 +262,15 @@ export function ProgressionPanel() {
               const sourceGrade = row.source_grade_id ? gradeById.get(row.source_grade_id) : undefined;
               const sourceProgram = row.source_program_id ? programById.get(row.source_program_id) : undefined;
               const destinationClass = row.destination_class_id ? classById.get(row.destination_class_id) : undefined;
-              return <article key={row.preview_row_id} className="min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+              return <article key={row.preview_row_id} className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-                  <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="font-black text-slate-900">{row.student_name}</h3><span className={`rounded-full border px-2.5 py-1 text-[11px] font-black ${outcomeClass(row.proposed_outcome)}`}>{row.proposed_outcome}</span>{!row.device_linked ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-black text-slate-500">Device unlinked</span> : null}</div><p className="mt-1 break-all text-xs font-semibold text-slate-400">StudentMaster {row.student_master_id}</p></div>
+                  <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-slate-900">{row.student_name}</h3><span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${outcomeClass(row.proposed_outcome)}`}>{row.proposed_outcome}</span>{!row.device_linked ? <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500">Device unlinked</span> : null}</div><p className="mt-1 break-all text-xs font-semibold text-slate-400">StudentMaster {row.student_master_id}</p></div>
                   <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:w-[38rem]">
-                    <div className="rounded-2xl bg-slate-50 p-3"><p className="text-[11px] font-black uppercase tracking-wider text-slate-400">Source</p><p className="mt-1 text-sm font-black text-slate-800">{sourceYear?.label} · {row.source_class_name ?? "No class"}</p><p className="mt-1 text-xs font-semibold text-slate-500">{jenjangById.get(row.source_jenjang_id)?.name} · {sourceProgram?.name} · {sourceGrade?.name}</p></div>
-                    <div className="rounded-2xl bg-emerald-50 p-3"><p className="text-[11px] font-black uppercase tracking-wider text-emerald-600">Destination</p><p className="mt-1 text-sm font-black text-emerald-900">{destinationYear?.label} · {destinationClass?.class_name ?? (destinationOutcomes.has(row.proposed_outcome) ? "Class required" : "No destination enrollment")}</p><p className="mt-1 text-xs font-semibold text-emerald-700">Mapping: {row.mapping_source}</p></div>
+                    <div className="rounded-lg bg-slate-50 p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Source</p><p className="mt-1 text-sm font-semibold text-slate-800">{sourceYear?.label} · {row.source_class_name ?? "No class"}</p><p className="mt-1 text-xs font-semibold text-slate-500">{jenjangById.get(row.source_jenjang_id)?.name} · {sourceProgram?.name} · {sourceGrade?.name}</p></div>
+                    <div className="rounded-lg bg-emerald-50 p-3"><p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">Destination</p><p className="mt-1 text-sm font-semibold text-emerald-900">{destinationYear?.label} · {destinationClass?.class_name ?? (destinationOutcomes.has(row.proposed_outcome) ? "Class required" : "No destination enrollment")}</p><p className="mt-1 text-xs font-semibold text-emerald-700">Mapping: {row.mapping_source}</p></div>
                   </div>
                 </div>
-                {row.conflict_codes.length || row.warning_codes.length ? <div className="mt-4 flex flex-wrap gap-2">{row.conflict_codes.map((code) => <span key={code} className="rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-black text-rose-700">{code}</span>)}{row.warning_codes.map((code) => <span key={code} className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-700">{code}</span>)}</div> : null}
+                {row.conflict_codes.length || row.warning_codes.length ? <div className="mt-4 flex flex-wrap gap-2">{row.conflict_codes.map((code) => <span key={code} className="rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-semibold text-rose-700">{code}</span>)}{row.warning_codes.map((code) => <span key={code} className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-700">{code}</span>)}</div> : null}
                 {batch.status === "PREVIEW" ? <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 md:grid-cols-[12rem_1fr_1fr_auto] md:items-end">
                   <FormField id={`progression-outcome-${row.preview_row_id}`}><FieldLabel>Outcome override</FieldLabel><NativeSelect value={draft.outcome} onChange={(event) => setDrafts((current) => ({ ...current, [row.preview_row_id]: { ...draft, outcome: event.target.value as ProgressionOutcome } }))}>{outcomes.map((outcome) => <option key={outcome}>{outcome}</option>)}</NativeSelect></FormField>
                   <FormField id={`progression-class-${row.preview_row_id}`}><FieldLabel>Destination class</FieldLabel><NativeSelect value={draft.destinationClassId} onChange={(event) => setDrafts((current) => ({ ...current, [row.preview_row_id]: { ...draft, destinationClassId: event.target.value } }))} disabled={!destinationOutcomes.has(draft.outcome)}><option value="">No class selected</option>{destinationClasses.map((item) => <option key={item.id} value={item.id}>{item.class_name}</option>)}</NativeSelect></FormField>
@@ -281,14 +281,14 @@ export function ProgressionPanel() {
             })}
           </div>
 
-          {batch.status === "COMMITTED" && batch.result ? <section className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900"><div className="flex items-center gap-3"><CheckCircle2 className="h-6 w-6" /><div><p className="font-black">Progression committed atomically</p><p className="text-sm font-semibold">{batch.result.destination_enrollments_created} new enrollments · {batch.result.graduated} graduated · {batch.result.retained} retained · {batch.result.cross_jenjang} cross-Jenjang</p></div></div></section> : <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"><div><p className="font-black text-slate-900">Confirmation summary</p><p className="mt-1 text-sm font-semibold text-slate-500">{batch.summary.valid} ready · {batch.summary.conflict} conflicts · {batch.summary.manual_review} manual review</p></div><Button onClick={() => setConfirmOpen(true)} disabled={!canCommit || isCommitting}>{isCommitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <GraduationCap className="h-4 w-4" />}Confirm & Apply</Button></div>}
+          {batch.status === "COMMITTED" && batch.result ? <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-emerald-900"><div className="flex items-center gap-3"><CheckCircle2 className="h-6 w-6" /><div><p className="font-semibold">Progression committed atomically</p><p className="text-sm font-semibold">{batch.result.destination_enrollments_created} new enrollments · {batch.result.graduated} graduated · {batch.result.retained} retained · {batch.result.cross_jenjang} cross-Jenjang</p></div></div></section> : <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-slate-900">Confirmation summary</p><p className="mt-1 text-sm font-semibold text-slate-500">{batch.summary.valid} ready · {batch.summary.conflict} conflicts · {batch.summary.manual_review} manual review</p></div><Button onClick={() => setConfirmOpen(true)} disabled={!canCommit || isCommitting}>{isCommitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <GraduationCap className="h-4 w-4" />}Confirm & Apply</Button></div>}
         </>
       )}
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent>
           <DialogHeader><DialogTitle>Apply progression batch?</DialogTitle><DialogDescription>This applies all {batch?.summary.total ?? 0} reviewed decisions in one transaction. A failure rolls back the entire batch; source enrollment identities and history remain preserved.</DialogDescription></DialogHeader>
-          <div className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm font-bold text-slate-700"><p>Source: {sourceYear?.label}</p><p className="mt-1">Destination: {destinationYear?.label}</p><p className="mt-1">Preview version: {batch?.preview_version}</p>{batch?.rows.some((row) => row.proposed_outcome === "CROSS_JENJANG") ? <p className="mt-2 flex items-center gap-2 text-orange-700"><AlertTriangle className="h-4 w-4" /> Includes explicitly reviewed cross-Jenjang transitions.</p> : null}</div>
+          <div className="mt-4 rounded-lg bg-slate-50 p-4 text-sm font-bold text-slate-700"><p>Source: {sourceYear?.label}</p><p className="mt-1">Destination: {destinationYear?.label}</p><p className="mt-1">Preview version: {batch?.preview_version}</p>{batch?.rows.some((row) => row.proposed_outcome === "CROSS_JENJANG") ? <p className="mt-2 flex items-center gap-2 text-orange-700"><AlertTriangle className="h-4 w-4" /> Includes explicitly reviewed cross-Jenjang transitions.</p> : null}</div>
           <DialogFooter><Button variant="outline" onClick={() => setConfirmOpen(false)}>Cancel</Button><Button onClick={commit} disabled={isCommitting}>{isCommitting ? "Applying…" : "Apply entire batch"}</Button></DialogFooter>
         </DialogContent>
       </Dialog>

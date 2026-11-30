@@ -112,7 +112,7 @@ export function DismissalPolicies() {
             <Clock className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl md:text-2xl font-bold tracking-tight">Pengaturan Jam Pulang Sekolah</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Pengaturan Jam Pulang Sekolah</h1>
             <p className="text-sm text-slate-400">Konfigurasi jadwal kepulangan resmi (dismissal policy) per Jenjang & Hari.</p>
           </div>
         </div>
