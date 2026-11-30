@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Finalize the Bun-native workflow and package-aware test aggregate, reconcile current architecture guidance, and remove unreferenced separate-listener, systemd, and Podman launch artifacts. (Phase 5)
+- Finalize the Bun-native workflow and package-aware test aggregate, reconcile current architecture guidance, and remove unreferenced separate-listener, systemd, and Podman launch artifacts. (Phase 5) ([#445](https://github.com/daoistmadness/operatoros/pull/445))
 - Add optional, digest-pinned Cloudflare Tunnel ingress with trusted-proxy IP validation while preserving local/Tailscale access and local encrypted backups (Phase 3) ([#441](https://github.com/daoistmadness/operatoros/pull/441)).
 - Use exact static proxy peer addresses in Compose so rollback to the Phase 2 image accepts the trusted-proxy configuration ([#442](https://github.com/daoistmadness/operatoros/pull/442)).
 - Run the frontend unit suite with Bun Test and remove Vitest and its Vite dependency from the workspace lockfile ([#443](https://github.com/daoistmadness/operatoros/pull/443)).
