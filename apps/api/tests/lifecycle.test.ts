@@ -66,7 +66,7 @@ describe("server lifecycle", () => {
     ensureOperatorOSDirectories(paths);
     createFreshDatabase(paths.databasePath);
     const lockPath = join(dataDir, ".operatoros-backup-cli.lock");
-    const child = Bun.spawn([process.execPath, "--no-env-file", join(import.meta.dir, "../src/server.ts")], {
+    const child = Bun.spawn([process.execPath, "run", "start"], {
       cwd: join(import.meta.dir, "../../.."),
       env: {
         ...process.env,
@@ -74,7 +74,7 @@ describe("server lifecycle", () => {
         DATABASE_URL: "",
         DATABASE_PATH: "",
         AUTH_COOKIE_SECRET: "synthetic-server-shutdown-cookie-secret",
-        HOST: "127.0.0.1",
+        HOST: "0.0.0.0",
         PORT: "0",
         NODE_ENV: "production",
       },
@@ -89,13 +89,15 @@ describe("server lifecycle", () => {
         if (result.done) throw new Error(`API exited before startup: ${await new Response(child.stderr).text()}`);
         output += new TextDecoder().decode(result.value);
       }
+      return output;
     };
     try {
-      const started = await Promise.race([
-        readStartup().then(() => true),
+      const startup = await Promise.race([
+        readStartup(),
         Bun.sleep(5000).then(() => false),
       ]);
-      expect(started).toBe(true);
+      if (startup === false) throw new Error("API did not start within timeout");
+      expect(startup).toContain("operatoros-api listening on 127.0.0.1:");
       expect(Bun.spawnSync(["flock", "--nonblock", "--exclusive", "--conflict-exit-code", "75", lockPath, "true"]).exitCode).toBe(75);
 
       child.kill("SIGTERM");

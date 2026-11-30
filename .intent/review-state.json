@@ -3,7 +3,7 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "6bb1a0a6f3523e02761c163eaeca83c43a428d4644f9e67b2db8f3e4e35b1f49",
+      "fingerprint": "46e90dc5cc0d4e7f48d27499da30dab4947c362179327e470e642ed9bd7a20bb",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
@@ -15,7 +15,7 @@
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "ea4c1edfded2f0d7a4b957b2931a6361f54ed13c7ccc2272a6e8e45b6fc29b44",
         "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
-        "package.json": "abafb01fa47b743929823df848a329727487972a8fd033de324952ea1ca1b733",
+        "package.json": "d054e99792926656504c8dfed8ff92b4baf05145ebd30a1b0ec86d541deb11a1",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
       "outcome": "no-change",
-      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "Changed: AGENTS.md, docs/guides/development.md, docs/guides/testing.md, package.json at 5710511e7469a50ba2d56c4e209b04778776461c"
+        "Changed: package.json at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "cbaace8682160d860a87a73b62bc901ff84d44bab8dd533d9a59374cf6673fab",
+      "fingerprint": "95f0a3a015ac4fb6b8b004461a902ac85a4cdce2c82be344f56bde72cc295be6",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
@@ -67,7 +67,7 @@
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "ea4c1edfded2f0d7a4b957b2931a6361f54ed13c7ccc2272a6e8e45b6fc29b44",
         "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
-        "package.json": "abafb01fa47b743929823df848a329727487972a8fd033de324952ea1ca1b733",
+        "package.json": "d054e99792926656504c8dfed8ff92b4baf05145ebd30a1b0ec86d541deb11a1",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
       "outcome": "no-change",
-      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "Changed: AGENTS.md, docs/guides/development.md, docs/guides/testing.md, package.json at 5710511e7469a50ba2d56c4e209b04778776461c"
+        "Changed: package.json at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -709,15 +709,15 @@
       ]
     },
     "source:apps/api/src/server.ts": {
-      "fingerprint": "b524b46e26a71a900ea8bfb5335575e3476a7caaceeab9a44e55151b582ba4b5",
+      "fingerprint": "6f4638d28ab30d2e9a2ad0cc0876d87915dddc20e68cad0d5325fb3c74faa740",
       "snapshot": {
-        "apps/api/src/server.ts": "c3a5d83fdbe6dd929c945d37d8f88e89e37a72196f6702ec82be5e3127a14220"
+        "apps/api/src/server.ts": "7cf9fa639be7d963afbfd6abc33509a1b6f7cf48c762ca86b101cc68e174d4d8"
       },
-      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
       "outcome": "no-change",
-      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "Changed: apps/api/src/server.ts at 5710511e7469a50ba2d56c4e209b04778776461c"
+        "Changed: apps/api/src/server.ts at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "source:apps/api/tests/backup-operation-lock.test.ts": {
@@ -745,15 +745,15 @@
       ]
     },
     "source:apps/api/tests/lifecycle.test.ts": {
-      "fingerprint": "4d869d3b174a06ce669646133097062840f7275d7d18eb736902d478dd79109b",
+      "fingerprint": "a0bad1a5da6924f7f93dad0b6fa4931a412432d1ea11ffd07aac38e2371bc408",
       "snapshot": {
-        "apps/api/tests/lifecycle.test.ts": "a0fb94e246f3a638df22ffc3c9cdc8b35adf9aee21c53c3f2d3eaf1a5790d65d"
+        "apps/api/tests/lifecycle.test.ts": "b60e9ddc746af4c24672f54da4e4091863c9195093f5a564af8482c5351bb789"
       },
-      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
       "outcome": "no-change",
-      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "Changed: apps/api/tests/lifecycle.test.ts at 5710511e7469a50ba2d56c4e209b04778776461c"
+        "Changed: apps/api/tests/lifecycle.test.ts at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "source:apps/web/src/hooks/useBackupQueries.ts": {
@@ -2929,15 +2929,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "f8e200f389c08918e43305a833a22f8ab37ef5f015f8cc652402e4d9bc4ef91f",
+      "fingerprint": "128c4dda30eccdac5c89413c96993fa80697b46ddaab28eed11208568126e043",
       "snapshot": {
-        "CHANGELOG.md": "276a79b68f2692b493dca605cbdb7bdd791de834bf38449ee29e765b519c19ff"
+        "CHANGELOG.md": "8432d342ab5c694498750633d2114eee08b3b043d87d98b71d4505f0a0019fea"
       },
-      "head": "6ce4d3bd4d8558b6a96d7b8bc49021c75da77cd7",
+      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
       "outcome": "no-change",
-      "reason": "The Phase 5 Unreleased changelog entry only records the assigned PR and already-reviewed release-readiness scope; it does not change Elysia guidance or the existing planning artifacts.",
+      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
       "evidence": [
-        "Changed: CHANGELOG.md at 6ce4d3bd4d8558b6a96d7b8bc49021c75da77cd7"
+        "Changed: CHANGELOG.md at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
       ]
     },
     "source:COMMANDS.md": {
