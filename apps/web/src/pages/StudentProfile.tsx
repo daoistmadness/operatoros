@@ -126,7 +126,7 @@ function StatCard({ icon: Icon, label, value, sub, color }: StatCardProps) {
       </div>
       <div className="min-w-0">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{label}</p>
-        <p className="text-3xl font-extrabold text-slate-900 mt-0.5 tabular-nums">{value ?? '—'}</p>
+        <p className="text-3xl font-semibold text-slate-900 mt-0.5 tabular-nums">{value ?? '—'}</p>
         {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
       </div>
     </Card>
@@ -421,7 +421,7 @@ export default function StudentProfile() {
             <GraduationCap size={28} className="text-brand" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight truncate">
+            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight truncate">
               {loadingHistory ? (
                 <span className="inline-block w-48 h-6 bg-slate-100 rounded animate-pulse" />
               ) : studentName}

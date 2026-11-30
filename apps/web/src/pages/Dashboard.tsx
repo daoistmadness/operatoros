@@ -363,7 +363,7 @@ export default function Dashboard() {
                   {(["sakit", "izin", "alfa"] as const).map((key) => (
                     <div key={key}>
                       <div className="text-xs font-bold text-slate-400 uppercase mb-1">{key}</div>
-                      <div className="text-2xl lg:text-3xl font-black text-slate-800">{absenceTotals[key].toLocaleString("id-ID")}</div>
+                      <div className="text-2xl lg:text-3xl font-semibold text-slate-800">{absenceTotals[key].toLocaleString("id-ID")}</div>
                     </div>
                   ))}
                 </div>
@@ -537,7 +537,7 @@ function MetricBlock({ label, value, color }: { label: string; value?: number | 
   return (
     <div>
       <div className="text-xs font-bold text-slate-400 uppercase mb-1">{label}</div>
-      <div className={cn("text-2xl lg:text-3xl font-black", color)}>{value == null ? "Not available" : `${value}%`}</div>
+      <div className={cn("text-2xl lg:text-3xl font-semibold", color)}>{value == null ? "Not available" : `${value}%`}</div>
     </div>
   );
 }

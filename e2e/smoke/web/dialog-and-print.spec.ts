@@ -56,7 +56,14 @@ for (const report of [
   test(`@reports @release ${report.name} populated report paginates safely`, async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "PDF pagination is Chromium-only");
     await login(page);
-    await page.goto(report.path);
+    const params = new URLSearchParams();
+    if (report.name === "Tardiness") {
+      // The fixture uses the runner's local date, which can be in a different month from Jakarta.
+      const now = new Date();
+      params.set("date_from", new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1)).toISOString().slice(0, 10));
+      params.set("date_to", new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString().slice(0, 10));
+    }
+    await page.goto(params.size ? `${report.path}?${params}` : report.path);
     await page.getByRole("button", { name: report.button }).click();
     const printArea = page.locator(".report-print-area");
     await expect(printArea).toBeVisible();

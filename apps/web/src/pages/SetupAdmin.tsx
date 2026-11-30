@@ -67,9 +67,9 @@ export default function SetupAdmin() {
     }
   };
 
-  return <main className="flex min-h-screen items-start justify-center overflow-y-auto bg-slate-950 px-4 py-8 sm:items-center sm:py-12">
-    <Card className="my-auto w-full max-w-lg rounded-3xl border-white/10 shadow-2xl" aria-labelledby="setup-title">
-      <CardHeader className="gap-4 pb-5"><div className="flex items-center gap-4"><div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand text-white"><ShieldCheck className="size-7" aria-hidden="true" /></div><div><p className="text-xs font-black uppercase tracking-[0.18em] text-brand">OperatorOS first run</p><h1 id="setup-title" className="text-2xl font-black tracking-tight">Create administrator</h1></div></div><CardDescription className="leading-relaxed">Create the first local administrator for this installation. After setup, this screen will no longer be available.</CardDescription></CardHeader>
+  return <main className="flex min-h-screen items-start justify-center overflow-y-auto bg-background px-4 py-8 sm:items-center sm:py-12">
+    <Card className="my-auto w-full max-w-lg" aria-labelledby="setup-title">
+      <CardHeader className="gap-4 pb-5"><div className="flex items-center gap-4"><div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"><ShieldCheck className="size-7" aria-hidden="true" /></div><div><p className="text-xs font-semibold uppercase tracking-wide text-primary">OperatorOS first run</p><h1 id="setup-title" className="text-2xl font-semibold tracking-tight">Create administrator</h1></div></div><CardDescription className="leading-relaxed">Create the first local administrator for this installation. After setup, this screen will no longer be available.</CardDescription></CardHeader>
       <CardContent>
         {validationError && <Alert variant="danger" className="mb-5 font-semibold" aria-live="assertive">{validationError}</Alert>}
         <Form onSubmit={submit}>

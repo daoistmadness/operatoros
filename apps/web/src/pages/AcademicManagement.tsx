@@ -19,6 +19,7 @@ import { Input } from "../components/ui/input";
 import { NativeSelect } from "../components/ui/native-select";
 import { FormField, FieldLabel } from "../components/ui/field";
 import { Button } from "../components/ui/button";
+import { PageHeader } from "../components/common/page-header";
 import {
   DataTable,
   DataTableBody,
@@ -51,7 +52,7 @@ function StatusBadge({ status }: { status: AcademicYear["status"] }) {
         : "bg-amber-50 text-amber-700";
 
   return (
-    <span className={`rounded-[9999px] px-2.5 py-1 text-[11px] font-black uppercase tracking-wider ${className}`}>
+    <span className={`rounded-[9999px] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${className}`}>
       {status}
     </span>
   );
@@ -62,8 +63,8 @@ function CapabilityBadge({ enabled, label }: { enabled: boolean; label: string }
     <span
       className={
         enabled
-          ? "rounded-[9999px] bg-emerald-50 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-emerald-700"
-          : "rounded-[9999px] bg-slate-100 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-slate-400"
+          ? "rounded-[9999px] bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700"
+          : "rounded-[9999px] bg-slate-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400"
       }
     >
       {label}
@@ -230,49 +231,35 @@ export default function AcademicManagement() {
 
   return (
     <div className="space-y-6 pb-16">
-      <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-950 text-white shadow-sm">
-        <div className="grid gap-6 p-6 lg:grid-cols-[1fr_28rem] lg:p-8">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-[9999px] border border-white/10 bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.2em] text-slate-200">
-              <Layers3 className="h-4 w-4" />
-              Academic Operations
-            </div>
-            <h1 className="mt-5 max-w-3xl text-3xl font-black tracking-tight md:text-4xl">
-              Academic & Student Management
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
-              Manage academic calendars, subjects, and student allocation for the Grade Ledger without rewriting Mapping
-              master identities.
-            </p>
-          </div>
+      <PageHeader
+        eyebrow="Academic Operations"
+        title="Academic & Student Management"
+        description="Manage academic calendars, subjects, and student allocation for the Grade Ledger without rewriting Mapping master identities."
+        actions={
+          <Button variant="outline"
+            onClick={() => {
+              loadMasters();
+              loadSubjects();
+            }}
+            disabled={isLoadingMasters || isLoadingSubjects}
+          >
+            <RefreshCw aria-hidden="true" className={isLoadingMasters || isLoadingSubjects ?"size-4 motion-safe:animate-spin" :"size-4"} />
+            Refresh Metadata
+          </Button>
+        }
+      />
 
-          <div className="grid content-start gap-3 rounded-3xl border border-white/10 bg-white/10 p-4">
-            <div className="flex items-start gap-3 rounded-2xl bg-white/10 p-4">
-              <BookOpen className="mt-0.5 h-5 w-5 text-slate-200" />
-              <div>
-                <p className="text-sm font-black">Two source-of-truth boundaries</p>
-                <p className="mt-1 text-xs leading-5 text-slate-300">
-                  Mapping keeps physical student identity. Grade Ledger enrollment keeps academic-year class assignment.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                loadMasters();
-                loadSubjects();
-              }}
-              disabled={isLoadingMasters || isLoadingSubjects}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-black text-slate-950 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:bg-slate-400"
-            >
-              <RefreshCw className={isLoadingMasters || isLoadingSubjects ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
-              Refresh Metadata
-            </button>
-          </div>
+      <div className="flex items-start gap-3 rounded-lg border border-border bg-surface px-4 py-3">
+        <BookOpen aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+        <div>
+          <p className="text-sm font-semibold">Two source-of-truth boundaries</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Mapping keeps physical student identity. Grade Ledger enrollment keeps academic-year class assignment.
+          </p>
         </div>
-      </section>
+      </div>
 
-      <div className="flex flex-wrap gap-2 rounded-3xl border border-slate-200 bg-white p-2 shadow-sm">
+      <div className="flex flex-wrap gap-1.5 rounded-lg border border-border bg-surface p-2">
         {[
           { id: "calendar" as const, label: "Calendar & Subjects", icon: CalendarDays },
           { id: "foundation" as const, label: "Foundation Masters", icon: Layers3 },
@@ -288,10 +275,11 @@ export default function AcademicManagement() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
+              aria-pressed={isActive}
               className={
                 isActive
-                  ? "inline-flex items-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white"
-                  : "inline-flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-black text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                  ? "inline-flex min-h-9 items-center gap-2 rounded-md bg-primary/10 px-3 py-2 text-sm font-semibold text-primary"
+                  : "inline-flex min-h-9 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
               }
             >
               <Icon className="h-4 w-4" />
@@ -302,44 +290,44 @@ export default function AcademicManagement() {
       </div>
 
       {error ? (
-        <div className="flex items-start gap-3 rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
           <AlertTriangle className="mt-0.5 h-5 w-5" />
           <div>
-            <p className="font-black">Academic management failure</p>
+            <p className="font-semibold">Academic management failure</p>
             <p className="mt-1 text-sm font-semibold">{error}</p>
           </div>
         </div>
       ) : null}
 
       {statusMessage ? (
-        <div className="flex items-center gap-3 rounded-3xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800">
+        <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800">
           <CheckCircle2 className="h-5 w-5" />
-          <p className="text-sm font-black">{statusMessage}</p>
+          <p className="text-sm font-semibold">{statusMessage}</p>
         </div>
       ) : null}
 
       {activeTab === "calendar" ? (
         <div className="space-y-5">
           <div className="grid gap-5 xl:grid-cols-[1fr_24rem]">
-            <section className="min-w-0 rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <section className="min-w-0 rounded-lg border border-slate-200 bg-white">
               <div className="border-b border-slate-200 px-5 py-4">
-                <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Academic Years</p>
-                <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">Calendar matrix</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Academic Years</p>
+                <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">Calendar matrix</h2>
               </div>
               <DataTableContainer className="max-h-[26rem] overflow-auto border-t border-slate-100 rounded-t-none">
                 <DataTable>
                   <DataTableHeader className="sticky top-0 z-10 bg-slate-50">
                     <DataTableRow>
-                      <DataTableHead className="px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                      <DataTableHead className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                         Label
                       </DataTableHead>
-                      <DataTableHead className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                      <DataTableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                         Dates
                       </DataTableHead>
-                      <DataTableHead className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                      <DataTableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                         Status
                       </DataTableHead>
-                      <DataTableHead className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                      <DataTableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                         Default
                       </DataTableHead>
                     </DataTableRow>
@@ -348,7 +336,7 @@ export default function AcademicManagement() {
                     {academicYears.map((year) => (
                       <DataTableRow key={year.id} className={year.is_default ? "bg-emerald-50/40 hover:bg-emerald-50/60" : undefined}>
                         <DataTableCell className="px-5 py-3">
-                          <div className="font-black text-slate-900">{year.label}</div>
+                          <div className="font-semibold text-slate-900">{year.label}</div>
                           <div className="text-xs font-semibold text-slate-400">ID {year.id}</div>
                         </DataTableCell>
                         <DataTableCell className="px-4 py-3 text-xs font-bold text-slate-600">
@@ -359,7 +347,7 @@ export default function AcademicManagement() {
                         </DataTableCell>
                         <DataTableCell className="px-4 py-3">
                           {year.is_default ? (
-                            <span className="rounded-[9999px] bg-slate-950 px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-white">
+                            <span className="rounded-[9999px] bg-slate-950 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
                               Default
                             </span>
                           ) : (
@@ -376,9 +364,9 @@ export default function AcademicManagement() {
               ) : null}
             </section>
 
-            <form onSubmit={handleCreateYear} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Create Academic Year</p>
-              <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">New calendar</h2>
+            <form onSubmit={handleCreateYear} className="rounded-lg border border-slate-200 bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Create Academic Year</p>
+              <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">New calendar</h2>
               <div className="mt-5 grid gap-3">
                 <FormField id="academic-year-label">
                   <FieldLabel>Label</FieldLabel>
@@ -423,7 +411,7 @@ export default function AcademicManagement() {
                     <option value="closed">closed</option>
                   </NativeSelect>
                 </FormField>
-                <label className="flex items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-700">
+                <label className="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700">
                   <input
                     type="checkbox"
                     checked={yearForm.is_default}
@@ -445,11 +433,11 @@ export default function AcademicManagement() {
           </div>
 
           <div className="grid gap-5 xl:grid-cols-[1fr_24rem]">
-            <section className="min-w-0 rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <section className="min-w-0 rounded-lg border border-slate-200 bg-white">
               <div className="flex flex-col gap-4 border-b border-slate-200 px-5 py-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Subjects</p>
-                  <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">Jenjang curriculum</h2>
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Subjects</p>
+                  <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">Jenjang curriculum</h2>
                 </div>
                 <FormField id="academic-jenjang" className="min-w-64">
                   <FieldLabel>Jenjang</FieldLabel>
@@ -471,13 +459,13 @@ export default function AcademicManagement() {
                 <DataTable>
                   <DataTableHeader className="sticky top-0 z-10 bg-slate-50">
                     <DataTableRow>
-                      <DataTableHead className="px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                      <DataTableHead className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                         Subject
                       </DataTableHead>
-                      <DataTableHead className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                      <DataTableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                         Jenjang
                       </DataTableHead>
-                      <DataTableHead className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                      <DataTableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                         Supports
                       </DataTableHead>
                     </DataTableRow>
@@ -486,7 +474,7 @@ export default function AcademicManagement() {
                     {subjects.map((subject) => (
                       <DataTableRow key={subject.id}>
                         <DataTableCell className="px-5 py-3">
-                          <div className="font-black text-slate-900">{subject.name}</div>
+                          <div className="font-semibold text-slate-900">{subject.name}</div>
                           <div className="text-xs font-semibold text-slate-400">ID {subject.id}</div>
                         </DataTableCell>
                         <DataTableCell className="px-4 py-3 text-sm font-bold text-slate-600">
@@ -510,9 +498,9 @@ export default function AcademicManagement() {
               ) : null}
             </section>
 
-            <form onSubmit={handleCreateSubject} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Create Subject</p>
-              <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">New subject</h2>
+            <form onSubmit={handleCreateSubject} className="rounded-lg border border-slate-200 bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Create Subject</p>
+              <h2 className="mt-1 text-lg font-semibold tracking-tight text-foreground">New subject</h2>
               <p className="mt-2 text-sm font-semibold text-slate-500">
                 Linked to <span className="text-slate-900">{selectedJenjang?.name ?? "no selected jenjang"}</span>.
               </p>
@@ -526,7 +514,7 @@ export default function AcademicManagement() {
                     placeholder="Mathematics"
                   />
                 </FormField>
-                <label className="flex items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-700">
+                <label className="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700">
                   <input
                     type="checkbox"
                     checked={subjectForm.supports_sumatif}
@@ -537,7 +525,7 @@ export default function AcademicManagement() {
                   />
                   Supports sumatif
                 </label>
-                <label className="flex items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-700">
+                <label className="flex items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700">
                   <input
                     type="checkbox"
                     checked={subjectForm.supports_formatif}
@@ -564,8 +552,8 @@ export default function AcademicManagement() {
         <AcademicFoundationPanel academicYears={academicYears} onChanged={loadMasters} />
       ) : activeTab === "allocation" ? (
         <div className="space-y-5">
-          <div className="rounded-3xl border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900">
-            <p className="text-sm font-black">Source-of-truth note</p>
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-5 py-4 text-amber-900">
+            <p className="text-sm font-semibold">Source-of-truth note</p>
             <p className="mt-1 text-sm font-semibold leading-6">
               Students shown here come from the Mapping master pool. Enrolling them creates academic-year-specific Grade
               Ledger rows without changing their master identity.

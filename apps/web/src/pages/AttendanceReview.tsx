@@ -270,7 +270,7 @@ function AttendanceReview() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <header className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Attendance Manual Review</h1>
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Attendance Manual Review</h1>
           <p className="text-slate-500 mt-1">Inspect imported attendance and apply audited manual overrides without mutating raw data.</p>
         </div>
         

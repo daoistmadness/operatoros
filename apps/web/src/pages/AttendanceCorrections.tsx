@@ -118,7 +118,7 @@ export default function AttendanceCorrections() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 overflow-x-hidden">
       <header>
-        <h1 className="text-3xl font-bold text-slate-900">Attendance Corrections</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Attendance Corrections</h1>
         <p className="mt-1 text-slate-500">Maker-checker requests remain separate from approved attendance until a different authorized user approves them.</p>
       </header>
       {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800">{error}</div>}

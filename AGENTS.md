@@ -374,6 +374,8 @@ Rules (see [documentation-system.md](docs/decisions/documentation-system.md)):
 - Add one user-facing `CHANGELOG.md` bullet under `[Unreleased]` for every PR. Add the PR number after GitHub assigns it.
 - Agent skills must reference authoritative repository documentation rather than maintaining independent copies of engineering policy.
 
+**Frontend visual guidance:** Follow [the OperatorOS design specification](apps/web/DESIGN.md). Keep domain-neutral primitives in `@operatoros/ui`, app composition in the web workspace, and preserve existing headless behavior, navigation, and route contracts when changing presentation. Verify responsive layouts with synthetic browser fixtures.
+
 ### G14 — Validation efficiency, evidence reuse, and quota conservation
 
 Use existing validation tiers proportionate to the change:

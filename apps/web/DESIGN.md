@@ -35,9 +35,19 @@ typography:
   section-title:
     fontFamily: Inter, system-ui, sans-serif
     fontSize: 1.125rem
-    fontWeight: 900
+    fontWeight: 600
     lineHeight: 1.4
     letterSpacing: -0.025em
+  card-title:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: 1rem
+    fontWeight: 600
+    lineHeight: 1.5
+  supporting:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: 0.8125rem
+    fontWeight: 400
+    lineHeight: 1.5
   body:
     fontFamily: Inter, system-ui, sans-serif
     fontSize: 0.875rem
@@ -46,28 +56,29 @@ typography:
   label:
     fontFamily: Inter, system-ui, sans-serif
     fontSize: 0.875rem
-    fontWeight: 700
+    fontWeight: 500
     lineHeight: 1.25
   overline:
     fontFamily: Inter, system-ui, sans-serif
     fontSize: 0.75rem
-    fontWeight: 900
+    fontWeight: 600
     lineHeight: 1.25
-    letterSpacing: 0.18em
+    letterSpacing: 0.05em
   table-header:
     fontFamily: Inter, system-ui, sans-serif
     fontSize: 0.75rem
     fontWeight: 600
     lineHeight: 1.25
 rounded:
-  sm: 0.5rem
-  md: 0.75rem
-  lg: 1rem
-  xl: 1.5rem
+  sm: 0.375rem
+  md: 0.5rem
+  lg: 0.75rem
+  xl: 1rem
   full: 9999px
 spacing:
   xs: 0.25rem
   sm: 0.5rem
+  compact: 0.75rem
   md: 1rem
   lg: 1.5rem
   xl: 2rem
@@ -99,7 +110,7 @@ components:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.foreground}"
     rounded: "{rounded.md}"
-    height: 2.75rem
+    height: 2.5rem
     padding: 0.75rem
   table:
     backgroundColor: "{colors.surface}"
@@ -113,6 +124,11 @@ components:
     backgroundColor: "{colors.surface-muted}"
     textColor: "{colors.muted-foreground}"
     typography: "{typography.table-header}"
+  dialog:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.xl}"
+    padding: 1.5rem
   focus-visible:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.focus-ring}"
@@ -153,7 +169,7 @@ components:
 
 OperatorOS is a data-dense operational interface for school administrators. Its visual language is calm, precise, and dependable: cool slate foundations, white work surfaces, indigo actions, compact information hierarchy, and strong labels that remain legible during repetitive work.
 
-This document is the authoritative design-language contract for the frontend. The YAML tokens are normative values. The prose explains how to apply them. Runtime tokens remain implemented in `src/index.css`; shared React primitives remain implemented in `src/components/ui` and `src/components/common`. When implementation and this document diverge, reconcile them deliberately rather than adding a page-local substitute.
+This document is the authoritative design-language contract for the frontend. The YAML tokens are normative values. The prose explains how to apply them. Runtime tokens remain implemented in `src/index.css`; domain-neutral primitives are owned by `@operatoros/ui`. App-level composition lives in `src/components/common`; `src/components/ui` provides existing Radix behavior and app field adapters where required. When implementation and this document diverge, reconcile them deliberately rather than adding a page-local substitute.
 
 Design for real operator conditions: long names, large tables, incomplete records, slow requests, keyboard use, narrow screens, and printed reports. Favor clarity and predictable placement over decoration.
 
@@ -172,10 +188,10 @@ Use semantic tokens instead of raw colors when a token exists.
 
 Inter is the preferred face, followed by the system UI stack for offline resilience. Use tabular numerals for aligned metrics and time values.
 
-- Page titles use the `page-title` token: compact, black weight, and tight tracking. On narrow screens the shared `PageHeader` may step down to 1.5rem.
-- Section and card titles use `section-title`; keep heading levels semantic rather than selecting an element for its size.
+- Page titles use the `page-title` token: 24px, semibold, and tight tracking. Use the shared `PageHeader` on feature entry points.
+- Section and card titles use `section-title` (18px) and `card-title` (16px); keep heading levels semantic rather than selecting an element for its size.
 - Body copy uses `body`. Avoid smaller text for instructions, errors, or essential metadata.
-- Interactive labels use `label`. Strong weight is intentional for rapid scanning, but sentence case remains the default.
+- Interactive labels use `label`. Use 500 weight and sentence case.
 - Eyebrows and table headings use `overline` or `table-header`: uppercase, concise, and letter-spaced. Do not apply this treatment to paragraphs.
 - Maintain a clear content hierarchy. Avoid arbitrary font sizes, decorative faces, and weight-only distinctions without structural headings.
 
@@ -185,7 +201,7 @@ The application shell owns navigation and provides a centered content area with 
 
 - Begin feature pages with the shared `PageHeader`. Place title and description on the left and wrap page actions on the right; actions stack naturally on narrow screens.
 - Use `Card` for bounded content and `FilterBar` for filter controls. Use responsive grids that collapse to one column before controls become cramped.
-- Keep dense controls at least 2.5rem high; form inputs and native selects are 2.75rem high. Primary touch targets should approach 44px when the surrounding workflow permits.
+- Use the existing 40px control token for inputs and buttons, and 36px for compact actions. Larger controls can improve touch access on standalone forms.
 - Use `DataTableContainer` for every wide table so horizontal scrolling belongs to the table region, never the page body. Sticky headers or first columns are acceptable when they preserve context.
 - Keep action groups near the content they affect. Destructive actions must not visually compete with the primary workflow.
 - At 390px, labels and actions must remain visible, cards must stay inside the viewport, and content must reflow without horizontal body overflow.
@@ -193,13 +209,13 @@ The application shell owns navigation and provides a centered content area with 
 
 ## Elevation & Depth
 
-OperatorOS uses borders before shadows. Default cards use the subtle surface shadow from `--shadow-surface`; dialogs, drawers, and other temporary layers use `--shadow-elevated`. Strong `shadow-2xl` treatments are reserved for established modal or high-emphasis surfaces and should not spread to ordinary cards.
+OperatorOS uses borders before shadows. Default cards use the subtle surface shadow from `--shadow-surface`; dialogs, drawers, and other temporary layers use `--shadow-elevated`. Avoid heavy shadows on routine surfaces and nested cards.
 
 Depth must explain hierarchy. Do not stack shadows on nested cards, use elevation as a replacement for spacing, or add gradients and glass effects to routine operational screens. Overlays should clearly separate modal content while preserving adequate contrast.
 
 ## Shapes
 
-The base radius is 0.75rem. Controls use `rounded-md`, shared cards and table containers use `rounded-lg`, and intentionally softer filter/state regions may use `rounded-xl`. Pills and compact status badges use `rounded-full`.
+The base radius is 8px. Controls use `rounded-md`, shared cards and table containers use `rounded-lg` (12px), and dialogs use `rounded-xl` (16px). Pills and compact status badges use `rounded-full`.
 
 Use one radius family within a component. Avoid arbitrary radius values and excessive nesting of rounded containers. Square data cells and structured table interiors may sit inside one rounded outer container.
 
@@ -207,7 +223,7 @@ Use one radius family within a component. Avoid arbitrary radius values and exce
 
 ### Shared primitive rule
 
-Before writing utilities, check `src/components/ui` and `src/components/common`. Reuse or extend an existing primitive when its semantics match. A new primitive is justified only when the pattern is reusable, inaccessible with the current API, or materially different in behavior—not because one page needs a visual variation.
+Before writing utilities, check `@operatoros/ui` and the existing app adapters and composition patterns. Keep existing Radix behavior where it provides working focus, selection, or keyboard semantics. Reuse or extend an existing primitive when its semantics match. A new primitive is justified only when the pattern is reusable, inaccessible with the current API, or materially different in behavior—not because one page needs a visual variation.
 
 ### Buttons
 
@@ -236,6 +252,10 @@ Use `Badge` for compact state, `Alert` for consequential inline feedback, and `L
 - **Reports:** Present filters before generation, disable exports until valid data exists, keep tables scrollable on screen, and retain `.report-section` print behavior with unclipped content and acceptable page breaks.
 - Reports combining metrics with different time bases must label each section's reporting basis directly beside the section heading and preserve the same backend-owned wording in screen, PDF, and spreadsheet exports.
 - **Analytics:** Pair chart color with labels, legends, or values; provide loading, empty, and error states; and preserve the canonical attendance color mapping.
+
+## Reference and verification
+
+Academic Management shows the standard page header, explicit pane selection, and restrained information surfaces. Preserve its tabs and feature logic when reusing the presentation patterns. For review, run the visual Playwright scenarios in the existing disposable E2E stack. They cover the four reference viewport widths, a mobile route sweep, and keyboard dialog use. Review screenshots alongside the assertions. Detail routes, permission states, and workflow variants require their own representative fixture evidence.
 
 ## Do's and Don'ts
 

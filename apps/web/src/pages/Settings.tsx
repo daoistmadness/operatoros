@@ -307,13 +307,13 @@ function Settings() {
               <div className="space-y-4 p-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <section className="rounded-xl border border-rose-200 bg-rose-50 p-4">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-rose-900">WILL DELETE</h4>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-rose-900">WILL DELETE</h4>
                     <ul className="mt-3 space-y-2 text-sm text-rose-900">
                       {preview.will_delete.map(({ domain, count }) => <li key={domain} className="flex justify-between gap-3"><span>{domain}</span><strong className="tabular-nums">{count.toLocaleString()}</strong></li>)}
                     </ul>
                   </section>
                   <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                    <h4 className="text-xs font-black uppercase tracking-wider text-emerald-900">WILL PRESERVE</h4>
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-900">WILL PRESERVE</h4>
                     <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-emerald-900">{preview.will_preserve.map((value) => <li key={value}>{value}</li>)}</ul>
                   </section>
                 </div>

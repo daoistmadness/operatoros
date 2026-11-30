@@ -41,9 +41,9 @@
   --danger-surface: #fff1f2;
   --information: #2563eb;
   --focus-ring: #4f46e5;
-  --radius: 0.75rem;
-  --shadow-surface: 0 1px 2px rgb(15 23 42 / 0.05);
-  --shadow-elevated: 0 20px 25px -5px rgb(15 23 42 / 0.12), 0 8px 10px -6px rgb(15 23 42 / 0.08);
+  --radius: 0.5rem;
+  --shadow-surface: 0 1px 2px rgb(15 23 42 / 0.03);
+  --shadow-elevated: 0 12px 32px rgb(15 23 42 / 0.13);
   --motion-fast: 150ms;
   --motion-standard: 200ms;
   --z-navigation: 30;
@@ -90,10 +90,12 @@
   --color-danger-surface: var(--danger-surface);
   --color-information: var(--information);
   --color-ring: var(--focus-ring);
-  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-sm: calc(var(--radius) - 0.125rem);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 0.25rem);
-  --radius-xl: calc(var(--radius) + 0.75rem);
+  --radius-xl: calc(var(--radius) + 0.5rem);
+  --spacing-control: 2.5rem;
+  --spacing-control-compact: 2.25rem;
 
   /* shadcn variables */
   --color-card: var(--card);
@@ -118,7 +120,7 @@
 
 @layer base {
   body {
-    @apply bg-background text-foreground antialiased font-sans transition-colors duration-200;
+    @apply bg-background text-foreground antialiased font-sans text-sm transition-colors duration-200;
   }
 
   :focus-visible {

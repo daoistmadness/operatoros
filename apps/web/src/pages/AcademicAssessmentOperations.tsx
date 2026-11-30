@@ -86,7 +86,7 @@ export default function AcademicAssessmentOperations() {
   const pageCount = Math.max(1, Math.ceil(data.total / data.page_size));
   const reset = () => { setAcademicYearId((years.find((value) => value.is_default) ?? years[0])?.id ?? null); setTerm(null); setClassId(null); setSubjectId(null); setCoverageState("ALL"); setSearch(""); setSort("assessment_date"); setOrder("asc"); setPage(1); };
   const toggleSort = (next: SortKey) => { if (sort === next) setOrder((value) => value === "asc" ? "desc" : "asc"); else { setSort(next); setOrder("asc"); } setPage(1); };
-  const sortButton = (label: string, key: SortKey) => <button type="button" className="inline-flex items-center gap-1 font-black underline-offset-4 hover:underline" onClick={() => toggleSort(key)}>{label}{sort === key && (order === "asc" ? <ArrowUp className="size-3" aria-label="ascending" /> : <ArrowDown className="size-3" aria-label="descending" />)}</button>;
+  const sortButton = (label: string, key: SortKey) => <button type="button" className="inline-flex items-center gap-1 font-semibold underline-offset-4 hover:underline" onClick={() => toggleSort(key)}>{label}{sort === key && (order === "asc" ? <ArrowUp className="size-3" aria-label="ascending" /> : <ArrowDown className="size-3" aria-label="descending" />)}</button>;
   return <div className="space-y-7 pb-16">
     <PageHeader eyebrow="Academic Operations" title="Assessment Operations" description="Review score-entry coverage for canonical assessment sessions. Coverage describes recorded score presence only; it does not indicate failure, overdue work, or academic concern." actions={<Button variant="outline" onClick={reset} className="gap-2"><RotateCcw className="size-4" aria-hidden="true" />Reset filters</Button>} />
     <Card><CardHeader><CardTitle>Scope</CardTitle><p className="text-sm text-muted-foreground">Only session-backed assessments are shown. Legacy scores with unknown period attribution are excluded, and an absent assessment date is not replaced with a creation timestamp.</p></CardHeader><CardContent><div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
@@ -103,5 +103,5 @@ export default function AcademicAssessmentOperations() {
 }
 
 function Summary({ label, value }: { label: string; value: string }) {
-  return <Card><CardContent className="p-5"><p className="text-sm font-semibold text-muted-foreground">{label}</p><p className="mt-2 text-2xl font-black tabular-nums">{value}</p></CardContent></Card>;
+  return <Card><CardContent className="p-5"><p className="text-sm font-semibold text-muted-foreground">{label}</p><p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p></CardContent></Card>;
 }

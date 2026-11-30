@@ -18,7 +18,7 @@ const value = (number: number | null | undefined, suffix = "") => number == null
 const defaultScope: ReportScope = "combined";
 
 function SummaryCard({ label, value: count, note }: { label: string; value: string | number; note?: string }) {
-  return <Card><CardContent className="p-4"><p className="text-xs font-bold text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-black tabular-nums">{count}</p>{note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}</CardContent></Card>;
+  return <Card><CardContent className="p-4"><p className="text-xs font-bold text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{count}</p>{note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}</CardContent></Card>;
 }
 
 function AttendanceSection({ report }: { report: MonthlyReportResponse }) {
@@ -133,7 +133,7 @@ export default function MonthlyReport() {
   const error = filtersQuery.error ? "Report filters could not be loaded." : reportQuery.error ? "The report could not be generated. Review the selected scope and try again." : null;
   return <div className="space-y-6 pb-12 print:p-0">
     <PageHeader title="Monthly Report" description="Management review for one selected calendar month." />
-    <FilterBar className="space-y-4"><h2 className="text-sm font-black uppercase tracking-wider text-muted-foreground">Report Filters</h2>
+    <FilterBar className="space-y-4"><h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Report Filters</h2>
       {filtersQuery.isPending ? <LoadingState title="Loading report filters" /> : filtersQuery.error ? <ErrorState title="Report filters unavailable" description="The report scope could not be selected." action={<Button onClick={() => void filtersQuery.refetch()}>Retry</Button>} /> : <>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           <FormField id="monthly-report-year"><FieldLabel>Academic Year</FieldLabel><NativeSelect value={academicYearId ?? ""} onChange={(event) => changeYear(Number(event.target.value))}>{filters?.academic_years.map((item) => <option key={item.id} value={item.id}>{item.name}{item.is_default ? " (Default)" : ""}</option>)}</NativeSelect></FormField>

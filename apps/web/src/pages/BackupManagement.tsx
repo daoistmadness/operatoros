@@ -199,10 +199,10 @@ export function BackupStatusPanel({ status }: { status: BackupStatus }) {
   return (
     <section className={card} aria-labelledby="backup-status-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="backup-status-title" className="flex items-center gap-2 text-lg font-black text-slate-800">
+        <h2 id="backup-status-title" className="flex items-center gap-2 text-lg font-semibold text-slate-800">
           <HardDrive className="h-5 w-5 text-brand" /> Backup Health
         </h2>
-        <span className="rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-sm font-black text-slate-800">
+        <span className="rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-sm font-semibold text-slate-800">
           {HEALTH_LABELS[status.health_state]}
         </span>
       </div>
@@ -210,7 +210,7 @@ export function BackupStatusPanel({ status }: { status: BackupStatus }) {
         {rows.map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-slate-50 p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</p>
-            <p className="mt-1 break-all font-black text-slate-800">{value}</p>
+            <p className="mt-1 break-all font-semibold text-slate-800">{value}</p>
           </div>
         ))}
       </div>
@@ -229,7 +229,7 @@ export function BackupList({
 }) {
   return (
     <section className={card} aria-labelledby="backup-list-title">
-      <h2 id="backup-list-title" className="text-lg font-black text-slate-800">Backup Repository</h2>
+      <h2 id="backup-list-title" className="text-lg font-semibold text-slate-800">Backup Repository</h2>
       <p className="mt-1 text-sm text-slate-600">Only verified repository entries can enter the restore wizard.</p>
       {!backups.length ? (
         <EmptyState className="mt-5" title="No backups have been created yet." />
@@ -449,7 +449,7 @@ export function RestoreWizard({
         <div className="mt-6 min-h-72">
           {step === 1 && (
             <div>
-              <h3 className="text-lg font-black">Selected repository backup</h3>
+              <h3 className="text-lg font-semibold">Selected repository backup</h3>
               <p className="mt-4 break-all rounded-xl bg-slate-100 p-4 font-mono text-sm">{backup.filename}</p>
               <dl className="mt-4 grid gap-3 sm:grid-cols-3">
                 <div><dt className="text-xs font-bold uppercase text-slate-500">Type</dt><dd>{backup.trigger}</dd></div>
@@ -460,7 +460,7 @@ export function RestoreWizard({
           )}
           {step === 2 && (
             <div>
-              <h3 className="text-lg font-black">Verify the selected backup</h3>
+              <h3 className="text-lg font-semibold">Verify the selected backup</h3>
               {!preflight && <Button className="mt-5" onClick={() => void verify()} disabled={preflightMutation.isPending}>{preflightMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldAlert className="h-4 w-4" />} Run read-only preflight</Button>}
               {preflight && (
                 <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -473,7 +473,7 @@ export function RestoreWizard({
                     ["Identity", preflight.source.identity_compatible ? "Compatible" : "Incompatible"],
                     ["Eligibility", preflight.source.restore_eligible ? "Eligible" : "Blocked"],
                     ["Impact", preflight.impact_classification],
-                  ].map(([label, value]) => <div key={label} className="rounded-xl bg-slate-100 p-3"><p className="text-xs font-bold uppercase text-slate-500">{label}</p><p className="font-black">{value}</p></div>)}
+                  ].map(([label, value]) => <div key={label} className="rounded-xl bg-slate-100 p-3"><p className="text-xs font-bold uppercase text-slate-500">{label}</p><p className="font-semibold">{value}</p></div>)}
                   {(preflight.source.blocking_reasons.length > 0 || preflight.source.warning_reasons.length > 0) && <Alert variant="warning" className="sm:col-span-2 lg:col-span-4">Blocking reasons: {preflight.source.blocking_reasons.join(", ") || "none"}. Warnings: {preflight.source.warning_reasons.join(", ") || "none"}.</Alert>}
                 </div>
               )}
@@ -515,7 +515,7 @@ export function RestoreWizard({
           )}
           {step === 6 && (
             <div role="status" aria-live="assertive">
-              <div className="flex items-center gap-3"><Loader2 className="h-6 w-6 animate-spin text-rose-700" /><h3 className="text-lg font-black">Protected restore in progress</h3></div>
+              <div className="flex items-center gap-3"><Loader2 className="h-6 w-6 animate-spin text-rose-700" /><h3 className="text-lg font-semibold">Protected restore in progress</h3></div>
               <p className="mt-3 text-slate-700">OperatorOS is performing a protected restore. This window will update when the operation finishes.</p>
               <div className="mt-5 grid gap-2 sm:grid-cols-2">
                 {EXECUTION_STAGES.map((stage) => <div key={stage} className="rounded-lg border border-slate-200 p-2 font-mono text-xs text-slate-600">{stage}</div>)}
@@ -558,7 +558,7 @@ export function RecoveryHistoryPanel({ rows, hasMore, loadingMore, onLoadMore }:
   const sorted = [...rows].sort((left, right) => String(right.timestamp).localeCompare(String(left.timestamp)));
   return (
     <section className={card} aria-labelledby="recovery-history-title">
-      <h2 id="recovery-history-title" className="flex items-center gap-2 text-lg font-black"><History className="h-5 w-5" /> Recovery History</h2>
+      <h2 id="recovery-history-title" className="flex items-center gap-2 text-lg font-semibold"><History className="h-5 w-5" /> Recovery History</h2>
       <p className="mt-2 text-sm text-slate-600">Showing up to 200 events per page from the active audit file. The append-only audit and rotated archives remain unchanged.</p>
       {!sorted.length ? <EmptyState className="mt-5" title="No recovery events recorded." /> : (
         <DataTableContainer className="mt-5"><DataTable><DataTableHeader><DataTableRow><DataTableHead>Timestamp</DataTableHead><DataTableHead>Event</DataTableHead><DataTableHead>Backup</DataTableHead><DataTableHead>Actor</DataTableHead><DataTableHead>Result</DataTableHead><DataTableHead>Reference</DataTableHead></DataTableRow></DataTableHeader><DataTableBody>{sorted.map((row, index) => <DataTableRow key={`${row.timestamp}-${row.operation_reference_id}-${index}`}><DataTableCell>{row.timestamp || "Unknown"}</DataTableCell><DataTableCell>{row.event || "Unknown"}</DataTableCell><DataTableCell className="max-w-xs break-all font-mono text-xs">{row.filename || "—"}{row.safety_backup_filename ? <span className="block text-blue-700">Safety: {row.safety_backup_filename}</span> : null}</DataTableCell><DataTableCell>{row.actor_display}</DataTableCell><DataTableCell>{row.result || row.safe_reason_code || "Unknown"}</DataTableCell><DataTableCell className="font-mono text-xs">{row.operation_reference_id || "—"}</DataTableCell></DataTableRow>)}</DataTableBody></DataTable></DataTableContainer>
@@ -571,11 +571,11 @@ export function RecoveryHistoryPanel({ rows, hasMore, loadingMore, onLoadMore }:
 export function SchedulerPanel({ config, saving, onSave }: { config: BackupSchedulerConfig; saving: boolean; onSave: (value: Omit<BackupSchedulerConfig, "next_run_at" | "updated_at">) => void }) {
   const [draft, setDraft] = useState(config);
   useEffect(() => setDraft(config), [config]);
-  return <section className={card}><h2 className="text-lg font-black">Scheduled Backups</h2><div className="mt-4 flex flex-wrap items-end gap-4"><FormField id="scheduler-enabled"><FieldLabel>Scheduler</FieldLabel><NativeSelect value={draft.enabled ? "enabled" : "disabled"} onChange={(event) => setDraft((current) => ({ ...current, enabled: event.target.value === "enabled" }))}><option value="disabled">Disabled</option><option value="enabled">Enabled</option></NativeSelect></FormField><p className="pb-2 text-sm text-slate-600">Next run: {config.next_run_at || "Not scheduled"}</p><Button disabled={saving} onClick={() => onSave({ enabled: draft.enabled, schedule_type: draft.schedule_type, interval_minutes: draft.interval_minutes, hour_utc: draft.hour_utc, minute_utc: draft.minute_utc, weekday_utc: draft.weekday_utc, keep_daily: draft.keep_daily, keep_weekly: draft.keep_weekly, keep_monthly: draft.keep_monthly })}>{saving ? "Saving…" : "Save schedule"}</Button></div></section>;
+  return <section className={card}><h2 className="text-lg font-semibold">Scheduled Backups</h2><div className="mt-4 flex flex-wrap items-end gap-4"><FormField id="scheduler-enabled"><FieldLabel>Scheduler</FieldLabel><NativeSelect value={draft.enabled ? "enabled" : "disabled"} onChange={(event) => setDraft((current) => ({ ...current, enabled: event.target.value === "enabled" }))}><option value="disabled">Disabled</option><option value="enabled">Enabled</option></NativeSelect></FormField><p className="pb-2 text-sm text-slate-600">Next run: {config.next_run_at || "Not scheduled"}</p><Button disabled={saving} onClick={() => onSave({ enabled: draft.enabled, schedule_type: draft.schedule_type, interval_minutes: draft.interval_minutes, hour_utc: draft.hour_utc, minute_utc: draft.minute_utc, weekday_utc: draft.weekday_utc, keep_daily: draft.keep_daily, keep_weekly: draft.keep_weekly, keep_monthly: draft.keep_monthly })}>{saving ? "Saving…" : "Save schedule"}</Button></div></section>;
 }
 
 export function BackupHistoryPanel({ rows }: { rows: BackupExecutionHistory[] }) {
-  return <section className={card}><h2 className="text-lg font-black">Backup Execution History</h2>{rows.length === 0 ? <EmptyState className="mt-5" title="No backup executions recorded." /> : <div className="mt-4 space-y-2">{rows.slice(0, 10).map((row) => <div key={row.id} className="flex flex-wrap justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm"><span>{row.started_at} · <strong>{row.trigger_type}</strong></span><span>{row.status} · {row.backup_filename || row.error_message || "No details"}</span></div>)}</div>}</section>;
+  return <section className={card}><h2 className="text-lg font-semibold">Backup Execution History</h2>{rows.length === 0 ? <EmptyState className="mt-5" title="No backup executions recorded." /> : <div className="mt-4 space-y-2">{rows.slice(0, 10).map((row) => <div key={row.id} className="flex flex-wrap justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm"><span>{row.started_at} · <strong>{row.trigger_type}</strong></span><span>{row.status} · {row.backup_filename || row.error_message || "No details"}</span></div>)}</div>}</section>;
 }
 
 export default function BackupManagement() {

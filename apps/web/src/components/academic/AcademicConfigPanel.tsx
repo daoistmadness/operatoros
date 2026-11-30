@@ -80,7 +80,7 @@ function sourceBadge(source: string) {
       ? "bg-emerald-50 text-emerald-700"
       : "bg-slate-100 text-slate-600";
   return (
-    <span className={`rounded-[9999px] px-2.5 py-1 text-[11px] font-black uppercase tracking-wider ${className}`}>
+    <span className={`rounded-[9999px] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider ${className}`}>
       {source}
     </span>
   );
@@ -305,18 +305,18 @@ export function AcademicConfigPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">KKM & Term Settings</p>
-          <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">Academic configuration controls</h2>
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">KKM & Term Settings</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">Academic configuration controls</h2>
         </div>
         <div className="flex flex-wrap gap-3">
-          <label className="grid min-w-56 gap-1.5 text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+          <label className="grid min-w-56 gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
             Academic Year
             <select
               value={selectedYearId ?? ""}
               onChange={(event) => setSelectedYearId(Number(event.target.value) || null)}
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-black normal-case tracking-normal text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold normal-case tracking-normal text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
             >
               {academicYears.map((year) => (
                 <option key={year.id} value={year.id}>
@@ -329,7 +329,7 @@ export function AcademicConfigPanel() {
             type="button"
             onClick={() => loadConfig()}
             disabled={isLoading}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-100"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-100"
           >
             <RefreshCw className={isLoading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             Refresh
@@ -338,29 +338,29 @@ export function AcademicConfigPanel() {
       </div>
 
       {error ? (
-        <div className="flex items-start gap-3 rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
           <AlertTriangle className="mt-0.5 h-5 w-5" />
           <p className="text-sm font-bold">{error}</p>
         </div>
       ) : null}
       {status ? (
-        <div className="flex items-center gap-3 rounded-3xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800">
+        <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800">
           <CheckCircle2 className="h-5 w-5" />
-          <p className="text-sm font-black">{status}</p>
+          <p className="text-sm font-semibold">{status}</p>
         </div>
       ) : null}
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_24rem]">
-        <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_24rem] [&>*]:min-w-0">
+        <section className="rounded-lg border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-4">
-            <h3 className="text-lg font-black text-slate-900">KKM thresholds</h3>
+            <h3 className="text-lg font-semibold text-slate-900">KKM thresholds</h3>
           </div>
           <div className="max-h-[28rem] overflow-auto">
             <table className="min-w-full divide-y divide-slate-200 text-sm">
               <thead className="sticky top-0 bg-slate-50">
                 <tr>
                   {["Academic Year", "Context", "Type", "Threshold", "Actions"].map((heading) => (
-                    <th key={heading} className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <th key={heading} className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       {heading}
                     </th>
                   ))}
@@ -374,8 +374,8 @@ export function AcademicConfigPanel() {
                       <div>{row.jenjang_name ?? "All jenjangs"}</div>
                       <div>{row.subject_name ?? "All subjects"}</div>
                     </td>
-                    <td className="px-4 py-3 font-black capitalize text-slate-800">{row.assessment_type}</td>
-                    <td className="px-4 py-3 font-black text-slate-900">{row.threshold}</td>
+                    <td className="px-4 py-3 font-semibold capitalize text-slate-800">{row.assessment_type}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-900">{row.threshold}</td>
                     <td className="px-4 py-3">
                       <div className="flex gap-2">
                         <button
@@ -417,15 +417,15 @@ export function AcademicConfigPanel() {
           ) : null}
         </section>
 
-        <form onSubmit={handleSaveKkm} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">
+        <form onSubmit={handleSaveKkm} className="rounded-lg border border-slate-200 bg-white p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
             {kkmForm.id ? "Edit KKM" : "Add KKM"}
           </p>
           <div className="mt-5 grid gap-3">
             <select
               value={kkmForm.academic_year_id}
               onChange={(event) => setKkmForm((current) => ({ ...current, academic_year_id: Number(event.target.value) || "" }))}
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
             >
               <option value="">Select academic year</option>
               {academicYears.map((year) => (
@@ -437,7 +437,7 @@ export function AcademicConfigPanel() {
               onChange={(event) =>
                 setKkmForm((current) => ({ ...current, jenjang_id: Number(event.target.value) || "", subject_id: "" }))
               }
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
             >
               <option value="">All jenjangs</option>
               {jenjangs.map((jenjang) => (
@@ -447,7 +447,7 @@ export function AcademicConfigPanel() {
             <select
               value={kkmForm.subject_id}
               onChange={(event) => setKkmForm((current) => ({ ...current, subject_id: Number(event.target.value) || "" }))}
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
             >
               <option value="">All subjects</option>
               {filteredSubjects.map((subject) => (
@@ -457,7 +457,7 @@ export function AcademicConfigPanel() {
             <select
               value={kkmForm.assessment_type}
               onChange={(event) => setKkmForm((current) => ({ ...current, assessment_type: event.target.value as AssessmentType }))}
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
             >
               {ASSESSMENT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
@@ -470,13 +470,13 @@ export function AcademicConfigPanel() {
               step="0.1"
               value={kkmForm.threshold}
               onChange={(event) => setKkmForm((current) => ({ ...current, threshold: event.target.value }))}
-              className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={isSavingKkm}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white hover:bg-slate-800 disabled:bg-slate-300"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:bg-slate-300"
               >
                 <Save className="h-4 w-4" />
                 {isSavingKkm ? "Saving..." : "Save KKM"}
@@ -485,7 +485,7 @@ export function AcademicConfigPanel() {
                 <button
                   type="button"
                   onClick={() => setKkmForm(emptyKkmForm(selectedYearId))}
-                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-600 hover:bg-slate-50"
+                  className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
@@ -495,10 +495,10 @@ export function AcademicConfigPanel() {
         </form>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_24rem]">
-        <section className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_24rem] [&>*]:min-w-0">
+        <section className="rounded-lg border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-4">
-            <h3 className="text-lg font-black text-slate-900">Effective term mapping</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Effective term mapping</h3>
           </div>
           
           {!effectiveTerms.some((t) => t.source === "custom") && !isLoading ? (
@@ -512,7 +512,7 @@ export function AcademicConfigPanel() {
               <thead className="sticky top-0 bg-slate-50">
                 <tr>
                   {["Term", "Label", "Dates", "Source", "Actions"].map((heading) => (
-                    <th key={heading} className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <th key={heading} className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       {heading}
                     </th>
                   ))}
@@ -521,7 +521,7 @@ export function AcademicConfigPanel() {
               <tbody className="divide-y divide-slate-100">
                 {effectiveTerms.map((row) => (
                   <tr key={row.term_number} className="hover:bg-slate-50/70">
-                    <td className="px-4 py-3 font-black text-slate-900">Term {row.term_number}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-900">Term {row.term_number}</td>
                     <td className="px-4 py-3 font-bold text-slate-700">{row.label}</td>
                     <td className="px-4 py-3 text-xs font-semibold text-slate-600">{row.start_date} to {row.end_date}</td>
                     <td className="px-4 py-3">{sourceBadge(row.source)}</td>
@@ -563,15 +563,15 @@ export function AcademicConfigPanel() {
           </div>
         </section>
 
-        <form onSubmit={handleSaveTerm} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">
+        <form onSubmit={handleSaveTerm} className="rounded-lg border border-slate-200 bg-white p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
             {termForm.id ? "Edit Term" : "Add Term"}
           </p>
           <div className="mt-5 grid gap-3">
             <select
               value={termForm.academic_year_id}
               onChange={(event) => setTermForm((current) => ({ ...current, academic_year_id: Number(event.target.value) || "" }))}
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
             >
               <option value="">Select academic year</option>
               {academicYears.map((year) => (
@@ -587,7 +587,7 @@ export function AcademicConfigPanel() {
                   label: current.label || `Term ${event.target.value}`,
                 }))
               }
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
             >
               {[1, 2, 3, 4].map((termNumber) => (
                 <option key={termNumber} value={termNumber}>Term {termNumber}</option>
@@ -597,7 +597,7 @@ export function AcademicConfigPanel() {
               type="text"
               value={termForm.label}
               onChange={(event) => setTermForm((current) => ({ ...current, label: event.target.value }))}
-              className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+              className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
               placeholder="Term 1"
             />
             <div className="grid gap-3 sm:grid-cols-2">
@@ -605,20 +605,20 @@ export function AcademicConfigPanel() {
                 type="date"
                 value={termForm.start_date}
                 onChange={(event) => setTermForm((current) => ({ ...current, start_date: event.target.value }))}
-                className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
               />
               <input
                 type="date"
                 value={termForm.end_date}
                 onChange={(event) => setTermForm((current) => ({ ...current, end_date: event.target.value }))}
-                className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
               />
             </div>
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={isSavingTerm}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white hover:bg-slate-800 disabled:bg-slate-300"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:bg-slate-300"
               >
                 <Plus className="h-4 w-4" />
                 {isSavingTerm ? "Saving..." : "Save Term"}
@@ -627,7 +627,7 @@ export function AcademicConfigPanel() {
                 <button
                   type="button"
                   onClick={() => setTermForm(emptyTermForm(selectedYearId))}
-                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black text-slate-600 hover:bg-slate-50"
+                  className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   Cancel
                 </button>

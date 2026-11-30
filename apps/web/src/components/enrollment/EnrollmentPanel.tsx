@@ -56,8 +56,8 @@ function getErrorMessage(error: unknown): string {
 function EnrollmentSkeleton() {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <div className="h-96 animate-pulse rounded-3xl bg-slate-100" />
-      <div className="h-96 animate-pulse rounded-3xl bg-slate-100" />
+      <div className="h-96 animate-pulse rounded-lg bg-slate-100" />
+      <div className="h-96 animate-pulse rounded-lg bg-slate-100" />
     </div>
   );
 }
@@ -319,18 +319,18 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
       <section
         className={
           showHero
-            ? "overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-950 text-white shadow-sm"
-            : "overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 text-white shadow-sm"
+            ? "overflow-hidden rounded-lg border border-slate-200 bg-slate-950 text-white"
+            : "overflow-hidden rounded-lg border border-slate-200 bg-slate-950 text-white"
         }
       >
         <div className={showHero ? "grid gap-6 p-6 lg:grid-cols-[1fr_32rem] lg:p-8" : "grid gap-4 p-5 lg:grid-cols-[1fr_32rem]"}>
           {showHero ? (
             <div>
-              <div className="inline-flex items-center gap-2 rounded-[9999px] border border-white/10 bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.2em] text-slate-200">
+              <div className="inline-flex items-center gap-2 rounded-[9999px] border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200">
                 <UserCheck className="h-4 w-4" />
                 Student Enrollment
               </div>
-              <h1 className="mt-5 max-w-3xl text-3xl font-black tracking-tight md:text-4xl">
+              <h1 className="mt-5 max-w-3xl text-2xl font-semibold tracking-tight">
                 Bridge master students into academic cohorts
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
@@ -340,21 +340,21 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
             </div>
           ) : (
             <div>
-              <div className="inline-flex items-center gap-2 rounded-[9999px] border border-white/10 bg-white/10 px-3 py-1 text-xs font-black uppercase tracking-[0.2em] text-slate-200">
+              <div className="inline-flex items-center gap-2 rounded-[9999px] border border-white/10 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200">
                 <UserCheck className="h-4 w-4" />
                 Class Allocation
               </div>
-              <h2 className="mt-4 text-2xl font-black tracking-tight text-white">Assign master students to ledger classes</h2>
+              <h2 className="mt-4 text-2xl font-semibold tracking-tight text-white">Assign master students to ledger classes</h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
                 Select the academic calendar, source class, and target ledger class before creating enrollment rows.
               </p>
             </div>
           )}
 
-          <div className="grid gap-3 rounded-3xl border border-white/10 bg-white/10 p-4">
+          <div className="grid gap-3 rounded-lg border border-white/10 bg-white/10 p-4">
             <div className="grid gap-3 md:grid-cols-2">
               <FormField id="enrollment-academic-year">
-                <FieldLabel className="text-slate-300 font-black uppercase tracking-[0.18em] text-xs">Academic Year</FieldLabel>
+                <FieldLabel className="text-slate-300 font-semibold uppercase tracking-[0.18em] text-xs">Academic Year</FieldLabel>
                 <NativeSelect
                   value={selectedAcademicYearId ?? ""}
                   onChange={(event) => {
@@ -366,7 +366,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
                     setSelectedStudentIds(new Set());
                   }}
                   disabled={isLoadingMasters || isMutating}
-                  className="bg-white text-slate-950 font-black normal-case tracking-normal rounded-2xl h-11 border-white/10"
+                  className="bg-white text-slate-950 font-semibold normal-case tracking-normal rounded-lg h-11 border-white/10"
                 >
                   {academicYears.length === 0 ? <option value="">No academic years</option> : null}
                   {academicYears.map((year) => (
@@ -379,7 +379,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
               </FormField>
 
               <FormField id="enrollment-jenjang">
-                <FieldLabel className="text-slate-300 font-black uppercase tracking-[0.18em] text-xs">Jenjang</FieldLabel>
+                <FieldLabel className="text-slate-300 font-semibold uppercase tracking-[0.18em] text-xs">Jenjang</FieldLabel>
                 <NativeSelect
                   value={selectedJenjangId ?? ""}
                   onChange={(event) => {
@@ -391,7 +391,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
                     setSelectedStudentIds(new Set());
                   }}
                   disabled={isLoadingMasters || isMutating}
-                  className="bg-white text-slate-950 font-black normal-case tracking-normal rounded-2xl h-11 border-white/10"
+                  className="bg-white text-slate-950 font-semibold normal-case tracking-normal rounded-lg h-11 border-white/10"
                 >
                   {jenjangs.length === 0 ? <option value="">No jenjangs</option> : null}
                   {jenjangs.map((jenjang) => (
@@ -405,7 +405,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
 
             <div className="grid gap-3 md:grid-cols-2">
               <FormField id="enrollment-program">
-                <FieldLabel className="text-slate-300 font-black uppercase tracking-[0.18em] text-xs">Program</FieldLabel>
+                <FieldLabel className="text-slate-300 font-semibold uppercase tracking-[0.18em] text-xs">Program</FieldLabel>
                 <NativeSelect
                   value={selectedProgramId ?? ""}
                   onChange={(event) => {
@@ -415,7 +415,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
                     setSelectedStudentIds(new Set());
                   }}
                   disabled={isMutating || !selectedJenjangId || filteredPrograms.length === 0}
-                  className="bg-white text-slate-950 font-black normal-case tracking-normal rounded-2xl h-11 border-white/10"
+                  className="bg-white text-slate-950 font-semibold normal-case tracking-normal rounded-lg h-11 border-white/10"
                 >
                   {!selectedJenjangId ? (
                     <option value="">Select Jenjang first</option>
@@ -435,7 +435,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
               </FormField>
 
               <FormField id="enrollment-grade">
-                <FieldLabel className="text-slate-300 font-black uppercase tracking-[0.18em] text-xs">Grade</FieldLabel>
+                <FieldLabel className="text-slate-300 font-semibold uppercase tracking-[0.18em] text-xs">Grade</FieldLabel>
                 <NativeSelect
                   value={selectedGradeId ?? ""}
                   onChange={(event) => {
@@ -444,7 +444,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
                     setSelectedStudentIds(new Set());
                   }}
                   disabled={isMutating || !selectedProgramId || filteredGrades.length === 0}
-                  className="bg-white text-slate-950 font-black normal-case tracking-normal rounded-2xl h-11 border-white/10"
+                  className="bg-white text-slate-950 font-semibold normal-case tracking-normal rounded-lg h-11 border-white/10"
                 >
                   {!selectedProgramId ? (
                     <option value="">Select Program first</option>
@@ -466,7 +466,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
 
             <div className="flex gap-2">
               <FormField id="enrollment-class" className="min-w-0 flex-1">
-                <FieldLabel className="text-slate-300 font-black uppercase tracking-[0.18em] text-xs">Academic Class</FieldLabel>
+                <FieldLabel className="text-slate-300 font-semibold uppercase tracking-[0.18em] text-xs">Academic Class</FieldLabel>
                 <NativeSelect
                   value={selectedAcademicClassId ?? ""}
                   onChange={(event) => {
@@ -474,7 +474,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
                     setSelectedStudentIds(new Set());
                   }}
                   disabled={isMutating || !selectedGradeId || filteredClasses.length === 0}
-                  className="bg-white text-slate-950 font-black normal-case tracking-normal rounded-2xl h-11 border-white/10"
+                  className="bg-white text-slate-950 font-semibold normal-case tracking-normal rounded-lg h-11 border-white/10"
                 >
                   {!selectedGradeId ? (
                     <option value="">Select Grade first</option>
@@ -507,19 +507,19 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
       </section>
 
       {error ? (
-        <div className="flex items-start gap-3 rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800">
           <AlertTriangle className="mt-0.5 h-5 w-5" />
           <div>
-            <p className="font-black">Enrollment failure</p>
+            <p className="font-semibold">Enrollment failure</p>
             <p className="mt-1 text-sm font-semibold">{error}</p>
           </div>
         </div>
       ) : null}
 
       {statusMessage ? (
-        <div className="flex items-center gap-3 rounded-3xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800">
+        <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-800">
           <ShieldCheck className="h-5 w-5" />
-          <p className="text-sm font-black">{statusMessage}</p>
+          <p className="text-sm font-semibold">{statusMessage}</p>
         </div>
       ) : null}
 
@@ -527,12 +527,12 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
         <EnrollmentSkeleton />
       ) : (
         <div className="grid gap-5 xl:grid-cols-[1fr_1fr]">
-          <section className="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div className="flex flex-col gap-4 border-b border-slate-200 px-5 py-4 bg-slate-50/50">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Candidate Pool</p>
-                  <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">Master students not enrolled</h2>
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Candidate Pool</p>
+                  <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">Master students not enrolled</h2>
                   <p className="mt-1 text-sm text-slate-500 font-semibold">
                     {selectedAcademicYear?.label ?? "No year"} / {selectedJenjang?.name ?? "No jenjang"}
                   </p>
@@ -581,13 +581,13 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
               <DataTable>
                 <DataTableHeader className="sticky top-0 bg-slate-50 z-10">
                   <DataTableRow>
-                    <DataTableHead className="w-12 px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <DataTableHead className="w-12 px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Pick
                     </DataTableHead>
-                    <DataTableHead className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <DataTableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Student
                     </DataTableHead>
-                    <DataTableHead className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <DataTableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Source Class
                     </DataTableHead>
                   </DataTableRow>
@@ -606,14 +606,14 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
                         />
                       </DataTableCell>
                       <DataTableCell className="px-4 py-3">
-                        <div className="font-black text-slate-900">{student.name}</div>
+                        <div className="font-semibold text-slate-900">{student.name}</div>
                         <div className="text-xs font-semibold text-slate-400">ID {student.id}</div>
                         <div className="text-xs font-semibold text-slate-500">
                           {student.device_linked ? "Attendance device linked" : "Academic-ready · device not linked"}
                         </div>
                       </DataTableCell>
                       <DataTableCell className="px-4 py-3">
-                        <span className="rounded-[9999px] bg-slate-100 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-slate-600">
+                        <span className="rounded-[9999px] bg-slate-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-600">
                           {student.class_name || "Unassigned"}
                         </span>
                       </DataTableCell>
@@ -636,12 +636,12 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
             ) : null}
           </section>
 
-          <section className="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <section className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div className="border-b border-slate-200 px-5 py-4 bg-slate-50/50">
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-400">Current Enrollment</p>
-              <h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">Assigned grade ledger rows</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Current Enrollment</p>
+              <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">Assigned grade ledger rows</h2>
               <p className="mt-1 text-sm text-slate-500 font-semibold">
-                Class filter: <span className="font-black text-slate-700">{selectedClassName || "All classes"}</span>
+                Class filter: <span className="font-semibold text-slate-700">{selectedClassName || "All classes"}</span>
               </p>
             </div>
 
@@ -649,16 +649,16 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
               <DataTable>
                 <DataTableHeader className="sticky top-0 bg-slate-50 z-10">
                   <DataTableRow>
-                    <DataTableHead className="px-5 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <DataTableHead className="px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Student
                     </DataTableHead>
-                    <DataTableHead className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <DataTableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Academic context
                     </DataTableHead>
-                    <DataTableHead className="px-4 py-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <DataTableHead className="px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       State and history
                     </DataTableHead>
-                    <DataTableHead className="px-4 py-3 text-right text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <DataTableHead className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                       Action
                     </DataTableHead>
                   </DataTableRow>
@@ -667,13 +667,13 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
                   {enrollments.map((enrollment) => (
                     <DataTableRow key={enrollment.enrollment_id}>
                       <DataTableCell className="px-5 py-3">
-                        <div className="font-black text-slate-900">{enrollment.student_name}</div>
+                        <div className="font-semibold text-slate-900">{enrollment.student_name}</div>
                         <div className="text-xs font-semibold text-slate-400">
                           {enrollment.device_linked ? `Device-linked ID ${enrollment.student_id}` : "Academic enrollment · device not linked"}
                         </div>
                       </DataTableCell>
                       <DataTableCell className="px-4 py-3">
-                        <span className="rounded-[9999px] bg-emerald-50 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-emerald-700">
+                        <span className="rounded-[9999px] bg-emerald-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-700">
                           {enrollment.class_name || "Unassigned"}
                         </span>
                         <div className="mt-2 text-xs font-semibold text-slate-500">
@@ -681,7 +681,7 @@ export function EnrollmentPanel({ showHero = true }: EnrollmentPanelProps) {
                         </div>
                       </DataTableCell>
                       <DataTableCell className="px-4 py-3">
-                        <span className="rounded-[9999px] bg-slate-100 px-2.5 py-1 text-xs font-black tracking-wider text-slate-700">
+                        <span className="rounded-[9999px] bg-slate-100 px-2.5 py-1 text-xs font-semibold tracking-wider text-slate-700">
                           {enrollment.lifecycle_state}
                         </span>
                         <details className="mt-2 max-w-64 text-xs text-slate-600">

@@ -269,7 +269,7 @@ export default function AttendanceReconciliation() {
       </AlertDialog>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
-        {summaryCards(data).map(([title, value]) => <Card key={title} className="p-4"><p className="text-xs font-black uppercase tracking-wide text-muted-foreground">{title}</p><p className="mt-2 text-2xl font-black">{value}</p></Card>)}
+        {summaryCards(data).map(([title, value]) => <Card key={title} className="p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p><p className="mt-2 text-2xl font-semibold">{value}</p></Card>)}
       </div>
 
       <Card><CardHeader><CardTitle>Monthly comparison</CardTitle><CardDescription>

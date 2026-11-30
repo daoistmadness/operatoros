@@ -279,7 +279,7 @@ function AppShellContent() {
         <div ref={sessionOverlayRef} data-testid="session-verification-overlay" className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center bg-slate-950/90 p-6 text-center text-white">
           {sessionVerification === 'checking' ? (
             <div ref={sessionStatusRef} tabIndex={-1} role="status" aria-live="polite" className="max-w-md outline-none">
-              <h1 className="text-xl font-bold">Checking your session</h1>
+              <h1 className="text-xl font-semibold">Checking your session</h1>
               <p className="mt-2 text-sm text-slate-200">Your workspace will return after access is verified.</p>
             </div>
           ) : (
@@ -297,7 +297,7 @@ function AppShellContent() {
               }}
               className="max-w-md outline-none"
             >
-              <h1 id="session-verification-title" className="text-xl font-bold">Session check unavailable</h1>
+              <h1 id="session-verification-title" className="text-xl font-semibold">Session check unavailable</h1>
               <p className="mt-2 text-sm text-slate-200">Your workspace is hidden until your access can be verified.</p>
               <button type="button" onClick={() => void auth.retrySessionVerification?.()} className="mt-5 rounded-lg bg-white px-4 py-2 font-semibold text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Retry session check</button>
             </section>

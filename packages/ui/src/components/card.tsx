@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "#lib/utils";
 
 function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div data-slot="card" className={cn("rounded-xl border border-border bg-surface shadow-[var(--shadow-surface)]", className)} {...props} />;
+  return <div data-slot="card" className={cn("rounded-lg border border-border bg-surface shadow-[var(--shadow-surface)]", className)} {...props} />;
 }
 
 function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -10,7 +10,7 @@ function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement
 }
 
 function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 data-slot="card-title" className={cn("text-lg font-black tracking-tight", className)} {...props} />;
+  return <h3 data-slot="card-title" className={cn("text-base font-semibold tracking-tight", className)} {...props} />;
 }
 
 function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {

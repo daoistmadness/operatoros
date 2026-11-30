@@ -319,7 +319,7 @@ export function RosterImportPanel() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <header>
-        <h2 className="text-3xl font-black text-foreground">Student Roster Upload</h2>
+        <h2 className="text-3xl font-semibold text-foreground">Student Roster Upload</h2>
         <p className="mt-2 max-w-3xl text-muted-foreground">
           Create or update student records and enrollment information before importing attendance for newly registered students.
         </p>
@@ -354,7 +354,7 @@ export function RosterImportPanel() {
             } ${file ? "bg-surface-muted/30" : ""}`}
           >
             <UploadCloud className="mx-auto text-muted-foreground" size={36} aria-hidden />
-            <p className="mt-3 text-lg font-black text-foreground">Drop an Excel file here</p>
+            <p className="mt-3 text-lg font-semibold text-foreground">Drop an Excel file here</p>
             <p className="text-sm text-muted-foreground">or</p>
             <label
               htmlFor="roster-file-hidden"
@@ -457,7 +457,7 @@ export function RosterImportPanel() {
 
           {/* Requirements + metadata */}
           <div className="rounded-xl bg-surface-muted p-5">
-            <h3 className="font-black text-foreground">Roster requirements</h3>
+            <h3 className="font-semibold text-foreground">Roster requirements</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Use the <span className="font-bold">.xlsx</span> template. Names alone are never matching keys; use a stable identifier such as student
               master ID, NIPD, NISN, NIK, birth date with name, or an approved device identity.
@@ -481,7 +481,7 @@ export function RosterImportPanel() {
           <section aria-labelledby="class-reference-heading" className="rounded-xl border border-border p-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h3 id="class-reference-heading" className="font-black text-foreground">Accepted Classes</h3>
+                <h3 id="class-reference-heading" className="font-semibold text-foreground">Accepted Classes</h3>
                 <p className="mt-1 text-sm text-muted-foreground">Copy canonical class values from Academic Management for the roster's academic year.</p>
               </div>
               <div className="flex flex-wrap items-end gap-2">
@@ -562,26 +562,26 @@ export function RosterImportPanel() {
               <div role="status" aria-live="polite" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <div className="rounded-xl border border-border bg-surface p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Total rows</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums">{summaryCounts.total} rows</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums">{summaryCounts.total} rows</p>
                 </div>
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">Matched</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums text-emerald-900">{summaryCounts.matched}</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-emerald-900">{summaryCounts.matched}</p>
                   <p className="text-xs text-emerald-800">Existing enrollments</p>
                 </div>
                 <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-blue-800">New students</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums text-blue-900">{summaryCounts.newStudents}</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-blue-900">{summaryCounts.newStudents}</p>
                   <p className="text-xs text-blue-800">To create</p>
                 </div>
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-amber-800">Conflicts</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums text-amber-900">{summaryCounts.conflicts}</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-amber-900">{summaryCounts.conflicts}</p>
                   <p className="text-xs text-amber-800">Needs review</p>
                 </div>
                 <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-rose-800">Invalid</p>
-                  <p className="mt-1 text-2xl font-black tabular-nums text-rose-900">{summaryCounts.invalid}</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-rose-900">{summaryCounts.invalid}</p>
                   <p className="text-xs text-rose-800">Blocked</p>
                 </div>
               </div>
@@ -853,7 +853,7 @@ export function RosterImportPanel() {
                   aria-labelledby="roster-commit-summary"
                   className="rounded-xl border-2 border-primary/30 bg-primary/5 p-5"
                 >
-                  <h3 id="roster-commit-summary" className="text-lg font-black">
+                  <h3 id="roster-commit-summary" className="text-lg font-semibold">
                     Ready to import
                   </h3>
                   <p className="mt-2 text-sm text-muted-foreground">
@@ -945,7 +945,7 @@ export function RosterImportPanel() {
               className="sticky bottom-0 z-30 mt-6 flex flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-lg sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="text-sm">
-                <p className="font-black">
+                <p className="font-semibold">
                   {safeSelected.length} new students selected · {selectedCreates} to create
                 </p>
                 <p className="text-muted-foreground">
@@ -974,7 +974,7 @@ export function RosterImportPanel() {
       {commit.isSuccess && (
         <Card className="border-emerald-200 bg-emerald-50">
           <CardContent className="space-y-4 pt-6">
-            <h3 className="text-lg font-black text-emerald-900">
+            <h3 className="text-lg font-semibold text-emerald-900">
               <CheckCircle2 className="mr-2 inline" /> Import complete
             </h3>
             <div className="flex flex-wrap gap-2" role="status" aria-live="polite">

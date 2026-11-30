@@ -30,7 +30,7 @@ export default function ReportsReviews() {
 
   return <div className="space-y-6">
     <header>
-      <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Reports &amp; Reviews</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Reports &amp; Reviews</h1>
       <nav aria-label="Report views" className="mt-4 flex flex-wrap gap-2 border-b border-slate-200">
         {views.map((item) => <Link key={item.id} to={destination(item.id)} aria-current={view === item.id ? "page" : undefined}
           className={`border-b-2 px-3 py-2 text-sm font-bold ${view === item.id ? "border-brand text-brand" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
