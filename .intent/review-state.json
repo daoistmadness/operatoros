@@ -2929,15 +2929,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "128c4dda30eccdac5c89413c96993fa80697b46ddaab28eed11208568126e043",
+      "fingerprint": "7224ef0502c0edf50e00ffdcb590d98da44542acf43b9f22527ba482c6b04cfd",
       "snapshot": {
-        "CHANGELOG.md": "8432d342ab5c694498750633d2114eee08b3b043d87d98b71d4505f0a0019fea"
+        "CHANGELOG.md": "5610cd30d18273718e4a7eb6eb466d0d36a76c9e5118ef41ab48ec60fd93ffee"
       },
-      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
+      "head": "d1072e37a54e75740d2aa7eb85a6c54f6ae9cd38",
       "outcome": "no-change",
-      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
+      "reason": "The Unreleased entry records the candidate cleanup behavior; it does not change agent skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
+        "Changed: CHANGELOG.md at d1072e37a54e75740d2aa7eb85a6c54f6ae9cd38"
       ]
     },
     "source:COMMANDS.md": {
