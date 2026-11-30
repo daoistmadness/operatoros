@@ -2929,15 +2929,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "2ee27df568fa4251a8aef7695d584453758f45baf5a4dfc469f4f1780d6b965c",
+      "fingerprint": "d2130e15983a8247f7920fc0271fc09c8f6dd491e2a418b1bc2cbe35b3ab8867",
       "snapshot": {
-        "CHANGELOG.md": "7e4c7bf4bf98bd906bf9443a614046aac645b20d94f633476954a9c1e7749faf"
+        "CHANGELOG.md": "b6dbc9b6b68573ab8ae48a74e99e4cae527dca60378309695c628c752136f900"
       },
-      "head": "aae607db51ffb6f18e94c529fd1217675c45a81e",
+      "head": "0a0090a7cd8489fb03808aaeeed89d497434eae2",
       "outcome": "no-change",
-      "reason": "Inventory dialog layout and component tests only; Elysia framework guidance is unaffected.",
+      "reason": "Link the inventory layout changelog entry to its assigned PR.",
       "evidence": [
-        "Changed: CHANGELOG.md at aae607db51ffb6f18e94c529fd1217675c45a81e"
+        "Changed: CHANGELOG.md at 0a0090a7cd8489fb03808aaeeed89d497434eae2"
       ]
     },
     "source:COMMANDS.md": {
