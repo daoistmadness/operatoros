@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Verify private backup files in the container-owned synthetic data directory during Docker release qualification ([#448](https://github.com/daoistmadness/operatoros/pull/448)).
+
 - Give the inventory master-data integration test enough time to complete its XLSX round trip during hosted release validation.
 
 - Clean up both local and Cloudflare Compose profiles after Docker candidate rehearsal to verify all runner resources are removed ([#446](https://github.com/daoistmadness/operatoros/pull/446)).

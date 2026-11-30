@@ -597,8 +597,14 @@ def maintenance_command(
 
 
 def verify_private_mode(path: Path, mode: int) -> None:
-    if path.is_symlink() or not path.is_file() or stat.S_IMODE(path.stat().st_mode) != mode:
-        raise ValueError("synthetic maintenance file has an unexpected type or permission mode")
+    # The hosted runner cannot traverse the UID 1000 synthetic data directory.
+    # GNU stat inspects the link itself by default and reads no file content.
+    metadata = qualification.run(
+        ["sudo", "-n", "--", "stat", "--format=%f", "--", str(path)], timeout=15
+    )
+    file_mode = int(metadata, 16)
+    if not stat.S_ISREG(file_mode) or stat.S_IMODE(file_mode) != mode:
+        raise ValueError(f"synthetic maintenance file {path.name} has an unexpected type or permission mode")
 
 
 def has_persistence_marker(data_dir: Path, marker: str, source_sha: str, *, as_root: bool = False) -> bool:

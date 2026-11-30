@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import stat
 import sqlite3
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -20,6 +21,27 @@ spec.loader.exec_module(release)
 SOURCE = "a" * 40
 API_REF = "localhost/operatoros-api:candidate-" + SOURCE
 CADDY_REF = "localhost/operatoros-caddy:candidate-" + SOURCE
+
+
+class PrivateMaintenanceFileTests(unittest.TestCase):
+    def test_inspects_container_owned_metadata_without_following_symlinks(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "backup.sqlite3"
+            path.touch(mode=0o600)
+            link = path.with_name("link")
+            link.symlink_to(path)
+
+            def inspect(command, *, timeout):
+                self.assertEqual(command[:3], ["sudo", "-n", "--"])
+                return subprocess.check_output(command[3:], text=True, timeout=timeout)
+
+            with patch.object(release.qualification, "run", side_effect=inspect):
+                release.verify_private_mode(path, 0o600)
+                with self.assertRaisesRegex(ValueError, "link has an unexpected"):
+                    release.verify_private_mode(link, 0o600)
+                path.chmod(0o644)
+                with self.assertRaisesRegex(ValueError, "backup.sqlite3 has an unexpected"):
+                    release.verify_private_mode(path, 0o600)
 
 
 def tar_bytes(files):
