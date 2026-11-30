@@ -1,40 +1,37 @@
 ---
 status: current
-last_reviewed: 2026-11-26
+last_reviewed: 2026-11-30
 ---
 
 # CI release bundles
 
 > [!NOTE]
-> For canonical Docker Compose production releases (`Phase 3` in [AGENTS.md](../../AGENTS.md)), use `-f docker_qualification=true` on `main` and deploy via `scripts/docker-deploy.sh` ([Ubuntu server deployment](ubuntu-server-deployment.md)). Protected-main run [45779081840](https://github.com/daoistmadness/operatoros/actions/runs/45779081840) satisfied all full validation, E2E, Compose qualification, Trivy/SBOM scan, isolated consumer, and SLSA provenance gates for S56 (`5f158ae7f1b14e4f26641ae0f9e8705a04d03ba6`). Legacy `release-bundle.py` and Podman `operatoros-deploy.sh` sections below are retained solely as superseded historical records.
+> For a Docker candidate, manually dispatch `ci.yml` with `docker_qualification=true`; this is now the default selector. The source candidate includes the SPA in the OperatorOS application image and retains Caddy only as ingress. The prior protected-main run [45779081840](https://github.com/daoistmadness/operatoros/actions/runs/45779081840) is historical evidence for S56 (`5f158ae7f1b14e4f26641ae0f9e8705a04d03ba6`), not evidence for a later source SHA. Legacy `release-bundle.py` and Podman `operatoros-deploy.sh` sections below are retained solely as superseded historical records.
 
 ## Create a candidate
 
-After this pipeline is merged and release execution is separately authorized,
-run `gh workflow run ci.yml --ref main`. Phase 2A does not authorize that run.
+After the exact source is merged and release qualification is separately
+authorized, run `gh workflow run ci.yml --ref main -f docker_qualification=true`.
 The existing full release validation and browser regression must succeed.
-Only manual runs on `refs/heads/main` can build and retain a release bundle.
-Scheduled validation, PRs, and ordinary pushes cannot create release bundles.
-The validation and bundle jobs explicitly check out the event's full commit SHA;
-a later movement of main does not change the candidate. Bundle creation is serialized.
+Only manual workflow dispatches build a Docker candidate; only protected-main
+runs receive provenance attestations. Scheduled validation, PRs, and ordinary
+pushes cannot create release candidates. Qualification jobs check out the
+event's full commit SHA, so a later movement of main does not change the
+candidate.
 
-By default, a manual dispatch on a non-main branch runs the generic Podman
-candidate job. Selecting `docker_qualification=true` runs the Docker-only
-rehearsal instead and skips both the Podman candidate and main release-bundle
-jobs. The generic Podman path builds an ephemeral API OCI image, scans it, and
-probes Bun and its embedded `bun:sqlite` runtime before retaining non-image
-reports for seven days. That image is discarded with the runner and receives
-no signature or release-bundle upload. The Docker path is described below. The
-previous accepted finding applied only to Bun 1.4.4
+The default manual dispatch uses the Docker-only rehearsal on feature branches
+and protected `main`; the protected-main run alone can attest the final
+candidate. The old Podman candidate and standalone release-bundle jobs have
+been removed from the active workflow. The previous accepted finding applied only to Bun 1.4.4
 with SQLite 3.53.4, source ID
 `2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc`,
-and image `docker.io/oven/bun:1.4.4-alpine@sha256:5a1fe2d60106ee903ee62008deab884376f18e07bbb6676cc86e9e1e1e710690`. Current source pins Bun 1.4.5, whose release reports SQLite 3.54.1. The protected-main Docker candidate now verifies that runtime and has exact-source provenance, but this Docker selector does not run the separate image SBOM, Trivy scan, or isolated release consumer. The old acceptance does not apply to Bun 1.4.5; any affected or mismatched runtime identity remains blocked. A workflow success alone does not make the candidate a supported production release.
+and image `docker.io/oven/bun:1.4.4-alpine@sha256:5a1fe2d60106ee903ee62008deab884376f18e07bbb6676cc86e9e1e1e710690`. Current source pins Bun 1.4.5, whose release reports SQLite 3.54.1. The Docker candidate workflow verifies the runtime, scans both images, consumes the exact archived candidate on a fresh GitHub-hosted runner, and attests protected-main archives. The old finding does not apply to Bun 1.4.5; any affected or mismatched runtime identity remains blocked. A workflow success alone does not authorize production deployment.
 
-The locked setup action installs the workspace toolchain. The runner installs
-Ubuntu's Podman package and records its actual version. The API image runs the
-pinned Bun runtime from the Linux amd64 Containerfile and production lockfile
-install. The SPA uses the Vite/Start build. There is no server-side source build,
-GHCR publication, automatic deployment, or database migration.
+The locked setup action installs the workspace toolchain. The GitHub-hosted
+Docker runner builds the application image from the pinned Bun 1.4.5 Linux
+amd64 base and production lockfile. Its build stage produces the SPA assets and
+the runtime stage copies them into the image. There is no GHCR publication,
+automatic deployment, or database migration.
 
 The Docker qualification selector runs full release validation and E2E before
 its Compose rehearsal. The feature-ref run uses no production data or
@@ -50,13 +47,14 @@ gh workflow run ci.yml --repo daoistmadness/operatoros \
   -f docker_qualification=true
 ```
 
-The GitHub-hosted runner builds the API from the selected clean source archive,
-checks Bun and embedded `bun:sqlite`, pulls the digest-pinned Caddy 2.11.9-alpine image,
-and starts the repository Compose template with a synthetic database and random
-secrets. It checks health/readiness, SPA deep routes, missing static files,
-dotfile denial, and image rollback to the previous main revision. Read-only
-SQLite status checks verify schema, integrity, quick-check, and foreign keys
-before and after both application images. It then scans the exact API and Caddy
+The GitHub-hosted runner builds the complete application image from the selected
+clean source archive, checks Bun and embedded `bun:sqlite`, pulls the
+digest-pinned Caddy 2.11.9-alpine image, and starts the repository Compose
+template with a synthetic database and random secrets. It checks
+health/readiness, SPA deep routes, Accept/Vary negotiation, static asset
+caching, hidden-file denial, and application image rollback to the previous
+main revision. Read-only SQLite status checks verify schema, integrity,
+quick-check, and foreign keys before and after both application images. It then scans the exact application and Caddy
 Docker-save images with the pinned Trivy image and stores both scan and
 CycloneDX reports in the candidate archive. Report identities and hashes are
 recorded in its manifest. A fresh GitHub-hosted job verifies the archive,
@@ -80,8 +78,8 @@ gh workflow run ci.yml --repo daoistmadness/operatoros \
   -f docker_qualification=true
 ```
 
-The Docker-only selector skips the Podman release-bundle job and runs the
-Docker-specific image scan and consumer above. Once Compose rehearsal, full
+The selector runs the Docker-specific image scan and consumer above. Once
+Compose rehearsal, full
 release validation, E2E, image scans, and consumer succeed on protected `main`,
 CI retains the Docker-loadable archive and checksum for 30 days. The attestation
 job checks the archive manifest and exact source SHA, then attests the archive
@@ -102,6 +100,8 @@ gh attestation verify operatoros-docker-candidate.tar \
   --deny-self-hosted-runners
 ```
 
+### Historical qualification record (pre-single-image pipeline)
+
 The protected-main qualification completed on 2026-11-22 in [run
 44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327)
 for source `99574ecffe84d470e19ab374f3dc7804e158bf63`. Artifact
@@ -115,13 +115,18 @@ SQLite integrity and foreign keys, and resource cleanup. Local checksum and
 GitHub attestation verification passed. This proves an offline candidate for
 that source, not an authorized production release. The same run skipped the
 Manual release bundle job, so SBOM, Trivy scan, and isolated-consumer evidence
-are not available for this archive.
-PR #400 adds Docker-specific image reports and a separate archived-Compose
-consumer. Task 9 remains partial until a protected-main run passes those gates
-and attests its final archive.
+were not available for that archive. PR #400 later added Docker-specific image
+reports and a separate archived-Compose consumer. These details describe the
+superseded pipeline only; the current workflow above builds one application
+image, scans the application and Caddy images, verifies an isolated consumer,
+and attests the protected-main archive.
 
-The archive uses Docker's `docker load` format and needs no image registry after
-download. It is a review candidate, not a supported production release. CI does
+The archive contains the application and Caddy images, Compose/Caddy
+configuration, env examples, manifest, and security evidence. It contains no
+separate `client/` tree, populated API env file, production secrets, database,
+uploads, attachments, or operational backup. The archive uses Docker's
+`docker load` format and needs no image registry after download. It is a review
+candidate, not a supported production release. CI does
 not publish to GHCR or deploy. The synthetic rollback proves application image
 selection and persistent synthetic SQLite integrity only; production rollback,
 backup verification, and runtime acceptance still require separate operator
@@ -156,10 +161,10 @@ Load the verified Docker archive with `docker load`. Verify each imported image
 by saving the referenced images back to a Docker archive and checking the hash
 of each `Config` JSON member against the config digest in `manifest.json`.
 This checks the actual image payload without relying on a Docker daemon's
-backend-specific image ID. Extract the versioned static client and deployment
-files from the archive. Set the Compose
-environment file to the reviewed API and Caddy image references and the staged
-host paths. Set `COMPOSE_FILE` to the extracted Compose file and `COMPOSE_ENV`
+backend-specific image ID. Extract the versioned Compose and Caddy files from
+the archive. The SPA is already in the application image. Set the Compose
+environment file to the reviewed application and Caddy image references and
+the staged host paths. Set `COMPOSE_FILE` to the extracted Compose file and `COMPOSE_ENV`
 to the private Compose environment file. Run this check before starting the
 services:
 
@@ -167,7 +172,7 @@ services:
 docker compose --env-file "$COMPOSE_ENV" --file "$COMPOSE_FILE" config --quiet
 ```
 
-Keep the previous client directory and image references available.
+Keep the previous release directory and image references available for rollback.
 
 After the authorized change, start the API and Caddy services:
 
@@ -179,11 +184,10 @@ Verify the API `/health` and `/ready` routes, the browser login flow, and
 Caddy's SPA, missing asset, and dotfile responses. Do not run authenticated
 checks without an authorized operator session.
 
-To roll back the application, set `OPERATOROS_API_IMAGE` to the preserved prior
-image and `OPERATOROS_WEB_ROOT` to the prior versioned client directory. Keep
-the prior Caddy image and Caddyfile reference if either changed. Recheck the
-resolved Compose configuration, then rerun the command above for the existing
-project. Verify readiness and the browser flow. Do not restore or replace the
+To roll back the application, use `scripts/docker-deploy.sh rollback` after its
+schema-compatibility check. It restores the previous release's Compose/Caddy
+files and image references, including the SPA that is part of that application
+image. Verify readiness and the browser flow. Do not restore or replace the
 SQLite database as part of an image rollback. Database recovery is a separate
 authorized operation.
 

@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 ---
 
 # Docker Compose deployment architecture
@@ -17,23 +17,31 @@ are discontinued. Native Bun is the single canonical development runtime. Ongoin
 
 The reviewed files are `deploy/docker/docker-compose.yml`,
 `deploy/docker/Caddyfile`, and `deploy/docker/api.env.example`. Compose is a
-parameterized template: the host supplies the image reference, env file, data
-root, deployment directories, and static client path. Its host-rendered copy is
-therefore not byte-identical to the repository template. A host-side checksum
-proves the integrity of that copy, not its provenance from this Git revision.
+parameterized template: the host supplies the application and Caddy image
+references, env file, data root, and deployment directories. Its host-rendered
+copy is therefore not byte-identical to the repository template. A host-side
+checksum proves the integrity of that copy, not its provenance from this Git
+revision.
 
 The Caddyfile matches the observed host copy. The API env file stays outside
 the repository and candidate archive; its mode is `0600`, and its parent
-directories are `0700`. The API image is built from the existing
-`deploy/podman/Containerfile.api`. Docker accepts this standard Containerfile,
-so the release build keeps one image definition rather than duplicating it.
+directories are `0700`. The immutable OperatorOS application image is built
+from `deploy/docker/Containerfile.api`. It contains the Bun runtime, API,
+prebuilt SPA, Excel worker and vendored SheetJS, migrations, OpenAPI document,
+and offline administrative CLIs. It contains no persistent database,
+attachments, operational backups, or production secrets.
 
 Compose keeps API and Caddy ports on loopback, runs both services as numeric
 non-root users with read-only root filesystems, drops capabilities, and applies
-resource limits. Caddy proxies API and readiness routes, serves the SPA shell,
-returns 404 for missing assets, and rejects dotfiles. SQLite remains a
-host-mounted file-backed database; no database container or schema migration
-is introduced.
+resource limits. Elysia serves the SPA and API from the same application
+container. Caddy remains the ingress proxy and forwards all requests to Elysia;
+it does not mount a separate client archive. SQLite remains a host-mounted
+file-backed database; no database container or schema migration is introduced.
+
+This Phase 2 source change is not a production deployment or acceptance. The
+most recent documented production acceptance remains S56; deployment still
+requires qualification of an exact protected-main candidate and separate
+owner authorization.
 
 ## Candidate qualification
 
@@ -54,11 +62,11 @@ attestation permissions. After the change is merged, the same selector on
 protected `main` repeats the rehearsal. Once full release validation and E2E
 succeed, a separate job checks the archive SHA-256, embedded source SHA, and
 Bun 1.4.5/SQLite 3.54.1 versions, then attests and retains the Docker-loadable
-archive. The archive contains the API and Caddy images, Compose files, env
-examples, and static client, with no populated API env file, secrets, or
-database. It does not publish to GHCR and can be loaded without an image
-registry. Each artifact qualifies only its exact source SHA and synthetic
-runner environment.
+archive. The archive contains the application and Caddy images, Compose files,
+and env examples. It contains no separate client archive, populated API env
+file, secrets, or database. It does not publish to GHCR and can be loaded
+without an image registry. Each artifact qualifies only its exact source SHA
+and synthetic runner environment.
 
 Protected-main result: [CI run 44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327) qualified source `99574ecffe84d470e19ab374f3dc7804e158bf63`. Full release validation, full E2E, Docker Compose deployment/rollback, and protected-main attestation passed. Artifact `14738472380` is named `operatoros-docker-candidate-99574ecffe84d470e19ab374f3dc7804e158bf63-44982611327-1`; its archive SHA-256 is `6135be84f7ea683a4b106310a8b69ca8c92a6ce624f0bd2567119b0d9ae4e580`. The sanitized report records Bun 1.4.5, SQLite 3.54.1, FTS5 enabled, `RESOLVED_BY_FIXED_VERSION`, and verified cleanup. The exact archive checksum and GitHub provenance were also verified locally against the repository workflow, `refs/heads/main`, and the source SHA.
 

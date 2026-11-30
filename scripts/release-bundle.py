@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build CI release bundles and verify them before container import."""
+"""Verify historical bundles and provide shared OCI scan helpers for Docker candidates."""
 import argparse
 import hashlib
 import gzip
@@ -332,21 +332,10 @@ def pack(path, files, epoch):
 
 
 def build(output, engine):
-    sha = run('git', 'rev-parse', 'HEAD')
-    if os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch' or os.environ.get('GITHUB_REF') != 'refs/heads/main' or os.environ.get('GITHUB_REPOSITORY') != REPO or os.environ.get('GITHUB_SHA') != sha:
-        raise ValueError('release build requires trusted manual main workflow')
-    run('bun', 'scripts/podman-source-manifest.mjs', 'assert-clean', '.')
-    output = Path(output).resolve()
-    output.parent.mkdir(parents=True, exist_ok=True)
-    diagnostics = output.parent / 'release-diagnostics'
-    diagnostics.mkdir(exist_ok=True)
-    try:
-        tools = {tool: run(tool, '--version') for tool in ('bun', 'mise', engine)}
-        (diagnostics / 'context.json').write_text(json.dumps({'source_commit': sha, 'tools': tools, 'scanner': SCANNER}, indent=2) + '\n')
-        build_artifacts(output, engine, sha, diagnostics, tools)
-    except Exception as error:
-        (diagnostics / 'build-error.txt').write_text(str(error) + '\n')
-        raise
+    raise ValueError(
+        'The standalone API plus client bundle format is retired; '
+        'use scripts/docker-candidate-qualification.py and scripts/docker-candidate-release.py.'
+    )
 
 
 def collect_client_bundle_files(client, sha):

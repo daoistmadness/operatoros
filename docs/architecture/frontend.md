@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 ---
 
 # Frontend architecture
@@ -13,9 +13,11 @@ authentication, authorization, and domain logic.
 `bun run build` compiles the browser entry and split chunks with Bun. Tailwind
 4.2.2 compiles CSS using its Node compiler and Oxide scanner, including sources
 from the shared UI workspace. The build produces `apps/web/build/client/` with
-the shell and assets. The existing Caddy release consumes this directory with
-its existing `OPERATOROS_WEB_ROOT` mount and `_shell.html` entry point.
-Caddy applies the same asset cache policies and reserves the reload path.
+the shell, assets, and private asset manifest. The application OCI image
+includes this output and sets `OPERATOROS_FRONTEND_DIR` to it. Elysia serves
+the shell and assets from the same listener as the API; Caddy remains the
+ingress proxy and forwards requests to that listener. Compose does not mount a
+separate host client directory.
 
 Elysia can serve the same artifacts directly. GET and HEAD select the shell
 when an explicit `text/html` range has positive quality and outranks explicit
@@ -24,7 +26,8 @@ routing. The response varies on Accept as well as any existing dimensions.
 The API, health, readiness, and OpenAPI namespaces bypass negotiation.
 
 Elysia serves only build-manifest assets and rejects symlinked files and
-output directories that overlap application data. HTML uses `no-store`.
+output directories that overlap application data. The manifest stays private
+and direct dotfile requests return 404. HTML uses `no-store`.
 Hashed build assets are immutable for one year. Public files revalidate.
 Missing static assets return 404. The reload stream is development-only.
 
@@ -35,8 +38,9 @@ rejects server dependencies in browser output. Production builds remain
 immutable. A lazy import failure can trigger one reload after the browser
 detects a newer shell.
 
-Vitest retirement, Docker image consolidation, and Caddy retirement are
-deferred.
+Vitest retirement and Caddy retirement remain deferred. The single-application
+image change is a release qualification change; this source documentation
+does not establish production deployment or acceptance.
 
 ## Routing
 

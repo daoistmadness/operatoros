@@ -37,7 +37,11 @@ def fixture():
     api_config = json.dumps({
         "architecture": "amd64",
         "os": "linux",
-        "config": {"Labels": {"org.opencontainers.image.revision": SOURCE}},
+        "config": {
+            "User": "1000:1000",
+            "Env": ["OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client"],
+            "Labels": {"org.opencontainers.image.revision": SOURCE},
+        },
     }, sort_keys=True).encode()
     caddy_config = json.dumps({"architecture": "amd64", "os": "linux", "config": {"Labels": {}}}).encode()
     api_digest = "sha256:" + release.sha256(api_config)
@@ -54,12 +58,9 @@ def fixture():
     }
     images = tar_bytes(image_files)
     files = {
-        "client/_shell.html": b"<main>synthetic</main>",
-        "client/release.json": json.dumps({"source_commit": SOURCE}).encode(),
-        "client/assets/app.js": b"synthetic app",
         "compose.env.example": b"OPERATOROS_API_IMAGE=replace\n",
-        "deploy/docker/docker-compose.yml": b"services: {}\n",
-        "deploy/docker/Caddyfile": b":18088 { respond 200 }\n",
+        "deploy/docker/docker-compose.yml": b"environment:\n  - OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client\n",
+        "deploy/docker/Caddyfile": b":18088 { reverse_proxy operatoros-api:8090 }\n",
         "deploy/docker/api.env.example": b"AUTH_COOKIE_SECRET=replace\n",
         "docker-images.tar": images,
     }
@@ -197,11 +198,11 @@ class DockerCandidateReleaseTests(unittest.TestCase):
 
     def test_rejects_database_files_in_release_archive(self):
         files, manifest, _api_digest, _caddy_digest = fixture()
-        files["client/operatoros.sqlite"] = b"synthetic"
+        files["operatoros.sqlite"] = b"synthetic"
         manifest["files"].append({
-            "path": "client/operatoros.sqlite",
-            "size": len(files["client/operatoros.sqlite"]),
-            "sha256": release.sha256(files["client/operatoros.sqlite"]),
+            "path": "operatoros.sqlite",
+            "size": len(files["operatoros.sqlite"]),
+            "sha256": release.sha256(files["operatoros.sqlite"]),
         })
         files["manifest.json"] = json.dumps(manifest).encode()
         with self.assertRaisesRegex(ValueError, "private environment or database"):
@@ -220,11 +221,23 @@ class DockerCandidateReleaseTests(unittest.TestCase):
             destination = Path(temporary) / "extract"
             result = release.extract_candidate(archive_path, SOURCE, destination)
             self.assertEqual(result["source_commit"], SOURCE)
-            self.assertEqual((destination / "client/release.json").read_bytes(), files["client/release.json"])
-            self.assertEqual(stat.S_IMODE((destination / "client").stat().st_mode), 0o755)
-            self.assertEqual(stat.S_IMODE((destination / "client/assets").stat().st_mode), 0o755)
+            self.assertTrue((destination / "deploy/docker/Caddyfile").is_file())
+            self.assertFalse((destination / "client").exists())
+            self.assertEqual(stat.S_IMODE((destination / "deploy").stat().st_mode), 0o700)
             with self.assertRaisesRegex(ValueError, "already exists"):
                 release.extract_candidate(archive_path, SOURCE, destination)
+
+    def test_rejects_a_separate_static_client_bundle(self):
+        files, manifest, _api_digest, _caddy_digest = fixture()
+        files["client/index.html"] = b"legacy client"
+        manifest["files"].append({
+            "path": "client/index.html",
+            "size": len(files["client/index.html"]),
+            "sha256": release.sha256(files["client/index.html"]),
+        })
+        files["manifest.json"] = json.dumps(manifest).encode()
+        with self.assertRaisesRegex(ValueError, "separate static client bundle"):
+            release.validate_manifest(files, SOURCE, require_security=False)
 
     def test_consumer_refuses_to_run_outside_a_matching_hosted_dispatch(self):
         with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {}, clear=True):

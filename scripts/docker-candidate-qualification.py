@@ -21,7 +21,8 @@ import tempfile
 import time
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.request import urlopen
+from urllib.parse import urljoin
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 # Docker Hub's official multi-architecture manifest for Caddy 2.11.9.
@@ -153,6 +154,36 @@ def image_revision(image: str) -> str:
     )
 
 
+def verify_application_image(image: str) -> None:
+    contract = r"""
+set -eu
+test "$(id -u):$(id -g)" = "1000:1000"
+test -f /app/apps/api/src/import/excel-reader.worker.ts
+test -f /app/apps/api/src/backup-cli.ts
+test -f /app/apps/api/src/cli/admin-recovery.ts
+test -f /app/packages/db/src/s57-migration.sql
+test -f /app/packages/sheetjs-fork/xlsx.js
+test -f /app/openapi/operatoros.openapi.json
+test -f /app/apps/web/build/client/_shell.html
+test -f /app/apps/web/build/client/.frontend-assets.json
+test "$(stat -c '%a:%u:%g' /app/apps/web/build/client)" = "755:1000:1000"
+test "$(stat -c '%a:%u:%g' /app/apps/web/build/client/_shell.html)" = "644:1000:1000"
+test "$(stat -c '%a:%u:%g' /app/apps/web/build/client/.frontend-assets.json)" = "644:1000:1000"
+forbidden_file=$(find /app -xdev -type f \( -name '*.sqlite' -o -name '*.sqlite3' -o -name '*.sqlite-*' -o -name '*.db' -o -name '*.bak' -o -name '.env' -o -name '.env.*' -o -name 'api.env' -o -name '*.pem' -o -name '*.key' \) -print -quit)
+test -z "$forbidden_file"
+forbidden_dir=$(find /app -xdev -type d \( -iname backups -o -iname attachments -o -iname uploads \) -print -quit)
+test -z "$forbidden_dir"
+"""
+    run(
+        [
+            "docker", "run", "--rm", "--network", "none", "--read-only",
+            "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+            "--user", "1000:1000", "--entrypoint", "sh", image, "-ec", contract,
+        ],
+        timeout=60,
+    )
+
+
 def get_free_port() -> int:
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -182,7 +213,6 @@ def compose_environment(
     api_env: Path,
     data_dir: Path,
     deploy_dir: Path,
-    web_root: Path,
     caddyfile: Path,
     api_port: int,
     http_port: int,
@@ -193,7 +223,6 @@ def compose_environment(
         "OPERATOROS_API_ENV_FILE": str(api_env),
         "OPERATOROS_DATA_DIR": str(data_dir),
         "OPERATOROS_DEPLOY_DIR": str(deploy_dir),
-        "OPERATOROS_WEB_ROOT": str(web_root),
         "OPERATOROS_CADDYFILE": str(caddyfile),
         "OPERATOROS_API_PORT": str(api_port),
         "OPERATOROS_HTTP_PORT": str(http_port),
@@ -325,6 +354,17 @@ def status_code(url: str) -> int:
         return 0
 
 
+def response(url: str, accept: str | None = None) -> tuple[int, Any, bytes]:
+    request = Request(url, headers={"Accept": accept} if accept is not None else {})
+    try:
+        with urlopen(request, timeout=5) as result:
+            return result.status, result.headers, result.read()
+    except HTTPError as error:
+        return error.code, error.headers, error.read()
+    except (TimeoutError, URLError, OSError):
+        return 0, {}, b""
+
+
 def is_sqlite_ready(url: str) -> bool:
     try:
         with urlopen(url, timeout=3) as response:
@@ -347,14 +387,65 @@ def wait_ready(url: str, timeout_seconds: int = 120) -> None:
 
 def verify_routes(http_port: int) -> None:
     base = f"http://127.0.0.1:{http_port}"
+    for path in ("/health", "/ready", "/openapi/json"):
+        status, headers, body = response(f"{base}{path}", "application/json")
+        if status != 200 or "application/json" not in headers.get("Content-Type", ""):
+            raise QualificationFailure("application_json_route_failed")
+        if path == "/openapi/json":
+            try:
+                if not isinstance(json.loads(body), dict):
+                    raise ValueError
+            except (json.JSONDecodeError, ValueError):
+                raise QualificationFailure("openapi_document_invalid") from None
+
     if status_code(f"{base}/health") != 200 or status_code(f"{base}/ready") != 200:
         raise QualificationFailure("api_health_route_failed")
-    if status_code(f"{base}/") != 200 or status_code(f"{base}/student-management") != 200:
-        raise QualificationFailure("spa_route_failed")
-    if status_code(f"{base}/missing-candidate-asset.js") != 404:
-        raise QualificationFailure("missing_static_asset_not_404")
-    if status_code(f"{base}/.env") != 404:
-        raise QualificationFailure("dotfile_route_not_404")
+    for path in ("/", "/students", "/attendance"):
+        status, headers, body = response(f"{base}{path}", "text/html")
+        if status != 200 or "text/html" not in headers.get("Content-Type", "") or b"<!doctype html" not in body.lower():
+            raise QualificationFailure("spa_deep_link_failed")
+        vary = headers.get("Vary", "")
+        if not any(value.strip().lower() == "accept" for value in vary.split(",")):
+            raise QualificationFailure("spa_vary_accept_missing")
+
+    for accept in ("application/json", "*/*"):
+        status, headers, body = response(f"{base}/students", accept)
+        if not 200 <= status < 500 or "application/json" not in headers.get("Content-Type", ""):
+            raise QualificationFailure("accept_json_negotiation_failed")
+        if not any(value.strip().lower() == "accept" for value in headers.get("Vary", "").split(",")):
+            raise QualificationFailure("negotiated_vary_accept_missing")
+        try:
+            json.loads(body)
+        except json.JSONDecodeError:
+            raise QualificationFailure("negotiated_json_body_invalid") from None
+
+    status, _, shell = response(f"{base}/", "text/html")
+    asset_match = re.search(rb"(?:src|href)=[\"']([^\"']*/assets/[^\"']+)[\"']", shell)
+    if status != 200 or asset_match is None:
+        raise QualificationFailure("static_asset_reference_missing")
+    asset_path = asset_match.group(1).decode("utf-8")
+    asset_status, asset_headers, _ = response(urljoin(base, asset_path))
+    cache = asset_headers.get("Cache-Control", "").lower()
+    if asset_status != 200 or "immutable" not in cache or "max-age=31536000" not in cache:
+        raise QualificationFailure("hashed_asset_cache_policy_failed")
+
+    for path in ("/missing-candidate-asset.js", "/.env", "/.frontend-assets.json", "/__dev/reload"):
+        if status_code(f"{base}{path}") != 404:
+            raise QualificationFailure("production_private_route_not_404")
+
+
+def verify_rollback_routes(http_port: int) -> None:
+    """Check the prior application image's API while preserving synthetic SQLite state."""
+    base = f"http://127.0.0.1:{http_port}"
+    for path in ("/health", "/ready", "/openapi/json"):
+        status, headers, body = response(f"{base}{path}", "application/json")
+        if status != 200 or "application/json" not in headers.get("Content-Type", ""):
+            raise QualificationFailure("rollback_application_route_failed")
+        try:
+            if not isinstance(json.loads(body), dict):
+                raise ValueError
+        except (json.JSONDecodeError, ValueError):
+            raise QualificationFailure("rollback_application_response_invalid") from None
 
 
 def project_resources(project: str, containers: tuple[str, str]) -> bool:
@@ -569,26 +660,10 @@ def create_bundle(
     caddy_image: str,
     caddy_config_digest: str,
     runtime: dict[str, Any],
-    web_root: Path,
 ) -> Path:
     bundle = output / "release"
-    client = bundle / "client"
     deploy = bundle / "deploy/docker"
     deploy.mkdir(parents=True, mode=0o700)
-    client.mkdir(mode=0o700)
-    if (
-        web_root.is_symlink()
-        or not web_root.is_dir()
-        or any(path.is_symlink() for path in web_root.rglob("*"))
-    ):
-        raise QualificationFailure("built_client_symlink_found")
-    shutil.copytree(
-        web_root,
-        client,
-        dirs_exist_ok=True,
-        ignore=shutil.ignore_patterns(".vite", ".frontend-assets.json"),
-    )
-    (client / "release.json").write_text(json.dumps({"source_commit": source}) + "\n", encoding="utf-8")
     for name in ("docker-compose.yml", "Caddyfile", "api.env.example"):
         shutil.copy2(ROOT / "deploy/docker" / name, deploy / name)
     (bundle / "compose.env.example").write_text(
@@ -599,7 +674,6 @@ def create_bundle(
                 "OPERATOROS_API_ENV_FILE=/replace/with/private/api.env",
                 "OPERATOROS_DATA_DIR=/replace/with/private/operatoros-data",
                 "OPERATOROS_DEPLOY_DIR=/replace/with/private/deploy",
-                "OPERATOROS_WEB_ROOT=/replace/with/extracted/client",
                 "OPERATOROS_CADDYFILE=/replace/with/extracted/deploy/docker/Caddyfile",
                 "OPERATOROS_API_PORT=18090",
                 "OPERATOROS_HTTP_PORT=18088",
@@ -724,7 +798,7 @@ def qualify(args: argparse.Namespace) -> int:
                 "--pull",
                 "--platform=linux/amd64",
                 "--file",
-                "deploy/podman/Containerfile.api",
+                "deploy/docker/Containerfile.api",
                 "--build-arg",
                 f"VCS_REF={source}",
                 "--build-arg",
@@ -742,6 +816,9 @@ def qualify(args: argparse.Namespace) -> int:
         if image_revision(args.api_image) != source:
             raise QualificationFailure("candidate_image_source_mismatch")
         api_id = image_id(args.api_image)
+        stage = "application_image_contents"
+        verify_application_image(args.api_image)
+        report["stages"]["application_image_contents"] = "PASS"
 
         stage = "bun_sqlite_runtime_gate"
         runtime_raw = run(
@@ -773,7 +850,7 @@ def qualify(args: argparse.Namespace) -> int:
                 "--pull",
                 "--platform=linux/amd64",
                 "--file",
-                "deploy/podman/Containerfile.api",
+                "deploy/docker/Containerfile.api",
                 "--build-arg",
                 f"VCS_REF={rollback_source}",
                 "--build-arg",
@@ -824,9 +901,6 @@ def qualify(args: argparse.Namespace) -> int:
         stage = "synthetic_fixture_setup"
         data_dir = private_root / "data"
         deploy_dir = private_root / "deploy"
-        web_root = ROOT / "apps/web/build/client"
-        if not (web_root / "_shell.html").is_file():
-            raise QualificationFailure("built_client_missing")
         data_dir.mkdir(mode=0o700)
         (data_dir / "backups").mkdir(mode=0o700)
         deploy_dir.mkdir(mode=0o700)
@@ -875,7 +949,6 @@ def qualify(args: argparse.Namespace) -> int:
                 api_env=api_env,
                 data_dir=data_dir,
                 deploy_dir=deploy_dir,
-                web_root=web_root,
                 caddyfile=ROOT / "deploy/docker/Caddyfile",
                 api_port=api_port,
                 http_port=http_port,
@@ -890,6 +963,7 @@ def qualify(args: argparse.Namespace) -> int:
         stage = "candidate_api_readiness"
         wait_ready(f"http://127.0.0.1:{http_port}/ready")
         stage = "candidate_route_verification"
+        verify_routes(api_port)
         verify_routes(http_port)
         stage = "candidate_container_identity"
         running_id = run(["docker", "inspect", "--format", "{{.Image}}", api_container])
@@ -911,7 +985,6 @@ def qualify(args: argparse.Namespace) -> int:
                 api_env=api_env,
                 data_dir=data_dir,
                 deploy_dir=deploy_dir,
-                web_root=web_root,
                 caddyfile=ROOT / "deploy/docker/Caddyfile",
                 api_port=api_port,
                 http_port=http_port,
@@ -922,7 +995,7 @@ def qualify(args: argparse.Namespace) -> int:
         stage = "rollback_api_readiness"
         wait_ready(f"http://127.0.0.1:{http_port}/ready")
         stage = "rollback_route_verification"
-        verify_routes(http_port)
+        verify_rollback_routes(http_port)
         stage = "rollback_container_identity"
         rolled_back_id = run(["docker", "inspect", "--format", "{{.Image}}", api_container])
         if rolled_back_id != rollback_id:
@@ -1033,7 +1106,6 @@ def qualify(args: argparse.Namespace) -> int:
             caddy_image=args.caddy_image,
             caddy_config_digest=caddy_config_digest,
             runtime=runtime,
-            web_root=ROOT / "apps/web/build/client",
         )
         report["artifact"] = {
             "name": archive.name,

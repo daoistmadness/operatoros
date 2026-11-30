@@ -204,13 +204,19 @@ def validate_manifest(files: dict[str, bytes], source_sha: str, *, require_secur
         "deploy/docker/docker-compose.yml",
         "deploy/docker/Caddyfile",
         "deploy/docker/api.env.example",
-        "client/_shell.html",
-        "client/release.json",
     }
-    if not required.issubset(files) or not any(path.startswith("client/assets/") for path in files):
+    if not required.issubset(files):
         raise ValueError("candidate is missing a required deployment file")
-    if json.loads(files["client/release.json"]) != {"source_commit": source_sha}:
-        raise ValueError("static client source does not match the candidate")
+    if any(path == "client" or path.startswith("client/") for path in files):
+        raise ValueError("candidate must not contain a separate static client bundle")
+    caddyfile = files["deploy/docker/Caddyfile"].decode("utf-8")
+    if "reverse_proxy operatoros-api:8090" not in caddyfile or "/srv/operatoros" in caddyfile:
+        raise ValueError("Caddy must proxy all application traffic without a separate web root")
+    compose = files["deploy/docker/docker-compose.yml"].decode("utf-8")
+    if "OPERATOROS_WEB_ROOT" in compose or "/srv/operatoros/current/client" in compose:
+        raise ValueError("Compose must not mount a separate static client directory")
+    if "OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client" not in compose:
+        raise ValueError("Compose must serve the frontend included in the application image")
     api = manifest.get("api_image")
     caddy = manifest.get("caddy_image")
     if (
@@ -231,6 +237,12 @@ def validate_manifest(files: dict[str, bytes], source_sha: str, *, require_secur
     labels = image_config.get("Labels") if isinstance(image_config, dict) else None
     if not isinstance(labels, dict) or labels.get("org.opencontainers.image.revision") != source_sha:
         raise ValueError("API image revision does not match the candidate source")
+    if (
+        image_config.get("User") != "1000:1000"
+        or not isinstance(image_config.get("Env"), list)
+        or "OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client" not in image_config["Env"]
+    ):
+        raise ValueError("application image runtime identity or frontend path is invalid")
     listed_files = manifest.get("files")
     expected_paths = set(files) - {"manifest.json"}
     if require_security:
@@ -522,13 +534,12 @@ def extract_candidate(archive_path: Path, source_sha: str, destination: Path) ->
     for name, data in files.items():
         relative = safe_relative(name)
         output = destination.joinpath(*relative.parts)
-        directory_mode = 0o755 if relative.parts[0] == "client" else 0o700
+        directory_mode = 0o700
         output.parent.mkdir(mode=directory_mode, parents=True, exist_ok=True)
-        if relative.parts[0] == "client":
-            parent = output.parent
-            while parent != destination:
-                parent.chmod(0o755)
-                parent = parent.parent
+        parent = output.parent
+        while parent != destination:
+            parent.chmod(directory_mode)
+            parent = parent.parent
         output.write_bytes(data)
         output.chmod(0o600 if name.endswith(".env.example") else 0o644)
     return {"source_commit": source_sha, "archive_sha256": archive_sha256, "manifest": manifest}
@@ -565,6 +576,29 @@ def add_persistence_marker(data_dir: Path, source_sha: str) -> str:
         return marker
     except sqlite3.Error as error:
         raise ValueError("synthetic persistence marker could not be written") from error
+
+
+def maintenance_command(
+    image: str,
+    env_file: Path,
+    data_dir: Path,
+    *args: str,
+    entrypoint: str = "bun",
+) -> list[str]:
+    return [
+        "docker", "run", "--rm", "--network", "none", "--read-only",
+        "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+        "--user", "1000:1000", "--env-file", str(env_file),
+        "-e", "OPERATOROS_DATA_DIR=/var/lib/operatoros/data",
+        "-v", f"{data_dir}:/var/lib/operatoros/data:rw",
+        "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,mode=1777,size=64m",
+        "--entrypoint", entrypoint, image, *args,
+    ]
+
+
+def verify_private_mode(path: Path, mode: int) -> None:
+    if path.is_symlink() or not path.is_file() or stat.S_IMODE(path.stat().st_mode) != mode:
+        raise ValueError("synthetic maintenance file has an unexpected type or permission mode")
 
 
 def has_persistence_marker(data_dir: Path, marker: str, source_sha: str, *, as_root: bool = False) -> bool:
@@ -684,6 +718,9 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         ):
             raise ValueError("consumer runtime does not match the candidate manifest")
         report["stages"]["archive_image_import"] = "PASS"
+        stage = "application_image_contents"
+        qualification.verify_application_image(api_image)
+        report["stages"]["application_image_contents"] = "PASS"
         report["images"] = {
             "api_config_digest": imported_config_digests[api_image][1],
             "caddy_config_digest": imported_config_digests[caddy_image][1],
@@ -731,7 +768,6 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
                 api_env=api_env,
                 data_dir=data_dir,
                 deploy_dir=deploy_dir,
-                web_root=bundle / "client",
                 caddyfile=bundle / "deploy/docker/Caddyfile",
                 api_port=api_port,
                 http_port=http_port,
@@ -770,6 +806,100 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         if not has_persistence_marker(data_dir, persistence_marker, source_sha, as_root=True):
             raise ValueError("synthetic persistence marker did not survive API restart")
         report["stages"]["persistent_synthetic_sqlite_after_restart"] = "PASS"
+
+        stage = "maintenance_lock_refusal_while_running"
+        refused = subprocess.run(
+            maintenance_command(
+                api_image, api_env, data_dir, "apps/api/src/backup-cli.ts", "backup"
+            ),
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+        if refused.returncode == 0 or "Another backup or restore operation is already active" not in refused.stderr:
+            raise ValueError("exclusive maintenance did not fail closed while the application held flock")
+        report["stages"]["exclusive_maintenance_refused_while_running"] = "PASS"
+
+        stage = "sigterm_shutdown"
+        qualification.run([*compose, "stop", "--timeout", "30", "operatoros-api"], timeout=45)
+        state = qualification.run(
+            ["docker", "inspect", "--format", "{{.State.Status}}:{{.State.ExitCode}}", "operatoros-api"]
+        )
+        if state != "exited:0" or qualification.status_code(f"http://127.0.0.1:{http_port}/health") == 200:
+            raise ValueError("application did not stop cleanly on SIGTERM")
+        report["stages"]["sigterm_shutdown"] = "PASS"
+
+        stage = "encrypted_backup_restore_drill"
+        backup = subprocess.run(
+            maintenance_command(
+                api_image, api_env, data_dir, "apps/api/src/backup-cli.ts", "backup"
+            ),
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=120,
+        )
+        if backup.returncode != 0:
+            raise ValueError("offline encrypted backup failed")
+        match = re.search(r"Encrypted backup completed: .*/(backup_[^/]+\.sqlite3)", backup.stdout)
+        if match is None:
+            raise ValueError("offline backup did not return its encrypted artifact name")
+        backup_name = match.group(1)
+        backup_path = data_dir / "backups" / backup_name
+        verify_private_mode(data_dir / "operatoros.sqlite", 0o600)
+        verify_private_mode(data_dir / ".operatoros-backup-cli.lock", 0o600)
+        verify_private_mode(data_dir / "backups" / "backup_operations_audit.jsonl", 0o600)
+        verify_private_mode(backup_path, 0o600)
+        verify_private_mode(Path(str(backup_path) + ".meta.json"), 0o600)
+        restore_script = r'''set -eu
+d=$(mktemp -d /tmp/operatoros-restore-verify-XXXXXX)
+chmod 700 "$d"
+trap 'rm -rf "$d"' EXIT
+bun apps/api/src/backup-cli.ts restore-disposable "$1" "$d"
+'''
+        restore = subprocess.run(
+            [
+                "docker", "run", "--rm", "--network", "none", "--read-only",
+                "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+                "--user", "1000:1000", "--env-file", str(api_env),
+                "-e", "OPERATOROS_DATA_DIR=/var/lib/operatoros/data",
+                "-v", f"{data_dir}:/var/lib/operatoros/data:rw",
+                "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,mode=1777,size=64m",
+                "--entrypoint", "sh", api_image,
+                "-ec", restore_script,
+                "--", backup_name,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=120,
+        )
+        if restore.returncode != 0 or "RESTORED_DISPOSABLE" not in restore.stdout:
+            raise ValueError("encrypted backup did not restore into the isolated disposable directory")
+        lock_probe = subprocess.run(
+            maintenance_command(
+                api_image,
+                api_env,
+                data_dir,
+                "--nonblock", "--exclusive", "--conflict-exit-code", "75",
+                "/var/lib/operatoros/data/.operatoros-backup-cli.lock", "true",
+                entrypoint="flock",
+            ),
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=30,
+        )
+        if lock_probe.returncode != 0:
+            raise ValueError("flock lock was not released after offline maintenance")
+        report["stages"]["encrypted_backup_restore_and_permissions"] = "PASS"
+
+        stage = "restart_after_maintenance"
+        qualification.run([*compose, "up", "--detach", "--no-deps", "operatoros-api"], timeout=120)
+        qualification.wait_ready(f"http://127.0.0.1:{http_port}/ready")
+        qualification.verify_routes(http_port)
+        report["stages"]["restart_after_offline_maintenance"] = "PASS"
         report["stages"]["compose_deploy"] = "PASS"
         report["status"] = "PASS"
     except Exception as error:
