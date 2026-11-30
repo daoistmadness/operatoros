@@ -2939,15 +2939,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "cf1820d059b6f1c5373334b2018682d2df68db4ca286c7df6a5d7675cbebbde5",
+      "fingerprint": "ba4a7767acca2dadfcce5cd5054ef339116b7abadb1345610ccbe699621e1934",
       "snapshot": {
-        "CHANGELOG.md": "a93f8e1b40c0f6b6de77c53bce7930b0ae805f79c9c9d1b0f5a122817f8350b8"
+        "CHANGELOG.md": "88f9732c3d7eeced6a1856aaa4d9a280ef303fa0f2ea69526d89d9dfa4dae9fa"
       },
-      "head": "96106a70f00cf4f7e1b76e518f5a4deb7deaa859",
+      "head": "6cae1d6df20f2678ff6487cd8a05ab427451a555",
       "outcome": "no-change",
-      "reason": "The assigned PR number was added to the Phase 3 Unreleased changelog entry; this metadata-only documentation update does not change Elysia skill or planning guidance.",
+      "reason": "Assigned PR #442 in the Unreleased changelog; no agent skill guidance change is needed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 96106a70f00cf4f7e1b76e518f5a4deb7deaa859"
+        "Changed: CHANGELOG.md at 6cae1d6df20f2678ff6487cd8a05ab427451a555"
       ]
     },
     "source:COMMANDS.md": {
@@ -4571,15 +4571,15 @@
       ]
     },
     "source:docs/reference/production-profile.md": {
-      "fingerprint": "0502b011be5d1bd51196ba1999927d5a70da79b605426ec45dc394aacc0cb20d",
+      "fingerprint": "343d955546654bff77f7b7528a5beccec9a01c92dda3fb1224aa2d54a260f783",
       "snapshot": {
-        "docs/reference/production-profile.md": "890ab043fef3fec0852344621c0ec62840b7e6770f3242444054928a3fcce505"
+        "docs/reference/production-profile.md": "271aa11025392cb1b9252dd6a6326a8ef620d60e11916d8d8053de0b934f9df5"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "a073a217048559d19841892a74a85f888844879b",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
       "evidence": [
-        "Changed: docs/reference/production-profile.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: docs/reference/production-profile.md at a073a217048559d19841892a74a85f888844879b"
       ]
     },
     "source:docs/reference/risk-threshold-validation.md": {
@@ -10784,39 +10784,39 @@
       ]
     },
     "source:deploy/docker/api.env.example": {
-      "fingerprint": "2b9ddc888636fe79286de2411fdf3e961d0133985a4b97e38db24eb26eefa095",
+      "fingerprint": "f9a68852ce3123f8710ba940dd9c2e2611109eaac89aa973494a31deb683d366",
       "snapshot": {
-        "deploy/docker/api.env.example": "c30d8d499ee2917d7319b5ed30b877d989d911a2e2c1431624a82f2c28cc9cc6"
+        "deploy/docker/api.env.example": "d4b54e717da557c84208b8eb1f2d4ba0d0c0b6800140eb9e8410104fb5f6b072"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "a073a217048559d19841892a74a85f888844879b",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
       "evidence": [
-        "Changed: deploy/docker/api.env.example at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: deploy/docker/api.env.example at a073a217048559d19841892a74a85f888844879b"
       ]
     },
     "source:deploy/docker/docker-compose.yml": {
-      "fingerprint": "2bb42d21048bd2effe4fe4d1d4d49f8c2b6819545a803aad2b901b4b2bf5d3e3",
+      "fingerprint": "07d9fdeda29631a5d8f10107f73666f4eea6065c209cfcc9213ab51aeb42aef8",
       "snapshot": {
-        "deploy/docker/docker-compose.yml": "ed1eedf5ccfe5f501e36f28e83244a10a49ef5ee5312a269d81842cbdfe7a5e7"
+        "deploy/docker/docker-compose.yml": "fcee3a02dfdf24a71d97b71d7adc171a8abefea31f27617c2230c125c1980c86"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "a073a217048559d19841892a74a85f888844879b",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
       "evidence": [
-        "Changed: deploy/docker/docker-compose.yml at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: deploy/docker/docker-compose.yml at a073a217048559d19841892a74a85f888844879b"
       ]
     },
     "source:docs/decisions/docker-compose-deployment.md": {
-      "fingerprint": "23090dd3056a338b2b7727b102027adfed520526c2ce21ecfe6a7ad337e3ff8a",
+      "fingerprint": "ba81a2972523eefdcd3989713a7dcc573a3735196b9f9cc7117399cc671e62f6",
       "snapshot": {
-        "docs/decisions/docker-compose-deployment.md": "a6b992e2abac65428be0e3dae3c4bfcb29b33f75f718d507afd9c04440480a5a"
+        "docs/decisions/docker-compose-deployment.md": "7dba75b679f5000517fd7a04ca361e9a987dc6f24ff60a42bebcf0dee40a3e84"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "a073a217048559d19841892a74a85f888844879b",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
       "evidence": [
-        "Changed: docs/decisions/docker-compose-deployment.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: docs/decisions/docker-compose-deployment.md at a073a217048559d19841892a74a85f888844879b"
       ]
     },
     "source:scripts/check-backup-dir.ts": {
@@ -10833,15 +10833,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "df074b5e78f34f15e382e2bcdee87703e614efd4ceb7ab35a75b6f9e291ac420",
+      "fingerprint": "f2525b02be2fde49a3b7f730d2120f3de034129fd13e247e1c9b8cf8da52169b",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "a3b6c333eb41e2920795fe5ee027026bb82ce39e205d9c9a0eae816c00c98853"
+        "scripts/docker-candidate-qualification.py": "c8e2af9d8f229a30aed064f8a7c592e2a1cd4f906815098b5870f5b7e47323a9"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "a073a217048559d19841892a74a85f888844879b",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: scripts/docker-candidate-qualification.py at a073a217048559d19841892a74a85f888844879b"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10858,15 +10858,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "3ebdd0ea6d82c6f35b82a35956f87d085f5a7250415064019c6293613b0f8365",
+      "fingerprint": "cdd219f171716abe96a8b7d6bc4d8bef32cdb52cf5295ac6f200ad12d559acab",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "abc2ea640e554a736e4257ac34b8ad2e44955fbb6cb7510ef286d421f37853cd"
+        "scripts/tests/test_docker_candidate_qualification.py": "be402a50f3095edb46d5c90659cdd90d3f6d5f2adc2cd32823acfaef37c1c05a"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "a073a217048559d19841892a74a85f888844879b",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at a073a217048559d19841892a74a85f888844879b"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
@@ -12270,15 +12270,15 @@
       ]
     },
     "source:docs/runbooks/cloudflare-tunnel.md": {
-      "fingerprint": "cfdd49c03ea9e33be230acceb0ecd60aff365277ae861aa430468a13bd968456",
+      "fingerprint": "391ccd785de6ddbe5f55f06abdf0f14decadb7af4705054aff306a7308b5551c",
       "snapshot": {
-        "docs/runbooks/cloudflare-tunnel.md": "edcbe4e7ae634115780e7f422024fcefe675ad52da3565bfd9884557ef53565f"
+        "docs/runbooks/cloudflare-tunnel.md": "da73426d1a7bdf04465716ff349904cc378dcd184d5a489b7c794ebbd8161dcf"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "a073a217048559d19841892a74a85f888844879b",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
       "evidence": [
-        "Changed: docs/runbooks/cloudflare-tunnel.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: docs/runbooks/cloudflare-tunnel.md at a073a217048559d19841892a74a85f888844879b"
       ]
     }
   }

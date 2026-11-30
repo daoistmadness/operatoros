@@ -25,6 +25,10 @@ from urllib.parse import urljoin
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+PROXY_IP = "172.30.240.2"
+API_PROXY_IP = "172.30.240.3"
+CLOUDFLARED_PROXY_IP = "172.30.241.2"
+API_TUNNEL_IP = "172.30.241.3"
 # Docker Hub's official multi-architecture manifest for Caddy 2.11.9.
 CADDY_SOURCE_IMAGE = (
     "docker.io/library/caddy:2.11.9-alpine"
@@ -202,7 +206,7 @@ def synthetic_api_environment(auth_secret: str, backup_key: str) -> str:
         f"AUTH_COOKIE_SECRET={auth_secret}\n"
         f"BACKUP_ENCRYPTION_KEY={backup_key}\n"
         "BACKUP_ENCRYPTION_KEY_ID=synthetic-ci\n"
-        "TRUSTED_PROXY_ADDRESSES=172.30.240.0/24,172.30.241.0/24\n"
+        f"TRUSTED_PROXY_ADDRESSES={PROXY_IP},{CLOUDFLARED_PROXY_IP}\n"
         "ENABLE_DESTRUCTIVE_OPERATIONS=false\n"
     )
 
@@ -229,6 +233,10 @@ def compose_environment(
         "OPERATOROS_HTTP_PORT": str(http_port),
         "OPERATOROS_ALLOWED_ORIGIN": f"http://127.0.0.1:{http_port}",
         "OPERATOROS_CLOUDFLARED_TOKEN_FILE": str(deploy_dir / "cloudflared.token"),
+        "OPERATOROS_CADDY_PROXY_IP": PROXY_IP,
+        "OPERATOROS_API_PROXY_IP": API_PROXY_IP,
+        "OPERATOROS_CLOUDFLARED_PROXY_IP": CLOUDFLARED_PROXY_IP,
+        "OPERATOROS_API_TUNNEL_IP": API_TUNNEL_IP,
     }
     if any("\n" in value or "\r" in value for value in values.values()):
         raise QualificationFailure("compose_environment_invalid")
@@ -483,28 +491,53 @@ def project_resources(project: str, containers: tuple[str, ...]) -> bool:
     return True
 
 
-def verify_cloudflared_network(container: str, api_container: str) -> None:
-    inspected = json.loads(run(["docker", "container", "inspect", container]))
-    if not isinstance(inspected, list) or not inspected or not isinstance(inspected[0], dict):
-        raise QualificationFailure("cloudflared_container_identity_invalid")
-    cloudflared = inspected[0]
+def verify_proxy_networks(caddy_container: str, cloudflared_container: str, api_container: str) -> None:
+    def inspect_container(container: str) -> dict[str, Any]:
+        inspected = json.loads(run(["docker", "container", "inspect", container]))
+        if not isinstance(inspected, list) or not inspected or not isinstance(inspected[0], dict):
+            raise QualificationFailure("proxy_container_identity_invalid")
+        return inspected[0]
+
+    caddy = inspect_container(caddy_container)
+    cloudflared = inspect_container(cloudflared_container)
+    api = inspect_container(api_container)
     host_config = cloudflared.get("HostConfig")
-    cloudflared_networks = cloudflared.get("NetworkSettings", {}).get("Networks")
     if not isinstance(host_config, dict) or host_config.get("PortBindings"):
         raise QualificationFailure("cloudflared_host_port_exposed")
-    if not isinstance(cloudflared_networks, dict):
-        raise QualificationFailure("cloudflared_network_configuration_invalid")
-    origin_names = [name for name in cloudflared_networks if name.endswith("_operatoros-tunnel-origin")]
-    if len(origin_names) != 1:
-        raise QualificationFailure("cloudflared_origin_network_missing")
-    origin_name = origin_names[0]
+
+    caddy_networks = caddy.get("NetworkSettings", {}).get("Networks")
+    cloudflared_networks = cloudflared.get("NetworkSettings", {}).get("Networks")
+    api_networks = api.get("NetworkSettings", {}).get("Networks")
+    if not all(isinstance(networks, dict) for networks in (caddy_networks, cloudflared_networks, api_networks)):
+        raise QualificationFailure("proxy_network_configuration_invalid")
+
+    def matching_network(networks: dict[str, Any], suffix: str) -> tuple[str, dict[str, Any]]:
+        matches = [(name, value) for name, value in networks.items() if name.endswith(suffix)]
+        if len(matches) != 1 or not isinstance(matches[0][1], dict):
+            raise QualificationFailure("proxy_network_missing")
+        return matches[0]
+
+    caddy_name, caddy_network = matching_network(caddy_networks, "_operatoros-net")
+    api_proxy_name, api_proxy_network = matching_network(api_networks, "_operatoros-net")
+    origin_name, cloudflared_origin_network = matching_network(
+        cloudflared_networks, "_operatoros-tunnel-origin"
+    )
+    api_origin_name, api_origin_network = matching_network(
+        api_networks, "_operatoros-tunnel-origin"
+    )
+    if caddy_name != api_proxy_name or origin_name != api_origin_name:
+        raise QualificationFailure("api_proxy_network_mismatch")
+    if caddy_network.get("IPAddress") != PROXY_IP or api_proxy_network.get("IPAddress") != API_PROXY_IP:
+        raise QualificationFailure("local_proxy_address_mismatch")
+    if (
+        cloudflared_origin_network.get("IPAddress") != CLOUDFLARED_PROXY_IP
+        or api_origin_network.get("IPAddress") != API_TUNNEL_IP
+    ):
+        raise QualificationFailure("tunnel_proxy_address_mismatch")
+
     network = json.loads(run(["docker", "network", "inspect", origin_name]))
     if not isinstance(network, list) or not network or network[0].get("Internal") is not True:
         raise QualificationFailure("cloudflared_origin_network_not_internal")
-    api = json.loads(run(["docker", "container", "inspect", api_container]))
-    api_networks = api[0].get("NetworkSettings", {}).get("Networks") if api and isinstance(api[0], dict) else None
-    if not isinstance(api_networks, dict) or origin_name not in api_networks:
-        raise QualificationFailure("api_missing_cloudflared_origin_network")
 
 
 def assert_image_references_available(images: list[str]) -> None:
@@ -707,6 +740,10 @@ def create_bundle(
                 "OPERATOROS_HTTP_PORT=18088",
                 "OPERATOROS_ALLOWED_ORIGIN=http://127.0.0.1:18088",
                 "OPERATOROS_CLOUDFLARED_TOKEN_FILE=/replace/with/private/deploy/cloudflared.token",
+                f"OPERATOROS_CADDY_PROXY_IP={PROXY_IP}",
+                f"OPERATOROS_API_PROXY_IP={API_PROXY_IP}",
+                f"OPERATOROS_CLOUDFLARED_PROXY_IP={CLOUDFLARED_PROXY_IP}",
+                f"OPERATOROS_API_TUNNEL_IP={API_TUNNEL_IP}",
                 "",
             )
         ),
@@ -1019,7 +1056,7 @@ def qualify(args: argparse.Namespace) -> int:
 
         stage = "cloudflared_profile_startup"
         run(compose_command(project, env_file, override, "--profile", "cloudflare", "up", "--detach", "operatoros-cloudflared"), timeout=90)
-        verify_cloudflared_network(cloudflared_container, api_container)
+        verify_proxy_networks(caddy_container, cloudflared_container, api_container)
         run(["docker", "exec", cloudflared_container, "bun", "-e", "const response = await fetch('http://operatoros-api:8090/health'); if (!response.ok) process.exit(1);"])
         report["stages"]["cloudflared_profile_startup_and_private_origin"] = "PASS"
 
