@@ -3,7 +3,7 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "6026f761c3a68173690415f498f3a7436e13ee5175c2375cf2f73f315802ac88",
+      "fingerprint": "ec6231ebab2c3de412806087f8e3636988c0bbbb25baa3ffd9d7f520b5f524c9",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "0abab6abb460f0dac686d8e27c3822bfdde88d07b74ef796f1d32993c28b9c9b",
@@ -14,7 +14,7 @@
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "4b686205a31526c4916e4e9cf22476635f2e7f247b8b11b5cfece01d7dd9fe34",
         "docs/guides/testing.md": "db30f909763c9795cc663f066c800722249702368030ce462954e25a78bc52b3",
-        "docs/reference/security-model.md": "91c2037d81f4eceb114a243b215f3e19a99a910a7bdfc3f4a221290b449c2d52",
+        "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
         "package.json": "08182e161d5a8bd8bb8275adf65d8c395d734cf5379497b405af7d38430a7e5d",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: docs/reference/security-model.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "a02eb16a8a44c8622ebab97d415464ba66a631244b839cad563855f39a353322",
+      "fingerprint": "48751da37df6969f7c8274c7c47610ded15a6d6f5fb9d05da3d6e4449cd69819",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "0abab6abb460f0dac686d8e27c3822bfdde88d07b74ef796f1d32993c28b9c9b",
@@ -66,7 +66,7 @@
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "4b686205a31526c4916e4e9cf22476635f2e7f247b8b11b5cfece01d7dd9fe34",
         "docs/guides/testing.md": "db30f909763c9795cc663f066c800722249702368030ce462954e25a78bc52b3",
-        "docs/reference/security-model.md": "91c2037d81f4eceb114a243b215f3e19a99a910a7bdfc3f4a221290b449c2d52",
+        "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
         "package.json": "08182e161d5a8bd8bb8275adf65d8c395d734cf5379497b405af7d38430a7e5d",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: docs/reference/security-model.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -400,15 +400,15 @@
       ]
     },
     "source:apps/api/src/auth/service.ts": {
-      "fingerprint": "08d68d889aecfa6b8563cdfc7d7e191bb3729f453f2e0c16633583f2213e6423",
+      "fingerprint": "14c2abdce1bfa02956622de1d5a183ad849d99e878f3fc97d25655d589498bb7",
       "snapshot": {
-        "apps/api/src/auth/service.ts": "15ee68e66aa8c14aed8b42ade1dd1356c93eef1e48a86f0fbbf910a3aecbcefb"
+        "apps/api/src/auth/service.ts": "f29551e59d12e248b3bb40854a19dd4a742924b9b211f0ee53fa12ff3159d2a6"
       },
-      "head": "4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: apps/api/src/auth/service.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
+        "Changed: apps/api/src/auth/service.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/api/tests/restore-administrator.test.ts": {
@@ -582,15 +582,15 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "3f2b14fa92934510bc09ddd7ff853f8d197b41a9f98378f4010045b67366f7e2",
+      "fingerprint": "97f172625c0ac47a284af1340c9752032fc15020f61de5e52d960b6220902d4a",
       "snapshot": {
-        "README.md": "e95041049bb5d8a2f625e6e2426897ae3385ac6cda42b5cb6b1881c307e7ab13"
+        "README.md": "c77a7e5fd9ace3f8f4f12ae2aa734012c999c316a18f3eeb45bfe0cfdf519a3e"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: README.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: README.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/api/src/backup-cli-runner.ts": {
@@ -871,17 +871,15 @@
       ]
     },
     "source:apps/api/tests/security.test.ts": {
-      "fingerprint": "147dfac6063e42ee1c4298379352994fdb58ee4713c78664b9304404e37b12bc",
+      "fingerprint": "d8c82bcaf47162a9c262d3faa1c0eaa7602ae2809ad42f014f2cced1915a7a5e",
       "snapshot": {
-        "apps/api/tests/security.test.ts": "84110909c33b58d6eab014f7629359e4b6430f4a94d2ad5b3bfc303455ef104b"
+        "apps/api/tests/security.test.ts": "3741bad6e9aad9b17e67b7848c389a758b786021ca78837549ed1685ac7ddbfb"
       },
-      "head": "32821473657e657bb1ca34bcda483bbc340419ec",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "The API change restores Bun at the runtime boundary while preserving existing route, authorization, hash compatibility, backup, and worker behavior; no new framework or domain skill task is needed beyond the updated project runtime note.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "bun run --filter @operatoros/api typecheck passed; full API suite 441/441 passed twice; focused security suite 14/14 passed.",
-        "The full synthetic release run also exercised worker imports, backup/restore, and server restart behavior.",
-        "packages/agent-skills/docs/elysiajs.md records the Bun-specific source guidance."
+        "Changed: apps/api/tests/security.test.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/web/src/components/CorrectionSelfConfirmModal.tsx": {
@@ -1049,15 +1047,15 @@
       ]
     },
     "source:apps/api/tests/auth.test.ts": {
-      "fingerprint": "f2f8650403752431f7dfad10042237214e38b124429d9eda592997fec8ce4cbc",
+      "fingerprint": "6bcb11aad38eb29996f9b1822abd7ea4b17c6c19b4ea86b4f7766a40df590b1f",
       "snapshot": {
-        "apps/api/tests/auth.test.ts": "04575f632ba0af2f4f355a12c5bcc626d60611acc9910158799c1e90dd21fae6"
+        "apps/api/tests/auth.test.ts": "1de2687a1ef055ed739931e229c1960d210c2e5c4c8404a25563e2959789d831"
       },
-      "head": "4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: apps/api/tests/auth.test.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
+        "Changed: apps/api/tests/auth.test.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/web/src/components/SidebarNav.test.tsx": {
@@ -1720,15 +1718,15 @@
       ]
     },
     "source:docs/README.md": {
-      "fingerprint": "25ba6704e89c6d68a3944e3623cd7e78a860e40aaeef817b8e33daa796585287",
+      "fingerprint": "1e4261d58fd30f531fb46f4046f577b5817eaaf61bc25042a30c6744997ad6a9",
       "snapshot": {
-        "docs/README.md": "468585eab8b4d0415afc85af0cd203bc3cda0d4671349ebda2184157aeebfabc"
+        "docs/README.md": "9a57abda97e4d6d869fafbafe27ceba6538102a96cad5c4f70bd93d6f4d5aa5e"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: docs/README.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: docs/README.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:docs/development/tailscale.md": {
@@ -2941,15 +2939,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "d89d9a2df4fc31cd55b32053b5ba78a36a8646b6a069a52dd35a0f06b6b7e99d",
+      "fingerprint": "9ebfe39752181cfeeb2c198560f5d9e5ca285ea6567147551a4bab708f677397",
       "snapshot": {
-        "CHANGELOG.md": "c69aca3babc5063bcce91d994add9fa676749202406bb34ab362bcbbf5ecc12d"
+        "CHANGELOG.md": "bcf14795c570007161a9fb4ef328341dee14b591c1c5d80bca5f99e6f09b5a3f"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: CHANGELOG.md at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: CHANGELOG.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:COMMANDS.md": {
@@ -4573,15 +4571,15 @@
       ]
     },
     "source:docs/reference/production-profile.md": {
-      "fingerprint": "e54dfd2fada212b06f979813255613905c8f2956c7ef3ed0b68c47f14058bc2f",
+      "fingerprint": "0502b011be5d1bd51196ba1999927d5a70da79b605426ec45dc394aacc0cb20d",
       "snapshot": {
-        "docs/reference/production-profile.md": "c160cfdc2b252dc16995151bdf5cef433b807bed461198f0415728dc5b065f9f"
+        "docs/reference/production-profile.md": "890ab043fef3fec0852344621c0ec62840b7e6770f3242444054928a3fcce505"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: docs/reference/production-profile.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: docs/reference/production-profile.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:docs/reference/risk-threshold-validation.md": {
@@ -4813,15 +4811,15 @@
       ]
     },
     "source:docs/runbooks/ubuntu-server-deployment.md": {
-      "fingerprint": "0a494a4e22dfc6337d5156158ec2c26488e6c8d0dd290650baa4b4b2ae0c7cf9",
+      "fingerprint": "c8fcdf45bee632641b2887e6d844f7bc84b86ed9db124d533b87028d5ac2ffca",
       "snapshot": {
-        "docs/runbooks/ubuntu-server-deployment.md": "4ffe2341ba6f32eb19858ed701dbcd6bd9a4f728fcd591c7aa478db461adde0a"
+        "docs/runbooks/ubuntu-server-deployment.md": "472f660c1450bb4d5df430ffd64d144972a78d4333f56356603a48b64220d627"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:docs/security/ROTATION_RUNBOOK.md": {
@@ -5690,15 +5688,15 @@
       ]
     },
     "source:apps/api/tests/upp-reports.test.ts": {
-      "fingerprint": "afa8004e6efe44a8beca2e5888b35d2b71b6e7c956995c1e8218ba912a2dc92a",
+      "fingerprint": "1b6d159f5d105cb8be54d6593dce62be4ecd0bd775a64bee014cac22a9ab1ba7",
       "snapshot": {
-        "apps/api/tests/upp-reports.test.ts": "81a759c023ff39e616eb637b81f7866c90cbb1e1c28204e948d6fd3b36939661"
+        "apps/api/tests/upp-reports.test.ts": "458a8a807c4495f88beb5e2205c6fb99af62836d98d4f696ebf276904f640e5e"
       },
-      "head": "b1e3d06d88d05f2c7bea908d33df4d4505dadda1",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 4 UPP diff from base 0409c9c13dbe8fc62fa3e59040716c40fed96b2d to the current head. API registration and the UPP handler/tests use existing Elysia 1.4.29 composition and testing patterns; the only Elysia-linked guide change updates disposable database evidence from S5.0 to S5.1 without changing Elysia advice. Contracts, migration, backup handling, web UI, and E2E add no new backend framework task. The existing Elysia source notes and _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml remain accurate for the sole registered skill and no-distribution mode. The app setup guard is covered by the three previously failing API suites (13 tests pass), and API typechecking passes.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: apps/api/tests/upp-reports.test.ts at b1e3d06d88d05f2c7bea908d33df4d4505dadda1"
+        "Changed: apps/api/tests/upp-reports.test.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/web/src/api/uppReports.ts": {
@@ -5786,15 +5784,15 @@
       ]
     },
     "source:apps/api/tests/student-admin.test.ts": {
-      "fingerprint": "7fb98a383155f04d2e0883d66ff9b865589e05875a504774dcc1462c920a4ea2",
+      "fingerprint": "bae2b6a72f1db5877efddcf510b52ee723ffe7428052989ab79c136bd1267a36",
       "snapshot": {
-        "apps/api/tests/student-admin.test.ts": "f4b2aa515f66244291b062671b2f0f4093203d0628014c11b821183226ed79f5"
+        "apps/api/tests/student-admin.test.ts": "a66ed23a17ab54ac5e86a40f190e8243560615f040e6113dfe873cad4eb7382d"
       },
-      "head": "e074b3be6f90fc3d97c1f3eac67957fc118da1bc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Phase 5 adds student administration and uses existing Elysia, TypeBox, SQLite, and React patterns; no agent-skill guidance changed.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: apps/api/tests/student-admin.test.ts at e074b3be6f90fc3d97c1f3eac67957fc118da1bc"
+        "Changed: apps/api/tests/student-admin.test.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/web/src/hooks/useStudentQueries.ts": {
@@ -7160,17 +7158,15 @@
       ]
     },
     "source:apps/api/src/security/http.ts": {
-      "fingerprint": "80ab8db93d405c2d61fb81fb62d80dc4324bf16b820ac72b356962fdc504d8fd",
+      "fingerprint": "5a9d50a007aaf4a5ccf93d4f602f4f09fddfd55cb29c5833509e9f3db31f353e",
       "snapshot": {
-        "apps/api/src/security/http.ts": "ab1d76cd1e65c7da4bf53bbebdb8d002971413f9a01912f6fd02b883d3a46f78"
+        "apps/api/src/security/http.ts": "acb50aa4fc70742a17e599bb268f5409da97e8a2591f8d4f0a5bb97b57cbc776"
       },
-      "head": "ddec4f5d1f36dd62e3198a7a1183f634f3805c0b",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "This focused Elysia security change sets private, no-store caching on API responses and tests the non-API boundary. It preserves the existing auth and Origin behavior and introduces no Elysia API usage or version change; the registered project notes already direct backend work to the installed Elysia version and security model, so no skill guidance change is needed.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Reviewed apps/api/src/security/http.ts against 4c855d2d14a1211a2c9d80488630da6fcaa3df7b; the change is limited to the API cache header and its regression test.",
-        "apps/api/package.json still pins Elysia 1.4.29; no backend dependency or API migration occurred.",
-        "The changed security test passed within the full release validation recorded in docs/reference/frontend-release-validation.md."
+        "Changed: apps/api/src/security/http.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/web/DESIGN.md": {
@@ -9922,15 +9918,15 @@
       ]
     },
     "source:docs/runbooks/release-bundles.md": {
-      "fingerprint": "eb55553c42a5529f8b1217fbe50c4b74925a77b7fd2fde7ed4128ae60612381d",
+      "fingerprint": "92ef54956a86a1f806f20b4fd9453a47bc2c4b4f3f7c3984a38ad2471dcd3595",
       "snapshot": {
-        "docs/runbooks/release-bundles.md": "bbc28fee643fac5bfcedf4933e300080cf83af6dbd342fd045f28b19fd3f58f2"
+        "docs/runbooks/release-bundles.md": "9447890b5dd003ce39bd9a0ed5df5dd2e3c01146b21e18836ee6a526a46ce8ba"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: docs/runbooks/release-bundles.md at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: docs/runbooks/release-bundles.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:scripts/release-bundle.py": {
@@ -10776,52 +10772,51 @@
       ]
     },
     "source:deploy/docker/Caddyfile": {
-      "fingerprint": "e2a5eed44d2adf2af789920af38564e40f32aa8b067c7ad726c25d0f83e686c8",
+      "fingerprint": "8b9347b2892c4611e683cb26c05d5bd3cbf0881852404ef40e4dd719ad1d640e",
       "snapshot": {
-        "deploy/docker/Caddyfile": "e6576fa1f6cf971c7b7dd46bd8941a99ec15871233f58a0528fec6b7d2d20ee3"
+        "deploy/docker/Caddyfile": "80af30f26570731ebfe4295a16b7868c8fc50cd32859d40ed3c6206fc17d880d"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: deploy/docker/Caddyfile at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: deploy/docker/Caddyfile at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:deploy/docker/api.env.example": {
-      "fingerprint": "ebeb90873a5b0cc3ebfbcf145de67590a6d8e358c42b10c3dfb5383b9d8b96eb",
+      "fingerprint": "2b9ddc888636fe79286de2411fdf3e961d0133985a4b97e38db24eb26eefa095",
       "snapshot": {
-        "deploy/docker/api.env.example": "0f96e026d2f37d06dda644b56b174ad407a2eba41e55be4088d530065e277604"
+        "deploy/docker/api.env.example": "c30d8d499ee2917d7319b5ed30b877d989d911a2e2c1431624a82f2c28cc9cc6"
       },
-      "head": "d5fc69965627dd52803a497b1d744e6fc4d3f7ec",
-      "outcome": "out-of-scope",
-      "reason": "This Docker qualification or backup-containment change is outside the registered Elysia framework skill scope.",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "outcome": "no-change",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Diff: deploy/docker/api.env.example",
-        "packages/agent-skills/skills/elysiajs/SKILL.md is unchanged"
+        "Changed: deploy/docker/api.env.example at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:deploy/docker/docker-compose.yml": {
-      "fingerprint": "87a2a6c98c3ee92b336b7605ec39aa259e5480a932d12bd617c1a63b24f687ed",
+      "fingerprint": "2bb42d21048bd2effe4fe4d1d4d49f8c2b6819545a803aad2b901b4b2bf5d3e3",
       "snapshot": {
-        "deploy/docker/docker-compose.yml": "408418afba94447d0262bf2dd2547b14fd1bfc644644e540013c380470bb3c91"
+        "deploy/docker/docker-compose.yml": "ed1eedf5ccfe5f501e36f28e83244a10a49ef5ee5312a269d81842cbdfe7a5e7"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: deploy/docker/docker-compose.yml at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: deploy/docker/docker-compose.yml at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:docs/decisions/docker-compose-deployment.md": {
-      "fingerprint": "cdf7151cf610947ee6d7dd64171bb5d35ed2079c260af36394920f8101690136",
+      "fingerprint": "23090dd3056a338b2b7727b102027adfed520526c2ce21ecfe6a7ad337e3ff8a",
       "snapshot": {
-        "docs/decisions/docker-compose-deployment.md": "e75dfd1a07895dff33cbdd6f03181875aa3bd877d1898b67110942e264342802"
+        "docs/decisions/docker-compose-deployment.md": "a6b992e2abac65428be0e3dae3c4bfcb29b33f75f718d507afd9c04440480a5a"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: docs/decisions/docker-compose-deployment.md at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: docs/decisions/docker-compose-deployment.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:scripts/check-backup-dir.ts": {
@@ -10838,15 +10833,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "226068e3e92f8eb02b0450be4704eb32f0c82c323c93ab8eb82dc0ab54f2d442",
+      "fingerprint": "df074b5e78f34f15e382e2bcdee87703e614efd4ceb7ab35a75b6f9e291ac420",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "4d90f799213158787b5e569570b51b7a94770a51e6556d8c6c329142f8e8b44f"
+        "scripts/docker-candidate-qualification.py": "a3b6c333eb41e2920795fe5ee027026bb82ce39e205d9c9a0eae816c00c98853"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: scripts/docker-candidate-qualification.py at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10863,27 +10858,27 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "2e4292ff1647a52d54f17cc842027ebc6df2f8df66f7f00bb49a15b2befd8542",
+      "fingerprint": "3ebdd0ea6d82c6f35b82a35956f87d085f5a7250415064019c6293613b0f8365",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "e0890fba5fee3c86bed8c80e5dc77abf68e4734ed576941ed68c09e607c3b846"
+        "scripts/tests/test_docker_candidate_qualification.py": "abc2ea640e554a736e4257ac34b8ad2e44955fbb6cb7510ef286d421f37853cd"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "c704ba0b0e178b211be28d300048f33031cb903a5c6d97813d27e7710b0efd34",
+      "fingerprint": "470eb50bc92b1da02e1c90805451f0c2e4af7b8ee1ceb38ae0be21078b4f13b6",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "5682f646a37e47a4e25a5f134ceb2f20a7711197b53d6ff0e1673e0842c91f2e"
+        "scripts/docker-candidate-release.py": "7705500970c97b4ce29587b09b0888faa6f5b7f9894c62787e8aa3f5b602a793"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: scripts/docker-candidate-release.py at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
@@ -11363,15 +11358,15 @@
       ]
     },
     "source:scripts/docker-deploy.sh": {
-      "fingerprint": "eecf0e4455733d434ac461709d9758d4de8aa445af710c03390ef0620835d54f",
+      "fingerprint": "87d74fa46c5be8e91edcf6be34a8a8a91707e3c797149c2242fbebd6acdb07a5",
       "snapshot": {
-        "scripts/docker-deploy.sh": "ba4c27f9b6bafb41b8e62682e86d39151a057d114b7cfc6d3f24cfd020fe7112"
+        "scripts/docker-deploy.sh": "1189227c463f0556bb68ab997f93951052b2369362df0206815d1b888849cd56"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: scripts/docker-deploy.sh at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: scripts/docker-deploy.sh at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:scripts/podman-dev.sh": {
@@ -11963,27 +11958,27 @@
       ]
     },
     "source:apps/api/src/import/excel-upload-admission.ts": {
-      "fingerprint": "965dba2c55986adcfe44111005e5353972fe5e8ba57ae13c29e40d17c5d8eb89",
+      "fingerprint": "813f7b9ed94215176ce44271ca52ca312657aa96d0270fd5a066603050b8d832",
       "snapshot": {
-        "apps/api/src/import/excel-upload-admission.ts": "ebbf56de57add6609c2938916a81a36d88d255509cbcebf2db27fd4a1514b957"
+        "apps/api/src/import/excel-upload-admission.ts": "4c88eb9e2d5070097c56b47cc647c41a99db8a85936b212689bf4118c6f123cd"
       },
-      "head": "0789fd9e78ed7c8786993080e5f0dd493860a6d5",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Gate 5C Excel resource containment closure does not alter Elysia v1 skill guidance.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: apps/api/src/import/excel-upload-admission.ts at 0789fd9e78ed7c8786993080e5f0dd493860a6d5"
+        "Changed: apps/api/src/import/excel-upload-admission.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/api/tests/excel-hard-containment.test.ts": {
-      "fingerprint": "456a6a45daa48a238f1b509ccfaaf38a0317877c74252bd244814ef3e0103878",
+      "fingerprint": "f1992c9dc59c6bc3185193147961de963e372418a0582835cea49252a7d6b227",
       "snapshot": {
-        "apps/api/tests/excel-hard-containment.test.ts": "bdafa30ae88afe038ecf1e8af688c83fc7faa1fe388e9bffdfe5773d4e6675a9"
+        "apps/api/tests/excel-hard-containment.test.ts": "9f37d755360c5769a3de75c5d38083c4039985a2ba8720ede4bbaf969a94ebf8"
       },
-      "head": "0789fd9e78ed7c8786993080e5f0dd493860a6d5",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Gate 5C Excel resource containment closure does not alter Elysia v1 skill guidance.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: apps/api/tests/excel-hard-containment.test.ts at 0789fd9e78ed7c8786993080e5f0dd493860a6d5"
+        "Changed: apps/api/tests/excel-hard-containment.test.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/api/src/domains/data-quality.ts": {
@@ -12083,27 +12078,27 @@
       ]
     },
     "source:apps/api/src/security/frontend.ts": {
-      "fingerprint": "dd8e12ab3754e575245b1c02e22f7f92fe3fa4c9b7bebed61d49906429fd8a69",
+      "fingerprint": "d5425fcf4db1361f90ff3e55a15be04ea1351e14823482ee9db25ca6a7aeb6b5",
       "snapshot": {
-        "apps/api/src/security/frontend.ts": "f1b10fc4c9abb810e6ce80d9db6155784a14c01e73ea28c7b073baffb2eb968c"
+        "apps/api/src/security/frontend.ts": "648a243799f80eba099e1af3ccc5c4cde887ac052fef7bfeaf9dd66b29ffca7c"
       },
-      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: apps/api/src/security/frontend.ts at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
+        "Changed: apps/api/src/security/frontend.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/api/tests/frontend-serving.test.ts": {
-      "fingerprint": "b8b0267b43a82508cf9a56bee52aeee290e8d77748cea1e3ce108b75de02900f",
+      "fingerprint": "695b882555eeabf78c4d37a6f1cfcb8e1c6b31ef6a4ac82bee8c44c1ce9c8aa2",
       "snapshot": {
-        "apps/api/tests/frontend-serving.test.ts": "14fdb082f7d2535aad216e9e84c4d1ac72f9483e046a76e008d84b49b70c598a"
+        "apps/api/tests/frontend-serving.test.ts": "2b15efa51f337d1fd60566c226ea0775e2539f1f4ae9f0766528b8d7c89bbef9"
       },
-      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
       "outcome": "no-change",
-      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
-        "Changed: apps/api/tests/frontend-serving.test.ts at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
+        "Changed: apps/api/tests/frontend-serving.test.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
     "source:apps/web/build-bun.ts": {
@@ -12272,6 +12267,18 @@
       "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
         "Changed: .dockerignore at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+      ]
+    },
+    "source:docs/runbooks/cloudflare-tunnel.md": {
+      "fingerprint": "cfdd49c03ea9e33be230acceb0ecd60aff365277ae861aa430468a13bd968456",
+      "snapshot": {
+        "docs/runbooks/cloudflare-tunnel.md": "edcbe4e7ae634115780e7f422024fcefe675ad52da3565bfd9884557ef53565f"
+      },
+      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "outcome": "no-change",
+      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "evidence": [
+        "Changed: docs/runbooks/cloudflare-tunnel.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     }
   }
