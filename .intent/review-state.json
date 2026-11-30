@@ -10781,15 +10781,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "f2525b02be2fde49a3b7f730d2120f3de034129fd13e247e1c9b8cf8da52169b",
+      "fingerprint": "5347b30eda96d2f7a69c17426d633a4741f2042d2665bc4a311352593257a1fa",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "c8e2af9d8f229a30aed064f8a7c592e2a1cd4f906815098b5870f5b7e47323a9"
+        "scripts/docker-candidate-qualification.py": "c9ac72022d6b011a0a40a27389bb7dedf888305760cccf2ccb15fd8573af0a56"
       },
-      "head": "a073a217048559d19841892a74a85f888844879b",
+      "head": "c67276eb4ee0df259de354805db804689e6a70c0",
       "outcome": "no-change",
-      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
+      "reason": "This change updates Docker candidate cleanup and its Python regression test; it does not alter agent skill guidance.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at a073a217048559d19841892a74a85f888844879b"
+        "Changed: scripts/docker-candidate-qualification.py at c67276eb4ee0df259de354805db804689e6a70c0"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10806,15 +10806,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "cdd219f171716abe96a8b7d6bc4d8bef32cdb52cf5295ac6f200ad12d559acab",
+      "fingerprint": "1e16a8bcf2271763e51e74b737e5da6abb09855f8ad1e40a95a5c3c092681916",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "be402a50f3095edb46d5c90659cdd90d3f6d5f2adc2cd32823acfaef37c1c05a"
+        "scripts/tests/test_docker_candidate_qualification.py": "c2f8693c357e7e9175de309bdd8670f9a35080870ad33c06bcc6e80c25c3df71"
       },
-      "head": "a073a217048559d19841892a74a85f888844879b",
+      "head": "c67276eb4ee0df259de354805db804689e6a70c0",
       "outcome": "no-change",
-      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
+      "reason": "This change updates Docker candidate cleanup and its Python regression test; it does not alter agent skill guidance.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at a073a217048559d19841892a74a85f888844879b"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at c67276eb4ee0df259de354805db804689e6a70c0"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
