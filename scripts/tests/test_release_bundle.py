@@ -2321,3 +2321,30 @@ class ReleaseQualificationWorkflowTests(unittest.TestCase):
         self.assertIn('docker-candidate-release.py', attestation)
         release = workflow.split('  release-bundle:\n', 1)[1]
         self.assertIn('inputs.docker_qualification != true', release)
+
+    def test_collect_client_bundle_files_excludes_frontend_assets_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            client = Path(temp) / 'client'
+            (client / 'assets').mkdir(parents=True)
+            (client / '_shell.html').write_text('<!doctype html>', encoding='utf-8')
+            (client / 'index.html').write_text('<!doctype html>', encoding='utf-8')
+            (client / 'desktop-failure.css').write_text('body{}', encoding='utf-8')
+            (client / 'desktop-failure.js').write_text('//', encoding='utf-8')
+            (client / '.frontend-assets.json').write_text('{"assets/app-12345678.js":true}', encoding='utf-8')
+            (client / 'assets' / 'app-12345678.js').write_text('export {};', encoding='utf-8')
+
+            spa = m.collect_client_bundle_files(client, SHA)
+            self.assertNotIn('client/.frontend-assets.json', spa)
+            self.assertIn('client/_shell.html', spa)
+            self.assertIn('client/assets/app-12345678.js', spa)
+
+            files = fixture()
+            web_tar = Path(temp) / 'operatoros-web-client.tar.gz'
+            m.pack(web_tar, spa, 1)
+            files['operatoros-web-client.tar.gz'] = web_tar.read_bytes()
+            manifest = json.loads(files['manifest.json'])
+            manifest['artifacts']['operatoros-web-client.tar.gz'] = m.digest(files['operatoros-web-client.tar.gz'])
+            files['manifest.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
+            files['SHA256SUMS'] = ''.join(f"{m.digest(files[name])}  {name}\n" for name in sorted(m.FILES - {'SHA256SUMS'})).encode()
+            validated = m.validate(files, SHA)
+            self.assertEqual(validated['source_commit'], SHA)

@@ -17,10 +17,6 @@ if [[ "${1:-}" == "--validate" ]]; then
   done
   exit 0
 fi
-case "${OPERATOROS_E2E_REDACT:-false}" in
-  true|false) ;;
-  *) printf '%s\n' "OPERATOROS_E2E_REDACT must be true or false." >&2; exit 2 ;;
-esac
 case "${OPERATOROS_E2E_BROWSER:-}" in
   ""|chromium|firefox|webkit) ;;
   *) printf '%s\n' "OPERATOROS_E2E_BROWSER must be chromium, firefox, or webkit." >&2; exit 2 ;;

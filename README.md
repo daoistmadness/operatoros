@@ -10,8 +10,8 @@ OperatorOS delivers school attendance processing, automated Hari Efektif Belajar
 
 The current local runtime is a native Elysia/TypeScript backend paired with a
 React frontend in the browser, backed by SQLite (`bun:sqlite` via Drizzle ORM).
-The web app uses TanStack Start in SPA mode. PostgreSQL is unsupported. Local
-development runs natively via `./start-dev.sh` (or `bun run dev`). Production is
+Bun builds the web app with standalone TanStack Router. PostgreSQL is unsupported. Local
+development runs natively via `bun run dev`. Production is
 orchestrated with Docker Engine and Docker Compose (`deploy/docker/docker-compose.yml`)
 consuming CI-attested release artifacts. Podman and Quadlet alternatives are
 discontinued.
@@ -47,7 +47,7 @@ OperatorOS follows a strict local-first architecture where the backend API remai
 flowchart LR
   subgraph Client ["Client Interface"]
     Browser["Browser / Staff User"]
-    FE["React Frontend<br/>(Vite 8 + TanStack Start SPA)"]
+    FE["React Frontend<br/>(Bun + TanStack Router)"]
   end
 
   subgraph Server ["Backend API Authority"]
@@ -69,7 +69,7 @@ flowchart LR
 ### Architectural Principles
 
 - **Server-Owned Computation**: The API server is the sole authority for authentication, role authorization, attendance processing, HEB derivation, and academic metrics. The frontend renders server DTOs and formats charts via Chart.js; it never recomputes business metrics or generates authoritative reports.
-- **Browser Routing**: TanStack Start owns the SPA shell and file-based routes under `apps/web/src/routes/`; the Vite plugin generates the route tree. Route guards manage browser navigation, while the API independently authorizes every protected request. See [UI and routing](docs/architecture/ui-and-routing.md) for route conventions and [the Start decision](docs/decisions/tanstack-start-spa.md) for the SPA boundary.
+- **Browser Routing**: TanStack Router owns file-based routes under `apps/web/src/routes/`. The Router CLI generates the route tree. Route guards manage browser navigation, while the API independently authorizes every protected request. See [UI and routing](docs/architecture/ui-and-routing.md) for route conventions for the SPA boundary.
 - **Contract Boundary Integrity**: Monorepo packages enforce strict dependency boundaries via automated architectural tests (`bun run check:architecture`). Shared TypeBox schemas in `packages/contracts/` define cross-boundary DTOs without leaking database or framework internals.
 - **Transactional Ingestion**: Attendance data enters through non-mutating preview endpoints (`/api/uploads/preview`) before being confirmed in an explicit transactional commit. Unresolved student identifiers are flagged as conflicts and never create unverified student records.
 
@@ -144,7 +144,7 @@ flowchart TD
 | **Backend API** | Elysia, TypeScript, Drizzle ORM, SQLite | TSRS `7.1.0-beta.tsrs4`; TypeScript `5.9.3` for compiler-API compatibility, Elysia `1.4`, Drizzle `0.45`, `bun:sqlite` |
 | **Spreadsheet & PDF Engines** | ExcelJS, @operatoros/sheetjs-fork, pdf-lib | ExcelJS `4.4`, `@operatoros/sheetjs-fork` `0.20`, pdf-lib `1.17` |
 | **Type Contracts** | TypeBox | `@sinclair/typebox` (monorepo root catalog) |
-| **Frontend Web Client** | React, Vite, TanStack Start, TanStack Router, TanStack Query, TanStack Table, Tailwind CSS, Chart.js, Framer Motion, lucide-react | React `19.2.7`, Vite `8.3.4`, Start `1.169.4`, TanStack Router `1.170.46`, TanStack Query `5`, TanStack Table `9.3.1`, Tailwind CSS `4`, Chart.js `4` |
+| **Frontend Web Client** | React, Bun, TanStack Router, TanStack Query, TanStack Table, Tailwind CSS, Chart.js, Framer Motion, lucide-react | React `19.2.7`, TanStack Router `1.170.46`, TanStack Query `5`, TanStack Table `9.3.1`, Tailwind CSS `4`, Chart.js `4` |
 | **Testing & Quality** | Oxlint, TSRS, Bun test, Vitest, Playwright | Oxlint `1.94.0`, TSRS `7.1.0-beta.tsrs4`, Bun-native test runner, Vitest (web unit), Playwright `1.61.1` (E2E) |
 
 ---
@@ -152,7 +152,7 @@ flowchart TD
 ## Repository Layout
 
 - [`apps/api/`](apps/api/): Elysia HTTP API, domain services, authentication, security, and backup tooling.
-- [`apps/web/`](apps/web/): TanStack Start SPA, file-based routes, API client, query hooks, and frontend configuration.
+- [`apps/web/`](apps/web/): React SPA, file-based routes, API client, query hooks, and frontend configuration.
 - [`packages/db/`](packages/db/): Drizzle schema, SQLite lifecycle, schema manifest, migrations, and canonical data-path resolution.
 - [`packages/contracts/`](packages/contracts/): Shared TypeBox schemas and types.
 - [`packages/ui/`](packages/ui/): Domain-neutral UI primitives and source-owned shadcn components.
@@ -192,84 +192,18 @@ bun install --frozen-lockfile
 ### 2. Start the Development Stack
 
 ```bash
-./scripts/dev
+bun run dev
 ```
 
-`./scripts/dev` delegates to [`./start-dev.sh`](start-dev.sh). The launcher:
-1. Validates Bun version, dependency locks, and required ports (`8000` API, `5173` Web).
-2. Initializes or validates the managed development database in the canonical data root.
-3. Launches the Elysia backend, then the Vite frontend.
-4. Displays the ready banner once both health check endpoints respond successfully. Logs are persisted to `.runtime/operatoros-dev/`.
+Open `http://127.0.0.1:8000` when the launcher reports readiness. The same
+listener serves the React app, API, and OpenAPI documentation at `/openapi`.
+Set `PORT` to select another loopback port. On a fresh database, initialize
+the first administrator in the browser. Press Ctrl-C to stop both the
+listener and the frontend watcher.
 
-> [!IMPORTANT]
-> Ports held by an unrelated or protected listener are never terminated. The launcher
-> exits with the owning PID and remediation, or with `--auto-port` it selects a free port
-> in `5173-5199` (frontend) / `8000-8099` (backend). Explicit overrides use the existing
-> `FRONTEND_PORT` / `BACKEND_PORT` variables; no other port mechanism is introduced.
-> The launcher also requires the primary checkout to be on `main`; develop on the
-> default branch, or use a secondary worktree for feature work.
-
-| Surface | URL | Description |
-| --- | --- | --- |
-| **Frontend UI** | `http://127.0.0.1:5173` | Local React application |
-| **Backend API** | `http://127.0.0.1:8000` | Elysia HTTP API |
-| **OpenAPI Docs** | `http://127.0.0.1:8000/openapi` | Interactive Swagger / OpenAPI documentation |
-
-> [!NOTE]
-> On a fresh database, open `http://127.0.0.1:5173` to initialize the first administrator account. The setup form permanently closes upon creation. There are no default credentials.
-
-### Diagnostic & Operational Commands
-
-| Command | Purpose |
-| --- | --- |
-| `./scripts/dev` | Start the managed Elysia + Vite stack (delegates to `./start-dev.sh`). |
-| `./scripts/check` | Run the essential CI gate locally: `mise run check` plus the CI script regression suites. |
-| `./scripts/doctor` | Verify Git worktree integrity, development ports, pinned toolchain, prerequisites, and the development database. |
-| `./scripts/stop` | Stop only the development session owned by this checkout, after PID identity verification. |
-
-- **Preflight check without starting**:
-  ```bash
-  ./scripts/dev --check
-  ```
-- **Clean shutdown**:
-  Press `Ctrl+C` in the running launcher terminal, or run:
-  ```bash
-  ./scripts/stop
-  ```
-  `./scripts/stop` refuses stale, unrelated, or PID-reused records; production Quadlet
-  units are never in scope. (`./stop-dev.sh` remains available as the underlying alias.)
-- **Browser UI smoke test** (runs against a live stack):
-  ```bash
-  ./scripts/verify-browser.sh
-  ```
-- **Git-integrity subset only**:
-  ```bash
-  ./scripts/doctor --git-only
-  ```
-
-### Advanced: Direct Backend and Frontend Execution
-
-For isolated testing without `start-dev.sh`, bootstrap a disposable data directory first (the API server never creates or auto-migrates databases):
-
-```bash
-# 1. Bootstrap a disposable SQLite database
-bun packages/db/src/db-cli.ts bootstrap --data-dir /tmp/disposable-operatoros-data
-
-# 2. Launch Elysia API directly
-cd apps/api
-OPERATOROS_DATA_DIR=/tmp/disposable-operatoros-data \
-AUTH_COOKIE_SECRET='local-dev-secret-must-be-at-least-32-chars-long' \
-PORT=8000 \
-bun run src/server.ts
-```
-
-```bash
-# 3. Launch Vite Frontend directly (proxies /api to BACKEND_PORT)
-cd apps/web
-BACKEND_PORT=8000 bun run dev
-```
-
----
+Use `bun run build` for a production frontend build. See the
+[development guide](docs/guides/development.md) for startup, reload, and
+disposable data roots, and [canonical commands](COMMANDS.md) for verification.
 
 ## Environment Configuration
 
@@ -293,7 +227,6 @@ The managed launcher automatically sets the development data root derived from r
 | `PORT` | Backend | No | `8090` | HTTP port bound by the standalone API server (launcher defaults to `8000`). | `8000` |
 | `BACKUP_ENCRYPTION_KEY` | Backend | **Yes** (for backup/restore) | Unset | Canonical Base64-encoded 32-byte key used to encrypt and decrypt AES-256-GCM backup archives. Must differ from `AUTH_COOKIE_SECRET`. | *(secret value)* |
 | `BACKUP_ENCRYPTION_KEY_ID` | Backend | **Yes** (if key set) | Unset | Identifier tag stored in the backup envelope header for key identification. | `local-1` |
-| `VITE_API_BASE_URL` | Frontend | No | Unset | Build-time API base URL. When unset, Vite routes `/api` calls through its internal development proxy. | `http://127.0.0.1:8000` |
 
 ---
 
@@ -390,7 +323,7 @@ bun --filter @operatoros/web api:check
 
 ### Common Troubleshooting Scenarios
 
-- **Vite dev server fails to launch**: Verify all workspace dependencies are installed. Run `bun install --frozen-lockfile` from the repository root.
+- **Frontend build fails**: Verify all workspace dependencies are installed. Run `bun install --frozen-lockfile` from the repository root.
 - **Upload fails during preview**: Confirm the workbook is an `.xlsx` or `.xls` file and that the required columns exist on the first sheet.
 - **Database URL conflicts**: If startup reports that `DATABASE_URL` conflicts with `OPERATOROS_DATA_DIR`, unset the inherited `DATABASE_URL` or ensure it points to the resolved canonical database.
 - **Filesystem & WSL2 performance**: Ensure the repository checkout is located on the native Linux filesystem. Do not use `/mnt/c` or Windows-mounted checkouts.

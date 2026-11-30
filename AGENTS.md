@@ -131,11 +131,11 @@ Use intent maintainer setup to initialize missing records, maintainer add to reg
 
 The established OperatorOS architecture is authoritative:
 
-- **Frontend:** TanStack Start SPA mode under Vite host (see [tanstack-start-spa.md](docs/decisions/tanstack-start-spa.md)).
+- **Frontend:** React with standalone TanStack Router, built by Bun. See [frontend architecture](docs/architecture/frontend.md).
 - **Backend API:** Elysia API (Elysia 1.4.29; see [v1 documentation](https://elysiajs.com/llms.txt) and [runtime-operations.md](docs/runbooks/runtime-operations.md)).
 - **Runtime:** Linux Bun (pinned 1.4.5 with SQLite 3.54.1; see [bun-toolchain.md](docs/decisions/bun-toolchain.md)).
 - **Authoritative Database:** SQLite (`operatoros.sqlite`, contracts: `SQLITE_ONLY_SUPPORTED`, `LOCAL_BROWSER_RUNTIME`, `POSTGRESQL_NOT_SUPPORTED`; see [sqlite-only-runtime.md](docs/decisions/sqlite-only-runtime.md)).
-- **Local Development:** Native execution using `mise run dev` through `./start-dev.sh`. Container-based development is discontinued.
+- **Local Development:** Native execution using `bun run dev` or `mise run dev`. Container-based development is discontinued.
 - **Production Containers:** Docker Engine and Docker Compose (`deploy/docker/docker-compose.yml`, project `operatoros`). Podman and Quadlet are discontinued and unsupported (see [docker-compose-deployment.md](docs/decisions/docker-compose-deployment.md)).
 - **Reverse Proxy:** Caddy reverse proxy (`deploy/docker/Caddyfile`, pinned `2.11.9-alpine`).
 - **Ingress:** Tailscale Serve for private HTTPS ingress.
@@ -218,7 +218,7 @@ Development and testing must use:
 
 - Separate development databases (resolved under `XDG_DATA_HOME` or `~/.local/share/operatoros/`).
 - Separate runtime configuration (`OPERATOROS_DATA_DIR` owns the data root; `OPERATOROS_DEV_DATA_DIR` is deprecated).
-- Separate development ports (`PORT=18080`, Vite `PORT=18081`).
+- A single loopback development port per stack, selected with `PORT`.
 - Disposable test databases where appropriate.
 - Existing managed development commands (`mise run dev`, `./start-dev.sh`).
 

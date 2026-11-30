@@ -152,7 +152,7 @@ async function createStudentWithEnrollment(page: Page) {
   await page.getByRole("button", { name: "Confirm and create", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  await page.getByPlaceholder("Search name, NIPD, NISN, or Device ID", { exact: true }).fill("UAT Fresh Student");
+  await page.getByRole("textbox", { name: "Search students", exact: true }).fill("UAT Fresh Student");
   const studentLink = page.getByRole("link", { name: "UAT Fresh Student", exact: true });
   await expect(studentLink).toBeVisible();
   const studentHref = await studentLink.getAttribute("href");

@@ -259,7 +259,7 @@ curl -sI https://oprserver.taile856.ts.net:8447
 ### Caddy reverse proxy
 
 Caddy serves as the internal reverse proxy:
-- Handles static asset delivery for the TanStack Start SPA client.
+- Handles static asset delivery for the prebuilt Bun SPA client.
 - Proxies `/api/*` requests to the Elysia API container (`127.0.0.1:18090`).
 - Exposes health endpoints on `/health` and `/ready`.
 - Enforces security headers, blocks dotfile access, and returns 404 for missing assets.

@@ -2,6 +2,11 @@ http://:18088 {
 	bind 0.0.0.0
 	encode zstd gzip
 
+	@dev_reload path /__dev /__dev/*
+	handle @dev_reload {
+		respond 404
+	}
+
 	@dotfiles path_regexp dotfiles (^|/)\.[^/]+(/|$)
 	handle @dotfiles {
 		respond 404
@@ -15,6 +20,7 @@ http://:18088 {
 	@root path /
 	handle @root {
 		root * /srv/operatoros/current/client
+		header Cache-Control no-store
 		rewrite * /_shell.html
 		file_server
 	}
@@ -22,11 +28,19 @@ http://:18088 {
 	@static_file path_regexp static_file \.[^/]+$
 	handle @static_file {
 		root * /srv/operatoros/current/client
+		@shell path /index.html /_shell.html
+		@hashed path_regexp hashed ^/assets/[^/]+-[a-z0-9]{8}[.][a-z0-9]+$
+		header Cache-Control no-cache
+		header @shell >Cache-Control no-store
+		header @hashed Cache-Control "public, max-age=31536000, immutable" {
+			match status 2xx 304
+		}
 		file_server
 	}
 
 	handle {
 		root * /srv/operatoros/current/client
+		header Cache-Control no-store
 		try_files {path} /_shell.html
 		file_server
 	}

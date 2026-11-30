@@ -73,8 +73,8 @@ Usage: ./start-dev.sh [options]
   --check             Validate without starting services
   --clean-stale       Enable safe cleanup (default)
   --no-clean-stale    Never clean; fail if a selected port is occupied
-  --auto-port         Select frontend 5173-5199 and backend 8000-8099
-  --fixed-port        Require the requested fixed ports on a secondary worktree
+  --auto-port         Select one application port from 5173-5199
+  --fixed-port        Require the requested fixed application port on a secondary worktree
   --tailnet-origin URL  Use one exact HTTPS *.ts.net origin through Tailscale Serve
   --mode browser      Fixed-port browser mode (default)
   --verbose           Show detailed ownership and checkout evidence
@@ -288,7 +288,7 @@ run_preflight() {
   [[ -f "$PROJECT_ROOT/package.json" && -f "$PROJECT_ROOT/bun.lock" ]] || fail_preflight "Workspace manifest is incomplete" "Expected root package.json and bun.lock."
   [[ -f "$API_DIR/package.json" && -d "$API_DIR/node_modules" ]] || fail_preflight "Elysia backend dependencies are incomplete" "Run: bun install --frozen-lockfile from the repository root."
   [[ -f "$FRONTEND_DIR/package.json" && -d "$FRONTEND_DIR/node_modules" ]] || fail_preflight "Frontend dependencies are incomplete" "Run: bun install --frozen-lockfile from the repository root."
-  [[ -x "$FRONTEND_DIR/node_modules/.bin/vite" ]] || fail_preflight "Frontend dependency installation is incomplete" "Vite is missing. Run: bun install --frozen-lockfile from the repository root."
+  [[ -x "$FRONTEND_DIR/node_modules/.bin/tsr" ]] || fail_preflight "Frontend dependency installation is incomplete" "TanStack Router CLI is missing. Run: bun install --frozen-lockfile from the repository root."
   printf '  [ok] Backend and frontend dependencies\n'
 }
 
@@ -332,16 +332,12 @@ check_existing_session() {
 
 secondary_active_port_conflict() {
   [[ "$WORKTREE_ROLE" == SECONDARY && "$FIXED_PORT_REQUESTED" == 0 ]] || return 1
-  local port decision host
-  for port in "$FRONTEND_PORT" "$BACKEND_PORT"; do
-    host="$BACKEND_HOST"
-    [[ "$port" == "$FRONTEND_PORT" ]] && host="$FRONTEND_HOST"
-    port_is_free "$host" "$port" 2>/dev/null && continue
-    decision="$(bun "$RUNTIME_HELPER" classify-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --port "$port" --decision 2>/dev/null || printf UNKNOWN_OWNER)"
-    case "$decision" in
-      OTHER_WORKTREE_ACTIVE_SESSION|OPERATOROS_OTHER_WORKTREE) return 0 ;;
-    esac
-  done
+  local decision
+  port_is_free "$FRONTEND_HOST" "$FRONTEND_PORT" 2>/dev/null && return 1
+  decision="$(bun "$RUNTIME_HELPER" classify-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --port "$FRONTEND_PORT" --decision 2>/dev/null || printf UNKNOWN_OWNER)"
+  case "$decision" in
+    OTHER_WORKTREE_ACTIVE_SESSION|OPERATOROS_OTHER_WORKTREE) return 0 ;;
+  esac
   return 1
 }
 
@@ -364,17 +360,16 @@ allocate_ports() {
 
   if (( AUTO_PORT == 0 )) && secondary_active_port_conflict; then
     AUTO_PORT=1
-    printf '\nAnother OperatorOS worktree owns the requested default ports.\n'
-    printf 'Secondary worktree selected alternate ports automatically.\n'
+    printf '\nAnother OperatorOS worktree owns the requested default application port.\n'
+    printf 'Secondary worktree selected an alternate port automatically.\n'
   fi
 
   if (( AUTO_PORT == 0 )); then
     safe_cleanup_or_block "$FRONTEND_PORT" frontend
-    safe_cleanup_or_block "$BACKEND_PORT" backend
   else
     # Clean only proven stale listeners on preferred ports. Unknown/unrelated
     # listeners are preserved and automatic allocation skips them.
-    local _frontend_orig="$FRONTEND_PORT" _backend_orig="$BACKEND_PORT"
+    local _frontend_orig="$FRONTEND_PORT"
     if ! port_is_free "$FRONTEND_HOST" "$FRONTEND_PORT" 2>/dev/null && (( CLEAN_STALE == 1 )); then
       if (( VERBOSE == 1 )); then
         bun "$RUNTIME_HELPER" cleanup-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --timeout "$SHUTDOWN_TIMEOUT_SECONDS" --human --verbose || true
@@ -382,20 +377,10 @@ allocate_ports() {
         bun "$RUNTIME_HELPER" cleanup-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --timeout "$SHUTDOWN_TIMEOUT_SECONDS" > /dev/null 2>&1 || true
       fi
     fi
-    if ! port_is_free "$BACKEND_HOST" "$BACKEND_PORT" 2>/dev/null && (( CLEAN_STALE == 1 )); then
-      if (( VERBOSE == 1 )); then
-        bun "$RUNTIME_HELPER" cleanup-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --host "$BACKEND_HOST" --port "$BACKEND_PORT" --timeout "$SHUTDOWN_TIMEOUT_SECONDS" --human --verbose || true
-      else
-        bun "$RUNTIME_HELPER" cleanup-port --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --host "$BACKEND_HOST" --port "$BACKEND_PORT" --timeout "$SHUTDOWN_TIMEOUT_SECONDS" > /dev/null 2>&1 || true
-      fi
-    fi
     FRONTEND_PORT="$(bun "$RUNTIME_HELPER" allocate --host "$FRONTEND_HOST" --preferred "$FRONTEND_PORT" --maximum 5199 --auto)" || fail_preflight "No frontend port is available" "Allowed range: 5173-5199."
-    BACKEND_PORT="$(bun "$RUNTIME_HELPER" allocate --host "$BACKEND_HOST" --preferred "$BACKEND_PORT" --maximum 8099 --auto)" || fail_preflight "No backend port is available" "Allowed range: 8000-8099."
-    if [[ "$FRONTEND_PORT" != "$_frontend_orig" || "$BACKEND_PORT" != "$_backend_orig" ]]; then
-      printf '\nRequested ports are occupied.\n'
-      printf 'Selected:\n'
-      printf '  Frontend  http://%s:%s\n' "$FRONTEND_HOST" "$FRONTEND_PORT"
-      printf '  Backend   http://%s:%s\n' "$BACKEND_HOST" "$BACKEND_PORT"
+    if [[ "$FRONTEND_PORT" != "$_frontend_orig" ]]; then
+      printf '\nRequested application port is occupied.\n'
+      printf 'Selected: http://%s:%s\n' "$FRONTEND_HOST" "$FRONTEND_PORT"
       printf '\n'
     fi
   fi
@@ -437,8 +422,7 @@ allocate_ports() {
     fail_preflight "DEVELOPMENT_API_PROXY_TARGET_MISMATCH" "DEV_API_PROXY_TARGET must match the selected loopback backend: $expected_proxy."
   fi
 
-  # Browser development loads Vite, so API traffic stays same-origin and uses
-  # the synchronized proxy target below.
+  # Keep legacy environment validation while the application serves API traffic directly.
   export VITE_API_BASE_URL=""
   export DEV_API_PROXY_TARGET="$expected_proxy"
   export FRONTEND_HOST=127.0.0.1 BACKEND_HOST=127.0.0.1
@@ -625,6 +609,8 @@ printf 'Data root   %s\nDatabase    %s\n' "$OPERATOROS_DATA_DIR" "$EXPECTED_PERS
 
 allocate_ports
 verify_tailnet_serve
+BACKEND_PORT="$FRONTEND_PORT"
+OPERATOROS_BACKEND_URL="$OPERATOROS_FRONTEND_URL"
 SESSION_ID="$(date -u +%Y%m%dT%H%M%SZ)-$$-$RANDOM"
 SESSION_TOKEN="operatoros-session-$SESSION_ID"
 SESSION_DIR="$RUNTIME_DIR/sessions/$SESSION_ID"
@@ -642,55 +628,19 @@ if (( CHECK_ONLY == 1 )) || [[ "${ASTRYX_DEV_PREPARE_ONLY:-0}" == 1 ]]; then
   exit 0
 fi
 BACKEND_LOG="$RUNTIME_DIR/backend.log"
-FRONTEND_LOG="$RUNTIME_DIR/frontend.log"
-: >"$BACKEND_LOG"; : >"$FRONTEND_LOG"
-printf '\nStarting services (session %s)...\n' "$SESSION_ID"
 LAUNCHER_STATE=STARTING_BACKEND
 (
   export ASTRYX_SETUP_TOKEN="$SETUP_TOKEN"
-  export OPERATOROS_MANAGED_DEV_SETUP=true
-  export HOST="$BACKEND_HOST"
-  export PORT="$BACKEND_PORT"
+  export OPERATOROS_DEV_TAILNET_ORIGIN="$TAILNET_ORIGIN"
+  export HOST="$FRONTEND_HOST" PORT="$FRONTEND_PORT"
   cd "$PROJECT_ROOT"
-    exec setsid "$BUN_EXECUTABLE" --no-env-file --watch "$API_DIR/src/server.ts"
+  exec setsid "$BUN_EXECUTABLE" --no-env-file scripts/dev-bun.ts
 ) >"$BACKEND_LOG" 2>&1 &
 BACKEND_PID=$!
 (( SHUTDOWN_REQUESTED == 0 )) || exit "$REQUESTED_EXIT_CODE"
-bun "$RUNTIME_HELPER" register --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --session "$SESSION_ID" --role backend --token "$SESSION_TOKEN" --pid "$BACKEND_PID" --port "$BACKEND_PORT" || true
+bun "$RUNTIME_HELPER" register --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --session "$SESSION_ID" --role backend --token "$SESSION_TOKEN" --pid "$BACKEND_PID" --port "$FRONTEND_PORT" || true
 
-# A first-run persistent database has no administrator yet, but that is still
-# a healthy backend.  Establish backend readiness before the frontend starts
-# so launcher failure attribution and lifecycle cleanup stay deterministic.
-if wait_until_ready Backend "$OPERATOROS_BACKEND_URL/health" "$BACKEND_PID" "$BACKEND_LOG"; then
-  :
-else
-  readiness_rc=$?
-  (( SHUTDOWN_REQUESTED == 1 )) && exit "$REQUESTED_EXIT_CODE"
-  exit "$readiness_rc"
-fi
-
-VITE_EXECUTABLE="$FRONTEND_DIR/node_modules/.bin/vite"
-[[ -x "$VITE_EXECUTABLE" ]] || fail_preflight "Frontend dependency installation is incomplete" "Vite is missing. Run: bun install --frozen-lockfile from the repository root."
-(( SHUTDOWN_REQUESTED == 0 )) || exit "$REQUESTED_EXIT_CODE"
-LAUNCHER_STATE=STARTING_FRONTEND
-(
-  cd "$FRONTEND_DIR"
-  export HOST="$FRONTEND_HOST"
-  export PORT="$FRONTEND_PORT"
-  exec setsid "$BUN_EXECUTABLE" --no-env-file run --bun vite --host "$FRONTEND_HOST" --port "$FRONTEND_PORT" --strictPort
-) >"$FRONTEND_LOG" 2>&1 &
-FRONTEND_PID=$!
-(( SHUTDOWN_REQUESTED == 0 )) || exit "$REQUESTED_EXIT_CODE"
-bun "$RUNTIME_HELPER" register --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --session "$SESSION_ID" --role frontend --token "$SESSION_TOKEN" --pid "$FRONTEND_PID" --port "$FRONTEND_PORT" || true
-
-if wait_until_ready Frontend "$OPERATOROS_FRONTEND_URL" "$FRONTEND_PID" "$FRONTEND_LOG"; then
-  :
-else
-  readiness_rc=$?
-  (( SHUTDOWN_REQUESTED == 1 )) && exit "$REQUESTED_EXIT_CODE"
-  exit "$readiness_rc"
-fi
-if wait_until_ready "API proxy" "$OPERATOROS_FRONTEND_URL/health" "$FRONTEND_PID" "$FRONTEND_LOG"; then
+if wait_until_ready OperatorOS "$OPERATOROS_FRONTEND_URL/ready" "$BACKEND_PID" "$BACKEND_LOG"; then
   :
 else
   readiness_rc=$?
@@ -699,30 +649,13 @@ else
 fi
 bun "$RUNTIME_HELPER" mark --runtime "$RUNTIME_DIR" --repo "$PROJECT_ROOT" --session "$SESSION_ID" --status ready
 flock -u 9; LOCK_HELD=0
-
-GIT_COMMIT="$(git -C "$PROJECT_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
-GIT_BRANCH="$(git -C "$PROJECT_ROOT" branch --show-current 2>/dev/null || true)"
-if [[ -z "$GIT_BRANCH" ]]; then
-  GIT_BRANCH="$(git -C "$PROJECT_ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || echo detached)"
-fi
-
-printf '\nOperatorOS Development Stack\nStatus          Ready\nMode            %s\nWorktree role   %s\nWorktree path   %s\nGit commit      %s\nBranch          %s\nFreshness       %s\nLocal frontend  %s\nLocal backend   %s (%s)\nAPI proxy       %s/health ready\nCookie mode     %s\nOrigin          %s\n' "$([[ -n "$TAILNET_ORIGIN" ]] && printf 'TAILNET HTTPS' || printf 'LOCAL')" "$WORKTREE_ROLE" "$PROJECT_ROOT" "$GIT_COMMIT" "$GIT_BRANCH" "$FRESHNESS" "$OPERATOROS_FRONTEND_URL" "$OPERATOROS_BACKEND_URL" "$BACKEND_RUNTIME" "$OPERATOROS_FRONTEND_URL" "$([[ "$COOKIE_SECURE" == true ]] && printf 'Secure' || printf 'local HTTP')" "$ALLOWED_ORIGINS"
-if [[ -n "$TAILNET_ORIGIN" ]]; then
-  printf 'Tailnet URL     %s (Serve/Funnel config validated; reachability not probed)\nHMR             WSS configured; remote upgrade not verified\n' "$TAILNET_ORIGIN"
-else
-  printf 'HMR             Local WebSocket\n'
-fi
-printf 'Session         %s\nDatabase        %s\nSchema          %s\nDevelopment data is retained across normal restarts. Runtime session files are removed when OperatorOS stops.\nDo not use this environment for operational student records.\n\n' "$SESSION_ID" "$DEV_DATABASE" "$CURRENT_SCHEMA_VERSION"
+printf '\nOperatorOS ready at %s\nSession %s\n' "$OPERATOROS_FRONTEND_URL" "$SESSION_ID"
+if [[ -n "$TAILNET_ORIGIN" ]]; then printf 'Tailnet %s\n' "$TAILNET_ORIGIN"; fi
 LAUNCHER_STATE=RUNNING
-while group_is_running "$BACKEND_PID" && group_is_running "$FRONTEND_PID"; do
+while group_is_running "$BACKEND_PID"; do
   (( SHUTDOWN_REQUESTED == 1 )) && exit "$REQUESTED_EXIT_CODE"
-  # Keep the launcher itself in an interruptible Bash wait. An external sleep
-  # joins the launcher's process group and can defer the INT trap when a real
-  # terminal delivers Ctrl-C to that whole group under load.
-  wait -n -t 1 "$BACKEND_PID" "$FRONTEND_PID" 2>/dev/null || true
+  wait -n -t 1 "$BACKEND_PID" 2>/dev/null || true
 done
-if (( SHUTDOWN_REQUESTED == 1 )); then exit "$REQUESTED_EXIT_CODE"; fi
-if ! group_is_running "$BACKEND_PID"; then error_box "Backend stopped unexpectedly"
-else error_box "Frontend stopped unexpectedly"
-fi
+(( SHUTDOWN_REQUESTED == 0 )) || exit "$REQUESTED_EXIT_CODE"
+error_box "OperatorOS stopped unexpectedly"
 exit 1

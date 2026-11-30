@@ -143,9 +143,8 @@ because its React Testing Library, happy-dom, and Vite transform setup is
 material to the tests. No Web coverage provider or test-runner migration is
 added without a concrete consumer and reproducibility evidence.
 
-Web tests use Vitest APIs and must run through Vitest. To run the Vite
-configuration tests alone, use
-`cd apps/web && bun run --bun vitest run src/vite-config.test.js`. The web
+Web tests use Vitest APIs and must run through Vitest. Run the frontend build configuration tests with
+`cd apps/web && bun run --bun vitest run src/frontend-build.test.js`. The web
 package test script uses that same Vitest runner for the full web suite, and CI
 runs the package test script through Turbo; do not invoke those tests with
 `bun test`.

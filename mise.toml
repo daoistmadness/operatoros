@@ -62,8 +62,8 @@ description = "Build the production web artifact"
 run = "bun run build"
 
 [tasks.dev]
-description = "Start the managed local Elysia and Vite development stack"
-run = "./start-dev.sh"
+description = "Start the managed local Bun and Elysia development stack"
+run = "bun run dev"
 
 [tasks."check:affected"]
 description = "Run Turbo checks for packages affected since origin/main"

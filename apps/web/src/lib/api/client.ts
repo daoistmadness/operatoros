@@ -1,6 +1,6 @@
 // client.js
 // HTTP API client — configurable base URL, no Portless domain mapping.
-// Tech Stack: Vite / React 19
+// React browser transport
 
 import { ApiError, getApiErrorPayloadMessage, normalizeApiError, type ApiHeaders } from "./errors";
 
@@ -32,8 +32,7 @@ export type ApiRequestOptions = {
 /**
  * Resolve the API base URL using the following priority order:
  * 1. window.__APP_CONFIG__.apiBaseUrl  — injected at runtime by the environment/launcher if present
- * 2. import.meta.env.VITE_API_BASE_URL — build-time environment variable
- * 3. Empty string                      — same-origin; the Vite proxy forwards /api/* to the selected backend
+ * 2. Empty string for same-origin requests
  */
 function getApiBaseUrl(): string {
   const desktopUrl =
@@ -47,17 +46,6 @@ function getApiBaseUrl(): string {
     return desktopUrl.replace(/\/$/, '');
   }
 
-  const envUrl =
-    typeof import.meta !== 'undefined' && import.meta && import.meta.env
-      ? import.meta.env.VITE_API_BASE_URL
-      : '';
-
-  if (envUrl) {
-    return envUrl.replace(/\/$/, '');
-  }
-
-  // Empty string: requests use same-origin paths (/api/...)
-  // The Vite dev server proxy forwards these to the configured backend target.
   return '';
 }
 

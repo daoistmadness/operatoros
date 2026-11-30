@@ -199,7 +199,10 @@ export function matchingService(info: ProcessInfo, repo: string, role: string): 
   const app = join(repo, role === "frontend" ? "apps/web" : "apps/api");
   if (!contained(info.cwd, app) && !(role === "backend" && info.cwd === repo)) return false;
   return role === "frontend" ? info.argv.some((word) => ["vite", "vite.js"].includes(basename(word)))
-    : info.argv.some((word) => resolve(info.cwd, word) === join(app, "src/server.ts"));
+    : info.argv.some((word) => {
+      const executable = resolve(info.cwd, word);
+      return executable === join(app, "src/server.ts") || executable === join(repo, "scripts/dev-bun.ts");
+    });
 }
 function records(runtime: string, repo: string): { dir: string; session: Json }[] {
   const found: { dir: string; session: Json }[] = [];
@@ -252,15 +255,27 @@ async function classify(runtime: string, repo: string, port: number): Promise<De
     for (const { dir, session } of records(runtime, repo)) {
       for (const candidate of ["frontend", "backend"]) {
         const record = json(join(dir, `${candidate}.pid`));
-        if (Number(record?.pid) !== pid || Number(record?.port) !== port) continue;
+        if (Number(record?.port) !== port) continue;
         const worktree = sessionRepo(session, repo);
+        const directMatch = Number(record?.pid) === pid;
+        const groupPid = Number(record?.pgid || record?.pid);
+        const groupChildMatch = !directMatch && Boolean(info && info.uid === process.getuid?.() && info.pgid === groupPid && matchingService(info, worktree, candidate));
+        if (!directMatch && !groupChildMatch) continue;
         session_id = String(session.session_id); role = candidate;
         if (!info) { if (worktree === repo) decision = "SAME_WORKTREE_STALE_SESSION"; break; }
-        if (info.start_ticks !== String(record?.start_ticks) || info.state === "Z") break;
+        if (info.state === "Z") break;
+        if (directMatch && info.start_ticks !== String(record?.start_ticks)) break;
+        if (groupChildMatch) {
+          const leader = processInfo(Number(record?.pid));
+          if (leader && leader.start_ticks !== String(record?.start_ticks)) break;
+        }
         if (!session.worktreePath && valid(record, repo, candidate)) {
           decision = worktree === repo ? "OPERATOROS_ACTIVE" : "OTHER_WORKTREE_ACTIVE_SESSION";
         } else if (!matchingService(info, worktree, candidate) || info.uid !== process.getuid?.()) break;
-        else if (worktree === repo) decision = valid(json(join(dir, "launcher.pid")), repo, "launcher") ? "OPERATOROS_ACTIVE" : "OPERATOROS_STALE";
+        else if (worktree === repo) {
+          decision = (valid(record, repo, candidate) && valid(json(join(dir, "launcher.pid")), repo, "launcher")) ? "OPERATOROS_ACTIVE" : "OPERATOROS_STALE";
+          if (groupChildMatch) extra = { group_pid: groupPid };
+        }
         if (worktree !== repo) {
           decision = commonDir(worktree) === commonDir(repo) ? "OTHER_WORKTREE_ACTIVE_SESSION" : "OPERATOROS_OTHER_CHECKOUT";
           candidate_repository = worktree;
@@ -424,9 +439,10 @@ async function main(): Promise<void> {
     }
     const owned: { role: string; pid: number }[] = [];
     for (const item of live) {
-      const fresh = (await classify(runtime, repo, port)).find((other) => other.pid === item.pid && other.start_ticks === item.start_ticks && other.pgid === item.pid && other.ownership_decision === "OPERATOROS_STALE");
+      const groupPid = typeof item.group_pid === "number" ? item.group_pid : item.pid!;
+      const fresh = (await classify(runtime, repo, port)).find((other) => other.pid === item.pid && other.start_ticks === item.start_ticks && other.pgid === groupPid && other.ownership_decision === "OPERATOROS_STALE");
       if (!fresh?.pid) { console.log("[blocked] Process ownership changed; no signal sent"); process.exitCode = 3; return; }
-      owned.push({ role: item.role ?? "service", pid: fresh.pid });
+      if (!owned.some((entry) => entry.pid === groupPid)) owned.push({ role: item.role ?? "service", pid: groupPid });
     }
     if (await stopGroups(owned, Number(option("timeout") ?? 2)) || !await portFree(host, port)) { console.log(`[blocked] Port ${port} did not release`); process.exitCode = 3; return; }
     console.log(`[cleanup] Port ${port} released`);

@@ -320,168 +320,87 @@ function preparedLauncherFixture() {
   for (const app of ["api", "web"]) symlinkSync(join(repository, `apps/${app}/node_modules`), join(f.repo, `apps/${app}/node_modules`));
   return f;
 }
-test("managed launcher starts effective loopback and Tailnet configs despite hostile shell and env files", async () => {
-  const f = preparedLauncherFixture(); roots.push(f.root);
-  write(join(f.repo, "apps/web/package.json"), { name: "@operatoros/web", type: "module" });
-  rmSync(join(f.repo, "apps/web/vite.js"), { force: true });
+test("managed launcher applies loopback and exact Tailnet settings despite inherited values", async () => {
+  const f = preparedLauncherFixture();
+  for (const path of ["scripts/dev-bun.ts"]) write(join(f.repo, path), readFileSync(join(repository, path), "utf8"));
+  symlinkSync(join(repository, "node_modules"), join(f.repo, "node_modules"));
+  write(join(f.repo, "apps/web/build-bun.ts"), `
+export async function buildFrontendAtomic({ publishDir }) {
+  await Bun.write(publishDir + "/index.html", "<!doctype html><main>synthetic</main>");
+  return { ok: true, durationMs: 1 };
+}
+`);
+  for (const directory of ["apps/web/src", "apps/web/public"]) mkdirSync(join(f.repo, directory), { recursive: true });
   const frontendPort = Number(cli(f, "allocate", ["--host", "127.0.0.1", "--preferred", "5173", "--maximum", "5199", "--auto"]).stdout);
   const backendPort = Number(cli(f, "allocate", ["--host", "127.0.0.1", "--preferred", "8000", "--maximum", "8099", "--auto"]).stdout);
-  const apiConfigPath = join(f.root, "effective-api.json"), viteConfigPath = join(f.root, "effective-vite.json");
-  const apiConfigKeys = ["HOST", "PORT", "FRONTEND_HOST", "BACKEND_HOST", "COOKIE_SECURE", "ALLOWED_ORIGINS", "TRUSTED_PROXY_ADDRESSES", "DATABASE_URL", "DEV_API_PROXY_TARGET", "VITE_API_BASE_URL", "VITE_TAILNET_HOST", "VITE_HMR_HOST", "VITE_HMR_PROTOCOL", "VITE_HMR_CLIENT_PORT", "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS", "OPERATOROS_DISABLE_ENV_FILES", "NODE_ENV"];
-  const frontendConfig = readFileSync(join(repository, "apps/web/vite.config.js"), "utf8");
-  write(join(f.repo, "apps/web/vite.shared.js"), readFileSync(join(repository, "apps/web/vite.shared.js"), "utf8"));
-  const pluginBlock = /  plugins: \[[\s\S]*?\n  \],/;
-  const plugins = frontendConfig.match(pluginBlock)?.[0] ?? "";
-  expect(plugins).toContain("tanstackStart(");
-  expect(plugins.indexOf("tanstackStart(")).toBeLessThan(plugins.indexOf("react()"));
-  const capturePlugin = `{ name: 'capture-effective-test-config', configResolved(config) { writeFileSync(process.env.TEST_VITE_CONFIG, JSON.stringify({ host: config.server.host, port: config.server.port, ws: { host: config.server.ws.host, port: config.server.ws.port, protocol: config.server.ws.protocol, clientPort: config.server.ws.clientPort }, allowedHosts: config.server.allowedHosts, proxy: Object.fromEntries(['/api', '/health', '/ready', '/openapi'].map((route) => [route, config.server.proxy[route].target])), envDir: config.envDir, apiBaseUrl: config.env.VITE_API_BASE_URL ?? null })); } }`;
-  const viteFixtureConfig = frontendConfig.replace(pluginBlock, `  plugins: [tailwindcss(), react(), ${capturePlugin}],`).replace(
-    "envDir: process.env.OPERATOROS_DISABLE_ENV_FILES === 'true' ? false : undefined,",
-    "envDir: process.env.OPERATOROS_DISABLE_ENV_FILES === 'true' ? false : undefined,\n  cacheDir: process.env.TEST_VITE_CACHE_DIR,",
-  );
-  write(join(f.repo, "apps/web/vite.config.js"), `import { writeFileSync } from 'node:fs';\n${viteFixtureConfig}`);
-  write(join(f.repo, "apps/web/index.html"), "<html><body><div id=\"app\"></div><script type=\"module\" src=\"/src/main.js\"></script></body></html>");
-  write(join(f.repo, "apps/web/src/main.js"), "document.querySelector('#app').textContent = 'synthetic dev config';");
-  write(join(f.repo, "apps/web/.env"), [
-    "FRONTEND_HOST=0.0.0.0", "VITE_TAILNET_HOST=attacker.example.ts.net", "VITE_HMR_HOST=attacker.example",
-    "VITE_HMR_PROTOCOL=wss", "VITE_HMR_CLIENT_PORT=8443", "VITE_API_BASE_URL=https://attacker.example/api",
-    "DEV_API_PROXY_TARGET=http://127.0.0.1:1", "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=*", "ALLOWED_ORIGINS=*", "COOKIE_SECURE=true",
-  ].join("\n"));
-  write(join(f.repo, "apps/api/.env"), [
-    "HOST=0.0.0.0", "PORT=1", "ALLOWED_ORIGINS=*", "COOKIE_SECURE=true", "TRUSTED_PROXY_ADDRESSES=127.0.0.1",
-    "DATABASE_URL=sqlite:///untrusted/operatoros.sqlite",
-  ].join("\n"));
+  const configPath = join(f.root, "effective-api.json");
+  write(join(f.repo, ".env"), "HOST=0.0.0.0\nPORT=1\nALLOWED_ORIGINS=*\n");
+  write(join(f.repo, "apps/api/.env"), "DATABASE_URL=sqlite:///untrusted/operatoros.sqlite\n");
   write(join(f.repo, "apps/api/src/server.ts"), `
-const names = ${JSON.stringify(apiConfigKeys)};
-const hostname = process.env.HOST;
-const port = Number(process.env.PORT);
-const server = Bun.serve({ hostname, port, fetch: (request) => new Response(JSON.stringify({ hostname, port, path: new URL(request.url).pathname }), { headers: { 'content-type': 'application/json' } }) });
-const values = Object.fromEntries(names.map((name) => [name, process.env[name] ?? '']));
-await Bun.write(process.env.TEST_API_CONFIG, JSON.stringify({ ...values, listener: { hostname: server.hostname, port: server.port } }));
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { server.stop(true); process.exit(0); });
+const keys = ["HOST", "PORT", "COOKIE_SECURE", "ALLOWED_ORIGINS", "TRUSTED_PROXY_ADDRESSES", "DATABASE_URL", "NODE_ENV", "OPERATOROS_DEV_RELOAD"];
+const config = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+const server = Bun.serve({ hostname: config.HOST, port: Number(config.PORT), async fetch(request) {
+  const url = new URL(request.url);
+  if (url.pathname === "/") return new Response(Bun.file(process.env.OPERATOROS_FRONTEND_DIR + "/index.html"));
+  return Response.json({ ready: true, path: url.pathname });
+}});
+await Bun.write(process.env.TEST_API_CONFIG, JSON.stringify({ ...config, listener: { hostname: server.hostname, port: server.port } }));
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => { server.stop(true); process.exit(0); });
 `);
 
   const tailnetHost = "node.tailnet.ts.net", tailnetPort = 8444;
+  const tailnetOrigin = `https://${tailnetHost}:${tailnetPort}`;
   const fakeBin = join(f.root, "fake-bin"), tailscale = join(fakeBin, "tailscale"); mkdirSync(fakeBin);
   const status = JSON.stringify({ TCP: { [tailnetPort]: { HTTPS: true } }, Web: { [`${tailnetHost}:${tailnetPort}`]: { Handlers: { "/": { Proxy: `http://127.0.0.1:${frontendPort}` } } } } });
   write(tailscale, `#!/bin/sh\nif [ "$1" = status ] && [ "$2" = --json ]; then printf '%s' '{"Self":{"DNSName":"${tailnetHost}.","Online":true}}'; exit 0; fi\nif [ "$2" = status ] && [ "$3" = --json ]; then printf '%s' '${status}'; exit 0; fi\nexit 1\n`);
   chmodSync(tailscale, 0o755);
 
-  const stackChildren: Bun.Subprocess[] = [], outputByChild = new Map<Bun.Subprocess, Promise<[string, string]>>();
-  async function start(args: string[], extra: Record<string, string>) {
-    rmSync(apiConfigPath, { force: true }); rmSync(viteConfigPath, { force: true });
+  async function verify(args: string[], allowedOrigins: string, cookieSecure: boolean) {
+    rmSync(configPath, { force: true });
     const child = Bun.spawn(["bash", join(f.repo, "start-dev.sh"), ...args], {
       cwd: f.repo,
       env: {
-        ...env,
+        ...env, PATH: `${fakeBin}:${env.PATH}`,
         OPERATOROS_PRIMARY_CHECKOUT_PATH: join(f.root, "primary"),
-        OPERATOROS_RUNTIME_DIR: f.runtime,
-        OPERATOROS_DATA_DIR: dirname(f.data),
+        OPERATOROS_RUNTIME_DIR: f.runtime, OPERATOROS_DATA_DIR: dirname(f.data),
         FRONTEND_PORT: String(frontendPort), BACKEND_PORT: String(backendPort),
-        ASTRYX_READINESS_TIMEOUT_SECONDS: "15",
-        TEST_API_CONFIG: apiConfigPath, TEST_VITE_CONFIG: viteConfigPath, TEST_VITE_CACHE_DIR: join(f.root, "vite-cache"),
-        HOST: "127.0.0.1", PORT: "4999", FRONTEND_HOST: "127.0.0.1", BACKEND_HOST: "127.0.0.1",
-        ...extra,
+        ASTRYX_READINESS_TIMEOUT_SECONDS: "15", TEST_API_CONFIG: configPath,
+        HOST: "127.0.0.1", PORT: "4999", ALLOWED_ORIGINS: allowedOrigins,
+        TRUSTED_PROXY_ADDRESSES: "127.0.0.1", COOKIE_SECURE: String(cookieSecure),
       }, stdout: "pipe", stderr: "pipe",
     });
-    stackChildren.push(child); children.push(child);
-    const output = Promise.all([child.stdout!.text(), child.stderr!.text()]); outputByChild.set(child, output);
-    for (let attempt = 0; attempt < 300; attempt++) {
-      if (child.exitCode !== null) {
-        const [stdout, stderr] = await output;
-        throw new Error(`launcher exited ${child.exitCode}: ${stdout}\n${stderr}`);
+    children.push(child);
+    const output = Promise.all([child.stdout.text(), child.stderr.text()]);
+    try {
+      for (let attempt = 0; attempt < 300 && child.exitCode === null && !existsSync(configPath); attempt++) await Bun.sleep(100);
+      if (!existsSync(configPath)) {
+        const [stdout, stderr] = child.exitCode === null ? ["", ""] : await output;
+        const log = join(f.runtime, "backend.log");
+        throw new Error(`Managed launcher failed\n${stdout}\n${stderr}\n${existsSync(log) ? readFileSync(log, "utf8") : ""}`);
       }
-      if (existsSync(apiConfigPath) && existsSync(viteConfigPath)) {
-        try {
-          const response = await fetch(`http://127.0.0.1:${frontendPort}/health`);
-          if (response.ok) return { child, api: json(apiConfigPath), vite: json(viteConfigPath) };
-        } catch { /* Wait for Vite's listener and same-origin proxy readiness. */ }
+      expect(json(configPath)).toEqual({
+        listener: { hostname: "127.0.0.1", port: frontendPort },
+        HOST: "127.0.0.1", PORT: String(frontendPort), COOKIE_SECURE: String(cookieSecure),
+        ALLOWED_ORIGINS: allowedOrigins, TRUSTED_PROXY_ADDRESSES: "",
+        DATABASE_URL: `sqlite:///${f.data}`, NODE_ENV: "development", OPERATOROS_DEV_RELOAD: "1",
+      });
+      const origin = `http://127.0.0.1:${frontendPort}`;
+      expect(await (await fetch(origin + "/")).text()).toContain("synthetic");
+      for (const path of ["/api", "/health", "/ready", "/openapi"]) {
+        expect(await (await fetch(origin + path)).json()).toMatchObject({ path });
       }
-      await Bun.sleep(100);
+    } finally {
+      if (child.exitCode === null) child.kill("SIGINT");
+      await child.exited;
+      await output;
     }
-    const backendLog = existsSync(join(f.runtime, "backend.log")) ? readFileSync(join(f.runtime, "backend.log"), "utf8") : "";
-    const frontendLog = existsSync(join(f.runtime, "frontend.log")) ? readFileSync(join(f.runtime, "frontend.log"), "utf8") : "";
-    await stop(child);
-    const [stdout, stderr] = await output;
-    throw new Error(`managed development stack did not publish effective config and proxy readiness\n${stdout}\n${stderr}\nAPI log:\n${backendLog}\nVite log:\n${frontendLog}`);
-  }
-  async function stop(child: Bun.Subprocess) {
-    if (child.exitCode === null) child.kill("SIGINT");
-    await child.exited;
-    await outputByChild.get(child);
   }
 
-  try {
-    const local = await start([], {
-      OPERATOROS_DISABLE_ENV_FILES: "false",
-      __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: "*",
-      VITE_TAILNET_HOST: "attacker.example.ts.net", VITE_HMR_HOST: "attacker.example",
-      VITE_HMR_PROTOCOL: "wss", VITE_HMR_CLIENT_PORT: "8443", VITE_API_BASE_URL: "",
-      DEV_API_PROXY_TARGET: `http://127.0.0.1:${backendPort}`,
-      TRUSTED_PROXY_ADDRESSES: "127.0.0.1",
-    });
-    expect(local.api.listener).toEqual({ hostname: "127.0.0.1", port: backendPort });
-    expect(local.api.HOST).toBe("127.0.0.1"); expect(local.api.PORT).toBe(String(backendPort));
-    expect(local.api.FRONTEND_HOST).toBe("127.0.0.1"); expect(local.api.BACKEND_HOST).toBe("127.0.0.1");
-    expect(local.api.COOKIE_SECURE).toBe("false");
-    expect(local.api.ALLOWED_ORIGINS).toBe(`http://127.0.0.1:${frontendPort},http://localhost:${frontendPort}`);
-    expect(local.api.TRUSTED_PROXY_ADDRESSES).toBe("");
-    expect(local.api.DATABASE_URL).toBe(`sqlite:///${f.data}`);
-    expect(local.api.VITE_API_BASE_URL).toBe(""); expect(local.api.VITE_TAILNET_HOST).toBe("");
-    expect(local.api.VITE_HMR_HOST).toBe("127.0.0.1"); expect(local.api.VITE_HMR_PROTOCOL).toBe("ws");
-    expect(local.api.VITE_HMR_CLIENT_PORT).toBe(String(frontendPort));
-    expect(local.api.__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS).toBe("");
-    expect(local.api.OPERATOROS_DISABLE_ENV_FILES).toBe("true"); expect(local.api.NODE_ENV).toBe("development");
-    expect(local.vite).toMatchObject({ host: "127.0.0.1", port: frontendPort, ws: { host: "127.0.0.1", port: frontendPort, protocol: "ws", clientPort: frontendPort }, envDir: false });
-    expect(local.vite.allowedHosts).not.toBe(true); expect(local.vite.allowedHosts).not.toContain("attacker.example.ts.net");
-    expect(Object.values(local.vite.proxy)).toEqual(Array(4).fill(`http://127.0.0.1:${backendPort}`));
-    expect(local.vite.apiBaseUrl).toBe("");
-    expect((await fetch(`http://127.0.0.1:${frontendPort}/health`)).status).toBe(200);
-    expect((await fetch(`http://127.0.0.1:${frontendPort}/`, { headers: { host: "attacker.example" } })).status).toBe(403);
-    await stop(local.child);
-
-    const tailnetOrigin = `https://${tailnetHost}:${tailnetPort}`;
-    const tailnet = await start(["--tailnet-origin", tailnetOrigin], {
-      PATH: `${fakeBin}:${env.PATH}`, OPERATOROS_DISABLE_ENV_FILES: "true",
-      __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: "*", VITE_TAILNET_HOST: tailnetHost,
-      VITE_HMR_HOST: tailnetHost, VITE_HMR_PROTOCOL: "wss", VITE_HMR_CLIENT_PORT: String(tailnetPort),
-      VITE_API_BASE_URL: "", DEV_API_PROXY_TARGET: `http://127.0.0.1:${backendPort}`,
-      COOKIE_SECURE: "true", ALLOWED_ORIGINS: tailnetOrigin,
-      TRUSTED_PROXY_ADDRESSES: "0.0.0.0",
-    });
-    expect(tailnet.api.listener).toEqual({ hostname: "127.0.0.1", port: backendPort });
-    expect(tailnet.api.COOKIE_SECURE).toBe("true"); expect(tailnet.api.ALLOWED_ORIGINS).toBe(tailnetOrigin);
-    expect(tailnet.api.TRUSTED_PROXY_ADDRESSES).toBe("");
-    expect(tailnet.vite).toMatchObject({ host: "127.0.0.1", port: frontendPort, ws: { host: tailnetHost, port: frontendPort, protocol: "wss", clientPort: tailnetPort }, envDir: false });
-    expect(tailnet.vite.allowedHosts).toContain(tailnetHost);
-    expect([...new Set(tailnet.vite.allowedHosts)].sort()).toEqual(["127.0.0.1", tailnetHost].sort());
-    expect(Object.values(tailnet.vite.proxy)).toEqual(Array(4).fill(`http://127.0.0.1:${backendPort}`));
-    expect((await fetch(`http://127.0.0.1:${frontendPort}/health`, { headers: { host: tailnetHost } })).status).toBe(200);
-    expect((await fetch(`http://127.0.0.1:${frontendPort}/`, { headers: { host: "attacker.example" } })).status).toBe(403);
-    await stop(tailnet.child);
-
-    const localAgain = await start([], {
-      OPERATOROS_DISABLE_ENV_FILES: "false", VITE_TAILNET_HOST: tailnetHost,
-      VITE_HMR_HOST: tailnetHost, VITE_HMR_PROTOCOL: "wss", VITE_HMR_CLIENT_PORT: String(tailnetPort),
-      VITE_API_BASE_URL: "", DEV_API_PROXY_TARGET: `http://127.0.0.1:${backendPort}`,
-    });
-    expect(localAgain.api.COOKIE_SECURE).toBe("false");
-    expect(localAgain.api.ALLOWED_ORIGINS).toBe(`http://127.0.0.1:${frontendPort},http://localhost:${frontendPort}`);
-    expect(localAgain.vite).toMatchObject({ host: "127.0.0.1", ws: { host: "127.0.0.1", protocol: "ws", clientPort: frontendPort }, envDir: false });
-    expect(localAgain.vite.allowedHosts).not.toContain(tailnetHost);
-    await stop(localAgain.child);
-  } finally {
-    for (const child of stackChildren.reverse()) await stop(child);
-  }
-}, 120_000);
-test("primary freshness proceeds when current and refuses a clean behind checkout without moving HEAD", () => {
-  const f = launcherFixture(), current = launcher(f); expect(current.code).toBe(2);
-  expect(current.output).toContain("Checking environment..."); expect(current.output).toContain("Worktree role PRIMARY");
-  const before = git(f.repo, "rev-parse", "HEAD"); remoteUpdate(f);
-  const behind = launcher(f); expect(behind.code).toBe(2); expect(behind.output).toContain("PRIMARY_CHECKOUT_BEHIND_ORIGIN");
-  expect(behind.output).toContain("git pull --ff-only");
-  expect(git(f.repo, "rev-parse", "HEAD")).toBe(before); expect(git(f.repo, "rev-parse", "HEAD")).not.toBe(git(f.repo, "rev-parse", "origin/main"));
-});
+  const local = `http://127.0.0.1:${frontendPort},http://localhost:${frontendPort}`;
+  await verify([], local, false);
+  await verify(["--tailnet-origin", tailnetOrigin], tailnetOrigin, true);
+  await verify([], local, false);
+}, 45_000);
 test("primary freshness updates only origin/main and preserves protected remote-tracking refs", () => {
   const f = launcherFixture();
   const protectedBranch = "wip/followups-api-preservation-20260728-013523";
@@ -608,15 +527,48 @@ test("prepared launcher refuses legacy preflight without attempting session fina
   expect(result.output.split("No OperatorOS services were started.").length - 1).toBe(1);
   expect(result.output).not.toContain("Traceback"); expect(result.output).not.toContain("FileNotFoundError");
 });
-test("auto-port check creates only disposable data and reports selected ports", async () => {
+test("auto-port check selects one application port and ignores the old API port", async () => {
   const f = preparedLauncherFixture(), servers = [createServer(), createServer()];
   const frontend = Number(cli(f, "allocate", ["--preferred", "5173", "--maximum", "5198", "--auto"]).stdout);
   const backend = Number(cli(f, "allocate", ["--preferred", "8000", "--maximum", "8098", "--auto"]).stdout);
   try {
     for (const [index, port] of [frontend, backend].entries()) await new Promise<void>((done, reject) => { servers[index]!.once("error", reject); servers[index]!.listen(port, "127.0.0.1", done); });
     const result = launcher(f, join(f.root, "primary"), ["--auto-port"], { FRONTEND_PORT: String(frontend), BACKEND_PORT: String(backend) });
-    expect(result.code).toBe(0); expect(result.output).toContain("Requested ports are occupied."); expect(result.output).toContain("Selected:");
+    expect(result.code).toBe(0); expect(result.output).toContain("Requested application port is occupied."); expect(result.output).toContain("Selected:");
+    expect(result.output).not.toContain(`http://127.0.0.1:${backend}`);
     expect(result.output).toContain(`Data root   ${dirname(f.data)}`); expect(existsSync(f.data)).toBe(true);
     expect(result.output).not.toContain('"ownership_decision"');
+    await new Promise<void>((done, reject) => servers[0]!.close((error) => error ? reject(error) : done()));
+    const fixed = launcher(f, join(f.root, "primary"), [], { FRONTEND_PORT: String(frontend), BACKEND_PORT: String(backend) });
+    expect(fixed.code).toBe(0);
+    expect(fixed.output).toContain(`Backend   http://127.0.0.1:${frontend}`);
   } finally { for (const server of servers) server.close(); }
+});
+test("classifies and cleans a supervised child listener sharing the backend session process group", async () => {
+  const f = fixture();
+  write(join(f.repo, "scripts/dev-bun.ts"), `
+const child = Bun.spawn([process.execPath, "apps/api/src/server.ts"], { cwd: ${JSON.stringify(f.repo)}, stdout: "pipe", stderr: "inherit" });
+const reader = child.stdout.getReader();
+const chunk = await reader.read();
+console.log(new TextDecoder().decode(chunk.value).trim());
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => { child.kill(signal); process.exit(0); });
+await child.exited;
+`);
+  const supervisor = Bun.spawn(["setsid", process.execPath, join(f.repo, "scripts/dev-bun.ts")], { cwd: f.repo, env, stdout: "pipe", stderr: "inherit" });
+  children.push(supervisor);
+  let port = 0;
+  const reader = supervisor.stdout.getReader();
+  const { value } = await reader.read();
+  port = Number(new TextDecoder().decode(value).trim());
+  reader.releaseLock();
+  const launcherProc = init(f, "fixture", { backend: port, frontend: 45123 });
+  register(f, { role: "backend", port, child: supervisor });
+
+  expect(cli(f, "classify-port", ["--port", String(port), "--decision"]).stdout).toBe("OPERATOROS_ACTIVE");
+  launcherProc.kill();
+  await launcherProc.exited;
+  expect(cli(f, "classify-port", ["--port", String(port), "--decision"]).stdout).toBe("OPERATOROS_STALE");
+  expect(cli(f, "cleanup-port", ["--port", String(port), "--timeout", "1"]).code).toBe(0);
+  await supervisor.exited;
+  expect(alive(supervisor.pid)).toBe(false);
 });

@@ -1,9 +1,11 @@
 ---
-status: current
+status: deprecated
 last_reviewed: 2026-10-31
 ---
 
 # TanStack Start SPA migration
+
+Phase 1 supersedes this decision. See [Frontend architecture](../architecture/frontend.md).
 
 ## Decision
 

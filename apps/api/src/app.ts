@@ -7,6 +7,7 @@ import { authRoutes } from "./auth/routes";
 import { assertAuthCookieSecret, defaultAuthConfig } from "./auth/service";
 import { LoginRateLimiter } from "./auth/rate-limit";
 import { installHttpSecurity } from "./security/http";
+import { installFrontendServing } from "./security/frontend";
 import { coreRoutes } from "./domains/core";
 import { staffPtkRoutes } from "./domains/staff-ptk";
 import { configRoutes, systemRoutes } from "./domains/config";
@@ -120,6 +121,14 @@ export function createApp(_config: Partial<BackendConfig> = {}) {
     .get("/health", () => ({ status: "ok" }))
     .get("/ready", () => ({ ready: applicationRoutesRegistered, persistence: database ? "sqlite" : "not-configured" }));
   installHttpSecurity(app, { allowedOrigins: securityConfig.allowedOrigins });
+  if (_config.frontendDir) {
+    installFrontendServing(app, {
+      frontendDir: _config.frontendDir,
+      dataDir: _config.dataPaths?.dataDir ?? (_config.databasePath && _config.databasePath !== ":memory:" ? dirname(_config.databasePath) : undefined),
+      devHosts: new Set([...securityConfig.allowedOrigins.map((origin) => new URL(origin).host), `127.0.0.1:${_config.port}`, `localhost:${_config.port}`]),
+      devReload: _config.environment === "development" && process.env.NODE_ENV !== "production" && _config.frontendDevReload === true,
+    });
+  }
 
   if (context) {
     authRoutes(app, context);

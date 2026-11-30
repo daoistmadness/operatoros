@@ -22,7 +22,7 @@
 - Keep route registration explicit in `apps/api/src/app.ts`.
 - Keep frontend route definitions explicit in `apps/web/src/routes/routeDefinitions.tsx`; `apps/web/src/App.tsx` composes the router and renders those definitions.
 - Keep API URL construction centralized in `apps/web/src/lib/api/client.ts` rather than scattering backend URLs across pages.
-- Keep development routing centralized in `apps/web/vite.config.js` and `start-dev.sh`; browser requests should use `/api` exactly once.
+- Keep development routing in the single Elysia listener. Browser API requests use `/api` exactly once.
 - Validate boundary payloads with the shared TypeBox DTOs and existing Elysia route schemas; do not accept unstructured privileged input. Load the `elysiajs` skill for backend work and follow the installed major version.
 
 ## Error Handling

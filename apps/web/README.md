@@ -40,7 +40,7 @@ apps/web/
 │   ├── lib/          # API client and helpers
 │   ├── pages/        # Route-level screens
 │   ├── router.ts     # Start router factory and URL search parsing
-│   ├── routes/       # TanStack Start file routes and root document
+│   ├── routes/       # TanStack Router file routes and root boundary
 │   ├── routeTree.gen.ts # Start-generated route tree
 │   ├── index.css     # Tailwind source
 │   └── vite-env.d.ts
@@ -60,49 +60,32 @@ bun install --frozen-lockfile
 ```
 
 ## Run
-### Direct local development
-```bash
-bun run dev
-```
 
-### Repository launcher
-Run the repo launcher from the root:
-```bash
-./start-dev.sh
-```
+From the repository root, run `bun run dev`. Elysia serves the browser and
+canonical `/api/*` requests from the same origin. See the
+[development guide](../../docs/guides/development.md) for startup and reload.
 
-The launcher starts Vite and Elysia. Vite proxies canonical `/api/*` browser
-requests to Elysia.
+## Production build
 
-## Production Build
-```bash
-bun run build
-```
+Run `bun run build` from the repository root. Bun builds the SPA into
+`apps/web/build/client/`. The release uses `_shell.html` and its immutable
+assets. See [frontend architecture](../../docs/architecture/frontend.md) for
+serving rules and bundle budgets.
 
-The production client assets and SPA shell are emitted to
-`apps/web/build/client/`. The `preview` script uses the static-only
-`vite.preview.config.js` to serve that client output, rewrite document paths to
-`/_shell.html`, and proxy `/api`, `/health`, `/ready`, and `/openapi` to Elysia.
-Start's build-time server output is not used to run the preview host.
+## API configuration
 
-## API Configuration
-- [`src/lib/api/client.ts`](src/lib/api/client.ts) centralizes URL building.
-- `VITE_API_BASE_URL` is the only build-time browser API base variable.
-- The default empty value keeps requests same-origin; Vite proxies them during
-  development.
-- The client sends JSON requests, multipart uploads, and file downloads through the shared request helper in `apps/web/src/lib/api/`.
-- Authentication uses the backend's HttpOnly session cookie rather than browser-stored bearer tokens.
+The [shared API client](src/lib/api/client.ts) sends JSON, multipart uploads,
+and file downloads to the same origin. Authentication uses the backend's
+HttpOnly session cookie.
 
 ## Routes and Pages
 Routes are file-based under [`src/routes/`](src/routes/). Dynamic segments use
 `$id` filenames, route authorization runs in `beforeLoad`, and search params
 are validated with TypeBox. The generated route tree is `src/routeTree.gen.ts`.
-The root document, browser-only providers, setup boundary, and route context
-bridge live in [`src/routes/__root.tsx`](src/routes/__root.tsx). TanStack Start
-owns router creation through [`src/router.ts`](src/router.ts); its SPA shell
-keeps the existing Elysia API as a separate process and preserves same-origin
-HTTP access. Authenticated routes are children of `_authenticated.tsx` and
-render through `AppShell`.
+The static entry mounts the router from [src/router.ts](src/router.ts).
+The [root route](src/routes/__root.tsx) owns the browser providers, setup
+boundary, and route context bridge. Authenticated routes render through
+`AppShell`.
 
 Routes include:
 - `/` Dashboard
@@ -132,18 +115,12 @@ OperatorOS runs with a local Elysia backend and browser-based React UI backed by
 bun run build
 ```
 
-If the build fails, check:
-- `VITE_API_BASE_URL`
-- the Vite proxy target in `vite.config.js`
-- backend availability
-- CORS settings on the API for direct-port development
-- stale `node_modules/`
-
 ## Troubleshooting
-- If the frontend cannot reach the API, confirm the Vite development proxy target and backend port.
-- If the browser shows React HTML instead of JSON, confirm that the request path starts with `/api` exactly once.
-- If uploads fail, verify that the workbook is `.xlsx` and that the backend sample template matches the source file.
-- If browser verification fails, install Agent Browser with `bun add -g agent-browser` and `agent-browser install` (or `agent-browser install --with-deps` on Linux).
+
+- If startup fails, check the launcher's build or readiness error.
+- If the browser shows HTML instead of JSON, check that the path starts with
+  `/api` exactly once.
+- If an upload fails, confirm the workbook matches the supplied template.
 
 ## Known Limitations
 - Frontend tests run with Vitest.

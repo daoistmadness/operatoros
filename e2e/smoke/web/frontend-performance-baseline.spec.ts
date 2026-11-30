@@ -186,6 +186,7 @@ async function visitLink(page: Page, label: string, heading: string): Promise<nu
 
 test("@frontend-baseline opt-in local baseline covers representative frontend workflows", async ({ browser }, testInfo) => {
   test.skip(process.env.OPERATOROS_E2E_FRONTEND_BASELINE !== "true", "Set OPERATOROS_E2E_FRONTEND_BASELINE=true to run the local baseline");
+  test.slow();
   expect(calculateCls([
     { startTimeMs: 0, value: 0.1 },
     { startTimeMs: 500, value: 0.2 },
@@ -368,7 +369,7 @@ test("@frontend-baseline opt-in local baseline covers representative frontend wo
     },
     metadata: {
       capturedAt: new Date().toISOString(),
-      runtime: process.env.OPERATOROS_E2E_REDACT === "true" ? "@tanstack/redact@0.2.3" : "react@19.2.7",
+      runtime: "react@19.2.7",
       platform: process.platform,
       architecture: process.arch,
       nodeVersion: process.version,

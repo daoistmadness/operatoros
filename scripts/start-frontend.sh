@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts/start-frontend.sh
-# Start the Vite development server.
+# Start the managed OperatorOS development listener.
 
 set -euo pipefail
 
@@ -20,8 +20,7 @@ if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
   exit 1
 fi
 
-cd "$FRONTEND_DIR"
-
-exec bun run dev -- \
-  --host "${FRONTEND_HOST:-127.0.0.1}" \
-  --port "${FRONTEND_PORT:-5173}"
+cd "$ROOT_DIR"
+export PORT="${PORT:-${FRONTEND_PORT:-5173}}"
+export FRONTEND_PORT="$PORT"
+exec bun run dev "$@"

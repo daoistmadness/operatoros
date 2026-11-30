@@ -1,5 +1,9 @@
 import { expect, test } from "bun:test";
-import { createBundleReport, findRouteBudgetViolations } from "./frontend-bundle-report.mjs";
+import { mkdtempSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buildFrontendAtomic } from "../apps/web/build-bun.ts";
+import { createBunBundleReport, createBundleReport, findRouteBudgetViolations } from "./frontend-bundle-report.mjs";
 
 const manifest = {
   "src/routes/_authenticated/analytics.tsx?tsr-split=component": {
@@ -47,4 +51,44 @@ test("checks raw and gzip page entry limits", () => {
     { source: "src/routes/LargeGzipRoute.tsx?tsr-split=component", rawBytes: 40_000, gzipBytes: 40_001 },
   ];
   expect(findRouteBudgetViolations(oversized, { rawBytes: 160_000, gzipBytes: 40_000 })).toEqual(oversized);
+});
+
+
+test("counts Bun boot dependencies and only newly loaded chunks for a route", () => {
+  const metadata = {
+    inputs: { "../../packages/db/src/index.ts": {} },
+    outputs: {
+      "./entry.js": { entryPoint: "index.html", imports: [
+        { kind: "import-statement", path: "./boot.js" },
+        { kind: "dynamic-import", path: "./page.js" },
+      ] },
+      "./boot.js": { imports: [] },
+      "./page.js": { entryPoint: "src/pages/Page.tsx", imports: [
+        { kind: "import-statement", path: "./shared.js" },
+        { kind: "import-statement", path: "./boot.js" },
+      ] },
+      "./shared.js": { imports: [{ kind: "import-statement", path: "./boot.js" }] },
+    },
+  };
+  const readAsset = (file) => Buffer.from(file);
+  const report = createBunBundleReport(metadata, readAsset);
+  expect(report.entry.initialClosure.rawBytes).toBe(Buffer.byteLength("entry.jsboot.js"));
+  expect(report.routeEntries[0].incrementalClosure.rawBytes).toBe(Buffer.byteLength("page.jsshared.js"));
+  expect(report.leakageFindings).toEqual([{ file: "../../packages/db/src/index.ts", marker: "server module" }]);
+  delete metadata.outputs["./boot.js"];
+  expect(() => createBunBundleReport(metadata, readAsset)).toThrow("Missing output metadata for static import ./boot.js.");
+});
+
+test("publishes static client builds with world-readable directory and asset permissions", async () => {
+  const root = mkdtempSync(join(tmpdir(), "operatoros-web-build-perms-"));
+  const publishDir = join(root, "client");
+  try {
+    const result = await buildFrontendAtomic({ publishDir, regenerateRoutes: false, minify: true });
+    expect(result).toMatchObject({ ok: true });
+    expect(statSync(publishDir).mode & 0o777).toBe(0o755);
+    expect(statSync(join(publishDir, "assets")).mode & 0o777).toBe(0o755);
+    expect(statSync(join(publishDir, "_shell.html")).mode & 0o777).toBe(0o644);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

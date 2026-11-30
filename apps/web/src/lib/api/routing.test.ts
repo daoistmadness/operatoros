@@ -8,9 +8,7 @@ describe('API client URL construction', () => {
     vi.resetModules();
   });
 
-  it('builds a canonical /api/... URL when API_BASE_URL is empty (Vite proxy mode)', () => {
-    // In Vite proxy mode, VITE_API_BASE_URL is empty and API_BASE_URL resolves to "".
-    // buildApiUrl forwards the path verbatim so the Vite proxy can handle it.
+  it('builds a canonical /api/... URL for same-origin requests', () => {
     const url = buildApiUrl('/api/uploads/sample-template', { page: 1 });
 
     expect(url).toContain('/api/uploads/sample-template');

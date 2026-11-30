@@ -1,6 +1,6 @@
 import { AppLink as Link } from '../components/AppLink';
-import { ClientOnly, createRootRouteWithContext, HeadContent, Outlet, Scripts, useLocation, useRouter } from '@tanstack/react-router';
-import { lazy, Suspense, useLayoutEffect, type ReactNode } from 'react';
+import { createRootRouteWithContext, Outlet, useLocation, useRouter } from '@tanstack/react-router';
+import { lazy, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '../lib/query/queryClient';
 import { AuthProvider, useAuth } from '../context/AuthContext';
@@ -8,14 +8,20 @@ import { DeploymentModeProvider } from '../context/DeploymentModeContext';
 import { useSetupStatusQuery } from '../hooks/useSetupQueries';
 import { SetupBoundary } from '../components/auth/SetupBoundary';
 import { getRouterContextKey, type RouterContext } from '../lib/router/access';
-import { RouteLoadingFallback } from './RouteLoadingFallback';
+import { recoverStaleChunk } from '../lib/router/chunk-recovery';
 import '../index.css';
 
-const TanStackRouterDevtools = import.meta.env.DEV
+const TanStackRouterDevtools = process.env.NODE_ENV !== 'production'
   ? lazy(() => import('@tanstack/react-router-devtools').then((module) => ({ default: module.TanStackRouterDevtools })))
   : () => null;
 
-function RouterError({ reset }: { reset: () => void }) {
+function RouterError({ error, reset }: { error: unknown; reset: () => void }) {
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') return;
+    const controller = new AbortController();
+    void recoverStaleChunk(error, controller.signal);
+    return () => controller.abort();
+  }, [error]);
   const { pathname } = useLocation();
   const destination = pathname === '/login' ? '/login' : '/';
   return (
@@ -53,45 +59,20 @@ function RouterContextBridge({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   return (
-    <ClientOnly fallback={<RouteLoadingFallback />}>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <DeploymentModeProvider>
-            <RouterContextBridge>
-              <SetupBoundary><Outlet /></SetupBoundary>
-            </RouterContextBridge>
-            <Suspense fallback={null}><TanStackRouterDevtools position="bottom-right" /></Suspense>
-          </DeploymentModeProvider>
-        </AuthProvider>
-      </QueryClientProvider>
-    </ClientOnly>
-  );
-}
-
-function RootDocument({ children }: { children: ReactNode }) {
-  return (
-    <html lang="en">
-      <head><HeadContent /></head>
-      <body>
-        <noscript>You need to enable JavaScript to run OperatorOS.</noscript>
-        {children}
-        <Scripts />
-      </body>
-    </html>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <DeploymentModeProvider>
+          <RouterContextBridge>
+            <SetupBoundary><Outlet /></SetupBoundary>
+          </RouterContextBridge>
+          <Suspense fallback={null}><TanStackRouterDevtools position="bottom-right" /></Suspense>
+        </DeploymentModeProvider>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { name: 'theme-color', content: '#000000' },
-      { name: 'description', content: 'OperatorOS - School Attendance & Grade Analytics' },
-      { title: 'OperatorOS' },
-    ],
-  }),
   component: RootComponent,
-  shellComponent: RootDocument,
   errorComponent: RouterError,
 });
