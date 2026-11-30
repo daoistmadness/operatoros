@@ -3,10 +3,10 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "d0ddb941052f973fa0105a2faf5ba6ede4b8fcf8153ab81e6a887a16ddc81788",
+      "fingerprint": "6026f761c3a68173690415f498f3a7436e13ee5175c2375cf2f73f315802ac88",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
-        ".github/workflows/ci.yml": "a7fc3b831b519b9c378607b57ee25aab08fc3574455877d2c84c33a17f5271aa",
+        ".github/workflows/ci.yml": "0abab6abb460f0dac686d8e27c3822bfdde88d07b74ef796f1d32993c28b9c9b",
         "AGENTS.md": "6635490f300f6ae13432c216dc654dbdba049472c8569c6e585e2b449231485f",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: .github/CI.md, docs/architecture/change-safety-golden-path.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+        "Changed: .github/workflows/ci.yml at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "35bbdecb1650d1914f961230ca7bf4993729355b3915d6f2d50f45f0f8bd4cff",
+      "fingerprint": "a02eb16a8a44c8622ebab97d415464ba66a631244b839cad563855f39a353322",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
-        ".github/workflows/ci.yml": "a7fc3b831b519b9c378607b57ee25aab08fc3574455877d2c84c33a17f5271aa",
+        ".github/workflows/ci.yml": "0abab6abb460f0dac686d8e27c3822bfdde88d07b74ef796f1d32993c28b9c9b",
         "AGENTS.md": "6635490f300f6ae13432c216dc654dbdba049472c8569c6e585e2b449231485f",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: .github/CI.md, docs/architecture/change-safety-golden-path.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+        "Changed: .github/workflows/ci.yml at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2941,15 +2941,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "989e4ed1173341b8c7cdd6ebfc306d13514c75f462313b83493ae9b6d4d69c7d",
+      "fingerprint": "d89d9a2df4fc31cd55b32053b5ba78a36a8646b6a069a52dd35a0f06b6b7e99d",
       "snapshot": {
-        "CHANGELOG.md": "e8c843001ed9a07d0c554cbf346a84afb963743a5c5582f36e45bc28cb4cdeb0"
+        "CHANGELOG.md": "c69aca3babc5063bcce91d994add9fa676749202406bb34ab362bcbbf5ecc12d"
       },
-      "head": "c1e689cd34f041d8af6e88cd8b1107d8ba107422",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Added the assigned PR number to the existing Phase 1 changelog entry. No application or Elysia guidance changed.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: CHANGELOG.md at c1e689cd34f041d8af6e88cd8b1107d8ba107422"
+        "Changed: CHANGELOG.md at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:COMMANDS.md": {
@@ -3309,15 +3309,15 @@
       ]
     },
     "source:docs/architecture/frontend.md": {
-      "fingerprint": "e18bddef7823dbb75bc95514089f465fdf851e937dcccc50ec3a5381629556e9",
+      "fingerprint": "eeeaaa264977a2b55e5c931fb9293801b9bde9f93df8ee1434bb2a7f5990de58",
       "snapshot": {
-        "docs/architecture/frontend.md": "0377b4ec69eba0de7be913351876a922c8df6312b3bcec48eda1cc7bf9dc26d4"
+        "docs/architecture/frontend.md": "81206dde102b178d80db527694f13013f1c78c26eff6ac3f8546badd00c199e4"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: docs/architecture/frontend.md at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: docs/architecture/frontend.md at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:docs/architecture/module-boundaries.md": {
@@ -4813,15 +4813,15 @@
       ]
     },
     "source:docs/runbooks/ubuntu-server-deployment.md": {
-      "fingerprint": "ca5974c201a9f4d0b3045d4aa192a6885c199a72ebbee4a57c7bf9455ac15723",
+      "fingerprint": "0a494a4e22dfc6337d5156158ec2c26488e6c8d0dd290650baa4b4b2ae0c7cf9",
       "snapshot": {
-        "docs/runbooks/ubuntu-server-deployment.md": "0755ea8877384a3aa2ae933f447d385c5c278cfb45f9b859feb4a7471e0488bf"
+        "docs/runbooks/ubuntu-server-deployment.md": "4ffe2341ba6f32eb19858ed701dbcd6bd9a4f728fcd591c7aa478db461adde0a"
       },
-      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:docs/security/ROTATION_RUNBOOK.md": {
@@ -9922,30 +9922,27 @@
       ]
     },
     "source:docs/runbooks/release-bundles.md": {
-      "fingerprint": "4119a76dbbec5254a2fa45bd503e65da9e66eb46d628801e2e9ffe9cca450ac5",
+      "fingerprint": "eb55553c42a5529f8b1217fbe50c4b74925a77b7fd2fde7ed4128ae60612381d",
       "snapshot": {
-        "docs/runbooks/release-bundles.md": "c4c522aad71a32a8ffb338010c528b6dedd4194c80473d576cbac8843e19c578"
+        "docs/runbooks/release-bundles.md": "bbc28fee643fac5bfcedf4933e300080cf83af6dbd342fd045f28b19fd3f58f2"
       },
-      "head": "5f158ae7f1b14e4f26641ae0f9e8705a04d03ba6",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Release-lifecycle and operational documentation consolidation outside Elysia skill mapping scope.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "bun .github/scripts/check-markdown-links.ts",
-        "bun .github/scripts/check-markdown-organization.ts",
-        "bun .github/scripts/check-current-developer-docs.ts",
-        "bun run skills:validate"
+        "Changed: docs/runbooks/release-bundles.md at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:scripts/release-bundle.py": {
-      "fingerprint": "e29d79fa74aeeb01ae774135aff20968a178b5aed89c069079cc900293a29220",
+      "fingerprint": "bd84d46d23ceb630da116fb8597449b95d262a6ddbf94c37a93f3326f9fd932d",
       "snapshot": {
-        "scripts/release-bundle.py": "1196f138ec0833105097428a49918d9264d495219ccde3cd33607b74b596cd0b"
+        "scripts/release-bundle.py": "325d1a780a9671e9939616fbc24ca42dbcaaaff0a95200ab091b4c16624959a1"
       },
-      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: scripts/release-bundle.py at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
+        "Changed: scripts/release-bundle.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:scripts/test-release-consumer.sh": {
@@ -9963,15 +9960,15 @@
       ]
     },
     "source:scripts/tests/test_release_bundle.py": {
-      "fingerprint": "2b165976d2b993cbb33721c9708b2ff63517a56b47b26d5fbe05dd054006a03e",
+      "fingerprint": "931115895d947300f919e7fef0d0af7f31e24ec966b3ecf2ba15b6b32942fcac",
       "snapshot": {
-        "scripts/tests/test_release_bundle.py": "e9516adc967d7950d31e158b7b08e2fde5f2532a610ce7fbbc4611fb723a3951"
+        "scripts/tests/test_release_bundle.py": "c11592b24ccbca059059aa615e0a7e59652fc569ede1c88acc064c04281fed0e"
       },
-      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: scripts/tests/test_release_bundle.py at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
+        "Changed: scripts/tests/test_release_bundle.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:apps/web/src/lib/cn.ts": {
@@ -10779,15 +10776,15 @@
       ]
     },
     "source:deploy/docker/Caddyfile": {
-      "fingerprint": "015d3c01c6a9b2b9062834f4fda6f220e3efc0a885e0eb087b052f59a949e2bf",
+      "fingerprint": "e2a5eed44d2adf2af789920af38564e40f32aa8b067c7ad726c25d0f83e686c8",
       "snapshot": {
-        "deploy/docker/Caddyfile": "206c06933772df55c5119d888c39dd0c2a729da3652de4467d70d84b35000440"
+        "deploy/docker/Caddyfile": "e6576fa1f6cf971c7b7dd46bd8941a99ec15871233f58a0528fec6b7d2d20ee3"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: deploy/docker/Caddyfile at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: deploy/docker/Caddyfile at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:deploy/docker/api.env.example": {
@@ -10804,27 +10801,27 @@
       ]
     },
     "source:deploy/docker/docker-compose.yml": {
-      "fingerprint": "1f0fec08373581986fd80f836c667f1dc426c9298a976c1296b754a88a5acb2f",
+      "fingerprint": "87a2a6c98c3ee92b336b7605ec39aa259e5480a932d12bd617c1a63b24f687ed",
       "snapshot": {
-        "deploy/docker/docker-compose.yml": "d21bc49cb1482465b8918d42f0d8544b720317aceb1a2083bb6f13bf4f124dbc"
+        "deploy/docker/docker-compose.yml": "408418afba94447d0262bf2dd2547b14fd1bfc644644e540013c380470bb3c91"
       },
-      "head": "85a0ce0c4f811b50a0a78a9cf1f3746588167d6a",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Pin Caddy 2.11.9-alpine with OS package vulnerability scanning to eliminate upstream Trivy findings",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: deploy/docker/docker-compose.yml at 85a0ce0c4f811b50a0a78a9cf1f3746588167d6a"
+        "Changed: deploy/docker/docker-compose.yml at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:docs/decisions/docker-compose-deployment.md": {
-      "fingerprint": "be1d30bb99bec2f1a5cbc673d401a7ca3bff25c466c37d21562aa0d5f2ecc44d",
+      "fingerprint": "cdf7151cf610947ee6d7dd64171bb5d35ed2079c260af36394920f8101690136",
       "snapshot": {
-        "docs/decisions/docker-compose-deployment.md": "b7fa9bb907399889184a758bc590169a7cba27701b873df601ffe7171583b4ff"
+        "docs/decisions/docker-compose-deployment.md": "e75dfd1a07895dff33cbdd6f03181875aa3bd877d1898b67110942e264342802"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: docs/decisions/docker-compose-deployment.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: docs/decisions/docker-compose-deployment.md at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:scripts/check-backup-dir.ts": {
@@ -10841,15 +10838,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "bb03335cac371874f09d336b94ead4dd41e3c7968399d98e56d91eb092ea3e69",
+      "fingerprint": "226068e3e92f8eb02b0450be4704eb32f0c82c323c93ab8eb82dc0ab54f2d442",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "001e14870ea6364a9da612d1f510b4a34852796ae3c710516897fe7566d6cdc1"
+        "scripts/docker-candidate-qualification.py": "4d90f799213158787b5e569570b51b7a94770a51e6556d8c6c329142f8e8b44f"
       },
-      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
+        "Changed: scripts/docker-candidate-qualification.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10866,39 +10863,39 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "9577af7b25d71f595edf3daa43bee012448320b015bdb43b8f5c538840153345",
+      "fingerprint": "2e4292ff1647a52d54f17cc842027ebc6df2f8df66f7f00bb49a15b2befd8542",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "08323e7797e731522d327dfb02491ee0beeb8c8b8b00201be1fe61bb7104fdbb"
+        "scripts/tests/test_docker_candidate_qualification.py": "e0890fba5fee3c86bed8c80e5dc77abf68e4734ed576941ed68c09e607c3b846"
       },
-      "head": "036b8126602120999b7065b2d5bb153da8054d0f",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Reviewed the Docker release artifact changes against the Elysia guidance and planning records. They now bind CI image identity to the Docker-save Config JSON digest and validate the imported archive; no Elysia API, skill guidance, or planning artifact changed.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 036b8126602120999b7065b2d5bb153da8054d0f"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "6c20f350bfb217f2b21d8fe61aac26539aaef2cb75b1740aeaad3a24ab57223d",
+      "fingerprint": "c704ba0b0e178b211be28d300048f33031cb903a5c6d97813d27e7710b0efd34",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "386795d534e280d1bbb3e4a94cb93e4bd692e3a79704551e88fec9f4b5b1335f"
+        "scripts/docker-candidate-release.py": "5682f646a37e47a4e25a5f134ceb2f20a7711197b53d6ff0e1673e0842c91f2e"
       },
-      "head": "02828df658798cee867e73566c20c4b1dfa88b4a",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Docker consumer root persistence check",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 02828df658798cee867e73566c20c4b1dfa88b4a"
+        "Changed: scripts/docker-candidate-release.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "18d17eb03b812ae94d1fcc8fa4a3ba5ef8bee746d2dc7bb3534f2118cf6de8a9",
+      "fingerprint": "8ea64388a74cbaee9ab021b6cb9c3373dfa53b4488e6746734c34fd4593fce2f",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "90856f01080a4be2a4dbccedc81057f346ffee5602ce5e6a0edb81fa78120c76"
+        "scripts/tests/test_docker_candidate_release.py": "765564f60bb717055081e8460859bcddf4b558721fdab6ee8636de32e3ea2a81"
       },
-      "head": "02828df658798cee867e73566c20c4b1dfa88b4a",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Docker consumer root persistence check",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at 02828df658798cee867e73566c20c4b1dfa88b4a"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
@@ -11342,15 +11339,15 @@
       ]
     },
     "source:deploy/docker/Containerfile.api": {
-      "fingerprint": "96efaeccbf09dad737de57b65ced8f6baa7bfb781dcca88524a8b408d805b1da",
+      "fingerprint": "2518a613d97d7bcc05aaa3d7a7562e23c3c65892a0d757591a5642e0a8dc8e34",
       "snapshot": {
-        "deploy/docker/Containerfile.api": "baca8180e3f8c291ad6dc0afb37f8b94f5ea272e6e46673d2e69b4a603e9fa55"
+        "deploy/docker/Containerfile.api": "5e7c22893caa9b823ac81d25aa22491584f0ac2e25af786feed4037530ca5c70"
       },
-      "head": "7aee8860d22284cbc11ed5cf5603739cd1cb3e92",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Prune dev TypeScript binaries from production API container; no skill documentation changes needed.",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at 7aee8860d22284cbc11ed5cf5603739cd1cb3e92"
+        "Changed: deploy/docker/Containerfile.api at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {
@@ -11366,15 +11363,15 @@
       ]
     },
     "source:scripts/docker-deploy.sh": {
-      "fingerprint": "8218edb69b2d710d4ad75bbcabeb66128ea931f55b66a4c44bb5aa80845c0a35",
+      "fingerprint": "eecf0e4455733d434ac461709d9758d4de8aa445af710c03390ef0620835d54f",
       "snapshot": {
-        "scripts/docker-deploy.sh": "97c1e80610348433e61f3d99bffae28587cc3214b6538efe27a6dce9e72ded73"
+        "scripts/docker-deploy.sh": "ba4c27f9b6bafb41b8e62682e86d39151a057d114b7cfc6d3f24cfd020fe7112"
       },
-      "head": "9003c74707e8a6b356760a4b6d4c463df9ab3278",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Operational deployment wrapper hardening and runbook updates do not alter Elysia library guidance",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: scripts/docker-deploy.sh at 9003c74707e8a6b356760a4b6d4c463df9ab3278"
+        "Changed: scripts/docker-deploy.sh at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:scripts/podman-dev.sh": {
@@ -11414,15 +11411,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "52075215592aff5962b6d73c35849061eb207a4559c72e31fcec5ae9c2fb82b4",
+      "fingerprint": "6d9abfc43b6985106b1ed0077932704fa11a693759a3e1cbf9538b540701b84e",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "e388607c98b0561621920f40bb24f8e166718b2a2e897e410bcfb22c634e7376"
+        "scripts/tests/test_docker_deploy.py": "73f4332b441b55b22a8dae1332e63f14b8dedad26e455d2de5365e23378b2fd7"
       },
-      "head": "9003c74707e8a6b356760a4b6d4c463df9ab3278",
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
       "outcome": "no-change",
-      "reason": "Operational deployment wrapper hardening and runbook updates do not alter Elysia library guidance",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 9003c74707e8a6b356760a4b6d4c463df9ab3278"
+        "Changed: scripts/tests/test_docker_deploy.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {
@@ -12263,6 +12260,18 @@
       "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
       "evidence": [
         "Changed: scripts/start-frontend.sh at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+      ]
+    },
+    "source:.dockerignore": {
+      "fingerprint": "fbfea6b4f6028543332da2a2aec86b3c22541a587d405543e26ee0c01a4d4b23",
+      "snapshot": {
+        ".dockerignore": "bcf87a9781542098c6e2e242c4d853c46c725a265947275bcad4dcf26b8e623c"
+      },
+      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "outcome": "no-change",
+      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "evidence": [
+        "Changed: .dockerignore at 35277c94894cc712d2497b196c1a8f22c0edaddc"
       ]
     }
   }
