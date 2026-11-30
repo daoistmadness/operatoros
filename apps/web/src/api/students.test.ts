@@ -1,11 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { commitStudentUpdate, createStudent, exportStudentsCsv, fetchLegacyLinkStatus, fetchStudents, linkLegacyStudent, previewRoster, previewStudentUpdate, replaceDeviceIdentity, updateStudent } from "./students";
 import { queryKeys } from "../lib/query/queryKeys";
 
 describe("student management API domain", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify({ items: [], total: 0, page: 1, page_size: 25, total_pages: 0 }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.spyOn(globalThis, "fetch").mockImplementation((async () => new Response(JSON.stringify({ items: [], total: 0, page: 1, page_size: 25, total_pages: 0 }), { status: 200, headers: { "Content-Type": "application/json" } })) as unknown as typeof fetch);
   });
 
   it("uses stable hierarchical query keys", () => {
@@ -25,7 +26,7 @@ describe("student management API domain", () => {
     expect((fetch as any).mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
     expect(String((fetch as any).mock.calls[0][0])).toContain("device_linked=false");
     expect(String((fetch as any).mock.calls[0][0])).toContain("nisn_status=inputted");
-    vi.mocked(fetch).mockResolvedValueOnce(new Response("csv", { status: 200, headers: { "Content-Type": "text/csv; charset=utf-8" } }));
+    mockedTestFunction(fetch).mockResolvedValueOnce(new Response("csv", { status: 200, headers: { "Content-Type": "text/csv; charset=utf-8" } }));
     await exportStudentsCsv({ nisn_status: "not_inputted" });
     expect(String((fetch as any).mock.calls[1][0])).toContain("nisn_status=not_inputted");
   });

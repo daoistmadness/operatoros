@@ -37,7 +37,7 @@
 
 ## Testing Style
 - Backend behavioral tests live under `apps/api/tests/` and use Bun.
-- Frontend tests live under `apps/web/src/` (e.g. `*.test.js` or `*.test.ts`) and use `Vitest`.
+- Frontend tests live under `apps/web/src/` (e.g. `*.test.js` or `*.test.ts`) and use `bun test` with happy-dom.
 - Validate behavior with startup checks, smoke requests, backend tests, and frontend build checks.
 - Verify user-visible frontend changes in a real browser. The documented live-stack smoke workflow is `scripts/verify-browser.sh`.
 

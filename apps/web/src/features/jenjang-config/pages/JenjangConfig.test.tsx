@@ -1,7 +1,8 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../../../test/TestRouter';
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import api from "../../../api";
 import { fetchAvailableJenjang } from "../../../api/jenjangConfig";
@@ -26,8 +27,8 @@ let container: HTMLDivElement | null = null;
 let root: Root | null = null;
 
 function mockLoad(config: JenjangConfigPayload = completeConfig, options: AvailableJenjangPayload = available) {
-  vi.mocked(api.get).mockResolvedValue({ data: config, status: 200, headers: {} } as never);
-  vi.mocked(fetchAvailableJenjang).mockResolvedValue(options);
+  mockedTestFunction(api.get).mockResolvedValue({ data: config, status: 200, headers: {} } as never);
+  mockedTestFunction(fetchAvailableJenjang).mockResolvedValue(options);
 }
 
 async function renderPage(auth: AuthContextValue = admin): Promise<HTMLDivElement> {
@@ -63,7 +64,7 @@ describe("JenjangConfig", () => {
   });
 
   it("renders an accessible initial loading state", async () => {
-    vi.mocked(api.get).mockReturnValue(new Promise(() => {}));
+    mockedTestFunction(api.get).mockReturnValue(new Promise(() => {}));
     const view = await renderPage();
     expect(view.querySelector('[role="status"]')?.textContent).toContain("Memuat konfigurasi");
   });
@@ -94,7 +95,7 @@ describe("JenjangConfig", () => {
   });
 
   it("shows a sanitized blocking error and retry", async () => {
-    vi.mocked(api.get).mockRejectedValue({ response: { status: 500, data: { detail: "SQLSTATE private internals" } } });
+    mockedTestFunction(api.get).mockRejectedValue({ response: { status: 500, data: { detail: "SQLSTATE private internals" } } });
     const view = await renderPage();
     expect(view.textContent).toContain("Konfigurasi tidak dapat dimuat");
     expect(view.textContent).toContain("Coba Lagi");
@@ -102,7 +103,7 @@ describe("JenjangConfig", () => {
   });
 
   it("shows permission restriction for a denied read", async () => {
-    vi.mocked(api.get).mockRejectedValue({ response: { status: 403, data: { detail: "internal role" } } });
+    mockedTestFunction(api.get).mockRejectedValue({ response: { status: 403, data: { detail: "internal role" } } });
     const view = await renderPage();
     expect(view.textContent).toContain("Akses konfigurasi dibatasi");
     expect(view.textContent).not.toContain("internal role");
@@ -138,7 +139,7 @@ describe("JenjangConfig", () => {
     await fill(view, 'input[type="date"]', "2026-10-01");
     await fill(view, "textarea", "Approved cutoff update");
     mockLoad({ configured: [{ jenjang: "Primary", cutoff_time: "07:15", updated_at: null, effective_from: "2026-10-01", source: "RECORDED" }], unconfigured: [] });
-    vi.mocked(api.put).mockResolvedValue({ data: { jenjang: "Primary", cutoff_time: "07:15" }, status: 200, headers: {} } as never);
+    mockedTestFunction(api.put).mockResolvedValue({ data: { jenjang: "Primary", cutoff_time: "07:15" }, status: 200, headers: {} } as never);
     const save = Array.from(view.querySelectorAll("button")).find((button) => button.textContent?.includes("Simpan"));
     await click(save);
     expect(api.put).toHaveBeenCalledTimes(1);
@@ -159,7 +160,7 @@ describe("JenjangConfig", () => {
     });
     await fill(view, 'input[type="date"]', "2026-10-01");
     await fill(view, "textarea", "Approved cutoff update");
-    vi.mocked(api.put).mockReturnValue(new Promise(() => {}));
+    mockedTestFunction(api.put).mockReturnValue(new Promise(() => {}));
     const save = Array.from(view.querySelectorAll("button")).find((button) => button.textContent?.includes("Simpan"));
     if (!save) throw new Error("Expected save button.");
     await act(async () => { save.click(); save.click(); });

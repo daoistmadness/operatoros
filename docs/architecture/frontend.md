@@ -38,9 +38,10 @@ rejects server dependencies in browser output. Production builds remain
 immutable. A lazy import failure can trigger one reload after the browser
 detects a newer shell.
 
-Vitest retirement and Caddy retirement remain deferred. The single-application
-image change is a release qualification change; this source documentation
-does not establish production deployment or acceptance.
+Bun Test runs the web unit suite with happy-dom and per-file isolation. Caddy
+retirement remains deferred. The single-application image change is a release
+qualification change; this source documentation does not establish production
+deployment or acceptance.
 
 ## Routing
 

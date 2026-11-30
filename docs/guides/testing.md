@@ -138,16 +138,17 @@ required.
 
 Coverage is diagnostic evidence, not an arbitrary repository-wide percentage
 gate. Keep reports temporary unless a machine consumer is justified. The API
-coverage baseline is collected with Bun's text reporter; Web remains on Vitest
-because its React Testing Library, happy-dom, and Vite transform setup is
-material to the tests. No Web coverage provider or test-runner migration is
-added without a concrete consumer and reproducibility evidence.
+coverage baseline is collected with Bun's text reporter; Web unit tests also
+run natively with `bun test`, using the workspace `bunfig.toml` happy-dom
+environment and setup preload. The tests use React DOM directly rather than
+Testing Library, so the preload clears the DOM after each test and components
+that mount roots continue to unmount them in their own `afterEach` hooks.
 
-Web tests use Vitest APIs and must run through Vitest. Run the frontend build configuration tests with
-`cd apps/web && bun run --bun vitest run src/frontend-build.test.js`. The web
-package test script uses that same Vitest runner for the full web suite, and CI
-runs the package test script through Turbo; do not invoke those tests with
-`bun test`.
+Run the web unit suite with `bun --filter @operatoros/web test`, or run its
+source tests from the workspace with `bun test --isolate src`. The package
+script also runs the frontend bundle-report tests. CI runs this package script
+through Turbo. `--isolate` gives each file a fresh module registry and global
+object so top-level module mocks cannot leak into neighboring files.
 
 E2E remains serial (`workers: 1`) because one run owns the application stack and
 evidence directory. The launcher creates a unique disposable data root,
@@ -159,7 +160,7 @@ state rather than fixed sleeps.
 ## Three-tier feedback model
 
 Tier 1 is fast local iteration. `mise run test:fast` selects the smallest
-relevant work from changed files: focused Bun or Vitest files, the matching
+relevant work from changed files: focused Bun test files, the matching
 package typecheck (API typecheck included), and the matching lint and boundary
 checks. It never launches Playwright and never runs the full API suite for an
 isolated edit. A documentation-only change exits immediately. Measure an
@@ -193,6 +194,6 @@ follow the one-heavyweight-lane policy.
 override and defaults to `4`, which CI keeps. Forced full-graph measurement on
 the reference host showed no wall-time difference between concurrency `4` and
 `2` (4m43s versus 4m44s); the graph is dependency-bound and saturation comes
-from inner runners (Vitest workers, Bun, Vite). Export
+from inner runners (Bun). Export
 `OPERATOROS_TURBO_CONCURRENCY=2` locally only if process pressure, not elapsed
 time, is the observed problem.

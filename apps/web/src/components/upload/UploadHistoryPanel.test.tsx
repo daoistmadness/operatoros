@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from '../../test/TestRouter';
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { UploadHistoryPanel } from "./UploadHistoryPanel";
 

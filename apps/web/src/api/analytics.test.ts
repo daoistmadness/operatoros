@@ -1,9 +1,10 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import {
   downloadManagementSummaryExcel,
   downloadManagementSummaryPdf,
 } from "./analytics";
 import { API_BLOB_TYPES, apiRequest } from "../lib/api/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 vi.mock("../lib/api/client", () => ({
   API_BASE_URL: "http://localhost:8000",
@@ -16,7 +17,7 @@ vi.mock("../lib/api/client", () => ({
 
 describe("management analytics exports", () => {
   beforeEach(() => {
-    vi.mocked(apiRequest).mockResolvedValue({
+    mockedTestFunction(apiRequest).mockResolvedValue({
       data: new Blob(["report"]),
       status: 200,
       headers: {},

@@ -1,2 +1,6 @@
 [run]
 bun = true
+
+[test]
+globals = true
+preload = ["./bun-test.setup.ts"]

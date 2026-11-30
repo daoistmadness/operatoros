@@ -1,10 +1,11 @@
+import { hoisted as hoistedTestValue, waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import AbsenceReasons from "./AbsenceReasons";
 
-const mocks = vi.hoisted(() => ({
+const mocks = hoistedTestValue(() => ({
   getLegacyAbsenceReasons: vi.fn(),
   getMonthlyClassAbsenceStudentTotals: vi.fn(),
   getMonthlyClassAbsenceTotals: vi.fn(),
@@ -56,7 +57,7 @@ async function render() {
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => root.render(<MemoryRouter><AbsenceReasons /></MemoryRouter>));
-  await vi.waitFor(() => expect(container.querySelector('select[aria-label="Bulan"]')).not.toBeNull());
+  await waitForTest(() => expect(container.querySelector('select[aria-label="Bulan"]')).not.toBeNull());
 }
 
 async function select(label: string, value: string) {
@@ -103,12 +104,12 @@ describe("manual absence save state", () => {
     mocks.getMonthlyClassAbsenceTotals.mockImplementation((_year: number, month: string) =>
       month === "2026-08" ? delayedAugust.promise : Promise.resolve(monthly(month, 7)));
     await render();
-    await vi.waitFor(() => expect(container.querySelector('input[aria-label="sakit Primary 1A"]')?.getAttribute("value")).toBe("7"));
+    await waitForTest(() => expect(container.querySelector('input[aria-label="sakit Primary 1A"]')?.getAttribute("value")).toBe("7"));
 
     await select("Bulan", "2026-08");
-    await vi.waitFor(() => expect(mocks.getMonthlyClassAbsenceTotals).toHaveBeenCalledWith(1, "2026-08"));
+    await waitForTest(() => expect(mocks.getMonthlyClassAbsenceTotals).toHaveBeenCalledWith(1, "2026-08"));
     await select("Bulan", "2026-07");
-    await vi.waitFor(() => expect(container.querySelector('input[aria-label="sakit Primary 1A"]')?.getAttribute("value")).toBe("7"));
+    await waitForTest(() => expect(container.querySelector('input[aria-label="sakit Primary 1A"]')?.getAttribute("value")).toBe("7"));
 
     await act(async () => delayedAugust.resolve(monthly("2026-08", 8)));
     expect(container.querySelector<HTMLSelectElement>('select[aria-label="Bulan"]')?.value).toBe("2026-07");
@@ -121,7 +122,7 @@ describe("manual absence save state", () => {
     mocks.getMonthlyClassAbsenceTotals.mockResolvedValue(monthly("2026-07", 0, "PER_STUDENT"));
     await render();
     await select("Kelas", "1");
-    await vi.waitFor(() => expect(container.querySelector('input[aria-label="sakit Synthetic Student"]')).not.toBeNull());
+    await waitForTest(() => expect(container.querySelector('input[aria-label="sakit Synthetic Student"]')).not.toBeNull());
     await fill("sakit Synthetic Student", "2");
     const save = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Simpan Total Absensi Bulanan")) as HTMLButtonElement;
     expect(save.disabled).toBe(false);
@@ -139,7 +140,7 @@ describe("manual absence save state", () => {
     mocks.getMonthlyClassAbsenceTotals.mockResolvedValue({ ...monthly("2026-07", 0), classes: [first, second] });
     await render();
     await select("Kelas", "1");
-    await vi.waitFor(() => expect(container.querySelector('input[aria-label="sakit Synthetic Student"]')).not.toBeNull());
+    await waitForTest(() => expect(container.querySelector('input[aria-label="sakit Synthetic Student"]')).not.toBeNull());
     await fill("sakit Synthetic Student", "2");
     await select("Kelas", "2");
     expect(confirm).toHaveBeenCalled();
@@ -152,12 +153,12 @@ describe("manual absence save state", () => {
     mocks.saveMonthlyClassAbsenceTotals.mockRejectedValue(new Error("synthetic save failure"));
     await render();
     await select("Kelas", "1");
-    await vi.waitFor(() => expect(container.querySelector('input[aria-label="sakit Synthetic Student"]')).not.toBeNull());
+    await waitForTest(() => expect(container.querySelector('input[aria-label="sakit Synthetic Student"]')).not.toBeNull());
     await fill("sakit Synthetic Student", "2");
     const save = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Simpan Total Absensi Bulanan")) as HTMLButtonElement;
     expect(save.disabled).toBe(false);
     await act(async () => save.click());
-    await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("synthetic save failure"));
+    await waitForTest(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("synthetic save failure"));
     expect((container.querySelector('input[aria-label="sakit Synthetic Student"]') as HTMLInputElement).value).toBe("2");
     expect(save.disabled).toBe(false);
     expect(container.textContent).not.toContain("Draf tersimpan:");
@@ -180,11 +181,11 @@ describe("manual absence save state", () => {
     });
     await render();
     await select("Kelas", "1");
-    await vi.waitFor(() => expect(container.querySelector('input[aria-label="sakit Synthetic Student"]')).not.toBeNull());
+    await waitForTest(() => expect(container.querySelector('input[aria-label="sakit Synthetic Student"]')).not.toBeNull());
     await fill("sakit Synthetic Student", "2");
     const save = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Simpan Total Absensi Bulanan")) as HTMLButtonElement;
     await act(async () => save.click());
-    await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("synthetic refresh failure"));
+    await waitForTest(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain("synthetic refresh failure"));
     expect((container.querySelector('input[aria-label="sakit Synthetic Student"]') as HTMLInputElement).value).toBe("2");
     expect(save.disabled).toBe(true);
     expect(mocks.saveMonthlyClassAbsenceTotals).toHaveBeenCalledTimes(1);

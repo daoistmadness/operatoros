@@ -1,8 +1,9 @@
+import { mocked as mockedTestFunction, waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import AttendanceCorrectionReview from "./AttendanceCorrectionReview";
 import * as classesApi from "../api/teacherClassAssignments";
 import * as reviewHook from "../hooks/useAttendanceCorrectionReviewQuery";
@@ -27,16 +28,16 @@ let root: Root;
 describe("AttendanceCorrectionReview", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(classesApi.fetchAssignedClasses).mockResolvedValue([{ id: 3, class_name: "7A", academic_year_id: 1 }] as never);
-    vi.mocked(analyticsHook.useAnalyticsFiltersQuery).mockReturnValue({ data: { academic_years: [{ id: 1, label: "2026/2027", is_default: true }], jenjangs: [{ id: 1, name: "SMP" }] }, isPending: false, error: null, refetch: vi.fn() } as never);
-    vi.mocked(reviewHook.useAttendanceCorrectionReviewQuery).mockReturnValue({ data: response, isPending: false, error: null, refetch: vi.fn() } as never);
+    mockedTestFunction(classesApi.fetchAssignedClasses).mockResolvedValue([{ id: 3, class_name: "7A", academic_year_id: 1 }] as never);
+    mockedTestFunction(analyticsHook.useAnalyticsFiltersQuery).mockReturnValue({ data: { academic_years: [{ id: 1, label: "2026/2027", is_default: true }], jenjangs: [{ id: 1, name: "SMP" }] }, isPending: false, error: null, refetch: vi.fn() } as never);
+    mockedTestFunction(reviewHook.useAttendanceCorrectionReviewQuery).mockReturnValue({ data: response, isPending: false, error: null, refetch: vi.fn() } as never);
   });
   afterEach(async () => { if (root) await act(async () => root.unmount()); container?.remove(); });
 
   it("renders canonical original/effective status and controlled context links", async () => {
     container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
     await act(async () => { root.render(<MemoryRouter><QueryClientProvider client={createTestQueryClient()}><AuthContext.Provider value={auth}><AttendanceCorrectionReview /></AuthContext.Provider></QueryClientProvider></MemoryRouter>); });
-    await vi.waitFor(() => expect(container.textContent).toContain("Correction Review"));
+    await waitForTest(() => expect(container.textContent).toContain("Correction Review"));
     expect(container.textContent).toContain("Original");
     expect(container.textContent).toContain("Effective");
     expect(container.textContent).toContain("Device missed scan");
@@ -47,11 +48,11 @@ describe("AttendanceCorrectionReview", () => {
   });
 
   it("keeps correction mutation actions out of a view-only response", async () => {
-    vi.mocked(reviewHook.useAttendanceCorrectionReviewQuery).mockReturnValue({ data: { ...response, items: [{ ...response.items[0], canEdit: false, links: { ...response.items[0].links, editCorrection: null } }] }, isPending: false, error: null, refetch: vi.fn() } as never);
+    mockedTestFunction(reviewHook.useAttendanceCorrectionReviewQuery).mockReturnValue({ data: { ...response, items: [{ ...response.items[0], canEdit: false, links: { ...response.items[0].links, editCorrection: null } }] }, isPending: false, error: null, refetch: vi.fn() } as never);
     const viewer: AuthContextValue = { ...auth, user: { ...auth.user!, role: "staff", capabilities: ["view_attendance_corrections"] }, can: (capability) => capability === "view_attendance_corrections" };
     container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
     await act(async () => { root.render(<MemoryRouter><QueryClientProvider client={createTestQueryClient()}><AuthContext.Provider value={viewer}><AttendanceCorrectionReview /></AuthContext.Provider></QueryClientProvider></MemoryRouter>); });
-    await vi.waitFor(() => expect(container.textContent).toContain("View context only"));
+    await waitForTest(() => expect(container.textContent).toContain("View context only"));
     expect(container.textContent).not.toContain("Edit correction");
   });
 });

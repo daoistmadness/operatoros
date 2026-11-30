@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider, useRouterState } from '@tanstack/react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from "bun:test";
 import { AppLink } from '../../components/AppLink';
 import { MemoryRouter, Route } from '../../test/TestRouter';
 import { parseSearch, stringifySearch, useUrlSearchParams, validateSearch, type SearchParamsSetter } from './search';

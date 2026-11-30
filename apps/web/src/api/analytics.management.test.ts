@@ -1,10 +1,11 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 // analytics.management.test.js
 // Phase 17: Frontend QA - Management Analytics API and Summary Shape
 // Validates: fetch summary params, export filters, Executive Insights shape, Below-KKM shape, intervention metadata
 
 import { fetchInterventionImpact, fetchManagementSummary, downloadManagementSummaryExcel, downloadManagementSummaryPdf } from "./analytics";
 import { API_BLOB_TYPES, apiRequest } from "../lib/api/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 
 vi.mock("../lib/api/client", () => ({
   // Non-proxy mode: API_BASE_URL is a plain backend URL, not ending with /api.
@@ -27,7 +28,7 @@ describe("fetchManagementSummary", () => {
   afterEach(() => vi.clearAllMocks());
 
   it("passes all active filters to the canonical JSON endpoint", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
     await fetchManagementSummary({ academic_year_id: 3, jenjang_id: 2, class_name: "P1A", subject_id: 5, term: "term_2" });
     expect(apiRequest).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -39,9 +40,9 @@ describe("fetchManagementSummary", () => {
   });
 
   it("omits null filters - does not pass undefined to params", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
     await fetchManagementSummary({ academic_year_id: 3, jenjang_id: null, class_name: null, subject_id: null, term: null });
-    const call = vi.mocked(apiRequest).mock.calls[0]?.[0];
+    const call = mockedTestFunction(apiRequest).mock.calls[0]?.[0];
     if (!call?.params) throw new Error("Expected management summary request parameters.");
     expect(call.params.jenjang_id).toBeUndefined();
     expect(call.params.class_name).toBeUndefined();
@@ -51,7 +52,7 @@ describe("fetchManagementSummary", () => {
 
   it("returns the data payload from the response", async () => {
     const mockData = { attendance_summary: { status_counts: { hadir: 42 } } };
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: mockData, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: mockData, status: 200, headers: {} });
     const result = await fetchManagementSummary({ academic_year_id: 1, jenjang_id: null, class_name: null, subject_id: null, term: null });
     expect(result.attendance_summary.status_counts.hadir).toBe(42);
   });
@@ -61,7 +62,7 @@ describe("fetchInterventionImpact", () => {
   afterEach(() => vi.clearAllMocks());
 
   it("passes drilldown filters to the canonical impact endpoint", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: { impact_rows: [] }, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: { impact_rows: [] }, status: 200, headers: {} });
     await fetchInterventionImpact({
       academic_year_id: 3,
       jenjang_id: 2,
@@ -97,7 +98,7 @@ describe("downloadManagementSummaryExcel", () => {
   afterEach(() => vi.clearAllMocks());
 
   it("sends active filters to Excel export endpoint with blob response type", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: new Blob(["xls"]), status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: new Blob(["xls"]), status: 200, headers: {} });
     await downloadManagementSummaryExcel({ academic_year_id: 3, jenjang_id: 2, class_name: "P1A", subject_id: 5, term: "term_3" });
     expect(apiRequest).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -111,9 +112,9 @@ describe("downloadManagementSummaryExcel", () => {
   });
 
   it("omits null filter values in Excel export params", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: new Blob(["xls"]), status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: new Blob(["xls"]), status: 200, headers: {} });
     await downloadManagementSummaryExcel({ academic_year_id: 7, jenjang_id: null, class_name: null, subject_id: null, term: null });
-    const call = vi.mocked(apiRequest).mock.calls[0]?.[0];
+    const call = mockedTestFunction(apiRequest).mock.calls[0]?.[0];
     if (!call?.params) throw new Error("Expected Excel export request parameters.");
     expect(call.params.jenjang_id).toBeUndefined();
     expect(call.params.class_name).toBeUndefined();
@@ -124,7 +125,7 @@ describe("downloadManagementSummaryPdf", () => {
   afterEach(() => vi.clearAllMocks());
 
   it("sends active filters to PDF export endpoint with blob response type", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: new Blob(["pdf"]), status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: new Blob(["pdf"]), status: 200, headers: {} });
     await downloadManagementSummaryPdf({ academic_year_id: 3, jenjang_id: 2, class_name: "P1B", subject_id: null, term: "term_1" });
     expect(apiRequest).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -1,6 +1,6 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "bun:test";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from '../test/TestRouter';
 import { createTestQueryClient } from "../lib/query/queryClient";
@@ -12,17 +12,13 @@ import { fileURLToPath } from "node:url";
 const mockPreview = vi.fn();
 const mockCommit = vi.fn();
 
-vi.mock("../hooks/useStudentQueries", async () => {
-  const actual = await vi.importActual("../hooks/useStudentQueries");
-  return {
-    ...actual,
+vi.mock("../hooks/useStudentQueries", () => ({
     useRosterPreview: () => mockPreview(),
     useRosterCommit: () => mockCommit(),
     useStudentTemplateExport: () => ({ mutateAsync: vi.fn(), isPending: false }),
     useStudentUpdatePreview: () => ({ mutateAsync: vi.fn(), isPending: false, data: null, error: null, reset: vi.fn() }),
     useStudentUpdateCommit: () => ({ mutate: vi.fn(), isPending: false, isSuccess: false, data: null }),
-  };
-});
+}));
 
 function renderRoster() {
   // Dynamic import after mock

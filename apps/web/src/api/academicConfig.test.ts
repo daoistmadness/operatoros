@@ -1,3 +1,4 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import {
   createKkmThreshold,
   createTermConfig,
@@ -6,7 +7,7 @@ import {
   updateKkmThreshold,
 } from "./academicConfig";
 import { apiRequest } from "../lib/api/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 vi.mock("../lib/api/client", () => ({
   API_BASE_URL: "http://localhost:8000",
@@ -15,7 +16,7 @@ vi.mock("../lib/api/client", () => ({
 
 describe("academic config API", () => {
   beforeEach(() => {
-    vi.mocked(apiRequest).mockResolvedValue({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValue({ data: {}, status: 200, headers: {} });
   });
 
   afterEach(() => {

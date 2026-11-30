@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { queryFreshness } from "./queryConfig";
 import { createAppQueryClient } from "./queryClient";
 import { queryKeys } from "./queryKeys";

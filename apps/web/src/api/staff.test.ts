@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from "../lib/api/client";
 import { fetchSensitiveStaff, fetchStaffDetail } from "./staff";
 
@@ -9,7 +10,7 @@ describe("staff read cancellation", () => {
 
   it("forwards cancellation to staff and sensitive staff reads", async () => {
     const signal = new AbortController().signal;
-    vi.mocked(apiRequest)
+    mockedTestFunction(apiRequest)
       .mockResolvedValueOnce({ data: {} as never, status: 200, headers: {} })
       .mockResolvedValueOnce({ data: {} as never, status: 200, headers: {} });
 

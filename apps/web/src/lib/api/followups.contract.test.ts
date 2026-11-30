@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from './client';
 import {
   addFollowUpNote,
@@ -16,7 +17,7 @@ describe('attendance follow-up API', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('keeps list query and integer detail paths stable', async () => {
-    vi.mocked(apiRequest)
+    mockedTestFunction(apiRequest)
       .mockResolvedValueOnce({ data: { total: 0, items: [] }, status: 200, headers: {} })
       .mockResolvedValueOnce({ data: { id: 42 }, status: 200, headers: {} });
     await fetchFollowUpCandidates({ class_id: 3 });
@@ -32,7 +33,7 @@ describe('attendance follow-up API', () => {
     const createPayload = { exception_key: 'late:42', exception_kind: 'LATE' };
     const updatePayload = { target_status: 'CLOSED', version: 2 };
     const notePayload = { body: 'Reviewed' };
-    vi.mocked(apiRequest).mockResolvedValue({ data: { id: 42 }, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValue({ data: { id: 42 }, status: 200, headers: {} });
     await createFollowUpCase(createPayload);
     await updateFollowUpState(42, updatePayload);
     await addFollowUpNote(42, notePayload);
@@ -55,7 +56,7 @@ describe('attendance follow-up API', () => {
 
   it("forwards cancellation to follow-up list and summary requests", async () => {
     const signal = new AbortController().signal;
-    vi.mocked(apiRequest)
+    mockedTestFunction(apiRequest)
       .mockResolvedValueOnce({ data: { total: 0, items: [] }, status: 200, headers: {} })
       .mockResolvedValueOnce({ data: { total: 0, items: [] }, status: 200, headers: {} })
       .mockResolvedValueOnce({ data: {}, status: 200, headers: {} });

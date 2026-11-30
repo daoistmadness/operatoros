@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 
 import { Button } from "@operatoros/ui/components/button";
 

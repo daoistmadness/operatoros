@@ -1,10 +1,11 @@
+import { hoisted as hoistedTestValue } from "@/test/bun-test-compat";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
-const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), delete: vi.fn() }));
+const api = hoistedTestValue(() => ({ get: vi.fn(), put: vi.fn(), delete: vi.fn() }));
 vi.mock("../api", () => ({ default: api }));
-const jenjangConfigApi = vi.hoisted(() => ({ fetchAvailableJenjang: vi.fn() }));
+const jenjangConfigApi = hoistedTestValue(() => ({ fetchAvailableJenjang: vi.fn() }));
 vi.mock("../api/jenjangConfig", () => jenjangConfigApi);
 
 import HebConfig from "./HebConfig";

@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import AttendanceReconciliation from "./AttendanceReconciliation";
 import * as reportQueries from "../hooks/useReportQueries";
 import * as reconciliationQueries from "../hooks/useAttendanceReconciliationQuery";

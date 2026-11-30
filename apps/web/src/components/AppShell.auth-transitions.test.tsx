@@ -1,3 +1,4 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import React, { act, useLayoutEffect, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { QueryClientProvider, useQuery, type QueryClient } from '@tanstack/react-query';
@@ -9,7 +10,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { getCurrentUser, logout } from '../api/auth';
 import { ApiError } from '../lib/api/errors';
 import { AuthContext, AuthProvider, useAuth, type AuthContextValue } from '../context/AuthContext';
@@ -240,8 +241,8 @@ describe('protected content during authorization transitions', () => {
     const logoutStarted = new Promise<void>((resolve) => { markLogoutStarted = resolve; });
     const requestStarted = new Promise<void>((resolve) => { markRequestStarted = resolve; });
     const anonymous = new Promise<void>((resolve) => { markAnonymous = resolve; });
-    vi.mocked(getCurrentUser).mockResolvedValueOnce(initialUser).mockRejectedValue(new ApiError('Unauthorized', { status: 401 }));
-    vi.mocked(logout).mockImplementation(() => {
+    mockedTestFunction(getCurrentUser).mockResolvedValueOnce(initialUser).mockRejectedValue(new ApiError('Unauthorized', { status: 401 }));
+    mockedTestFunction(logout).mockImplementation(() => {
       markLogoutStarted();
       return logoutResponse;
     });

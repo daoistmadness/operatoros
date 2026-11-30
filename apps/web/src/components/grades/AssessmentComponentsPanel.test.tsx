@@ -1,6 +1,6 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import AssessmentComponentsPanel from "./AssessmentComponentsPanel";
 
 const subject = { id: 7, name: "Mathematics", jenjang_id: 1, supports_sumatif: true, supports_formatif: true };

@@ -1,8 +1,9 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { ApiError } from "../lib/api/errors";
 import type { StaffMonthlyActivityItemDto, StaffMonthlyActivityListResponseDto } from "@operatoros/contracts/staff";
 import { AuthContext, type AuthContextValue } from "../context/AuthContext";
@@ -84,12 +85,12 @@ async function setSelect(id: string, value: string): Promise<void> {
 beforeEach(() => {
   vi.clearAllMocks();
   queryClient.clear();
-  vi.mocked(monthlyApi.fetchStaffMonthlyActivities).mockResolvedValue(list);
-  vi.mocked(monthlyApi.fetchStaffMonthlyActivitySummary).mockResolvedValue({ items: [] });
-  vi.mocked(monthlyApi.fetchStaffMonthlyActivityHistory).mockResolvedValue({ items: [] });
-  vi.mocked(monthlyApi.generateStaffMonthlyActivities).mockResolvedValue({ month: item.month, generated_count: 1, already_generated: false });
-  vi.mocked(monthlyApi.updateStaffMonthlyActivity).mockResolvedValue({ ...item, status: "COMPLETED", confirmation_date: "2026-10-27", confirmed_by: "synthetic-admin", version: 2 });
-  vi.mocked(staffApi.fetchSchoolUnits).mockResolvedValue([{ id: 8, name: "Synthetic Unit", status: "ACTIVE", version: 1, created_at: "2026-01-01", updated_at: "2026-01-01" }]);
+  mockedTestFunction(monthlyApi.fetchStaffMonthlyActivities).mockResolvedValue(list);
+  mockedTestFunction(monthlyApi.fetchStaffMonthlyActivitySummary).mockResolvedValue({ items: [] });
+  mockedTestFunction(monthlyApi.fetchStaffMonthlyActivityHistory).mockResolvedValue({ items: [] });
+  mockedTestFunction(monthlyApi.generateStaffMonthlyActivities).mockResolvedValue({ month: item.month, generated_count: 1, already_generated: false });
+  mockedTestFunction(monthlyApi.updateStaffMonthlyActivity).mockResolvedValue({ ...item, status: "COMPLETED", confirmation_date: "2026-10-27", confirmed_by: "synthetic-admin", version: 2 });
+  mockedTestFunction(staffApi.fetchSchoolUnits).mockResolvedValue([{ id: 8, name: "Synthetic Unit", status: "ACTIVE", version: 1, created_at: "2026-01-01", updated_at: "2026-01-01" }]);
 });
 
 afterEach(async () => {
@@ -118,7 +119,7 @@ describe("StaffMonthlyActivities page", () => {
     await flush();
     expect(monthlyApi.updateStaffMonthlyActivity).toHaveBeenCalledWith(12, expect.objectContaining({ expected_version: 1, status: "COMPLETED", confirmation_date: expect.any(String) }));
 
-    vi.mocked(monthlyApi.updateStaffMonthlyActivity).mockRejectedValueOnce(new ApiError("This activity changed in another edit.", { status: 409 }));
+    mockedTestFunction(monthlyApi.updateStaffMonthlyActivity).mockRejectedValueOnce(new ApiError("This activity changed in another edit.", { status: 409 }));
     await setSelect("ptk-status-12", "NEEDS_CORRECTION");
     const reason = container.querySelector<HTMLInputElement>("#ptk-reason-12");
     if (!reason) throw new Error("Correction reason input is missing.");

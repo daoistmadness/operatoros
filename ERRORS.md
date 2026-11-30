@@ -21,7 +21,7 @@ Do not disable validation or safety checks to make a command pass.
 
 ## API, imports, and reports
 
-- Keep `/api` prefixed once through the shared web client and Vite proxy. Inspect configured origins and HttpOnly session behavior for rejected requests; do not add bearer tokens or localStorage authentication.
+- Keep `/api` prefixed once through the shared web client and same-origin Elysia requests. Inspect configured origins and HttpOnly session behavior for rejected requests; do not add bearer tokens or localStorage authentication.
 - Import formats and worksheet requirements depend on the domain. Preserve supported `.xls`/`.xlsx` parity and use generated synthetic fixtures rather than real student workbooks.
 - Check canonical class/enrollment, calendar, term, and KKM configuration before changing missing report values or metric calculations. [Metric definitions](docs/reference/metrics.md) own their meaning.
 - Use sanitized API errors and logs. Do not print cookies, keys, credentials, personal data, or raw sensitive request payloads.

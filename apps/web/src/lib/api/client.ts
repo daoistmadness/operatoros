@@ -74,7 +74,7 @@ function buildUrl(path: string, params: QueryParams = {}): URL {
       baseUrl
     );
   } else {
-    // Relative base (empty string for Vite proxy, or relative path)
+    // Relative base (empty string for same-origin requests)
     url = new URL(normalizedPath, window.location.origin);
   }
 

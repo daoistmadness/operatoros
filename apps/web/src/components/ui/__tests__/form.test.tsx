@@ -2,7 +2,7 @@ import React from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { Button } from "../button";
 import { Dialog, DialogContent, DialogTitle } from "../dialog";
 import { FieldDescription, FieldLabel, FormField } from "../field";

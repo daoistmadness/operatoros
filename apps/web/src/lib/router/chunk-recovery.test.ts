@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { stubGlobal as stubGlobalCompat, unstubAllGlobals as unstubAllGlobalsCompat } from "@/test/bun-test-compat";
+import { afterEach, beforeEach, expect, it, vi } from "bun:test";
 import { recoverStaleChunk } from './chunk-recovery';
 
 const missingChunk = new TypeError('Failed to fetch dynamically imported module: /assets/old.js');
@@ -13,13 +14,13 @@ beforeEach(() => {
   window.sessionStorage.clear();
 });
 afterEach(() => {
-  vi.unstubAllGlobals();
+  unstubAllGlobalsCompat();
   vi.restoreAllMocks();
 });
 
 it('reloads once for an observed change to the built shell', async () => {
   const readShell = vi.fn(async () => response('/assets/new-entry.js'));
-  vi.stubGlobal('fetch', readShell);
+  stubGlobalCompat('fetch', readShell);
   const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => {});
   await recoverStaleChunk(missingChunk, signal);
   await recoverStaleChunk(missingChunk, signal);
@@ -29,7 +30,7 @@ it('reloads once for an observed change to the built shell', async () => {
 
 it('leaves the boundary visible for the same release and unrelated errors', async () => {
   const readShell = vi.fn(async () => response('/assets/old-entry.js'));
-  vi.stubGlobal('fetch', readShell);
+  stubGlobalCompat('fetch', readShell);
   const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => {});
   await recoverStaleChunk(new TypeError('Failed to fetch'), signal);
   await recoverStaleChunk(new Error('Not authenticated'), signal);

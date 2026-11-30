@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from "../lib/api/client";
 import { fetchManagementOverview } from "./managementOverview";
 
@@ -9,7 +10,7 @@ describe("fetchManagementOverview", () => {
 
   it("forwards cancellation to the authenticated API request", async () => {
     const signal = new AbortController().signal;
-    vi.mocked(apiRequest).mockResolvedValue({ data: {} as never, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValue({ data: {} as never, status: 200, headers: {} });
 
     await fetchManagementOverview({ academic_year_id: 10, jenjang_id: 2, class_id: 7 }, signal);
 

@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from "../lib/api/client";
 import { downloadStaffMonthlyActivities, fetchStaffMonthlyActivities, generateStaffMonthlyActivities, updateStaffMonthlyActivity } from "./staffMonthlyActivities";
 
 vi.mock("../lib/api/client", () => ({ apiRequest: vi.fn() }));
 
-const mockedRequest = vi.mocked(apiRequest);
+const mockedRequest = mockedTestFunction(apiRequest);
 
 describe("staff monthly activity API", () => {
   beforeEach(() => vi.clearAllMocks());

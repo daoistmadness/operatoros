@@ -6,6 +6,7 @@ Notable user-facing changes are recorded here.
 
 - Add optional, digest-pinned Cloudflare Tunnel ingress with trusted-proxy IP validation while preserving local/Tailscale access and local encrypted backups (Phase 3) ([#441](https://github.com/daoistmadness/operatoros/pull/441)).
 - Use exact static proxy peer addresses in Compose so rollback to the Phase 2 image accepts the trusted-proxy configuration ([#442](https://github.com/daoistmadness/operatoros/pull/442)).
+- Run the frontend unit suite with Bun Test and remove Vitest and its Vite dependency from the workspace lockfile.
 - Build and qualify one immutable OperatorOS application image containing the API and Bun-built SPA; keep Caddy as ingress and run exclusive backup/migration maintenance only after stopping the app container.
 - Build the React application with Bun and serve it through a single Elysia listener during development ([#439](https://github.com/daoistmadness/operatoros/pull/439)).
 - Record the accepted attendance-focused Excel availability risk and feature-freeze readiness in [DECISIONS.md](DECISIONS.md), and link the capacity evidence and [recovery procedure](docs/runbooks/ubuntu-server-deployment.md#excel-admission-lockout-and-interrupted-import-recovery) ([#438](https://github.com/daoistmadness/operatoros/pull/438)).

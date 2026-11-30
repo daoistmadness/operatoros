@@ -1,12 +1,14 @@
+import { hoisted as hoistedTestValue, waitFor as waitForTest } from "@/test/bun-test-compat";
+import { freezeDate, restoreDate } from "@/test/bun-test-compat";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from '../test/TestRouter';
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { createTestQueryClient } from "../lib/query/queryClient";
 import type { StaffHistory } from "../api/staff";
 
-const staffApi = vi.hoisted(() => ({
+const staffApi = hoistedTestValue(() => ({
   fetchStaffDetail: vi.fn(),
   fetchStaffPtk: vi.fn(),
   saveStaffPtk: vi.fn(),
@@ -24,7 +26,7 @@ const staffApi = vi.hoisted(() => ({
   deleteStaffEducation: vi.fn(),
 }));
 vi.mock("../api/staff", () => staffApi);
-const auth = vi.hoisted(() => ({ ptk: false }));
+const auth = hoistedTestValue(() => ({ ptk: false }));
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ can: (capability: string) =>
   ["manage_staff", "view_staff", "view_staff_audit"].includes(capability) ||
   (auth.ptk && ["view_staff_sensitive", "edit_sensitive_staff_fields"].includes(capability)),
@@ -72,6 +74,7 @@ describe("Staff Detail education deletion", () => {
     host.remove();
     vi.clearAllMocks();
     vi.useRealTimers();
+    restoreDate();
   });
 
   async function renderPage() {
@@ -116,7 +119,7 @@ describe("Staff Detail education deletion", () => {
     staffApi.fetchStaffPtk.mockResolvedValue(preparation);
     staffApi.saveStaffPtk.mockResolvedValue({ ...preparation, revision: 2 });
     await renderPage();
-    await vi.waitFor(() => expect(host.textContent).toContain("Belum Lengkap"));
+    await waitForTest(() => expect(host.textContent).toContain("Belum Lengkap"));
     expect(host.textContent).toContain("Nama Ibu Kandung");
     const nav = host.querySelector('nav[aria-label="Bagian Administrasi PTK"]')!;
     expect(nav.querySelectorAll("button")).toHaveLength(5);
@@ -213,8 +216,7 @@ describe("Staff Detail education deletion", () => {
   });
 
   it("defaults assignment dates to the current Jakarta day across midnight UTC", async () => {
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-10-26T18:00:00Z"));
+    freezeDate(new Date("2026-10-26T18:00:00Z"));
     await renderPage();
     expect(host.querySelector<HTMLInputElement>("#employment-effective-date")?.value).toBe("2026-10-27");
     expect(host.querySelector<HTMLInputElement>("#assignment-start-date")?.value).toBe("2026-10-27");

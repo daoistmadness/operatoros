@@ -1,7 +1,8 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { AssetListResponseDto, AssetDtoType } from "@operatoros/contracts/inventory";
 import * as api from "../api/inventory";
 import * as staffApi from "../api/staff";
@@ -149,9 +150,9 @@ describe("InventoryManagement Page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     queryClient.clear();
-    vi.mocked(api.fetchAssets).mockResolvedValue(mockAssetList);
-    vi.mocked(api.fetchInventoryMasterData).mockResolvedValue(mockMasterData);
-    vi.mocked(api.fetchInventorySummary).mockResolvedValue({
+    mockedTestFunction(api.fetchAssets).mockResolvedValue(mockAssetList);
+    mockedTestFunction(api.fetchInventoryMasterData).mockResolvedValue(mockMasterData);
+    mockedTestFunction(api.fetchInventorySummary).mockResolvedValue({
       total_assets: 2,
       total_value: 9700000,
       active_count: 2,
@@ -161,7 +162,7 @@ describe("InventoryManagement Page", () => {
       by_funding: [{ funding_source: "BOS", funding_source_name: "BOS (ARKAS)", count: 1 }, { funding_source: "YAYASAN", funding_source_name: "Yayasan", count: 1 }],
       by_unit: [{ unit_id: 1, unit_name: "SD Edelweiss", count: 2 }],
     });
-    vi.mocked(staffApi.fetchSchoolUnits).mockResolvedValue(mockSchoolUnits);
+    mockedTestFunction(staffApi.fetchSchoolUnits).mockResolvedValue(mockSchoolUnits);
   });
 
   afterEach(async () => {
@@ -302,8 +303,8 @@ describe("InventoryManagement Page", () => {
     await flush();
 
     const newEntry = { code: "NEW", name: "Peralatan Baru", is_active: true, sort_order: 3, can_delete: true };
-    vi.mocked(api.createAssetCategory).mockResolvedValue(newEntry);
-    vi.mocked(api.fetchInventoryMasterData).mockResolvedValueOnce({
+    mockedTestFunction(api.createAssetCategory).mockResolvedValue(newEntry);
+    mockedTestFunction(api.fetchInventoryMasterData).mockResolvedValueOnce({
       ...mockMasterData,
       categories: [...mockMasterData.categories, newEntry],
     });

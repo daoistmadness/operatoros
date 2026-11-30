@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from './client';
 import {
   getRekapAbsensiReport,
@@ -16,7 +17,7 @@ describe('shared endpoint contracts', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('uses canonical health and report routes', async () => {
-    vi.mocked(apiRequest)
+    mockedTestFunction(apiRequest)
       .mockResolvedValueOnce({ data: {}, status: 200, headers: {} })
       .mockResolvedValueOnce({ data: { scope: {}, manual_absence: {} }, status: 200, headers: {} });
     await getServerStatus();
@@ -31,7 +32,7 @@ describe('shared endpoint contracts', () => {
 
   it('preserves encoded HEB routes and request bodies', async () => {
     const body = { heb_value: 20, note: 'revision' };
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
     await saveHebOverride('SMA Plus', 2026, 7, body);
     expect(apiRequest).toHaveBeenCalledWith({
       path: '/api/config/heb/SMA%20Plus/2026/7',

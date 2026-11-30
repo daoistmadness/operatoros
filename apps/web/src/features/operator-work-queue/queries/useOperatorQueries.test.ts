@@ -1,5 +1,6 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import { QueryClient } from "@tanstack/react-query";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { operatorWorkQueueOptions } from "./useOperatorQueries";
 import * as operatorApi from "../api/operator";
 
@@ -11,9 +12,9 @@ describe("operator work-queue query", () => {
   });
 
   it("forwards cancellation to the API boundary", async () => {
-    vi.mocked(operatorApi.fetchOperatorWorkQueue).mockResolvedValue([]);
+    mockedTestFunction(operatorApi.fetchOperatorWorkQueue).mockResolvedValue([]);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     await client.fetchQuery(operatorWorkQueueOptions());
-    expect(vi.mocked(operatorApi.fetchOperatorWorkQueue).mock.calls[0][0]).toBeInstanceOf(AbortSignal);
+    expect(mockedTestFunction(operatorApi.fetchOperatorWorkQueue).mock.calls[0][0]).toBeInstanceOf(AbortSignal);
   });
 });

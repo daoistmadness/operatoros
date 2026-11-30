@@ -1,7 +1,8 @@
+import { waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { AuthContext, type AuthContextValue } from "../context/AuthContext";
 import ReportsReviews from "./ReportsReviews";
 
@@ -28,7 +29,7 @@ describe("Reports & Reviews shell", () => {
   ])("renders only the %s view", async (view, child, label) => {
     container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
     await act(async () => root?.render(<MemoryRouter initialEntries={[`/reports?view=${view}`]}><AuthContext.Provider value={auth()}><ReportsReviews /></AuthContext.Provider></MemoryRouter>));
-    await vi.waitFor(() => expect(container?.querySelector(`[data-view="${child}"]`)).not.toBeNull());
+    await waitForTest(() => expect(container?.querySelector(`[data-view="${child}"]`)).not.toBeNull());
     expect(container.querySelectorAll("[data-view]")).toHaveLength(1);
     expect(container.querySelector(`a[aria-current="page"]`)?.textContent).toBe(label);
     expect(container.querySelectorAll("nav[aria-label='Report views'] a")).toHaveLength(3);

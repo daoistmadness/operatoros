@@ -1,6 +1,7 @@
+import { mocked as mockedTestFunction, waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { MemoryRouter } from "../test/TestRouter";
 import {
   fetchFollowUpCandidates,
@@ -9,15 +10,11 @@ import {
 } from "../lib/api/followups";
 import AttendanceFollowUpQueue from "./AttendanceFollowUpQueue";
 
-vi.mock("../lib/api/followups", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../lib/api/followups")>();
-  return {
-    ...actual,
+vi.mock("../lib/api/followups", () => ({
     fetchFollowUpCandidates: vi.fn(),
     fetchFollowUpCases: vi.fn(),
     fetchFollowUpMetrics: vi.fn(),
-  };
-});
+}));
 
 let container: HTMLDivElement | undefined;
 let root: Root | undefined;
@@ -40,9 +37,9 @@ describe("AttendanceFollowUpQueue request lifecycle", () => {
         signal.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
       });
     };
-    vi.mocked(fetchFollowUpCandidates).mockImplementation(pendingRead);
-    vi.mocked(fetchFollowUpCases).mockImplementation(pendingRead);
-    vi.mocked(fetchFollowUpMetrics).mockImplementation((signal) => {
+    mockedTestFunction(fetchFollowUpCandidates).mockImplementation(pendingRead);
+    mockedTestFunction(fetchFollowUpCases).mockImplementation(pendingRead);
+    mockedTestFunction(fetchFollowUpMetrics).mockImplementation((signal) => {
       if (!signal) throw new Error("Expected a request signal");
       signals.push(signal);
       return new Promise<never>((_resolve, reject) => {
@@ -56,7 +53,7 @@ describe("AttendanceFollowUpQueue request lifecycle", () => {
     await act(async () => {
       root?.render(<MemoryRouter><AttendanceFollowUpQueue /></MemoryRouter>);
     });
-    await vi.waitFor(() => expect(signals).toHaveLength(3));
+    await waitForTest(() => expect(signals).toHaveLength(3));
 
     await act(async () => root?.unmount());
 

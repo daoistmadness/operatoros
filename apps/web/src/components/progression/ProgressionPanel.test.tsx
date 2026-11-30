@@ -1,9 +1,10 @@
+import { hoisted as hoistedTestValue } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { ApiError } from "../../lib/api/client";
 
-const api = vi.hoisted(() => ({
+const api = hoistedTestValue(() => ({
   fetchAcademicYears: vi.fn(), fetchAcademicClasses: vi.fn(), fetchAcademicGrades: vi.fn(), fetchAcademicPrograms: vi.fn(), fetchJenjangs: vi.fn(),
   createProgressionPreview: vi.fn(), patchProgressionRow: vi.fn(), revalidateProgressionPreview: vi.fn(), commitProgressionPreview: vi.fn(),
 }));

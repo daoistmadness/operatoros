@@ -81,7 +81,7 @@ make e2e-clean
 make e2e-full
 ```
 
-The full suite is for GitHub Actions. Local execution is rejected unless an owner explicitly authorizes the `OPERATOROS_ALLOW_LOCAL_E2E_FULL=1` override. It runs smoke first, then the TypeScript backend suite, frontend Vitest suite, and production frontend build. A first GitHub Actions run is CI environment acceptance, not evidence of success until it actually completes.
+The full suite is for GitHub Actions. Local execution is rejected unless an owner explicitly authorizes the `OPERATOROS_ALLOW_LOCAL_E2E_FULL=1` override. It runs smoke first, then the TypeScript backend suite, frontend Bun test suite, and production frontend build. A first GitHub Actions run is CI environment acceptance, not evidence of success until it actually completes.
 
 ## 8. Coverage boundaries
 

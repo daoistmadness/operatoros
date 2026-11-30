@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
 import { monthLabel } from "./ChartMonthly";
 
 it("formats date-only month labels without applying the browser timezone", () => {

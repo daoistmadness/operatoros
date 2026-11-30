@@ -1,18 +1,17 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from '../test/TestRouter';
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import UploadCenter from "./UploadCenter";
 import { AuthContext, type AuthContextValue } from "../context/AuthContext";
 import { createTestQueryClient } from "../lib/query/queryClient";
 import * as readinessQueries from "../features/readiness";
+import { FeatureReadinessCard } from "../features/readiness/components/ReadinessChecklist";
 import * as analyticsHooks from "../hooks/useAnalyticsQueries";
 
-vi.mock("../features/readiness", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../features/readiness")>();
-  return { ...actual, useReadinessQuery: vi.fn(), invalidateReadiness: vi.fn() };
-});
+vi.mock("../features/readiness", () => ({ FeatureReadinessCard, useReadinessQuery: vi.fn(), invalidateReadiness: vi.fn() }));
 vi.mock("../hooks/useAnalyticsQueries", () => ({ useAnalyticsFiltersQuery: vi.fn() }));
 vi.mock("../api/students", () => ({
   previewRoster: vi.fn(), commitRoster: vi.fn(), previewStudentUpdate: vi.fn(), commitStudentUpdate: vi.fn(), exportStudentTemplate: vi.fn(),
@@ -60,11 +59,11 @@ describe("Data Import & Export workspace", () => {
   });
 
   it("hides Employee Import without import_staff and keeps existing navigation", () => {
-    vi.mocked(readinessQueries.useReadinessQuery).mockReturnValue({
+    mockedTestFunction(readinessQueries.useReadinessQuery).mockReturnValue({
       data: { overall: {}, foundation: [], operational: [], features: [readyFeature], overall_status: "READY", steps: [] },
       isPending: false, isError: false, error: null, refetch: vi.fn(),
     } as never);
-    vi.mocked(analyticsHooks.useAnalyticsFiltersQuery).mockReturnValue({ data: filters, isPending: false, error: null, refetch: vi.fn() } as never);
+    mockedTestFunction(analyticsHooks.useAnalyticsFiltersQuery).mockReturnValue({ data: filters, isPending: false, error: null, refetch: vi.fn() } as never);
     const html = renderCenter(["import_attendance"], "/upload?section=employee");
     expect(html).not.toContain("Employee Import");
     expect(html).not.toContain("/staff/import");
@@ -74,11 +73,11 @@ describe("Data Import & Export workspace", () => {
   });
 
   it("presents the canonical workflow tabs with Attendance Upload active", () => {
-    vi.mocked(readinessQueries.useReadinessQuery).mockReturnValue({
+    mockedTestFunction(readinessQueries.useReadinessQuery).mockReturnValue({
       data: { overall: {}, foundation: [], operational: [], features: [readyFeature], overall_status: "READY", steps: [] },
       isPending: false, isError: false, error: null, refetch: vi.fn(),
     } as never);
-    vi.mocked(analyticsHooks.useAnalyticsFiltersQuery).mockReturnValue({ data: filters, isPending: false, error: null, refetch: vi.fn() } as never);
+    mockedTestFunction(analyticsHooks.useAnalyticsFiltersQuery).mockReturnValue({ data: filters, isPending: false, error: null, refetch: vi.fn() } as never);
     const html = renderCenter();
     expect(html).toContain("Data Import &amp; Export");
     expect(html).toContain("Attendance Upload");
@@ -92,18 +91,18 @@ describe("Data Import & Export workspace", () => {
   });
 
   it("shows the workbook picker when readiness is READY", () => {
-    vi.mocked(readinessQueries.useReadinessQuery).mockReturnValue({
+    mockedTestFunction(readinessQueries.useReadinessQuery).mockReturnValue({
       data: { overall: {}, foundation: [], operational: [], features: [readyFeature], overall_status: "READY", steps: [] },
       isPending: false, isError: false, error: null, refetch: vi.fn(),
     } as never);
-    vi.mocked(analyticsHooks.useAnalyticsFiltersQuery).mockReturnValue({ data: filters, isPending: false, error: null, refetch: vi.fn() } as never);
+    mockedTestFunction(analyticsHooks.useAnalyticsFiltersQuery).mockReturnValue({ data: filters, isPending: false, error: null, refetch: vi.fn() } as never);
     const html = renderCenter();
     expect(html).toContain('id="machine-preview-file"');
     expect(html).toContain("Preview workbook");
   });
 
   it("shows canonical blockers and no workbook picker when readiness is BLOCKED", () => {
-    vi.mocked(readinessQueries.useReadinessQuery).mockReturnValue({
+    mockedTestFunction(readinessQueries.useReadinessQuery).mockReturnValue({
       data: { overall: {}, foundation: [], operational: [], features: [blockedFeature], overall_status: "NOT_READY", steps: [] },
       isPending: false, isError: false, error: null, refetch: vi.fn(),
     } as never);
@@ -119,7 +118,7 @@ describe("Data Import & Export workspace", () => {
   });
 
   it("shows an error instead of setup blockers when readiness fails", () => {
-    vi.mocked(readinessQueries.useReadinessQuery).mockReturnValue({
+    mockedTestFunction(readinessQueries.useReadinessQuery).mockReturnValue({
       data: undefined, isPending: false, isError: true, error: new Error("offline"), refetch: vi.fn(),
     } as never);
     const html = renderCenter();

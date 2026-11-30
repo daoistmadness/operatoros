@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { formatDurationMinutes, resolveLateTimeDisplay } from "./duration";
 
 describe("formatDurationMinutes", () => {

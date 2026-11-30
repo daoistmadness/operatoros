@@ -1,11 +1,12 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { useLocation } from '@tanstack/react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { AuthContextValue } from '../../context/AuthContext';
 import { MemoryRouter } from '../../test/TestRouter';
 import { visibleNavigationGroups, type NavigationItem } from '../../lib/navigation/registry';
 import { NavigationCommandSearch } from './NavigationCommandSearch';
+import { waitFor } from '../../test/bun-test-compat';
 
 const auth: AuthContextValue = {
   user: { id: 1, username: 'admin', role: 'admin', capabilities: ['view_student', 'view_inventory'] },
@@ -118,6 +119,11 @@ describe('navigation command search', () => {
     if (!close) throw new Error('Expected the dialog close button.');
     await act(async () => close.click());
     expect(document.querySelector('[role="dialog"]')).toBeNull();
-    await expect.poll(() => document.activeElement).toBe(document.getElementById('return-focus'));
+    await waitFor(() => {
+      if (document.activeElement !== document.getElementById('return-focus')) {
+        throw new Error('Focus has not returned to the search launcher.');
+      }
+    });
+    expect(document.activeElement).toBe(document.getElementById('return-focus'));
   });
 });

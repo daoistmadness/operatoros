@@ -3,7 +3,7 @@
     "paths": { "@/*": ["./src/*"] },
     "target": "ESNext",
     "lib": ["dom", "dom.iterable", "esnext"],
-    "types": ["node"],
+    "types": ["node", "bun-types"],
     "skipLibCheck": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,

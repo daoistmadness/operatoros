@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from '../../../lib/api/client';
 import {
   acknowledgeBospReminder,
@@ -14,7 +15,7 @@ describe('operator API', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('uses canonical deployment and queue routes', async () => {
-    vi.mocked(apiRequest)
+    mockedTestFunction(apiRequest)
       .mockResolvedValueOnce({ data: { deployment_mode: 'single_user_offline' }, status: 200, headers: {} })
       .mockResolvedValueOnce({ data: [], status: 200, headers: {} });
     await expect(fetchDeploymentMode()).resolves.toEqual({ deployment_mode: 'single_user_offline' });
@@ -29,7 +30,7 @@ describe('operator API', () => {
       confirmation: 'CONFIRM',
       confirmation_note: 'verified',
     };
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
     await selfConfirmCorrection(17, payload);
     expect(apiRequest).toHaveBeenCalledWith({
       path: '/api/attendance-corrections/17/self-confirm',
@@ -41,7 +42,7 @@ describe('operator API', () => {
   it('sends BOSP acknowledgement and settings as request bodies', async () => {
     const acknowledgement = { calendar_year: 2027, notes: 'Reviewed' };
     const settings = { advance_notice_days: 45 };
-    vi.mocked(apiRequest).mockResolvedValue({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValue({ data: {}, status: 200, headers: {} });
     await acknowledgeBospReminder(acknowledgement);
     await updateBospReminderSettings(settings);
     expect(apiRequest).toHaveBeenNthCalledWith(1, {

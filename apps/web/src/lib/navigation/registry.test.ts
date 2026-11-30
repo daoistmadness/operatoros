@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "bun:test";
 import type { AuthContextValue } from '../../context/AuthContext';
 import { routeAuthorizations, routePolicyPathForLocation } from '../router/access';
 import {
