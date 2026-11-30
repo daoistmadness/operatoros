@@ -2929,15 +2929,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "7224ef0502c0edf50e00ffdcb590d98da44542acf43b9f22527ba482c6b04cfd",
+      "fingerprint": "96939fd8ef193faebf779a2ef18f1b6f2dd139d8ee76089a0388e404418cb961",
       "snapshot": {
-        "CHANGELOG.md": "5610cd30d18273718e4a7eb6eb466d0d36a76c9e5118ef41ab48ec60fd93ffee"
+        "CHANGELOG.md": "dcc2c02c2028e27ecb0d35c8312b1c06dfcf2a0cf8854cf04b3519dedf61210a"
       },
-      "head": "d1072e37a54e75740d2aa7eb85a6c54f6ae9cd38",
+      "head": "baaa744afc3c121c7804cbbdde3644fdf0d3a214",
       "outcome": "no-change",
-      "reason": "The Unreleased entry records the candidate cleanup behavior; it does not change agent skill guidance.",
+      "reason": "The PR-number link completes the existing Unreleased changelog entry; it does not change agent guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at d1072e37a54e75740d2aa7eb85a6c54f6ae9cd38"
+        "Changed: CHANGELOG.md at baaa744afc3c121c7804cbbdde3644fdf0d3a214"
       ]
     },
     "source:COMMANDS.md": {
