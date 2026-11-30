@@ -50,7 +50,8 @@ function destinationFromHref(href: string, routePaths: string[]): Destination | 
 export function AppLink({ to, ...props }: LinkProps) {
   const router = useRouter();
   const destination = destinationFromHref(to, Object.keys(router.routesByPath));
-  if (!destination) return <a href={to} {...props} />;
+  const safeHref = destination ? to : '/';
+  if (!destination) return <a href={safeHref} {...props} />;
   return <TanStackLink to={destination.path as never} params={destination.params as never} search={destination.search as never} hash={destination.hash} {...props} />;
 }
 
