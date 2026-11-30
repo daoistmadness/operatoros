@@ -169,7 +169,7 @@ to the private Compose environment file. Run this check before starting the
 services:
 
 ```bash
-docker compose --env-file "$COMPOSE_ENV" --file "$COMPOSE_FILE" config --quiet
+docker compose --profile local --env-file "$COMPOSE_ENV" --file "$COMPOSE_FILE" config --quiet
 ```
 
 Keep the previous release directory and image references available for rollback.
@@ -177,7 +177,7 @@ Keep the previous release directory and image references available for rollback.
 After the authorized change, start the API and Caddy services:
 
 ```bash
-docker compose --env-file "$COMPOSE_ENV" --file "$COMPOSE_FILE" up --detach
+docker compose --profile local --env-file "$COMPOSE_ENV" --file "$COMPOSE_FILE" up --detach
 ```
 
 Verify the API `/health` and `/ready` routes, the browser login flow, and

@@ -18,8 +18,9 @@ are discontinued. Native Bun is the single canonical development runtime. Ongoin
 The reviewed files are `deploy/docker/docker-compose.yml`,
 `deploy/docker/Caddyfile`, and `deploy/docker/api.env.example`. Compose is a
 parameterized template: the host supplies the application and Caddy image
-references, env file, data root, and deployment directories. Its host-rendered
-copy is therefore not byte-identical to the repository template. A host-side
+references, env file, data root, and deployment directories. The `local` profile
+keeps Caddy available for loopback and Tailscale Serve. Its host-rendered copy
+is therefore not byte-identical to the repository template. A host-side
 checksum proves the integrity of that copy, not its provenance from this Git
 revision.
 
@@ -31,14 +32,32 @@ prebuilt SPA, Excel worker and vendored SheetJS, migrations, OpenAPI document,
 and offline administrative CLIs. It contains no persistent database,
 attachments, operational backups, or production secrets.
 
-Compose keeps API and Caddy ports on loopback, runs both services as numeric
+Compose keeps API and Caddy ports on loopback, runs services as numeric
 non-root users with read-only root filesystems, drops capabilities, and applies
 resource limits. Elysia serves the SPA and API from the same application
-container. Caddy remains the ingress proxy and forwards all requests to Elysia;
-it does not mount a separate client archive. SQLite remains a host-mounted
-file-backed database; no database container or schema migration is introduced.
+container. Caddy's `local` profile forwards all requests to Elysia and does not
+mount a separate client archive. The optional `cloudflare` profile runs a
+digest-pinned `cloudflared` connector without publishing a host port. It routes
+directly to Elysia over an internal Docker network; a separate connector-only
+bridge provides outbound access to Cloudflare. The API and proxy network CIDRs
+are the only forwarded-IP trust ranges. Local and Tailscale use remains
+available with the Tunnel profile disabled. Caddy stays in place because
+Tailscale Serve currently forwards HTTPS to its loopback listener. SQLite
+remains a host-mounted file-backed database; no database container or schema
+migration is introduced.
 
-This Phase 2 source change is not a production deployment or acceptance. The
+Cloudflare Tunnel is an optional egress connection, not an application
+dependency. No Cloudflare account resources, Access policies, Workers, R2, D1,
+or paid add-ons are provisioned by this repository. The Cloudflare image is
+pulled by its pinned digest only when the `cloudflare` profile is enabled, so an
+offline local deployment does not need the image or Internet access. A real
+Tunnel token stays in a host-managed `0600` file and is never stored in Compose
+environment values. Cloudflare documents Tunnel availability on all plans and
+that a paid Access plan is not required to publish an application through a
+Tunnel ([Tunnel](https://developers.cloudflare.com/tunnel/), [published applications](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/)).
+
+The optional Tunnel source change does not enable Tunnel or constitute a
+production deployment or acceptance. The
 most recent documented production acceptance remains S56; deployment still
 requires qualification of an exact protected-main candidate and separate
 owner authorization.
@@ -50,8 +69,10 @@ release validation and E2E checks. A feature-ref run builds the API from a clean
 committed source archive, checks Bun and embedded `bun:sqlite`, and pulls the
 pinned Docker Official Image for Caddy 2.11.9-alpine. It starts Compose with a
 synthetic database and distinct random API secrets, checks health/readiness,
-SPA routes, missing-asset and dotfile responses, then switches to a prior-main
-API image to verify rollback. Read-only database status checks confirm the
+SPA routes, missing-asset and dotfile responses, starts the optional Tunnel
+profile with a synthetic connector process, verifies the private origin network
+and absence of host port bindings, then switches to a prior-main API image to
+verify rollback. Read-only database status checks confirm the
 synthetic SQLite file remains valid before and after each image. Startup failure
 reports contain container state, health probe exit codes, and allowlisted log
 categories; raw container logs are not retained. Cleanup removes only its
@@ -63,10 +84,12 @@ protected `main` repeats the rehearsal. Once full release validation and E2E
 succeed, a separate job checks the archive SHA-256, embedded source SHA, and
 Bun 1.4.5/SQLite 3.54.1 versions, then attests and retains the Docker-loadable
 archive. The archive contains the application and Caddy images, Compose files,
-and env examples. It contains no separate client archive, populated API env
-file, secrets, or database. It does not publish to GHCR and can be loaded
-without an image registry. Each artifact qualifies only its exact source SHA
-and synthetic runner environment.
+and env examples. The optional digest-pinned `cloudflared` image is fetched only
+when its profile is enabled and is not required for offline/local startup. The
+archive contains no separate client tarball, populated API env file, secrets,
+or database. It does not publish to GHCR and can be loaded without an image
+registry. Each artifact qualifies only its exact source SHA and synthetic
+runner environment.
 
 Protected-main result: [CI run 44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327) qualified source `99574ecffe84d470e19ab374f3dc7804e158bf63`. Full release validation, full E2E, Docker Compose deployment/rollback, and protected-main attestation passed. Artifact `14738472380` is named `operatoros-docker-candidate-99574ecffe84d470e19ab374f3dc7804e158bf63-44982611327-1`; its archive SHA-256 is `6135be84f7ea683a4b106310a8b69ca8c92a6ce624f0bd2567119b0d9ae4e580`. The sanitized report records Bun 1.4.5, SQLite 3.54.1, FTS5 enabled, `RESOLVED_BY_FIXED_VERSION`, and verified cleanup. The exact archive checksum and GitHub provenance were also verified locally against the repository workflow, `refs/heads/main`, and the source SHA.
 

@@ -117,6 +117,24 @@ describe("Gate 5B hard resource containment & automatic recovery", () => {
     expect(getExcelUploadAdmissionStats()).toEqual({ activeUploads: 0, inFlightBytes: 0 });
   });
 
+  it("allows the multipart envelope around a maximum-size UPP workbook", () => {
+    const maxFileBytes = 25 * 1024 * 1024;
+    const maximumMultipart = new Request("http://localhost/api/upp-reports", {
+      method: "POST",
+      headers: { "content-length": String(maxFileBytes + 4096) },
+    });
+    expect(admitExcelUploadRequest(maximumMultipart)).toEqual({ admitted: true });
+    expect(getExcelUploadAdmissionStats()).toMatchObject({ activeUploads: 1, inFlightBytes: maxFileBytes });
+    releaseExcelUploadRequest(maximumMultipart);
+
+    const tooLarge = new Request("http://localhost/api/upp-reports", {
+      method: "POST",
+      headers: { "content-length": String(maxFileBytes + 256 * 1024 + 1) },
+    });
+    expect(admitExcelUploadRequest(tooLarge)).toMatchObject({ admitted: false, status: 413 });
+    expect(getExcelUploadAdmissionStats()).toEqual({ activeUploads: 0, inFlightBytes: 0 });
+  });
+
   it("holds shared Excel admission during export build and releases on completion", async () => {
     let releaseBuild!: () => void;
     const buildGate = new Promise<void>((resolve) => { releaseBuild = resolve; });

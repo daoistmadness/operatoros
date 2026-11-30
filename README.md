@@ -222,7 +222,7 @@ The managed launcher automatically sets the development data root derived from r
 | `MAX_FAILED_LOGIN_ATTEMPTS` | Backend | No | `5` | Consecutive failed login attempts before an account is locked. Must be a positive integer. | `5` |
 | `ACCOUNT_LOCK_MINUTES` | Backend | No | `30` | Account lock duration after the failed-login limit is reached. Must be a positive integer. | `30` |
 | `ALLOWED_ORIGINS` | Backend | No | `http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173` | Comma-separated Origin allowlist for CORS and unsafe state-changing requests. | `http://127.0.0.1:5173` |
-| `TRUSTED_PROXY_ADDRESSES` | Backend | No | Unset | Comma-separated IP allowlist for upstream reverse proxies. Forwarded-IP headers from unlisted peers are ignored. | `127.0.0.1` |
+| `TRUSTED_PROXY_ADDRESSES` | Backend | No | Unset | Comma-separated IPv4/IPv6 addresses or CIDR ranges for upstream reverse proxies. `CF-Connecting-IP`, `X-Forwarded-For`, and `Forwarded` are used only when the direct peer is in this list. | `172.30.240.0/24,172.30.241.0/24` |
 | `HOST` | Backend | No | `127.0.0.1` | IP address bound by the Elysia backend HTTP server. | `127.0.0.1` |
 | `PORT` | Backend | No | `8090` | HTTP port bound by the standalone API server (launcher defaults to `8000`). | `8000` |
 | `BACKUP_ENCRYPTION_KEY` | Backend | **Yes** (for backup/restore) | Unset | Canonical Base64-encoded 32-byte key used to encrypt and decrypt AES-256-GCM backup archives. Must differ from `AUTH_COOKIE_SECRET`. | *(secret value)* |

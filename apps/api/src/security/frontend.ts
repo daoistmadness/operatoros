@@ -134,6 +134,7 @@ export function installFrontendServing(app: FrontendHooks, options: FrontendServ
     }
 
     const headers = new Headers({ "cache-control": "no-store", "x-content-type-options": "nosniff" });
+    if (!asset) headers.set("cache-control", "private, no-store");
     const missing = () => {
       headers.set("content-type", "text/plain; charset=utf-8");
       headers.set("content-length", "15");

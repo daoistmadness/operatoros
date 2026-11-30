@@ -7,7 +7,7 @@ import { inTransaction, type DatabaseHandle } from "@operatoros/db";
 import { resolveOperatorOSPaths } from "@operatoros/db";
 import { capabilitiesForRole } from "./capabilities";
 import { DEFAULT_LOGIN_RATE_LIMIT, type LoginRateLimitConfig, normalizeLoginAccount } from "./rate-limit";
-import { isAllowedOrigin } from "../security/http";
+import { isAllowedOrigin, isTrustedProxyAddress } from "../security/http";
 import { isFirstAdminSetupRequired } from "./admin-state";
 import { hashPassword, hashPasswordSync, verifyPassword as verifyArgon2Password } from "./password";
 import { isAccountUnlocked, parseSqliteDate } from "./sqlite-date";
@@ -130,8 +130,10 @@ function forwardedAddress(request: Request): string | null {
 export function clientIp(request: Request, server: { requestIP(request: Request): { address: string } | null } | null, trustedProxyAddresses: string[] = []): string | null {
   const direct = (request as Request & { ip?: string | null }).ip ?? server?.requestIP(request)?.address ?? null;
   if (!direct) return null;
-  if (trustedProxyAddresses.includes(direct)) return forwardedAddress(request) ?? direct;
-  return direct;
+  if (!isTrustedProxyAddress(direct, trustedProxyAddresses)) return direct;
+  const cloudflareAddress = request.headers.get("cf-connecting-ip")?.trim();
+  if (cloudflareAddress && isIP(cloudflareAddress) > 0) return cloudflareAddress;
+  return forwardedAddress(request) ?? direct;
 }
 
 function audit(context: AuthContext, event: string, values: Partial<{

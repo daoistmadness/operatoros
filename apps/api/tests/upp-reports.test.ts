@@ -87,6 +87,7 @@ it("archives one original workbook, preserves history, tracks submission, and re
 
     const firstDownload = await value.app.handle(request("GET", `/api/upp-reports/${first.id}/download`, admin));
     expect(firstDownload.status).toBe(200);
+    expect(firstDownload.headers.get("cache-control")).toContain("no-store");
     expect(Buffer.from(await firstDownload.arrayBuffer())).toEqual(Buffer.from(original));
     const replace = await value.app.handle(request("POST", `/api/upp-reports/${first.id}/versions`, admin,
       formUpload(replacement, "UPP_September_2026_v2.xlsx", { expected_updated_at: first.updated_at, notes: "Synthetic replacement" })));

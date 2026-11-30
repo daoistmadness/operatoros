@@ -51,7 +51,7 @@ test("explicit browser navigation negotiates the shell and extends Vary", async 
     const response = await server.handle(request(path, 'application/json;q=0.4,text/html;profile="unused;q=0";q=0.7,*/*', "GET", localOrigin));
     expect(response.headers.get("vary")).toBe("Origin, Accept");
     expect(response.headers.get("access-control-allow-origin")).toBe(localOrigin);
-    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(await response.text()).toBe(shell);
   }
   expect(await (await server.handle(request("/"))).json()).toHaveProperty("status", "ok");
@@ -74,7 +74,7 @@ test("preserves reserved routes, API errors, unsafe methods and Origin rejection
 test("serves only published assets with their cache and HEAD headers", async () => {
   const server = app();
   for (const [path, cache] of [
-    ["/students", "no-store"], ["/assets/app-deadbeef.js", "public, max-age=31536000, immutable"], ["/icon.svg", "no-cache"],
+    ["/students", "private, no-store"], ["/assets/app-deadbeef.js", "public, max-age=31536000, immutable"], ["/icon.svg", "no-cache"],
   ] as const) {
     const get = await server.handle(request(path, "text/html"));
     const head = await server.handle(request(path, "text/html", "HEAD"));

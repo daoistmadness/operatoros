@@ -65,13 +65,18 @@ describe("login rate limiting", () => {
 });
 
 describe("proxy trust and Origin protection", () => {
-  it("uses the direct peer unless an exact trusted proxy is configured", () => {
-    const request = new Request("http://local/", { headers: { "x-forwarded-for": "203.0.113.7", forwarded: "for=203.0.113.8" } });
+  it("trusts CF-Connecting-IP and forwarded headers only from configured proxy IPs or CIDRs", () => {
+    const request = new Request("http://local/", { headers: { "cf-connecting-ip": "203.0.113.9", "x-forwarded-for": "203.0.113.7", forwarded: "for=203.0.113.8" } });
     const server = { requestIP: () => ({ address: "10.0.0.2" }) };
     expect(clientIp(request, server)).toBe("10.0.0.2");
-    expect(clientIp(request, server, ["10.0.0.2"])).toBe("203.0.113.7");
+    expect(clientIp(request, server, ["10.0.0.0/24"])).toBe("203.0.113.9");
+    expect(clientIp(request, { requestIP: () => ({ address: "10.0.1.2" }) }, ["10.0.0.0/24"])).toBe("10.0.1.2");
+    expect(clientIp(new Request("http://local/", { headers: { "cf-connecting-ip": "not-an-ip", "x-forwarded-for": "203.0.113.7" } }), server, ["10.0.0.2"])).toBe("203.0.113.7");
     expect(parseTrustedProxyAddresses("10.0.0.2, 10.0.0.3")).toEqual(["10.0.0.2", "10.0.0.3"]);
+    expect(parseTrustedProxyAddresses("10.0.0.0/24, 2001:db8::/32")).toEqual(["10.0.0.0/24", "2001:db8::/32"]);
     expect(() => parseTrustedProxyAddresses("proxy.example")).toThrow();
+    expect(() => parseTrustedProxyAddresses("10.0.0.0/33")).toThrow();
+    expect(() => parseTrustedProxyAddresses("0.0.0.0/0")).toThrow();
   });
 
   it("prefers request.ip to an adapter requestIP lookup", () => {

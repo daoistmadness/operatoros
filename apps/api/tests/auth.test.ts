@@ -42,6 +42,41 @@ function cookieValue(header: string | null): string {
 }
 
 describe("authentication parity", () => {
+  it("uses trusted proxy IPs for per-IP login limits and authentication audit records", async () => {
+    async function runLoginSequence(label: string, trusted: boolean) {
+      const value = setup(`proxy-${label}`, true, {
+        trustedProxyAddresses: trusted ? ["127.0.0.1/32"] : [],
+        rateLimit: { windowMs: 60_000, perIp: 1, perAccount: 10, global: 20, maxEntries: 100 },
+      });
+      value.app.listen({ port: 0, hostname: "127.0.0.1" });
+      const port = value.app.server?.port;
+      if (!port) throw new Error("synthetic auth server did not bind");
+      const postLogin = (ip: string) => fetch(`http://127.0.0.1:${port}/api/auth/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "cf-connecting-ip": ip },
+        body: JSON.stringify({ username: "missing-user", password: "synthetic-invalid-password" }),
+      });
+      try {
+        const first = await postLogin("203.0.113.7");
+        const second = await postLogin("203.0.113.8");
+        const repeated = await postLogin("203.0.113.7");
+        const audit = readFileSync(join(value.auditDir, "authentication_audit.jsonl"), "utf8")
+          .trim().split("\n").map((line) => JSON.parse(line));
+        return { first: first.status, second: second.status, repeated: repeated.status, auditIps: audit.map((entry) => entry.ip_address) };
+      } finally {
+        await value.app.stop();
+        cleanup(value);
+      }
+    }
+
+    expect(await runLoginSequence("untrusted", false)).toEqual({
+      first: 401, second: 429, repeated: 429, auditIps: ["127.0.0.1"],
+    });
+    expect(await runLoginSequence("trusted", true)).toEqual({
+      first: 401, second: 401, repeated: 429, auditIps: ["203.0.113.7", "203.0.113.8"],
+    });
+  }, 30000);
+
   it("verifies Python Argon2id hashes and preserves the session cookie contract", async () => {
     const value = setup("login");
     try {

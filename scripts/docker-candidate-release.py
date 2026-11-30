@@ -737,6 +737,7 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         (data_dir / "backups").mkdir(mode=0o700)
         deploy_dir = workspace / "deploy"
         deploy_dir.mkdir(mode=0o700)
+        qualification.write_private_file(deploy_dir / "cloudflared.token", "synthetic-consumer-test-token\n")
         (deploy_dir / "caddy-data").mkdir(mode=0o700)
         (deploy_dir / "caddy-config").mkdir(mode=0o700)
         expected_schema = qualification.make_synthetic_database(data_dir)
@@ -774,7 +775,7 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
             ),
         )
         compose = [
-            "docker", "compose", "--project-name", project,
+            "docker", "compose", "--project-name", project, "--profile", "local",
             "--env-file", str(env_file), "--file", str(bundle / "deploy/docker/docker-compose.yml"),
         ]
         stage = "compose_configuration"
@@ -915,7 +916,7 @@ bun apps/api/src/backup-cli.ts restore-disposable "$1" "$d"
         if project and env_file and env_file.is_file():
             down = subprocess.run(
                 [
-                    "docker", "compose", "--project-name", project,
+                    "docker", "compose", "--project-name", project, "--profile", "local",
                     "--env-file", str(env_file), "--file",
                     str(workspace / "bundle/deploy/docker/docker-compose.yml"),
                     "down", "--volumes", "--remove-orphans", "--timeout", "20",

@@ -202,6 +202,7 @@ def synthetic_api_environment(auth_secret: str, backup_key: str) -> str:
         f"AUTH_COOKIE_SECRET={auth_secret}\n"
         f"BACKUP_ENCRYPTION_KEY={backup_key}\n"
         "BACKUP_ENCRYPTION_KEY_ID=synthetic-ci\n"
+        "TRUSTED_PROXY_ADDRESSES=172.30.240.0/24,172.30.241.0/24\n"
         "ENABLE_DESTRUCTIVE_OPERATIONS=false\n"
     )
 
@@ -227,6 +228,7 @@ def compose_environment(
         "OPERATOROS_API_PORT": str(api_port),
         "OPERATOROS_HTTP_PORT": str(http_port),
         "OPERATOROS_ALLOWED_ORIGIN": f"http://127.0.0.1:{http_port}",
+        "OPERATOROS_CLOUDFLARED_TOKEN_FILE": str(deploy_dir / "cloudflared.token"),
     }
     if any("\n" in value or "\r" in value for value in values.values()):
         raise QualificationFailure("compose_environment_invalid")
@@ -239,6 +241,8 @@ def compose_command(project: str, env_file: Path, override: Path, *args: str) ->
         "compose",
         "--project-name",
         project,
+        "--profile",
+        "local",
         "--env-file",
         str(env_file),
         "--file",
@@ -448,7 +452,7 @@ def verify_rollback_routes(http_port: int) -> None:
             raise QualificationFailure("rollback_application_response_invalid") from None
 
 
-def project_resources(project: str, containers: tuple[str, str]) -> bool:
+def project_resources(project: str, containers: tuple[str, ...]) -> bool:
     try:
         for command in (
             ["docker", "container", "ls", "--all", "--quiet"],
@@ -477,6 +481,30 @@ def project_resources(project: str, containers: tuple[str, str]) -> bool:
     except (OSError, subprocess.TimeoutExpired):
         return False
     return True
+
+
+def verify_cloudflared_network(container: str, api_container: str) -> None:
+    inspected = json.loads(run(["docker", "container", "inspect", container]))
+    if not isinstance(inspected, list) or not inspected or not isinstance(inspected[0], dict):
+        raise QualificationFailure("cloudflared_container_identity_invalid")
+    cloudflared = inspected[0]
+    host_config = cloudflared.get("HostConfig")
+    cloudflared_networks = cloudflared.get("NetworkSettings", {}).get("Networks")
+    if not isinstance(host_config, dict) or host_config.get("PortBindings"):
+        raise QualificationFailure("cloudflared_host_port_exposed")
+    if not isinstance(cloudflared_networks, dict):
+        raise QualificationFailure("cloudflared_network_configuration_invalid")
+    origin_names = [name for name in cloudflared_networks if name.endswith("_operatoros-tunnel-origin")]
+    if len(origin_names) != 1:
+        raise QualificationFailure("cloudflared_origin_network_missing")
+    origin_name = origin_names[0]
+    network = json.loads(run(["docker", "network", "inspect", origin_name]))
+    if not isinstance(network, list) or not network or network[0].get("Internal") is not True:
+        raise QualificationFailure("cloudflared_origin_network_not_internal")
+    api = json.loads(run(["docker", "container", "inspect", api_container]))
+    api_networks = api[0].get("NetworkSettings", {}).get("Networks") if api and isinstance(api[0], dict) else None
+    if not isinstance(api_networks, dict) or origin_name not in api_networks:
+        raise QualificationFailure("api_missing_cloudflared_origin_network")
 
 
 def assert_image_references_available(images: list[str]) -> None:
@@ -678,6 +706,7 @@ def create_bundle(
                 "OPERATOROS_API_PORT=18090",
                 "OPERATOROS_HTTP_PORT=18088",
                 "OPERATOROS_ALLOWED_ORIGIN=http://127.0.0.1:18088",
+                "OPERATOROS_CLOUDFLARED_TOKEN_FILE=/replace/with/private/deploy/cloudflared.token",
                 "",
             )
         ),
@@ -772,7 +801,8 @@ def qualify(args: argparse.Namespace) -> int:
         api_container = f"opos-api-{suffix}"
         caddy_container = f"opos-caddy-{suffix}"
         assert_image_references_available(owned_images)
-        if not project_resources(project, (api_container, caddy_container)):
+        cloudflared_container = f"opos-tunnel-{suffix}"
+        if not project_resources(project, (api_container, caddy_container, cloudflared_container)):
             raise QualificationFailure("compose_project_already_exists")
         docker_context_verified = True
         work = private_root / "build"
@@ -908,6 +938,7 @@ def qualify(args: argparse.Namespace) -> int:
         caddy_config = deploy_dir / "caddy-config"
         caddy_data.mkdir(mode=0o700)
         caddy_config.mkdir(mode=0o700)
+        write_private_file(deploy_dir / "cloudflared.token", "synthetic-profile-test-token\n")
         api_env = private_root / "api.env"
         auth_secret = secrets.token_urlsafe(48)
         backup_key = base64.b64encode(secrets.token_bytes(32)).decode("ascii")
@@ -937,7 +968,13 @@ def qualify(args: argparse.Namespace) -> int:
         override.write_text(
             "services:\n"
             f"  operatoros-api:\n    container_name: {api_container}\n"
-            f"  operatoros-caddy:\n    container_name: {caddy_container}\n",
+            f"  operatoros-caddy:\n    container_name: {caddy_container}\n"
+            f"  operatoros-cloudflared:\n"
+            f"    container_name: {cloudflared_container}\n"
+            f"    image: {args.api_image}\n"
+            "    pull_policy: never\n"
+            "    entrypoint: [\"bun\"]\n"
+            "    command: [\"-e\", \"console.log('synthetic tunnel profile ready'); await new Promise(() => {});\"]\n",
             encoding="utf-8",
         )
         env_file = private_root / "compose.env"
@@ -958,6 +995,10 @@ def qualify(args: argparse.Namespace) -> int:
         run(compose_command(project, env_file, override, "config", "--quiet"), timeout=30)
         report["stages"]["compose_config"] = "PASS"
 
+        stage = "cloudflared_profile_compose_config"
+        run(compose_command(project, env_file, override, "--profile", "cloudflare", "config", "--quiet"), timeout=30)
+        report["stages"]["cloudflared_profile_compose_config"] = "PASS"
+
         stage = "compose_up"
         run(compose_command(project, env_file, override, "up", "--detach"), timeout=180)
         stage = "candidate_api_readiness"
@@ -975,6 +1016,12 @@ def qualify(args: argparse.Namespace) -> int:
         )
         report["stages"]["candidate_compose_deploy"] = "PASS"
         report["stages"]["health_readiness_spa_and_security_routes"] = "PASS"
+
+        stage = "cloudflared_profile_startup"
+        run(compose_command(project, env_file, override, "--profile", "cloudflare", "up", "--detach", "operatoros-cloudflared"), timeout=90)
+        verify_cloudflared_network(cloudflared_container, api_container)
+        run(["docker", "exec", cloudflared_container, "bun", "-e", "const response = await fetch('http://operatoros-api:8090/health'); if (!response.ok) process.exit(1);"])
+        report["stages"]["cloudflared_profile_startup_and_private_origin"] = "PASS"
 
         stage = "rollback_image_selection"
         write_private_file(
@@ -1019,6 +1066,7 @@ def qualify(args: argparse.Namespace) -> int:
             report["compose_diagnostics"] = {
                 "api": container_diagnostics(api_container),
                 "caddy": container_diagnostics(caddy_container),
+                "cloudflared": container_diagnostics(cloudflared_container),
             }
             if data_dir is not None and expected_schema:
                 try:
@@ -1056,7 +1104,7 @@ def qualify(args: argparse.Namespace) -> int:
             else:
                 cleanup_details["compose_down_exit_code"] = None
             cleanup_details["project_resources_absent"] = project_resources(
-                project, (api_container, caddy_container)
+                project, (api_container, caddy_container, cloudflared_container)
             )
         else:
             cleanup_details["project_resources_absent"] = True

@@ -423,6 +423,38 @@ it("rejects IOM PDFs above the configured upload limit without creating a docume
   }
 });
 
+it("uploads and downloads a synthetic IOM PDF at the default 25 MiB limit", async () => {
+  const env = await setup();
+  try {
+    const validPdf = await pdfBytes("Synthetic 25 MiB IOM memo");
+    const maxBytes = 25 * 1024 * 1024;
+    const paddedPdf = new Uint8Array(maxBytes);
+    paddedPdf.set(validPdf);
+    paddedPdf.fill(0x20, validPdf.length);
+
+    const upload = await env.app.handle(request(
+      "POST",
+      `/api/student-masters/${env.studentId}/iom-documents`,
+      env.session,
+      formIomUpload(paddedPdf, "maximum.pdf", "TRANSFER_IN", "Synthetic maximum-size memo"),
+    ));
+    expect(upload.status).toBe(201);
+    const document = await upload.json() as { id: number; file_size_bytes: number };
+    expect(document.file_size_bytes).toBe(maxBytes);
+
+    const download = await env.app.handle(request(
+      "GET",
+      `/api/student-masters/${env.studentId}/iom-documents/${document.id}/download`,
+      env.session,
+    ));
+    expect(download.status).toBe(200);
+    expect((await download.arrayBuffer()).byteLength).toBe(maxBytes);
+    expect(download.headers.get("cache-control")).toContain("no-store");
+  } finally {
+    env.cleanup();
+  }
+}, 30000);
+
 it("rolls back an IOM document when its audit record cannot be written", async () => {
   const env = await setup();
   try {
