@@ -48,6 +48,7 @@ test.each([join(import.meta.dir, "../.."), join(import.meta.dir, "../../apps/web
   const env = { ...process.env, OPERATOROS_E2E_CONFIG_VALIDATE: "1" };
   delete env.OPERATOROS_E2E_FRONTEND_URL;
   delete env.OPERATOROS_E2E_PORTS_FILE;
+  delete env.JEST_WORKER_ID;
   const result = Bun.spawnSync([
     process.execPath, join(repository, "apps/web/node_modules/@playwright/test/cli.js"), "test",
     "--config", join(repository, "e2e/readiness/playwright.config.ts"),

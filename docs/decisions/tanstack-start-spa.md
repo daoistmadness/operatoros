@@ -1,11 +1,17 @@
 ---
 status: deprecated
-last_reviewed: 2026-10-31
+last_reviewed: 2026-11-30
 ---
 
 # TanStack Start SPA migration
 
-Phase 1 supersedes this decision. See [Frontend architecture](../architecture/frontend.md).
+> [!NOTE]
+> Historical migration record. The Bun-native frontend consolidation (PR #439)
+> superseded this Vite-based plan; frontend tests moved to Bun Test in PR #443.
+> Vite and Vitest are no longer in the workspace dependency graph. The current
+> design uses Bun for the frontend build, one Elysia listener for API and SPA,
+> and the immutable application image described in
+> [Frontend architecture](../architecture/frontend.md).
 
 ## Decision
 

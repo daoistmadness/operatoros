@@ -59,6 +59,60 @@ describe("server lifecycle", () => {
       rmSync(dataDir, { recursive: true, force: true });
     }
   }, 15000);
+
+  it("exits after SIGTERM once the API and exclusive data lock stop cleanly", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "operatoros-server-sigterm-"));
+    const paths = resolveOperatorOSPaths({ env: { OPERATOROS_DATA_DIR: dataDir } });
+    ensureOperatorOSDirectories(paths);
+    createFreshDatabase(paths.databasePath);
+    const lockPath = join(dataDir, ".operatoros-backup-cli.lock");
+    const child = Bun.spawn([process.execPath, "--no-env-file", join(import.meta.dir, "../src/server.ts")], {
+      cwd: join(import.meta.dir, "../../.."),
+      env: {
+        ...process.env,
+        OPERATOROS_DATA_DIR: dataDir,
+        DATABASE_URL: "",
+        DATABASE_PATH: "",
+        AUTH_COOKIE_SECRET: "synthetic-server-shutdown-cookie-secret",
+        HOST: "127.0.0.1",
+        PORT: "0",
+        NODE_ENV: "production",
+      },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    const readStartup = async () => {
+      const reader = child.stdout.getReader();
+      let output = "";
+      while (!output.includes("operatoros-api listening")) {
+        const result = await reader.read();
+        if (result.done) throw new Error(`API exited before startup: ${await new Response(child.stderr).text()}`);
+        output += new TextDecoder().decode(result.value);
+      }
+    };
+    try {
+      const started = await Promise.race([
+        readStartup().then(() => true),
+        Bun.sleep(5000).then(() => false),
+      ]);
+      expect(started).toBe(true);
+      expect(Bun.spawnSync(["flock", "--nonblock", "--exclusive", "--conflict-exit-code", "75", lockPath, "true"]).exitCode).toBe(75);
+
+      child.kill("SIGTERM");
+      const exitCode = await Promise.race([
+        child.exited,
+        Bun.sleep(5000).then(() => null),
+      ]);
+      expect(exitCode).toBe(0);
+      expect(Bun.spawnSync(["flock", "--nonblock", "--exclusive", "--conflict-exit-code", "75", lockPath, "true"]).exitCode).toBe(0);
+    } finally {
+      if (child.exitCode === null) {
+        child.kill("SIGKILL");
+        await child.exited;
+      }
+      rmSync(dataDir, { recursive: true, force: true });
+    }
+  }, 15000);
 });
 
 describe("candidate adapter (foundation)", () => {

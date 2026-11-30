@@ -144,6 +144,18 @@ The established OperatorOS architecture is authoritative:
 - **Deployment Script:** Canonical deployment script `scripts/docker-deploy.sh` with exclusive locking, integrity-verified SQLite backups, and project isolation.
 - **Production Runtime Identity:** Host UID/GID `1000:1000` (`mikhailryu`) matching container runtime UID/GID `1000:1000` (`bun`).
 
+The root Bun workflow is `bun install --frozen-lockfile`, `bun run dev`,
+`bun run build`, `bun run start` (after build and local runtime configuration),
+and `bun run test`. The aggregate invokes Bun Test with each workspace's own
+configuration, including the isolated happy-dom frontend setup and script
+tests. Bun builds and tests the frontend without Vite or Vitest. One Elysia
+listener serves the API and built SPA. Production uses one immutable
+application OCI image, with Caddy retained for local/LAN/Tailscale ingress and
+an optional $0 Cloudflare Tunnel profile. Local SQLite and encrypted
+`OPOSFULLBACK v1` backups remain usable without Cloudflare or an internet
+connection; R2, Workers, D1, Durable Objects, and paid Cloudflare services are
+out of scope.
+
 Do not replace, redesign, or introduce alternatives to these architectural components without demonstrated necessity and explicit owner approval. Architecture decisions evolve through accepted decisions in `docs/decisions/`, not through incidental feature implementation.
 
 ### G02 — Preserve existing functionality
@@ -235,7 +247,7 @@ Do not weaken:
 - **Proxy Trust:** Trust forwarded IPs only from exact direct peers in `TRUSTED_PROXY_ADDRESSES`.
 - **Role-Based Authorization:** User permissions, role boundaries, and school/tenant isolation.
 - **Input Validation & Sanitization:** TypeBox DTO schemas at API boundaries; sanitized error messages.
-- **Secret Management:** AES-256-GCM encrypted backups using `BACKUP_ENCRYPTION_KEY` distinct from `AUTH_COOKIE_SECRET` (see [secret-rotation.md](docs/runbooks/secret-rotation.md)).
+- **Secret Management:** Local AES-256-GCM `OPOSFULLBACK v1` backups use `BACKUP_ENCRYPTION_KEY` distinct from `AUTH_COOKIE_SECRET` (see [secret-rotation.md](docs/runbooks/secret-rotation.md)); backups remain outside cloud services and the OCI image.
 - **Container Security:** Read-only root filesystems, dropped capabilities, `NoNewPrivileges`, non-root execution (UID/GID `1000:1000`).
 - **Database Access:** Active SQLite storage MUST remain on LUKS2-encrypted storage with local filesystem permissions (`0700` dirs, `0600` files) and strict process boundary checks.
 

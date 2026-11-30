@@ -8,13 +8,17 @@
 
 OperatorOS delivers school attendance processing, automated Hari Efektif Belajar (HEB) calculations, academic performance tracking against Kriteria Ketuntasan Minimal (KKM), and administrative analytics directly on local hardware without depending on external cloud services or persistent internet connectivity.
 
-The current local runtime is a native Elysia/TypeScript backend paired with a
-React frontend in the browser, backed by SQLite (`bun:sqlite` via Drizzle ORM).
-Bun builds the web app with standalone TanStack Router. PostgreSQL is unsupported. Local
-development runs natively via `bun run dev`. Production is
-orchestrated with Docker Engine and Docker Compose (`deploy/docker/docker-compose.yml`)
-consuming CI-attested release artifacts. Podman and Quadlet alternatives are
-discontinued.
+The current local runtime is a native Bun/Elysia backend paired with a React
+frontend, backed by local SQLite (`bun:sqlite` via Drizzle ORM). Bun builds the
+web app and one Elysia listener serves both the API and built SPA. PostgreSQL
+is unsupported. The root Bun workflow uses `bun run dev` for development,
+`bun run build` for static assets, `bun run start` for a production-mode local
+smoke run, and `bun run test` for package-aware tests. Production uses Docker Compose and one
+immutable application image, with Caddy for local, LAN, and Tailscale ingress.
+An optional $0 Cloudflare Tunnel profile adds remote ingress; local SQLite and
+encrypted `OPOSFULLBACK v1` backups work without Cloudflare or internet access.
+No R2, Workers, D1, Durable Objects, or paid Cloudflare services are used.
+Podman and Quadlet are not current production or development runtimes.
 
 Current developer and operational guidance is indexed in [docs/README.md](docs/README.md); [AGENTS.md](AGENTS.md) is the authoritative execution contract.
 
@@ -90,7 +94,7 @@ The table below delineates verified system capabilities, bounded partial feature
 | **Student Descriptive Views** | **Implemented** | Descriptive Student Indicator and Student Trend views. |
 | **Student Roster Import** | **Implemented** | Roster `.xlsx` import preview/commit and attendance reconciliation workflows. |
 | **Security & Authentication** | **Implemented** | HttpOnly `astyx_session` cookies (SameSite=Lax), server-side revocable sessions, Argon2id password hashing, and role-based backend authorization (`admin` and `staff`) with server-derived capabilities. |
-| **Backup Integrity** | **Implemented** | AES-256-GCM encrypted backup envelopes (`BACKUP_ENCRYPTION_KEY`), SHA-256 checksums, and retention of the newest 10 complete generations. |
+| **Backup Integrity** | **Implemented** | Local AES-256-GCM `OPOSFULLBACK v1` backup envelopes (`BACKUP_ENCRYPTION_KEY`), SHA-256 checksums, and retention of the newest 10 complete generations. |
 | **Guarded Database Restore** | **Implemented** | Admin-authenticated API restore with mandatory password re-entry, identity-compatible backup validation, exact phrase confirmation, pre-restore safety snapshot, and automatic rollback on failure. Revokes all active sessions upon success. |
 | **Guarded Data Reset** | **Implemented** | Guarded reset routes (`/api/system/data-reset`) disabled by default (`ENABLE_DESTRUCTIVE_OPERATIONS=true`). Requires admin role, `destructive_data_reset` capability, exact phrase confirmation, and mandatory encrypted pre-reset backup. Never deletes database files, users, sessions, or backups. |
 | **User Administration** | **Partial** | Account provisioning is strictly limited to first-run setup plus a local operator CLI (`apps/api/src/user-recovery-cli.ts`). No web-based user management interface exists. |
@@ -99,7 +103,7 @@ The table below delineates verified system capabilities, bounded partial feature
 | **Student Risk Classification** | **Not Implemented** | No automated At-Risk student score, classification, cutoff, or persisted risk state exists. Descriptive indicators are strictly informational and do not constitute risk labels (see [Risk Threshold Validation](docs/reference/risk-threshold-validation.md)). |
 | **Enterprise / Cloud Auth** | **Not Implemented** | No MFA, SSO, OAuth, LDAP, password-reset emails, or cloud identity integrations. |
 | **Database At-Rest Encryption** | **Not Implemented** | Live SQLite database file is application-unencrypted (protected at rest via LUKS2 host volume + `0600` permissions); AES-256-GCM envelopes encrypt backup artifacts via `BACKUP_ENCRYPTION_KEY`. |
-| **Server Deployment** | **Implemented** | Deployed via Docker Engine and Docker Compose (`deploy/docker/docker-compose.yml`) consuming CI-qualified, attested artifacts and `scripts/docker-deploy.sh` (see [Ubuntu server deployment](docs/runbooks/ubuntu-server-deployment.md)). Podman and Quadlet alternatives are discontinued. |
+| **Server Deployment** | **Implemented** | One immutable OperatorOS application image is deployed via Docker Engine and Docker Compose; Caddy retains local/LAN/Tailscale ingress and Cloudflare Tunnel is optional (see [Ubuntu server deployment](docs/runbooks/ubuntu-server-deployment.md) and [Tunnel runbook](docs/runbooks/cloudflare-tunnel.md)). |
 
 ---
 
@@ -140,12 +144,17 @@ flowchart TD
 
 | Layer | Technologies & Dependencies | Version Authority |
 | --- | --- | --- |
-| **Runtime & Toolchain** | Bun, Node.js, hk, Turborepo | Bun `1.4.5`, Node `24.19.0`, hk `2.8.1`, Turbo `2.11.13` (pinned in `bun.lock`) |
+| **Runtime & Toolchain** | Bun, Node.js, Mise, hk, Turborepo | Bun `1.4.5`, Node `24.19.0`, hk `2.8.1`, Turbo `2.11.13`; Bun owns install, app runtime, frontend build, and unit tests |
 | **Backend API** | Elysia, TypeScript, Drizzle ORM, SQLite | TSRS `7.1.0-beta.tsrs4`; TypeScript `5.9.3` for compiler-API compatibility, Elysia `1.4`, Drizzle `0.45`, `bun:sqlite` |
 | **Spreadsheet & PDF Engines** | ExcelJS, @operatoros/sheetjs-fork, pdf-lib | ExcelJS `4.4`, `@operatoros/sheetjs-fork` `0.20`, pdf-lib `1.17` |
 | **Type Contracts** | TypeBox | `@sinclair/typebox` (monorepo root catalog) |
 | **Frontend Web Client** | React, Bun, TanStack Router, TanStack Query, TanStack Table, Tailwind CSS, Chart.js, Framer Motion, lucide-react | React `19.2.7`, TanStack Router `1.170.46`, TanStack Query `5`, TanStack Table `9.3.1`, Tailwind CSS `4`, Chart.js `4` |
 | **Testing & Quality** | Oxlint, TSRS, Bun test, Playwright | Oxlint `1.94.0`, TSRS `7.1.0-beta.tsrs4`, Bun-native test runner (API and web unit), Playwright `1.61.1` (E2E) |
+
+Node.js, Playwright, OpenAPI type generation, Turborepo, Mise, and hk remain
+because their tooling and CI consumers are still active. They do not replace
+Bun as the application runtime, package manager, frontend builder, or unit-test
+runner. Vite and Vitest are absent from the workspace lockfile.
 
 ---
 
@@ -205,6 +214,15 @@ Use `bun run build` for a production frontend build. See the
 [development guide](docs/guides/development.md) for startup, reload, and
 disposable data roots, and [canonical commands](COMMANDS.md) for verification.
 
+After building, `bun run start` serves the static SPA and API from one Elysia
+listener in production mode. It requires a configured `AUTH_COOKIE_SECRET` and
+an existing isolated `OPERATOROS_DATA_DIR` (create it with `mkdir -p`); it is a
+local smoke path, not the production deployment interface. Set
+`OPERATOROS_WEB_ROOT` only when the build output is
+not at `apps/web/build/client`. Run `bun run test` from the workspace root for
+the package-aware Bun unit, integration, and script suites; Playwright E2E
+remains a separate runner.
+
 ## Environment Configuration
 
 The managed launcher automatically sets the development data root derived from repository identity and `XDG_DATA_HOME` (`~/.local/share/operatoros/development/<repo-id>/operatoros.sqlite`). For standalone execution, configuration parameters are parsed by [`apps/api/src/config.ts`](apps/api/src/config.ts).
@@ -212,6 +230,7 @@ The managed launcher automatically sets the development data root derived from r
 | Variable | Target | Required | Default | Purpose & Constraints | Example |
 | --- | --- | :---: | --- | --- | --- |
 | `OPERATOROS_DATA_DIR` | Backend | No | Derived data root | Absolute directory path for application storage. Derives `operatoros.sqlite`, `backups/`, and `logs/`. (`OPERATOROS_DEV_DATA_DIR` is a deprecated alias). | `/var/lib/operatoros` |
+| `OPERATOROS_WEB_ROOT` | Backend | No | `apps/web/build/client` for `bun run start` | Directory containing the prebuilt SPA shell and assets served by the Elysia listener. | `apps/web/build/client` |
 | `DATABASE_URL` | Backend | No | Derived SQLite URL | Explicit SQLite URL. Only SQLite is supported; non-SQLite URLs fail immediately. Must resolve to the same database file if `OPERATOROS_DATA_DIR` is also specified. | `sqlite:////var/lib/operatoros/operatoros.sqlite` |
 | `ENABLE_DESTRUCTIVE_OPERATIONS` | Backend | No | `false` | Enables guarded API restore and reset endpoints (`/api/system/data-reset`). Must remain `false` during standard operations. | `true` |
 | `AUTH_COOKIE_SECRET` | Backend | **Yes** | Unset | Secret used to derive HMAC digests of server-side session tokens. Must be at least 32 characters. | *(secret value)* |
