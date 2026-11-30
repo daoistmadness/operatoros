@@ -23,6 +23,19 @@ class DockerCandidatePathTests(unittest.TestCase):
         )
         self.assertIn(["--profile", "local"], [command[index:index + 2] for index in range(len(command) - 1)])
 
+    def test_compose_teardown_enables_every_started_profile(self):
+        command = qualification.compose_down_command(
+            "synthetic-project", Path("compose.env"), Path("compose.override.yml")
+        )
+        profile_pairs = [
+            command[index:index + 2]
+            for index in range(len(command) - 1)
+            if command[index] == "--profile"
+        ]
+
+        self.assertEqual(profile_pairs, [["--profile", "local"], ["--profile", "cloudflare"]])
+        self.assertEqual(command[-5:], ["down", "--volumes", "--remove-orphans", "--timeout", "20"])
+
     def test_compose_template_keeps_tunnel_opt_in_and_without_host_ports(self):
         compose = (ROOT / "deploy/docker/docker-compose.yml").read_text(encoding="utf-8")
         tunnel = compose.split("  operatoros-cloudflared:\n", 1)[1].split("\nnetworks:\n", 1)[0]
