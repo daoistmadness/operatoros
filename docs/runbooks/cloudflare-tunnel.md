@@ -80,17 +80,24 @@ replace these checks. `/api/*` and negotiated SPA HTML responses remain
 add a Cloudflare cache rule that overrides those response headers.
 
 The default Compose proxy networks are `172.30.240.0/24` for Caddy and
-`172.30.241.0/24` for the private Tunnel origin. `deploy/docker/api.env.example`
-trusts these dedicated CIDRs. Choose non-overlapping private ranges if the
-defaults conflict with networks already configured on the Docker host. If a
-subnet is changed with
-`OPERATOROS_PROXY_SUBNET` or `OPERATOROS_TUNNEL_SUBNET`, update
-`TRUSTED_PROXY_ADDRESSES` in the host API env file to match. Keep the Tunnel
-origin network limited to the API and `cloudflared` service. The API accepts
-`CF-Connecting-IP` only when the direct socket peer is inside a configured
-trusted address or CIDR. Caddy strips client-supplied `CF-Connecting-IP` before
-forwarding local and Tailscale traffic; it continues to set the normal
-forwarded-client chain. Invalid forwarded addresses are ignored.
+`172.30.241.0/24` for the private Tunnel origin. Compose assigns Caddy
+`172.30.240.2`, the API `172.30.240.3` and `172.30.241.3`, and `cloudflared`
+`172.30.241.2`. The API env example trusts only the two exact proxy addresses:
+`172.30.240.2,172.30.241.2`. This keeps trust limited to the direct peers and
+keeps the environment compatible with the previous application image during
+rollback. The API still accepts configured IPv4/IPv6 CIDRs, but the Compose
+deployment uses exact service IPs.
+
+Choose non-overlapping private ranges if the defaults conflict with networks
+already configured on the Docker host. If either subnet or a service address
+changes, update the corresponding `OPERATOROS_*_IP` values in the Compose
+environment and the exact `TRUSTED_PROXY_ADDRESSES` list in the host API env
+file together. Keep the Tunnel origin network limited to the API and
+`cloudflared` service. The API accepts `CF-Connecting-IP` only when the direct
+socket peer matches a configured trusted address. Caddy strips
+client-supplied `CF-Connecting-IP` before forwarding local and Tailscale
+traffic; it continues to set the normal forwarded-client chain. Invalid
+forwarded addresses are ignored.
 
 ## Upload and download behavior
 

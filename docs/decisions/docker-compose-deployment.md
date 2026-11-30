@@ -39,8 +39,9 @@ container. Caddy's `local` profile forwards all requests to Elysia and does not
 mount a separate client archive. The optional `cloudflare` profile runs a
 digest-pinned `cloudflared` connector without publishing a host port. It routes
 directly to Elysia over an internal Docker network; a separate connector-only
-bridge provides outbound access to Cloudflare. The API and proxy network CIDRs
-are the only forwarded-IP trust ranges. Local and Tailscale use remains
+bridge provides outbound access to Cloudflare. Caddy and `cloudflared` use
+fixed service IPs, and only those exact direct peer addresses are trusted for
+forwarded client IP headers. Local and Tailscale use remains
 available with the Tunnel profile disabled. Caddy stays in place because
 Tailscale Serve currently forwards HTTPS to its loopback listener. SQLite
 remains a host-mounted file-backed database; no database container or schema

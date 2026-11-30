@@ -34,6 +34,72 @@ class DockerCandidatePathTests(unittest.TestCase):
         self.assertIn("internal: true", compose.split("  operatoros-tunnel-origin:\n", 1)[1])
         self.assertIn("profiles: [local]", compose.split("  operatoros-caddy:\n", 1)[1].split("\n  operatoros-cloudflared:", 1)[0])
 
+    def test_compose_proxy_peers_use_exact_static_addresses(self):
+        compose = (ROOT / "deploy/docker/docker-compose.yml").read_text(encoding="utf-8")
+        api = compose.split("  operatoros-api:\n", 1)[1].split("\n  operatoros-caddy:", 1)[0]
+        caddy = compose.split("  operatoros-caddy:\n", 1)[1].split("\n  operatoros-cloudflared:", 1)[0]
+        cloudflared = compose.split("  operatoros-cloudflared:\n", 1)[1].split("\nnetworks:\n", 1)[0]
+        api_env = (ROOT / "deploy/docker/api.env.example").read_text(encoding="utf-8")
+
+        self.assertIn("OPERATOROS_API_PROXY_IP:-172.30.240.3", api)
+        self.assertIn("OPERATOROS_API_TUNNEL_IP:-172.30.241.3", api)
+        self.assertIn("OPERATOROS_CADDY_PROXY_IP:-172.30.240.2", caddy)
+        self.assertIn("OPERATOROS_CLOUDFLARED_PROXY_IP:-172.30.241.2", cloudflared)
+        self.assertIn("TRUSTED_PROXY_ADDRESSES=172.30.240.2,172.30.241.2", api_env)
+        self.assertNotIn("/24", api_env)
+
+    def test_synthetic_compose_environment_pins_addresses_used_by_proxy_allowlist(self):
+        env = qualification.compose_environment(
+            api_image="localhost/operatoros-api:test",
+            caddy_image="localhost/operatoros-caddy:test",
+            api_env=Path("/private/api.env"),
+            data_dir=Path("/private/data"),
+            deploy_dir=Path("/private/deploy"),
+            caddyfile=Path("/private/Caddyfile"),
+            api_port=18090,
+            http_port=18088,
+        )
+
+        self.assertIn("OPERATOROS_CADDY_PROXY_IP=172.30.240.2\n", env)
+        self.assertIn("OPERATOROS_API_PROXY_IP=172.30.240.3\n", env)
+        self.assertIn("OPERATOROS_CLOUDFLARED_PROXY_IP=172.30.241.2\n", env)
+        self.assertIn("OPERATOROS_API_TUNNEL_IP=172.30.241.3\n", env)
+
+    def test_proxy_network_qualification_checks_exact_direct_peer_addresses(self):
+        caddy = {"NetworkSettings": {"Networks": {
+            "synthetic_operatoros-net": {"IPAddress": "172.30.240.2"},
+        }}}
+        cloudflared = {
+            "HostConfig": {"PortBindings": None},
+            "NetworkSettings": {"Networks": {
+                "synthetic_operatoros-tunnel-origin": {"IPAddress": "172.30.241.2"},
+            }},
+        }
+        api = {"NetworkSettings": {"Networks": {
+            "synthetic_operatoros-net": {"IPAddress": "172.30.240.3"},
+            "synthetic_operatoros-tunnel-origin": {"IPAddress": "172.30.241.3"},
+        }}}
+
+        with patch.object(
+            qualification,
+            "run",
+            side_effect=[
+                json.dumps([caddy]),
+                json.dumps([cloudflared]),
+                json.dumps([api]),
+                json.dumps([{"Internal": True}]),
+            ],
+        ):
+            qualification.verify_proxy_networks("synthetic-caddy", "synthetic-tunnel", "synthetic-api")
+
+        cloudflared["NetworkSettings"]["Networks"]["synthetic_operatoros-tunnel-origin"]["IPAddress"] = "172.30.241.9"
+        with patch.object(
+            qualification,
+            "run",
+            side_effect=[json.dumps([caddy]), json.dumps([cloudflared]), json.dumps([api])],
+        ), self.assertRaisesRegex(qualification.QualificationFailure, "tunnel_proxy_address_mismatch"):
+            qualification.verify_proxy_networks("synthetic-caddy", "synthetic-tunnel", "synthetic-api")
+
     def test_run_reports_only_a_safe_failure_category(self):
         for message, expected in (
             ("bind: address already in use", "port_conflict"),
@@ -179,7 +245,7 @@ class DockerCandidatePathTests(unittest.TestCase):
             "AUTH_COOKIE_SECRET=synthetic-auth\n"
             "BACKUP_ENCRYPTION_KEY=synthetic-backup\n"
             "BACKUP_ENCRYPTION_KEY_ID=synthetic-ci\n"
-            "TRUSTED_PROXY_ADDRESSES=172.30.240.0/24,172.30.241.0/24\n"
+            "TRUSTED_PROXY_ADDRESSES=172.30.240.2,172.30.241.2\n"
             "ENABLE_DESTRUCTIVE_OPERATIONS=false\n",
         )
 

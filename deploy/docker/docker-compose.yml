@@ -15,6 +15,10 @@ name: operatoros
 #   OPERATOROS_CLOUDFLARED_TOKEN_FILE  host-managed tunnel token file (opt-in profile)
 #   OPERATOROS_PROXY_SUBNET     Caddy/API bridge subnet (defaults to 172.30.240.0/24)
 #   OPERATOROS_TUNNEL_SUBNET    private API/Tunnel subnet (defaults to 172.30.241.0/24)
+#   OPERATOROS_CADDY_PROXY_IP   Caddy peer address on operatoros-net (defaults to 172.30.240.2)
+#   OPERATOROS_API_PROXY_IP     API address on operatoros-net (defaults to 172.30.240.3)
+#   OPERATOROS_CLOUDFLARED_PROXY_IP  Tunnel peer address (defaults to 172.30.241.2)
+#   OPERATOROS_API_TUNNEL_IP    API address on the Tunnel network (defaults to 172.30.241.3)
 
 services:
   operatoros-api:
@@ -52,8 +56,10 @@ services:
     mem_limit: 512m
     cpus: 1.0
     networks:
-      operatoros-net: {}
-      operatoros-tunnel-origin: {}
+      operatoros-net:
+        ipv4_address: ${OPERATOROS_API_PROXY_IP:-172.30.240.3}
+      operatoros-tunnel-origin:
+        ipv4_address: ${OPERATOROS_API_TUNNEL_IP:-172.30.241.3}
 
   operatoros-caddy:
     profiles: [local]
@@ -92,7 +98,8 @@ services:
       operatoros-api:
         condition: service_healthy
     networks:
-      - operatoros-net
+      operatoros-net:
+        ipv4_address: ${OPERATOROS_CADDY_PROXY_IP:-172.30.240.2}
 
   operatoros-cloudflared:
     profiles: [cloudflare]
@@ -126,7 +133,8 @@ services:
     networks:
       operatoros-tunnel-egress:
         gw_priority: 1
-      operatoros-tunnel-origin: {}
+      operatoros-tunnel-origin:
+        ipv4_address: ${OPERATOROS_CLOUDFLARED_PROXY_IP:-172.30.241.2}
 
 networks:
   operatoros-net:
