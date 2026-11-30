@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "6e0e8099f40dbd1b7fa7f7e619cd949d6d397a1bc8fc289a3cdf5c252685f215",
+      "fingerprint": "99f67247ade9dc6ba994be154227fc6f88f98503a968f49be682b2a9fc3b7997",
       "snapshot": {
-        "CHANGELOG.md": "ba57d2b290bd578390371f24ab07a5c55cdf947c8b6ba8fec673396a1e6349fd"
+        "CHANGELOG.md": "7cd65d13d2e03e664723ee43658ee72087833197ccd8fcdf3934d055282b9bde"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "d3e38a05cb8632285b0240ab3d32b386580dbe8e",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "Link the visual refinement changelog entry to the assigned PR.",
       "evidence": [
-        "Changed: CHANGELOG.md at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: CHANGELOG.md at d3e38a05cb8632285b0240ab3d32b386580dbe8e"
       ]
     },
     "source:COMMANDS.md": {
