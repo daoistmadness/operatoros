@@ -228,6 +228,22 @@ describe("InventoryManagement Page", () => {
     await flush();
 
     expect(document.body.textContent).toContain("Tambah Aset Baru");
+    const unit = document.querySelector<HTMLSelectElement>("#reg-unit")!;
+    expect(unit.value).toBe("");
+    expect(unit.required).toBe(true);
+    expect(unit.options[0]?.textContent).toBe("Pilih unit sekolah");
+    expect(unit.validity.valueMissing).toBe(true);
+    for (const id of ["reg-unit", "reg-cat", "reg-fund", "reg-year", "reg-price"]) {
+      expect(document.querySelector(`label[for="${id}"]`)?.closest(".min-h-6")).not.toBeNull();
+    }
+    const date = document.querySelector("#reg-date");
+    expect(date?.closest(".overflow-y-auto")).not.toBeNull();
+    expect(document.querySelector('button[type="submit"]')?.textContent).toBe("Simpan Aset");
+    await act(async () => {
+      unit.closest("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(document.body.textContent).toContain("Pilih unit sekolah.");
+    expect(api.createAsset).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain("Nomor kode aset unik akan otomatis dialokasikan");
     expect((document.querySelector("#reg-cat option[value='CUS']") as HTMLOptionElement)?.textContent).toBe("Peralatan Khusus");
   });
@@ -260,21 +276,91 @@ describe("InventoryManagement Page", () => {
       itemName.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
-    await act(async () => {
-      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.trim() === "Kelola")?.click();
-    });
-    await flush();
-    expect(document.body.textContent).toContain("Kelola Data Inventaris");
-    expect(document.body.textContent).toContain("Kategori Aset");
-    expect(document.body.textContent).toContain("Sumber Dana");
+    for (const label of ["Kelola kategori aset", "Kelola sumber dana"]) {
+      await act(async () => {
+        document.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)?.click();
+      });
+      await flush();
+      expect(document.body.textContent).toContain("Kelola Data Inventaris");
+      expect(document.body.textContent).toContain("Kategori Aset");
+      expect(document.body.textContent).toContain("Sumber Dana");
+      expect(document.activeElement?.id).not.toBe("new-category-code");
 
-    await act(async () => {
-      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.trim() === "Tutup")?.click();
-    });
-    await flush();
-
-    expect(document.body.textContent).not.toContain("Kelola Data Inventaris");
+      await act(async () => {
+        Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.trim() === "Tutup")?.click();
+      });
+      await flush();
+      expect(document.body.textContent).not.toContain("Kelola Data Inventaris");
+    }
     expect((document.querySelector("#reg-name") as HTMLInputElement)?.value).toBe("Draft laptop");
+  });
+
+  it("keeps master names readable and preserves save, reorder, toggle and delete controls", async () => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <AuthContext.Provider value={mockAuthValue}>
+            <InventoryManagement />
+          </AuthContext.Provider>
+        </QueryClientProvider>,
+      );
+    });
+    await flush();
+    await act(async () => {
+      Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Tambah Aset"))?.click();
+    });
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('button[aria-label="Kelola kategori aset"]')?.click();
+    });
+    await flush();
+
+    const input = document.querySelector<HTMLInputElement>('input[aria-label="Nama kategori CUS"]')!;
+    const funding = document.querySelector<HTMLInputElement>('input[aria-label="Nama sumber dana BOS"]')!;
+    for (const field of [input, funding]) {
+      expect(field.classList.contains("flex-1")).toBe(true);
+      expect(field.classList.contains("min-w-0")).toBe(true);
+    }
+    const button = (row: Element, label: string) => Array.from(row.querySelectorAll("button")).find(
+      (node) => (node.getAttribute("aria-label") ?? node.textContent?.trim()) === label,
+    )!;
+    const card = input.parentElement!.parentElement!;
+    expect(button(input.parentElement!, "Simpan").disabled).toBe(true);
+    expect(button(card, "Turunkan Peralatan Khusus").disabled).toBe(true);
+    expect(button(document.body, "Naikkan Peralatan TI / Komputer").disabled).toBe(true);
+    expect(button(funding.parentElement!.parentElement!, "Hapus").disabled).toBe(true);
+
+    const inactive = { ...mockMasterData.categories[2]!, is_active: false };
+    mockedTestFunction(api.updateAssetCategory).mockResolvedValue(inactive);
+    mockedTestFunction(api.reorderAssetCategories).mockResolvedValue(undefined);
+    mockedTestFunction(api.deleteAssetCategory).mockResolvedValue(undefined);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "Nama baru");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(button(input.parentElement!, "Simpan").disabled).toBe(false);
+    await act(async () => { button(input.parentElement!, "Simpan").click(); });
+    await flush();
+    expect(api.updateAssetCategory).toHaveBeenCalledWith("CUS", { name: "Nama baru" });
+    await act(async () => { button(card, "Naikkan Peralatan Khusus").click(); });
+    await flush();
+    expect(mockedTestFunction(api.reorderAssetCategories).mock.calls[0]?.[0]).toEqual({ codes: ["IT", "CUS", "FRN"] });
+
+    mockedTestFunction(api.fetchInventoryMasterData).mockResolvedValue({
+      ...mockMasterData, categories: [...mockMasterData.categories.slice(0, 2), inactive],
+    });
+    await act(async () => { button(card, "Nonaktifkan").click(); });
+    await flush();
+    expect(api.updateAssetCategory).toHaveBeenCalledWith("CUS", { is_active: false });
+    expect(card.textContent).toContain("Nonaktif");
+    await act(async () => { button(card, "Aktifkan").click(); });
+    await flush();
+    expect(api.updateAssetCategory).toHaveBeenCalledWith("CUS", { is_active: true });
+    await act(async () => { button(card, "Hapus").click(); });
+    await flush();
+    expect(mockedTestFunction(api.deleteAssetCategory).mock.calls[0]?.[0]).toBe("CUS");
   });
 
   it("refreshes active dropdown options after creating a master entry", async () => {

@@ -8,6 +8,7 @@ import {
   Edit2,
   Trash2,
   FileSpreadsheet,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   DEFAULT_LABEL_TEMPLATE_ID,
@@ -549,7 +550,7 @@ export default function InventoryManagement() {
       {/* Modals */}
       {isRegisterOpen && (
         <SingleAssetRegisterModal
-          schoolUnits={schoolUnitsQuery.data ?? []}
+          schoolUnits={schoolUnitsQuery.data?.filter((unit) => unit.status === "ACTIVE") ?? []}
           categories={categories}
           fundingSources={fundingSources}
           canManage={canManage}
@@ -641,7 +642,8 @@ function SingleAssetRegisterModal({
   onClose: () => void;
   onSuccess: () => void;
 }) {
-  const [unitId, setUnitId] = useState<number>(schoolUnits[0]?.id ?? 1);
+  const [selectedUnitId, setUnitId] = useState<number | "">("");
+  const unitId = selectedUnitId || (schoolUnits.length === 1 ? schoolUnits[0]?.id ?? "" : "");
   const [category, setCategory] = useState<AssetCategoryDto>("");
   const [itemName, setItemName] = useState("");
   const [brand, setBrand] = useState("");
@@ -677,6 +679,10 @@ function SingleAssetRegisterModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (unitId === "" || !schoolUnits.some((unit) => unit.id === unitId)) {
+      setErrorMsg("Pilih unit sekolah.");
+      return;
+    }
     if (!itemName.trim()) {
       setErrorMsg("Nama barang wajib diisi.");
       return;
@@ -711,212 +717,218 @@ function SingleAssetRegisterModal({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
           <DialogTitle>Tambah Aset Baru</DialogTitle>
           <DialogDescription>
             Nomor kode aset unik akan otomatis dialokasikan sesuai unit sekolah dan kategori yang dipilih.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {errorMsg && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
-          )}
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
+          <div className="min-h-0 space-y-4 overflow-y-auto px-5 py-4">
+            {errorMsg && (
+              <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
+            )}
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="reg-unit">Unit Sekolah</Label>
-              <select
-                id="reg-unit"
-                aria-label="Pilih Unit Sekolah"
-                className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                value={unitId}
-                onChange={(e) => setUnitId(Number(e.target.value))}
-              >
-                {schoolUnits.map((u) => (
-                  <option key={u.id} value={u.id}>{u.name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="reg-cat">Kategori</Label>
-                {canManage && <Button type="button" size="sm" variant="ghost" className="h-7 px-2" onClick={onManageMasterData}>Kelola</Button>}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="reg-unit" className="flex min-h-6 items-center justify-between">Unit Sekolah *</Label>
+                <select
+                  id="reg-unit"
+                  aria-label="Pilih Unit Sekolah"
+                  className="mt-1 flex h-11 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+                  value={unitId}
+                  required
+                  onChange={(e) => setUnitId(e.target.value === "" ? "" : Number(e.target.value))}
+                >
+                  <option value="" disabled>Pilih unit sekolah</option>
+                  {schoolUnits.map((u) => (
+                    <option key={u.id} value={u.id}>{u.name}</option>
+                  ))}
+                </select>
               </div>
-              <select
-                id="reg-cat"
-                aria-label="Pilih Kategori Aset"
-                className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as AssetCategoryDto)}
-              >
-                {categories.filter((entry) => entry.is_active || entry.code === category).map((entry) => (
-                  <option key={entry.code} value={entry.code} disabled={!entry.is_active}>{entry.name}{entry.is_active ? "" : " (Nonaktif)"}</option>
-                ))}
-              </select>
-            </div>
-          </div>
 
-          <div>
-            <Label htmlFor="reg-name">Nama Barang *</Label>
-            <Input
-              id="reg-name"
-              placeholder="Contoh: Laptop Guru Core i5"
-              value={itemName}
-              onChange={(e) => setItemName(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <Label htmlFor="reg-brand">Merk</Label>
-              <Input
-                id="reg-brand"
-                placeholder="Contoh: ASUS"
-                value={brand}
-                onChange={(e) => setBrand(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label htmlFor="reg-model">Model / Tipe</Label>
-              <Input
-                id="reg-model"
-                placeholder="Contoh: Vivobook 14"
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label htmlFor="reg-sn">No. Seri (S/N)</Label>
-              <Input
-                id="reg-sn"
-                placeholder="Contoh: SN-923847"
-                value={serialNumber}
-                onChange={(e) => setSerialNumber(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="reg-arkas">Kode Rekening ARKAS</Label>
-              <Input
-                id="reg-arkas"
-                placeholder="Contoh: 5.1.02.01.01.0024"
-                value={arkasCode}
-                onChange={(e) => setArkasCode(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label htmlFor="reg-doc">No. Bukti / Kuitansi</Label>
-              <Input
-                id="reg-doc"
-                placeholder="Contoh: INV/2026/04/001"
-                value={docRef}
-                onChange={(e) => setDocRef(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="reg-loc">Lokasi / Ruangan</Label>
-              <Input
-                id="reg-loc"
-                placeholder="Contoh: Lab Komputer"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label htmlFor="reg-cond">Kondisi Barang</Label>
-              <select
-                id="reg-cond"
-                aria-label="Pilih Kondisi Barang"
-                className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                value={condition}
-                onChange={(e) => setCondition(e.target.value as AssetConditionDto)}
-              >
-                {CONDITIONS.map((c) => (
-                  <option key={c.value} value={c.value}>{c.label}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="reg-fund">Sumber Dana</Label>
-                {canManage && <Button type="button" size="sm" variant="ghost" className="h-7 px-2" onClick={onManageMasterData}>Kelola</Button>}
+              <div>
+                <div className="flex min-h-6 items-center justify-between gap-1">
+                  <Label htmlFor="reg-cat">Kategori</Label>
+                  {canManage && <Button type="button" size="sm" variant="ghost" aria-label="Kelola kategori aset" className="h-6 gap-1 px-1.5 text-primary hover:underline" onClick={onManageMasterData}><SlidersHorizontal aria-hidden="true" />Kelola</Button>}
+                </div>
+                <select
+                  id="reg-cat"
+                  aria-label="Pilih Kategori Aset"
+                  className="mt-1 flex h-11 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as AssetCategoryDto)}
+                >
+                  {categories.filter((entry) => entry.is_active || entry.code === category).map((entry) => (
+                    <option key={entry.code} value={entry.code} disabled={!entry.is_active}>{entry.name}{entry.is_active ? "" : " (Nonaktif)"}</option>
+                  ))}
+                </select>
               </div>
-              <select
-                id="reg-fund"
-                aria-label="Pilih Sumber Dana"
-                className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                value={fundingSource}
-                onChange={(e) => setFundingSource(e.target.value as FundingSourceDto)}
-              >
-                {fundingSources.filter((entry) => entry.is_active || entry.code === fundingSource).map((entry) => (
-                  <option key={entry.code} value={entry.code} disabled={!entry.is_active}>{entry.name}{entry.is_active ? "" : " (Nonaktif)"}</option>
-                ))}
-              </select>
             </div>
 
             <div>
-              <Label htmlFor="reg-year">Tahun Anggaran</Label>
+              <Label htmlFor="reg-name">Nama Barang *</Label>
               <Input
-                id="reg-year"
-                type="number"
-                min="2000"
-                max="2100"
-                value={budgetYear}
-                onChange={(e) => setBudgetYear(Number(e.target.value))}
+                id="reg-name"
+                placeholder="Contoh: Laptop Guru Core i5"
+                value={itemName}
+                onChange={(e) => setItemName(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <Label htmlFor="reg-brand">Merk</Label>
+                <Input
+                  id="reg-brand"
+                  placeholder="Contoh: ASUS"
+                  value={brand}
+                  onChange={(e) => setBrand(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="reg-model">Model / Tipe</Label>
+                <Input
+                  id="reg-model"
+                  placeholder="Contoh: Vivobook 14"
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="reg-sn">No. Seri (S/N)</Label>
+                <Input
+                  id="reg-sn"
+                  placeholder="Contoh: SN-923847"
+                  value={serialNumber}
+                  onChange={(e) => setSerialNumber(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="reg-arkas">Kode Rekening ARKAS</Label>
+                <Input
+                  id="reg-arkas"
+                  placeholder="Contoh: 5.1.02.01.01.0024"
+                  value={arkasCode}
+                  onChange={(e) => setArkasCode(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="reg-doc">No. Bukti / Kuitansi</Label>
+                <Input
+                  id="reg-doc"
+                  placeholder="Contoh: INV/2026/04/001"
+                  value={docRef}
+                  onChange={(e) => setDocRef(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="reg-loc">Lokasi / Ruangan</Label>
+                <Input
+                  id="reg-loc"
+                  placeholder="Contoh: Lab Komputer"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="reg-cond">Kondisi Barang</Label>
+                <select
+                  id="reg-cond"
+                  aria-label="Pilih Kondisi Barang"
+                  className="mt-1 flex h-11 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+                  value={condition}
+                  onChange={(e) => setCondition(e.target.value as AssetConditionDto)}
+                >
+                  {CONDITIONS.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <div className="flex min-h-6 items-center justify-between gap-1">
+                  <Label htmlFor="reg-fund">Sumber Dana</Label>
+                  {canManage && <Button type="button" size="sm" variant="ghost" aria-label="Kelola sumber dana" className="h-6 gap-1 px-1.5 text-primary hover:underline" onClick={onManageMasterData}><SlidersHorizontal aria-hidden="true" />Kelola</Button>}
+                </div>
+                <select
+                  id="reg-fund"
+                  aria-label="Pilih Sumber Dana"
+                  className="mt-1 flex h-11 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+                  value={fundingSource}
+                  onChange={(e) => setFundingSource(e.target.value as FundingSourceDto)}
+                >
+                  {fundingSources.filter((entry) => entry.is_active || entry.code === fundingSource).map((entry) => (
+                    <option key={entry.code} value={entry.code} disabled={!entry.is_active}>{entry.name}{entry.is_active ? "" : " (Nonaktif)"}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <Label htmlFor="reg-year" className="flex min-h-6 items-center justify-between">Tahun Anggaran</Label>
+                <Input
+                  id="reg-year"
+                  className="mt-1"
+                  type="number"
+                  min="2000"
+                  max="2100"
+                  value={budgetYear}
+                  onChange={(e) => setBudgetYear(Number(e.target.value))}
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="reg-price" className="flex min-h-6 items-center justify-between">Harga (Rp)</Label>
+                <Input
+                  id="reg-price"
+                  className="mt-1"
+                  type="number"
+                  placeholder="0"
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="reg-date">Tanggal Perolehan</Label>
+              <Input
+                id="reg-date"
+                type="date"
+                value={acquisitionDate}
+                onChange={(e) => setAcquisitionDate(e.target.value)}
               />
             </div>
 
             <div>
-              <Label htmlFor="reg-price">Harga (Rp)</Label>
-              <Input
-                id="reg-price"
-                type="number"
-                placeholder="0"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
+              <Label htmlFor="reg-notes">Catatan Tambahan</Label>
+              <Textarea
+                id="reg-notes"
+                placeholder="Keterangan spesifikasi, garansi, dsb."
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
               />
             </div>
-          </div>
 
-          <div>
-            <Label htmlFor="reg-date">Tanggal Perolehan</Label>
-            <Input
-              id="reg-date"
-              type="date"
-              value={acquisitionDate}
-              onChange={(e) => setAcquisitionDate(e.target.value)}
-            />
           </div>
-
-          <div>
-            <Label htmlFor="reg-notes">Catatan Tambahan</Label>
-            <Textarea
-              id="reg-notes"
-              placeholder="Keterangan spesifikasi, garansi, dsb."
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </div>
-
-          <DialogFooter>
+          <DialogFooter className="mt-0 shrink-0 border-t px-5 py-3">
             <Button type="button" variant="outline" onClick={onClose}>
               Batal
             </Button>
             <Button type="submit" disabled={createMutation.isPending}>
-              {createMutation.isPending ? "Menyimpan…" : "Daftarkan Aset"}
+              {createMutation.isPending ? "Menyimpan…" : "Simpan Aset"}
             </Button>
           </DialogFooter>
         </form>

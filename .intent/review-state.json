@@ -2929,15 +2929,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "239698275b9338f40e5f516eb2011710b61a966582953e3c50cb1c3efc152138",
+      "fingerprint": "d2130e15983a8247f7920fc0271fc09c8f6dd491e2a418b1bc2cbe35b3ab8867",
       "snapshot": {
-        "CHANGELOG.md": "509bb28a80f40e40f78e8ccb5889f69f46d915ee19a41dfaee618a799c984250"
+        "CHANGELOG.md": "b6dbc9b6b68573ab8ae48a74e99e4cae527dca60378309695c628c752136f900"
       },
-      "head": "dfb96577bc9fcf35511a085bc72c1ebd4523e21c",
+      "head": "0a0090a7cd8489fb03808aaeeed89d497434eae2",
       "outcome": "no-change",
-      "reason": "Add the assigned PR link to the changelog. Framework guidance is unchanged.",
+      "reason": "Link the inventory layout changelog entry to its assigned PR.",
       "evidence": [
-        "Changed: CHANGELOG.md at dfb96577bc9fcf35511a085bc72c1ebd4523e21c"
+        "Changed: CHANGELOG.md at 0a0090a7cd8489fb03808aaeeed89d497434eae2"
       ]
     },
     "source:COMMANDS.md": {
@@ -11438,27 +11438,27 @@
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.test.tsx": {
-      "fingerprint": "8a415b6336866d4bfa432c208347c5c52be2fc5f8ea785ae7213da2535ff9021",
+      "fingerprint": "d9805c3b57c32392e62c6dca401d1a6579dacfe6ecadabef70ada274cbf84d02",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.test.tsx": "f5f0417a179e6bb7a5b22858f0f020cd3399a2159d1283087792cffbf8aa96f8"
+        "apps/web/src/pages/InventoryManagement.test.tsx": "00594e673e969da2646e83e3bc5eb09693faf3a24371108df49b5b8f543865a3"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "aae607db51ffb6f18e94c529fd1217675c45a81e",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Inventory dialog layout and component tests only; Elysia framework guidance is unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at aae607db51ffb6f18e94c529fd1217675c45a81e"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.tsx": {
-      "fingerprint": "715a3aeedf7ecab7f78a2ca1c772eca91a106aa05b2dafef8f538e20705a07a8",
+      "fingerprint": "2403e8fdf8c879a46a202cfa73cbe1db738a81caee98ec07ea18826d4e3fcd55",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.tsx": "e8844474887b414321e196cc4a1830632beb3f0583095ecdd4124c05972975b0"
+        "apps/web/src/pages/InventoryManagement.tsx": "0484233f4cc52b6be291160598d76112f90616c6e5b426f18bd3a4bd08771fcd"
       },
-      "head": "c0a35ed3010d20adbac18874a993f37e9087488e",
+      "head": "aae607db51ffb6f18e94c529fd1217675c45a81e",
       "outcome": "no-change",
-      "reason": "Reviewed the directory filter allowlists, record links, visual refinements, and browser regression. No Elysia source or registered backend skill guidance changed.",
+      "reason": "Inventory dialog layout and component tests only; Elysia framework guidance is unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.tsx at c0a35ed3010d20adbac18874a993f37e9087488e"
+        "Changed: apps/web/src/pages/InventoryManagement.tsx at aae607db51ffb6f18e94c529fd1217675c45a81e"
       ]
     },
     "source:apps/web/src/routes/_authenticated/inventory.tsx": {
@@ -11570,15 +11570,15 @@
       ]
     },
     "source:apps/web/src/components/inventory/InventoryMasterDataDialog.tsx": {
-      "fingerprint": "9262382739b5a04ff2ee986eace3b209d7421b49c866d7aa4fb9a1f18da61575",
+      "fingerprint": "bae9ae2a63830a10ecb4bcf5bdbca0058677b772b9e67c5a62544568b4dc96a4",
       "snapshot": {
-        "apps/web/src/components/inventory/InventoryMasterDataDialog.tsx": "3125006beb4de334e3f0b31ee8955f6f11bcc7507d1214847fb2737c6d63ee40"
+        "apps/web/src/components/inventory/InventoryMasterDataDialog.tsx": "89e4e47ef04e9a77180fb0bd1d1b291d2d66eb16bf0932ad00168ca41eff346a"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "aae607db51ffb6f18e94c529fd1217675c45a81e",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "Inventory dialog layout and component tests only; Elysia framework guidance is unaffected.",
       "evidence": [
-        "Changed: apps/web/src/components/inventory/InventoryMasterDataDialog.tsx at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: apps/web/src/components/inventory/InventoryMasterDataDialog.tsx at aae607db51ffb6f18e94c529fd1217675c45a81e"
       ]
     },
     "source:docs/session/2026-11-27-inventory-master-data.md": {

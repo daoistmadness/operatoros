@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Keep inventory dialog actions visible while scrolling, give category and funding names more room, and make school unit selection explicit when adding an asset ([#449](https://github.com/daoistmadness/operatoros/pull/449)).
+
 - Verify private backup files in the container-owned synthetic data directory during Docker release qualification ([#448](https://github.com/daoistmadness/operatoros/pull/448)).
 
 - Give the inventory master-data integration test enough time to complete its XLSX round trip during hosted release validation.

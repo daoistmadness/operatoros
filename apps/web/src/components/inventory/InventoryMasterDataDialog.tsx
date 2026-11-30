@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { InventoryMasterEntryDto, InventoryMasterDataResponseDto } from "@operatoros/contracts/inventory";
 import {
@@ -45,42 +45,42 @@ function InventoryMasterDataRow({
   useEffect(() => setName(entry.name), [entry.name]);
 
   return (
-    <div className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-      <div className="min-w-0">
-        <div className="mb-1 flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="font-mono font-semibold">{entry.code}</span>
-          {!entry.is_active && <span className="rounded bg-muted px-1.5 py-0.5">Nonaktif</span>}
+    <div className="grid gap-2 rounded-lg border border-border p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
+          <span className="truncate rounded bg-muted px-1.5 py-0.5 font-mono font-semibold" title={entry.code}>{entry.code}</span>
+          {!entry.is_active && <span className="shrink-0 rounded bg-muted px-1.5 py-0.5">Nonaktif</span>}
         </div>
-        <div className="flex gap-2">
-          <Input
-            aria-label={`Nama ${kind === "category" ? "kategori" : "sumber dana"} ${entry.code}`}
-            value={name}
-            maxLength={80}
-            onChange={(event) => setName(event.target.value)}
-            disabled={busy}
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy || name.trim() === entry.name || name.trim().length === 0}
-            onClick={() => onSave(name)}
-          >
-            Simpan
+        <div className="ml-auto flex max-w-full shrink-0 flex-wrap justify-end gap-1">
+          <Button size="sm" variant="outline" aria-label={`Naikkan ${entry.name}`} disabled={busy || index === 0} onClick={() => onMove(-1)}>↑</Button>
+          <Button size="sm" variant="outline" aria-label={`Turunkan ${entry.name}`} disabled={busy || index === count - 1} onClick={() => onMove(1)}>↓</Button>
+          <Button size="sm" variant="outline" disabled={busy} onClick={onToggleActive}>
+            {entry.is_active ? "Nonaktifkan" : "Aktifkan"}
+          </Button>
+          <Button size="sm" variant="danger" disabled={busy || !entry.can_delete} onClick={onDelete}>
+            Hapus
           </Button>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1">
-        <Button size="sm" variant="ghost" aria-label={`Naikkan ${entry.name}`} disabled={busy || index === 0} onClick={() => onMove(-1)}>↑</Button>
-        <Button size="sm" variant="ghost" aria-label={`Turunkan ${entry.name}`} disabled={busy || index === count - 1} onClick={() => onMove(1)}>↓</Button>
-        <Button size="sm" variant="outline" disabled={busy} onClick={onToggleActive}>
-          {entry.is_active ? "Nonaktifkan" : "Aktifkan"}
-        </Button>
-        <Button size="sm" variant="danger" disabled={busy || !entry.can_delete} onClick={onDelete}>
-          Hapus
+      <div className="flex items-center gap-2">
+        <Input
+          className="min-w-0 flex-1"
+          aria-label={`Nama ${kind === "category" ? "kategori" : "sumber dana"} ${entry.code}`}
+          value={name}
+          maxLength={80}
+          onChange={(event) => setName(event.target.value)}
+          disabled={busy}
+        />
+        <Button
+          className="shrink-0"
+          disabled={busy || name.trim() === entry.name || name.trim().length === 0}
+          onClick={() => onSave(name)}
+        >
+          Simpan
         </Button>
       </div>
       {!entry.can_delete && (
-        <p className="text-xs text-muted-foreground sm:col-span-2">
+        <p className="text-xs text-muted-foreground">
           {kind === "category" ? "Kategori memiliki aset atau riwayat nomor urut." : "Sumber dana sudah digunakan aset."} Tidak dapat dihapus.
         </p>
       )}
@@ -101,6 +101,7 @@ export function InventoryMasterDataDialog({
   loadError: unknown;
   onClose: () => void;
 }) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const queryClient = useQueryClient();
   const [categoryCode, setCategoryCode] = useState("");
   const [categoryName, setCategoryName] = useState("");
@@ -179,109 +180,111 @@ export function InventoryMasterDataDialog({
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="max-w-4xl">
-        <DialogHeader>
-          <DialogTitle>Kelola Data Inventaris</DialogTitle>
+      <DialogContent onOpenAutoFocus={(event) => { event.preventDefault(); titleRef.current?.focus(); }} className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
+        <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
+          <DialogTitle ref={titleRef} tabIndex={-1}>Kelola Data Inventaris</DialogTitle>
           <DialogDescription>
             Perubahan berlaku untuk seluruh unit sekolah. Kode kategori dan kode sumber dana yang sudah digunakan tetap permanen.
           </DialogDescription>
         </DialogHeader>
 
-        {(error || isError) && (
-          <div role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-            {error || getPageApiError(loadError, "Gagal memuat data master inventaris.")}
-          </div>
-        )}
-        {isPending ? <p className="text-sm text-muted-foreground">Memuat data master…</p> : (
-          <div className="grid gap-6 lg:grid-cols-2">
-            <section className="space-y-3" aria-labelledby="asset-categories-title">
-              <div>
-                <h3 id="asset-categories-title" className="text-base font-bold">Kategori Aset</h3>
-                <p className="text-xs text-muted-foreground">Kode kategori menjadi bagian dari kode aset yang akan dibuat.</p>
-              </div>
-              <form className="grid gap-2 rounded-lg bg-muted/40 p-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto]" onSubmit={onCreateCategory}>
+        <div className="min-h-0 overflow-y-auto px-5 py-4">
+          {(error || isError) && (
+            <div role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+              {error || getPageApiError(loadError, "Gagal memuat data master inventaris.")}
+            </div>
+          )}
+          {isPending ? <p className="text-sm text-muted-foreground">Memuat data master…</p> : (
+            <div className="grid gap-6 lg:grid-cols-2">
+              <section className="min-w-0 space-y-3" aria-labelledby="asset-categories-title">
                 <div>
-                  <Label htmlFor="new-category-code">Kode</Label>
-                  <Input
-                    id="new-category-code"
-                    aria-label="Kode kategori baru"
-                    maxLength={8}
-                    pattern="[A-Z0-9]{2,8}"
-                    value={categoryCode}
-                    onChange={(event) => setCategoryCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
-                    disabled={busy}
-                  />
+                  <h3 id="asset-categories-title" className="text-base font-bold">Kategori Aset</h3>
+                  <p className="text-xs text-muted-foreground">Kode kategori menjadi bagian dari kode aset yang akan dibuat.</p>
                 </div>
-                <div>
-                  <Label htmlFor="new-category-name">Nama</Label>
-                  <Input
-                    id="new-category-name"
-                    aria-label="Nama kategori baru"
-                    maxLength={80}
-                    value={categoryName}
-                    onChange={(event) => setCategoryName(event.target.value)}
-                    disabled={busy}
-                  />
+                <form className="grid gap-2 rounded-lg bg-muted/40 p-3 items-end grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:grid-cols-[minmax(0,5rem)_minmax(0,1fr)_auto]" onSubmit={onCreateCategory}>
+                  <div>
+                    <Label htmlFor="new-category-code">Kode</Label>
+                    <Input
+                      id="new-category-code"
+                      aria-label="Kode kategori baru"
+                      maxLength={8}
+                      pattern="[A-Z0-9]{2,8}"
+                      value={categoryCode}
+                      onChange={(event) => setCategoryCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+                      disabled={busy}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="new-category-name">Nama</Label>
+                    <Input
+                      id="new-category-name"
+                      aria-label="Nama kategori baru"
+                      maxLength={80}
+                      value={categoryName}
+                      onChange={(event) => setCategoryName(event.target.value)}
+                      disabled={busy}
+                    />
+                  </div>
+                  <Button type="submit" className="col-span-2 sm:col-span-1" disabled={busy || !categoryCode.trim() || !categoryName.trim()}>Tambah</Button>
+                </form>
+                <div className="space-y-2">
+                  {categories.map((entry, index) => (
+                    <InventoryMasterDataRow
+                      key={entry.code}
+                      entry={entry}
+                      kind="category"
+                      index={index}
+                      count={categories.length}
+                      busy={busy}
+                      onSave={(name) => updateCategoryMutation.mutate({ code: entry.code, name })}
+                      onToggleActive={() => updateCategoryMutation.mutate({ code: entry.code, is_active: !entry.is_active })}
+                      onMove={(direction) => move("category", index, direction)}
+                      onDelete={() => deleteCategoryMutation.mutate(entry.code)}
+                    />
+                  ))}
                 </div>
-                <Button type="submit" className="self-end" disabled={busy || !categoryCode.trim() || !categoryName.trim()}>Tambah</Button>
-              </form>
-              <div className="space-y-2">
-                {categories.map((entry, index) => (
-                  <InventoryMasterDataRow
-                    key={entry.code}
-                    entry={entry}
-                    kind="category"
-                    index={index}
-                    count={categories.length}
-                    busy={busy}
-                    onSave={(name) => updateCategoryMutation.mutate({ code: entry.code, name })}
-                    onToggleActive={() => updateCategoryMutation.mutate({ code: entry.code, is_active: !entry.is_active })}
-                    onMove={(direction) => move("category", index, direction)}
-                    onDelete={() => deleteCategoryMutation.mutate(entry.code)}
-                  />
-                ))}
-              </div>
-            </section>
+              </section>
 
-            <section className="space-y-3" aria-labelledby="funding-sources-title">
-              <div>
-                <h3 id="funding-sources-title" className="text-base font-bold">Sumber Dana</h3>
-                <p className="text-xs text-muted-foreground">Sumber dana tambahan tidak mengubah validasi khusus BOS/ARKAS.</p>
-              </div>
-              <form className="grid gap-2 rounded-lg bg-muted/40 p-3 sm:grid-cols-[minmax(0,1fr)_auto]" onSubmit={onCreateFunding}>
+              <section className="min-w-0 space-y-3" aria-labelledby="funding-sources-title">
                 <div>
-                  <Label htmlFor="new-funding-name">Nama</Label>
-                  <Input
-                    id="new-funding-name"
-                    aria-label="Nama sumber dana baru"
-                    maxLength={80}
-                    value={fundingName}
-                    onChange={(event) => setFundingName(event.target.value)}
-                    disabled={busy}
-                  />
+                  <h3 id="funding-sources-title" className="text-base font-bold">Sumber Dana</h3>
+                  <p className="text-xs text-muted-foreground">Sumber dana tambahan tidak mengubah validasi khusus BOS/ARKAS.</p>
                 </div>
-                <Button type="submit" className="self-end" disabled={busy || !fundingName.trim()}>Tambah</Button>
-              </form>
-              <div className="space-y-2">
-                {fundingSources.map((entry, index) => (
-                  <InventoryMasterDataRow
-                    key={entry.code}
-                    entry={entry}
-                    kind="funding"
-                    index={index}
-                    count={fundingSources.length}
-                    busy={busy}
-                    onSave={(name) => updateFundingMutation.mutate({ code: entry.code, name })}
-                    onToggleActive={() => updateFundingMutation.mutate({ code: entry.code, is_active: !entry.is_active })}
-                    onMove={(direction) => move("funding", index, direction)}
-                    onDelete={() => deleteFundingMutation.mutate(entry.code)}
-                  />
-                ))}
-              </div>
-            </section>
-          </div>
-        )}
-        <DialogFooter>
+                <form className="grid gap-2 rounded-lg bg-muted/40 p-3 items-end grid-cols-[minmax(0,1fr)_auto]" onSubmit={onCreateFunding}>
+                  <div>
+                    <Label htmlFor="new-funding-name">Nama</Label>
+                    <Input
+                      id="new-funding-name"
+                      aria-label="Nama sumber dana baru"
+                      maxLength={80}
+                      value={fundingName}
+                      onChange={(event) => setFundingName(event.target.value)}
+                      disabled={busy}
+                    />
+                  </div>
+                  <Button type="submit" className="self-end" disabled={busy || !fundingName.trim()}>Tambah</Button>
+                </form>
+                <div className="space-y-2">
+                  {fundingSources.map((entry, index) => (
+                    <InventoryMasterDataRow
+                      key={entry.code}
+                      entry={entry}
+                      kind="funding"
+                      index={index}
+                      count={fundingSources.length}
+                      busy={busy}
+                      onSave={(name) => updateFundingMutation.mutate({ code: entry.code, name })}
+                      onToggleActive={() => updateFundingMutation.mutate({ code: entry.code, is_active: !entry.is_active })}
+                      onMove={(direction) => move("funding", index, direction)}
+                      onDelete={() => deleteFundingMutation.mutate(entry.code)}
+                    />
+                  ))}
+                </div>
+              </section>
+            </div>
+          )}
+        </div>
+        <DialogFooter className="mt-0 shrink-0 border-t px-5 py-3">
           <Button variant="outline" onClick={onClose}>Tutup</Button>
         </DialogFooter>
       </DialogContent>
