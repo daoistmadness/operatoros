@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Give the inventory master-data integration test enough time to complete its XLSX round trip during hosted release validation.
+
 - Clean up both local and Cloudflare Compose profiles after Docker candidate rehearsal to verify all runner resources are removed ([#446](https://github.com/daoistmadness/operatoros/pull/446)).
 - Finalize the Bun-native workflow, bind local production-mode startup to loopback, reconcile current architecture guidance, and remove unreferenced separate-listener, systemd, and Podman launch artifacts. (Phase 5) ([#445](https://github.com/daoistmadness/operatoros/pull/445))
 - Add optional, digest-pinned Cloudflare Tunnel ingress with trusted-proxy IP validation while preserving local/Tailscale access and local encrypted backups (Phase 3) ([#441](https://github.com/daoistmadness/operatoros/pull/441)).

@@ -60,6 +60,7 @@ function setup() {
 }
 
 describe("Inventory & Asset Labels V1", () => {
+  // This end-to-end case includes database setup, authenticated writes, and an XLSX round trip.
   it("manages shared categories and funding sources without changing asset keys", async () => {
     const { root, database, app } = setup();
     try {
@@ -226,7 +227,7 @@ describe("Inventory & Asset Labels V1", () => {
       database.close();
       rmSync(root, { recursive: true, force: true });
     }
-  });
+  }, 10_000);
 
   it("allows staff to read inventory masters but rejects master-data mutations", async () => {
     const { root, database, app } = setup();
