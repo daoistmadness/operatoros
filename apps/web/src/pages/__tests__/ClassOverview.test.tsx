@@ -1,8 +1,9 @@
+import { waitFor as waitForTest } from "@/test/bun-test-compat";
 import React from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from '../../test/TestRouter';
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createTestQueryClient } from "../../lib/query/queryClient";
 import ClassOverview from "../ClassOverview";
@@ -25,7 +26,7 @@ async function renderPage() {
   document.body.append(host);
   const root = createRoot(host);
   await act(async () => root.render(<QueryClientProvider client={createTestQueryClient()}><MemoryRouter initialEntries={["/classes/7"]}><Routes><Route path="/classes/:id" element={<ClassOverview />} /></Routes></MemoryRouter></QueryClientProvider>));
-  await vi.waitFor(() => expect(host.textContent).toContain("7A"));
+  await waitForTest(() => expect(host.textContent).toContain("7A"));
   return { host, root };
 }
 

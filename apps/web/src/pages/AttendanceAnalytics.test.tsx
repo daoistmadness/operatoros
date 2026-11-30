@@ -1,8 +1,9 @@
+import { mocked as mockedTestFunction, waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import AttendanceAnalytics from "./AttendanceAnalytics";
 import * as analyticsApi from "../api/analytics";
 import * as attendanceApi from "../api/attendanceAnalytics";
@@ -39,13 +40,13 @@ let root: Root;
 describe("AttendanceAnalytics", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(analyticsApi.fetchAnalyticsFilters).mockResolvedValue({ academic_years: [{ id: 1, label: "2026/2027", is_default: true }], jenjangs: [], class_names: [], subjects: [] });
-    vi.mocked(attendanceApi.fetchAttendanceAnalyticsOptions).mockResolvedValue({ academicYears: [{ id: 1, label: "2026/2027", startDate: "2026-07-01", endDate: "2027-06-30", isDefault: true }], jenjangs: [{ id: 1, name: "SD" }], classes: [{ id: 1, name: "1A", jenjangId: 1 }] });
-    vi.mocked(attendanceApi.fetchAttendanceOverview).mockResolvedValue(overview as never);
-    vi.mocked(attendanceApi.fetchAttendanceClasses).mockResolvedValue({ scope, rows: [{ ...row, classId: 1, className: "1A", students: 2 }], generatedAt: overview.generatedAt } as never);
-    vi.mocked(attendanceApi.fetchAttendanceJenjang).mockResolvedValue({ scope, rows: [{ ...row, jenjangId: 1, jenjang: "SD", students: 2 }], generatedAt: overview.generatedAt } as never);
-    vi.mocked(attendanceApi.fetchAttendanceDaily).mockResolvedValue({ scope, rows: [{ ...row, date: "2026-08-01", records: 8 }], generatedAt: overview.generatedAt } as never);
-    vi.mocked(attendanceApi.fetchAttendanceStudents).mockResolvedValue({ scope, total: 1, page: 1, pageSize: 25, rows: [{ ...row, studentId: 10, studentName: "A Student", className: "1A" }], generatedAt: overview.generatedAt } as never);
+    mockedTestFunction(analyticsApi.fetchAnalyticsFilters).mockResolvedValue({ academic_years: [{ id: 1, label: "2026/2027", is_default: true }], jenjangs: [], class_names: [], subjects: [] });
+    mockedTestFunction(attendanceApi.fetchAttendanceAnalyticsOptions).mockResolvedValue({ academicYears: [{ id: 1, label: "2026/2027", startDate: "2026-07-01", endDate: "2027-06-30", isDefault: true }], jenjangs: [{ id: 1, name: "SD" }], classes: [{ id: 1, name: "1A", jenjangId: 1 }] });
+    mockedTestFunction(attendanceApi.fetchAttendanceOverview).mockResolvedValue(overview as never);
+    mockedTestFunction(attendanceApi.fetchAttendanceClasses).mockResolvedValue({ scope, rows: [{ ...row, classId: 1, className: "1A", students: 2 }], generatedAt: overview.generatedAt } as never);
+    mockedTestFunction(attendanceApi.fetchAttendanceJenjang).mockResolvedValue({ scope, rows: [{ ...row, jenjangId: 1, jenjang: "SD", students: 2 }], generatedAt: overview.generatedAt } as never);
+    mockedTestFunction(attendanceApi.fetchAttendanceDaily).mockResolvedValue({ scope, rows: [{ ...row, date: "2026-08-01", records: 8 }], generatedAt: overview.generatedAt } as never);
+    mockedTestFunction(attendanceApi.fetchAttendanceStudents).mockResolvedValue({ scope, total: 1, page: 1, pageSize: 25, rows: [{ ...row, studentId: 10, studentName: "A Student", className: "1A" }], generatedAt: overview.generatedAt } as never);
   });
 
   afterEach(async () => {
@@ -56,7 +57,7 @@ describe("AttendanceAnalytics", () => {
   it("renders server-computed attendance sections and filters", async () => {
     container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
     await act(async () => { root.render(<MemoryRouter><QueryClientProvider client={createTestQueryClient()}><AuthContext.Provider value={auth}><AttendanceAnalytics /></AuthContext.Provider></QueryClientProvider></MemoryRouter>); });
-    await vi.waitFor(() => {
+    await waitForTest(() => {
       expect(container.textContent).toContain("62.50%");
       expect(container.textContent).toContain("By Class");
       expect(container.textContent).toContain("By Jenjang");
@@ -73,13 +74,13 @@ describe("AttendanceAnalytics", () => {
   });
 
   it("shows the overview while other report panels are still loading", async () => {
-    vi.mocked(attendanceApi.fetchAttendanceClasses).mockImplementation(() => new Promise<never>(() => {}));
-    vi.mocked(attendanceApi.fetchAttendanceJenjang).mockImplementation(() => new Promise<never>(() => {}));
-    vi.mocked(attendanceApi.fetchAttendanceDaily).mockImplementation(() => new Promise<never>(() => {}));
-    vi.mocked(attendanceApi.fetchAttendanceStudents).mockImplementation(() => new Promise<never>(() => {}));
+    mockedTestFunction(attendanceApi.fetchAttendanceClasses).mockImplementation(() => new Promise<never>(() => {}));
+    mockedTestFunction(attendanceApi.fetchAttendanceJenjang).mockImplementation(() => new Promise<never>(() => {}));
+    mockedTestFunction(attendanceApi.fetchAttendanceDaily).mockImplementation(() => new Promise<never>(() => {}));
+    mockedTestFunction(attendanceApi.fetchAttendanceStudents).mockImplementation(() => new Promise<never>(() => {}));
     container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
     await act(async () => { root.render(<MemoryRouter><QueryClientProvider client={createTestQueryClient()}><AuthContext.Provider value={auth}><AttendanceAnalytics /></AuthContext.Provider></QueryClientProvider></MemoryRouter>); });
-    await vi.waitFor(() => expect(container.querySelector('[aria-label="Attendance summary"]')).not.toBeNull(), { timeout: 3000 });
+    await waitForTest(() => expect(container.querySelector('[aria-label="Attendance summary"]')).not.toBeNull(), { timeout: 3000 });
     expect(container.textContent).toContain("62.50%");
     expect(container.textContent).toContain("Memuat laporan kelas");
     expect(container.textContent).toContain("Memuat laporan jenjang");
@@ -87,18 +88,18 @@ describe("AttendanceAnalytics", () => {
   });
 
   it("keeps a failed report isolated and retries it independently", async () => {
-    vi.mocked(attendanceApi.fetchAttendanceClasses)
+    mockedTestFunction(attendanceApi.fetchAttendanceClasses)
       .mockRejectedValueOnce(new Error("synthetic class report failure"))
       .mockResolvedValueOnce({ scope, rows: [{ ...row, classId: 1, className: "1A", students: 2 }], generatedAt: overview.generatedAt } as never);
     container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
     await act(async () => { root.render(<MemoryRouter><QueryClientProvider client={createTestQueryClient()}><AuthContext.Provider value={auth}><AttendanceAnalytics /></AuthContext.Provider></QueryClientProvider></MemoryRouter>); });
-    await vi.waitFor(() => expect(container.textContent).toContain("Gagal memuat laporan kelas"), { timeout: 3000 });
+    await waitForTest(() => expect(container.textContent).toContain("Gagal memuat laporan kelas"), { timeout: 3000 });
     expect(container.querySelector('[aria-label="Attendance summary"]')).not.toBeNull();
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
     const retry = Array.from(container.querySelectorAll("button")).find((button) => button.textContent === "Coba Lagi");
     expect(retry).toBeDefined();
     await act(async () => { retry?.click(); });
-    await vi.waitFor(() => expect(container.textContent).toContain("By Class"), { timeout: 3000 });
+    await waitForTest(() => expect(container.textContent).toContain("By Class"), { timeout: 3000 });
     expect(attendanceApi.fetchAttendanceClasses).toHaveBeenCalledTimes(2);
   });
 });

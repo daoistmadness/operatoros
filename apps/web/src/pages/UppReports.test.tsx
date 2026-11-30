@@ -1,7 +1,8 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { UppReportListResponseDto, UppReportSummaryDto } from "@operatoros/contracts/upp-reports";
 import * as api from "../api/uppReports";
 import { createTestQueryClient } from "../lib/query/queryClient";
@@ -48,12 +49,12 @@ beforeEach(() => {
   queryClient.clear();
   const uploaded = { ...report, id: 10, version_id: 40, file_name: "monthly.xlsx", file_size_bytes: 30, uploaded_at: now, uploaded_by: "synthetic-admin", submission_status: "UPLOADED" as const, updated_at: now };
   const ready = { ...uploaded, submission_status: "READY_FOR_SUBMISSION" as const };
-  vi.mocked(api.fetchUppReports)
+  mockedTestFunction(api.fetchUppReports)
     .mockResolvedValueOnce(currentList)
     .mockResolvedValueOnce(list)
     .mockResolvedValue({ month: list.month, items: [uploaded] });
-  vi.mocked(api.uploadUppReport).mockResolvedValue(uploaded);
-  vi.mocked(api.changeUppReportStatus).mockResolvedValue(ready);
+  mockedTestFunction(api.uploadUppReport).mockResolvedValue(uploaded);
+  mockedTestFunction(api.changeUppReportStatus).mockResolvedValue(ready);
 });
 
 afterEach(async () => {

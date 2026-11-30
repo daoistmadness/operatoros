@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from '../../../test/TestRouter';
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { ReadinessResponse } from "../api/readiness";
 import { SetupOverview } from "./SetupOverview";
 

@@ -1,7 +1,8 @@
+import { waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { AuthContext, type AuthContextValue } from "../context/AuthContext";
 import AttendanceDestination from "./AttendanceDestination";
 
@@ -39,13 +40,13 @@ describe("AttendanceDestination", () => {
         <AuthContext.Provider value={admin}><AttendanceDestination /></AuthContext.Provider>
       </MemoryRouter>,
     ));
-    await vi.waitFor(() => expect(container?.querySelector('[data-view="recap"]')).not.toBeNull());
+    await waitForTest(() => expect(container?.querySelector('[data-view="recap"]')).not.toBeNull());
     expect(container.querySelectorAll("[data-view]")).toHaveLength(1);
     const reportLink = container.querySelector('nav[aria-label="Attendance views"] a[href*="view=report"]') as HTMLAnchorElement;
     expect(reportLink.href).toContain("academic_year_id=7");
     expect(reportLink.href).toContain("class_id=12");
     await act(async () => reportLink.click());
-    await vi.waitFor(() => expect(container?.querySelector('[data-view="report"]')).not.toBeNull());
+    await waitForTest(() => expect(container?.querySelector('[data-view="report"]')).not.toBeNull());
     expect(container.querySelectorAll("[data-view]")).toHaveLength(1);
     expect(container.querySelector('nav[aria-label="Attendance views"] a[aria-current="page"]')?.textContent).toContain("Report");
     expect(container.querySelector('a[href*="view=report"]')?.getAttribute("href")).toContain("academic_year_id=7");

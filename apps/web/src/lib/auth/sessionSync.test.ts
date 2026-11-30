@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import {
   AUTH_SESSION_CHANGED_TYPE,
   AUTH_SESSION_CHANNEL_NAME,

@@ -1,9 +1,10 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { useLocation } from '@tanstack/react-router';
 import { MemoryRouter } from '../test/TestRouter';
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { createTestQueryClient } from "../lib/query/queryClient";
 import StaffManagement from "./StaffManagement";
 import * as staffApi from "../api/staff";
@@ -47,7 +48,7 @@ describe("staff directory", () => {
   let root: Root;
 
   beforeEach(() => {
-    vi.mocked(staffApi.fetchStaff).mockResolvedValue(response("ACTIVE"));
+    mockedTestFunction(staffApi.fetchStaff).mockResolvedValue(response("ACTIVE"));
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -113,7 +114,7 @@ describe("staff directory", () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(reason, "Reviewed draft");
       reason.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    vi.mocked(staffApi.updateSchoolUnit).mockRejectedValueOnce(new ApiError("School unit changed since it was opened. Reload the school-unit list and review the current values before saving.", { status: 409 }));
+    mockedTestFunction(staffApi.updateSchoolUnit).mockRejectedValueOnce(new ApiError("School unit changed since it was opened. Reload the school-unit list and review the current values before saving.", { status: 409 }));
     const save = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Save unit"))!;
     await act(async () => save.click());
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
@@ -130,7 +131,7 @@ describe("staff directory", () => {
     await setInputValue("school-unit-name-5", "South draft");
     await setInputValue("school-unit-reason-5", "Rename South");
     let finish!: (value: Awaited<ReturnType<typeof staffApi.updateSchoolUnit>>) => void;
-    vi.mocked(staffApi.updateSchoolUnit).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    mockedTestFunction(staffApi.updateSchoolUnit).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     const saveNorth = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Save unit"))!;
     await act(async () => saveNorth.click());
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
@@ -147,7 +148,7 @@ describe("staff directory", () => {
     await setInputValue("new-school-unit", "New Campus");
     await setInputValue("new-school-unit-reason", "Open campus");
     let finish!: (value: Awaited<ReturnType<typeof staffApi.createSchoolUnit>>) => void;
-    vi.mocked(staffApi.createSchoolUnit).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    mockedTestFunction(staffApi.createSchoolUnit).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     const add = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Add unit"))!;
     await act(async () => add.click());
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
@@ -161,7 +162,7 @@ describe("staff directory", () => {
     await renderPage();
     await setInputValue("school-unit-name-4", "North draft");
     await setInputValue("school-unit-reason-4", "Rename North");
-    vi.mocked(staffApi.updateSchoolUnit).mockRejectedValueOnce(new ApiError("School unit changed since it was opened. Reload the school-unit list and review the current values before saving.", { status: 409 }));
+    mockedTestFunction(staffApi.updateSchoolUnit).mockRejectedValueOnce(new ApiError("School unit changed since it was opened. Reload the school-unit list and review the current values before saving.", { status: 409 }));
     const saveNorth = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Save unit"))!;
     await act(async () => saveNorth.click());
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));

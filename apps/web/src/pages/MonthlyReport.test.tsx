@@ -1,11 +1,12 @@
+import { hoisted as hoistedTestValue, waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { MonthlyReportResponse, ReportFiltersResponse } from "../api/reports";
 import MonthlyReport from "./MonthlyReport";
 
-const mocks = vi.hoisted(() => ({ report: null as unknown, refetch: vi.fn() }));
+const mocks = hoistedTestValue(() => ({ report: null as unknown, refetch: vi.fn() }));
 vi.mock("../hooks/useReportQueries", () => ({
   useReportFilters: () => ({ data: {
     default_academic_year_id: 2,
@@ -49,12 +50,12 @@ describe("Monthly Report view", () => {
     mocks.report = report;
     container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
     await act(async () => root?.render(<MemoryRouter><MonthlyReport /></MemoryRouter>));
-    await vi.waitFor(() => expect(container?.querySelector("#monthly-report-month")).not.toBeNull());
+    await waitForTest(() => expect(container?.querySelector("#monthly-report-month")).not.toBeNull());
     const month = container.querySelector("#monthly-report-month") as HTMLSelectElement;
     await act(async () => { month.value = "2026-08"; month.dispatchEvent(new Event("change", { bubbles: true })); });
     const generate = () => Array.from(container!.querySelectorAll("button")).find((button) => button.textContent?.includes("Generate Report"))!;
     await act(async () => generate().click());
-    await vi.waitFor(() => expect(container?.querySelector("[aria-live='polite']")).not.toBeNull());
+    await waitForTest(() => expect(container?.querySelector("[aria-live='polite']")).not.toBeNull());
     expect(container?.textContent).toContain("Alpha");
     expect(container?.textContent).toContain("OBSERVED");
     expect(container?.textContent).toContain("Unrecorded");

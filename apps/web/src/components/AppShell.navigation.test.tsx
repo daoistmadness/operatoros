@@ -8,7 +8,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { AuthContextValue } from '../context/AuthContext';
 import { AuthContext } from '../context/AuthContext';
 import type { NavigationGroup } from '../lib/navigation/registry';

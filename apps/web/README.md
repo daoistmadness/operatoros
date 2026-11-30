@@ -41,9 +41,8 @@ apps/web/
 │   ├── pages/        # Route-level screens
 │   ├── router.ts     # Start router factory and URL search parsing
 │   ├── routes/       # TanStack Router file routes and root boundary
-│   ├── routeTree.gen.ts # Start-generated route tree
+│   ├── routeTree.gen.ts # Generated route tree
 │   ├── index.css     # Tailwind source
-│   └── vite-env.d.ts
 ├── public/
 └── package.json
 ```
@@ -123,6 +122,6 @@ bun run build
 - If an upload fails, confirm the workbook matches the supplied template.
 
 ## Known Limitations
-- Frontend tests run with Vitest.
+- Frontend unit tests run with `bun test` and happy-dom.
 - The UI assumes the backend routes documented in the source code are available.
 - Some screens depend on class mapping and HEB data being populated first.

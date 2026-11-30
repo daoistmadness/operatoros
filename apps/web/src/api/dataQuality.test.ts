@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
-const apiRequest = vi.fn();
+const apiRequest = vi.fn<(...args: unknown[]) => Promise<unknown>>();
 vi.mock("../lib/api/client", () => ({
   apiRequest: (...args: unknown[]) => apiRequest(...args),
 }));

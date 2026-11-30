@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { AUTH_FORBIDDEN_EVENT, AUTH_UNAUTHORIZED_EVENT, apiRequest } from "./client";
 import { login, logout } from "../../api/auth";
 
@@ -25,12 +25,12 @@ describe("cookie-session client boundary", () => {
   it("aborts fetch when its caller signal is cancelled", async () => {
     const controller = new AbortController();
     let fetchSignal: AbortSignal | undefined;
-    vi.spyOn(globalThis, "fetch").mockImplementation((_input, init) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(((_input, init) => {
       fetchSignal = init?.signal as AbortSignal;
       return new Promise((_resolve, reject) => {
         fetchSignal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
       });
-    });
+    }) as typeof fetch);
 
     const pending = apiRequest({ path: "/api/students", signal: controller.signal });
     controller.abort();

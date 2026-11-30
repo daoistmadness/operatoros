@@ -1,14 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from "../lib/api/client";
 import { previewExport } from "./dataPortability";
 
 vi.mock("../lib/api/client", () => ({ apiRequest: vi.fn() }));
 
 describe("data portability API", () => {
-  beforeEach(() => vi.mocked(apiRequest).mockReset());
+  beforeEach(() => mockedTestFunction(apiRequest).mockReset());
 
   it("sends export preview data as a JSON object", async () => {
-    vi.mocked(apiRequest).mockResolvedValue({
+    mockedTestFunction(apiRequest).mockResolvedValue({
       data: {
         dataset: "student_roster",
         format_version: "operatoros_csv_v1",

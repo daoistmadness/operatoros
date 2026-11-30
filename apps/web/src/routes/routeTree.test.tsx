@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createMemoryHistory, createRouter } from '@tanstack/react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "bun:test";
 import { AuthLoading, AccessDenied, SessionCheckUnavailable } from '../components/auth/RouteGuards';
 import NotFoundPage from '../components/NotFoundPage';
 import type { AuthContextValue } from '../context/AuthContext';

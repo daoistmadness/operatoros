@@ -47,6 +47,12 @@ jobs:
         uses: ./.github/actions/setup-bun
         with:
           cache-write: "false"
+      - name: Enforce Bun-only frontend test dependencies
+        run: |
+          if rg -n '"(vite|vitest)@' bun.lock; then
+            echo "The Bun lockfile must not contain Vite or Vitest packages." >&2
+            exit 1
+          fi
       - name: Fetch base for skill freshness check
         env:
           INTENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { normalizeReportQuery, selectDefaultReportMonth } from "./defaultReportMonth";
 
 const months = ["2025-07", "2025-08", "2026-05", "2026-06"];

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { paths } from "./schema";
 
 const repositoryRoot = resolve(import.meta.dirname, "../../../../..");

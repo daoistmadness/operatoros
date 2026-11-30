@@ -1,6 +1,7 @@
+import { stubGlobal as stubGlobalCompat, unstubAllGlobals as unstubAllGlobalsCompat } from "@/test/bun-test-compat";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { DeferredChart } from "./DeferredChart";
 
 class MockIntersectionObserver {
@@ -29,7 +30,7 @@ describe("DeferredChart", () => {
   let root: Root;
 
   beforeEach(() => {
-    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+    stubGlobalCompat("IntersectionObserver", MockIntersectionObserver);
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -38,7 +39,7 @@ describe("DeferredChart", () => {
   afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
-    vi.unstubAllGlobals();
+    unstubAllGlobalsCompat();
   });
 
   it("renders the chart when its container approaches the viewport", async () => {
@@ -50,7 +51,7 @@ describe("DeferredChart", () => {
   });
 
   it("renders immediately when IntersectionObserver is unavailable", async () => {
-    vi.stubGlobal("IntersectionObserver", undefined);
+    stubGlobalCompat("IntersectionObserver", undefined);
     await act(async () => root.render(<DeferredChart><span>Chart</span></DeferredChart>));
     expect(container.textContent).toBe("Chart");
   });

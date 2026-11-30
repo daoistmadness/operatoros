@@ -1,9 +1,10 @@
+import { hoisted as hoistedTestValue } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 
-const api = vi.hoisted(() => ({
+const api = hoistedTestValue(() => ({
   bulkEnrollStudents: vi.fn(),
   changeEnrollmentLifecycle: vi.fn(),
   deleteEnrollment: vi.fn(),

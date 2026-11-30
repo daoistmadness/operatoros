@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from "../lib/api/client";
 import { bootstrapSetupAuthorization, getSetupStatus, provisionFirstAdmin } from "./setup";
 
 vi.mock("../lib/api/client", () => ({ apiRequest: vi.fn() }));
-const mocked = vi.mocked(apiRequest);
+const mocked = mockedTestFunction(apiRequest);
 
 describe("setup API", () => {
   beforeEach(() => mocked.mockReset());

@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from './client';
 import { getServerStatus } from './endpoints';
 
@@ -8,7 +9,7 @@ describe('server status API', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('uses the canonical proxied system health endpoint', async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({
       data: { status: 'ok' },
       status: 200,
       headers: {},

@@ -1,7 +1,8 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import React from "react";
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { getCurrentUser, login, logout } from "../api/auth";
 import { AUTH_UNAUTHORIZED_EVENT } from "../lib/api/client";
 import { ApiError } from "../lib/api/errors";
@@ -56,28 +57,28 @@ describe("AuthProvider", () => {
   afterEach(() => { act(() => root.unmount()); container.remove(); });
 
   it("bootstraps the authenticated session once", async () => {
-    vi.mocked(getCurrentUser).mockResolvedValue(admin);
+    mockedTestFunction(getCurrentUser).mockResolvedValue(admin);
     await renderProvider();
     expect(getCurrentUser).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain("admin:admin");
   });
 
   it("settles as anonymous when no session exists", async () => {
-    vi.mocked(getCurrentUser).mockRejectedValue(new ApiError("Unauthorized", { status: 401 }));
+    mockedTestFunction(getCurrentUser).mockRejectedValue(new ApiError("Unauthorized", { status: 401 }));
     await renderProvider();
     expect(container.textContent).toContain("anonymous");
     expect(container.querySelector('[data-testid="verification"]')?.textContent).toBe("idle");
   });
 
   it("keeps a transient initial session failure retryable instead of treating it as anonymous", async () => {
-    vi.mocked(getCurrentUser).mockRejectedValue(new ApiError("The server could not be reached.", { kind: "network" }));
+    mockedTestFunction(getCurrentUser).mockRejectedValue(new ApiError("The server could not be reached.", { kind: "network" }));
     await renderProvider();
     expect(container.querySelector('[data-testid="state"]')?.textContent).toBe("anonymous");
     expect(container.querySelector('[data-testid="verification"]')?.textContent).toBe("unavailable");
   });
 
   it("recovers the initial session after retry succeeds", async () => {
-    vi.mocked(getCurrentUser)
+    mockedTestFunction(getCurrentUser)
       .mockRejectedValueOnce(new ApiError("The server could not be reached.", { kind: "network" }))
       .mockResolvedValueOnce(admin);
     await renderProvider();
@@ -89,9 +90,9 @@ describe("AuthProvider", () => {
   });
 
   it("updates state after login and clears it after logout", async () => {
-    vi.mocked(getCurrentUser).mockRejectedValue(new ApiError("Unauthorized", { status: 401 }));
-    vi.mocked(login).mockResolvedValue(admin);
-    vi.mocked(logout).mockResolvedValue(undefined);
+    mockedTestFunction(getCurrentUser).mockRejectedValue(new ApiError("Unauthorized", { status: 401 }));
+    mockedTestFunction(login).mockResolvedValue(admin);
+    mockedTestFunction(logout).mockResolvedValue(undefined);
     await renderProvider();
     await act(async () => { (container.querySelectorAll("button")[0] as HTMLButtonElement).click(); });
     await waitForText("admin:admin");
@@ -103,8 +104,8 @@ describe("AuthProvider", () => {
     ["a network failure", new ApiError("The server could not be reached.", { kind: "network" })],
     ["a rejected request", new ApiError("The server could not complete the request.", { status: 500 })],
   ])("keeps the session and protected cache after logout fails with %s", async (_label, failure) => {
-    vi.mocked(getCurrentUser).mockResolvedValue(admin);
-    vi.mocked(logout).mockRejectedValue(failure);
+    mockedTestFunction(getCurrentUser).mockResolvedValue(admin);
+    mockedTestFunction(logout).mockRejectedValue(failure);
     const { client } = await renderProvider();
     client.setQueryData(PROTECTED_KEY, ["student"]);
 
@@ -116,8 +117,8 @@ describe("AuthProvider", () => {
   });
 
   it("clears the session and protected cache only after a logout retry is confirmed", async () => {
-    vi.mocked(getCurrentUser).mockResolvedValue(admin);
-    vi.mocked(logout)
+    mockedTestFunction(getCurrentUser).mockResolvedValue(admin);
+    mockedTestFunction(logout)
       .mockRejectedValueOnce(new ApiError("The server could not be reached.", { kind: "network" }))
       .mockResolvedValueOnce(undefined);
     const { client } = await renderProvider();
@@ -134,7 +135,7 @@ describe("AuthProvider", () => {
   });
 
   it("clears authenticated state on a global 401 event", async () => {
-    vi.mocked(getCurrentUser).mockResolvedValue(admin);
+    mockedTestFunction(getCurrentUser).mockResolvedValue(admin);
     await renderProvider();
     await act(async () => { window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT)); await new Promise((resolve) => window.setTimeout(resolve, 0)); });
     expect(container.textContent).toContain("anonymous");

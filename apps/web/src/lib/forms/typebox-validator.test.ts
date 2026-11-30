@@ -1,5 +1,5 @@
 import { Type } from "@sinclair/typebox";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { typeboxValidator } from "./typebox-validator";
 
 describe("TypeBox form validator", () => {

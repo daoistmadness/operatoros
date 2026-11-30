@@ -1,12 +1,12 @@
 ---
 status: current
-last_reviewed: 2026-10-26
+last_reviewed: 2026-11-30
 ---
 
 # Elysia Runtime Operations
 
-Elysia is the authoritative OperatorOS backend. React uses the same-origin
-proxy to reach it. FastAPI is no longer a runtime fallback.
+Elysia is the authoritative OperatorOS backend. React uses same-origin requests
+to reach it. FastAPI is no longer a runtime fallback.
 
 ## Normal start
 
@@ -16,8 +16,9 @@ Use the managed launcher:
 ./start-dev.sh
 ```
 
-It starts Elysia, then Vite. It uses the launcher-owned SQLite development
-database. Check health and readiness:
+It runs the Bun development supervisor, which builds and watches the React
+assets while Elysia serves the browser app and API from one listener. It uses
+the launcher-owned SQLite development database. Check health and readiness:
 
 ```bash
 curl --fail http://127.0.0.1:8000/health

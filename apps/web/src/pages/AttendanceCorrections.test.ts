@@ -1,12 +1,12 @@
-// @vitest-environment happy-dom
+import { hoisted as hoistedTestValue } from "@/test/bun-test-compat";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { AuthContext, type AuthContextValue } from "../context/AuthContext";
 import { createTestQueryClient } from "../lib/query/queryClient";
 
-const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+const api = hoistedTestValue(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock("../api", () => ({ default: api }));
 
 import AttendanceCorrections from "./AttendanceCorrections";

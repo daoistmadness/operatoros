@@ -1,3 +1,4 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import {
   createReportTemplate,
   deleteReportTemplate,
@@ -8,7 +9,7 @@ import {
   reportBuilderApiPath,
   updateReportBranding,
 } from "./reportBuilder";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 vi.mock("../lib/api/client", () => ({
   API_BASE_URL: "http://localhost:8000",
@@ -23,7 +24,7 @@ import { apiRequest } from "../lib/api/client";
 
 describe("report builder API wrappers", () => {
   beforeEach(() => {
-    vi.mocked(apiRequest).mockResolvedValue({
+    mockedTestFunction(apiRequest).mockResolvedValue({
       data: new Blob(["report"]),
       status: 200,
       headers: {},

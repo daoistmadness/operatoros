@@ -1,11 +1,12 @@
+import { hoisted as hoistedTestValue, waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { ExecutiveReport, ReportFiltersResponse } from "../api/reports";
 import ExecutiveReports from "./ExecutiveReports";
 
-const mocks = vi.hoisted(() => ({ report: null as unknown, refetch: vi.fn() }));
+const mocks = hoistedTestValue(() => ({ report: null as unknown, refetch: vi.fn() }));
 vi.mock("../hooks/useReportQueries", () => ({
   useReportFilters: () => ({ data: { default_academic_year_id: 2, academic_years: [{ id: 2, name: "2025/2026", start_date: "2025-07-01", end_date: "2026-06-30", is_default: true }], months: [], scopes: [{ value: "combined", label: "Combined" }], classes: [], class_options: [], subjects: [] } as ReportFiltersResponse, isPending: false, error: null, refetch: vi.fn() }),
   useAnnualReport: (query: unknown) => ({ data: query ? mocks.report : undefined, isPending: false, isFetching: false, error: null, refetch: mocks.refetch }),
@@ -37,10 +38,10 @@ describe("Annual report view", () => {
     mocks.report = report;
     container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
     await act(async () => root?.render(<MemoryRouter><ExecutiveReports /></MemoryRouter>));
-    await vi.waitFor(() => expect(container?.querySelector("#annual-report-year")?.textContent).toContain("2025/2026"));
+    await waitForTest(() => expect(container?.querySelector("#annual-report-year")?.textContent).toContain("2025/2026"));
     const button = Array.from(container.querySelectorAll("button")).find((item) => item.textContent?.includes("Generate Report"));
     await act(async () => button?.click());
-    await vi.waitFor(() => expect(container?.textContent).toContain("Academic-Year Attendance"));
+    await waitForTest(() => expect(container?.textContent).toContain("Academic-Year Attendance"));
     expect(container.textContent).toContain("Academic Year 2025/2026");
     expect(container.textContent).toContain("Observed Class-Months");
     expect(container.textContent).toContain("Not Reported");

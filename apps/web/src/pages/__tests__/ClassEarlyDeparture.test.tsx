@@ -1,7 +1,7 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from '../../test/TestRouter';
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { ClassEarlyDeparture } from "../ClassEarlyDeparture";
 import { DismissalPolicies } from "../DismissalPolicies";
 

@@ -1,16 +1,16 @@
-// @vitest-environment happy-dom
+import { hoisted as hoistedTestValue } from "@/test/bun-test-compat";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from '../test/TestRouter';
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { AuthContext, type AuthContextValue } from "../context/AuthContext";
 import { createTestQueryClient } from "../lib/query/queryClient";
 import { queryKeys } from "../lib/query/queryKeys";
 
-const preview = vi.hoisted(() => ({ data: null as any, mutateAsync: vi.fn(), reset: vi.fn(), isPending: false, error: null }));
-const commit = vi.hoisted(() => ({ data: null as any, mutateAsync: vi.fn(), reset: vi.fn(), isPending: false, isSuccess: false, error: null }));
-const studentApi = vi.hoisted(() => ({
+const preview = hoistedTestValue(() => ({ data: null as any, mutateAsync: vi.fn(), reset: vi.fn(), isPending: false, error: null }));
+const commit = hoistedTestValue(() => ({ data: null as any, mutateAsync: vi.fn(), reset: vi.fn(), isPending: false, isSuccess: false, error: null }));
+const studentApi = hoistedTestValue(() => ({
   rolledBack: false,
   fetchStudentUpdateHistory: vi.fn(async () => ({ items: [{ id: "batch", filename: "synthetic.xlsx", status: "committed", summary: { updates: 1, unchanged: 0, conflicts: 0, invalid: 0 } }] })),
   fetchStudentUpdateSession: vi.fn(async () => ({ id: "batch", session_id: "session", status: "committed", rollback_state: studentApi.rolledBack ? "APPLIED" : "AVAILABLE", applied_action_count: 1, rollback_action_count: 1, rows: [{ ...updating, selected: true }] })),

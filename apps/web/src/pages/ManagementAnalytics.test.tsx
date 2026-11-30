@@ -1,8 +1,9 @@
+import { mocked as mockedTestFunction, waitFor as waitForTest, stubGlobal as stubGlobalCompat, unstubAllGlobals as unstubAllGlobalsCompat } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import ManagementAnalytics from "./ManagementAnalytics";
 import * as analyticsApi from "../api/analytics";
 import * as overviewApi from "../api/managementOverview";
@@ -43,18 +44,18 @@ async function renderPage(currentAuth = auth) {
 describe("ManagementAnalytics overview", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubGlobal("IntersectionObserver", undefined);
-    vi.mocked(analyticsApi.fetchAnalyticsFilters).mockResolvedValue(filters);
-    vi.mocked(overviewApi.fetchManagementOverview).mockResolvedValue(overview as never);
-    vi.mocked(academicApi.fetchAcademicAnalyticsOptions).mockResolvedValue({ academicYears: [], jenjangs: [], classes: [{ id: 7, name: "1A", jenjangId: 1 }], subjects: [], assessmentTypes: [] } as never);
-    vi.mocked(attendanceApi.fetchAttendanceAnalyticsOptions).mockResolvedValue({ academicYears: [], jenjangs: [], classes: [] } as never);
+    stubGlobalCompat("IntersectionObserver", undefined);
+    mockedTestFunction(analyticsApi.fetchAnalyticsFilters).mockResolvedValue(filters);
+    mockedTestFunction(overviewApi.fetchManagementOverview).mockResolvedValue(overview as never);
+    mockedTestFunction(academicApi.fetchAcademicAnalyticsOptions).mockResolvedValue({ academicYears: [], jenjangs: [], classes: [{ id: 7, name: "1A", jenjangId: 1 }], subjects: [], assessmentTypes: [] } as never);
+    mockedTestFunction(attendanceApi.fetchAttendanceAnalyticsOptions).mockResolvedValue({ academicYears: [], jenjangs: [], classes: [] } as never);
   });
-  afterEach(async () => { if (root) await act(async () => root.unmount()); queryClient?.clear(); container?.remove(); vi.unstubAllGlobals(); });
+  afterEach(async () => { if (root) await act(async () => root.unmount()); queryClient?.clear(); container?.remove(); unstubAllGlobalsCompat(); });
 
   it("renders server values and canonical drill-through links", async () => {
     const view = await renderPage();
-    await vi.waitFor(() => expect(view.textContent).toContain("Management Overview"));
-    await vi.waitFor(() => expect(view.querySelector('[role="img"][aria-label^="Attendance status distribution:"] svg')).toBeTruthy(), { timeout: 5000 });
+    await waitForTest(() => expect(view.textContent).toContain("Management Overview"));
+    await waitForTest(() => expect(view.querySelector('[role="img"][aria-label^="Attendance status distribution:"] svg')).toBeTruthy(), { timeout: 5000 });
     expect(view.textContent).toContain("24");
     expect(view.textContent).toContain("92.5%");
     expect(view.textContent).toContain("84.5");
@@ -71,13 +72,13 @@ describe("ManagementAnalytics overview", () => {
     ]);
     expect(view.querySelector('a[href="/analytics/attendance?academic_year_id=10"]')).toBeTruthy();
     expect(view.querySelector('a[href="/analytics/academic?academic_year_id=10"]')).toBeTruthy();
-    const overviewRequest = vi.mocked(overviewApi.fetchManagementOverview).mock.calls.find(([request]) => request.academic_year_id === 10);
+    const overviewRequest = mockedTestFunction(overviewApi.fetchManagementOverview).mock.calls.find(([request]) => request.academic_year_id === 10);
     expect(overviewRequest?.[0]).toEqual({ academic_year_id: 10, jenjang_id: null, class_id: null });
     expect(overviewRequest?.[1]).toBeInstanceOf(AbortSignal);
   });
 
   it("shows report dates and leaves unavailable averages out of the chart while preserving zero", async () => {
-    vi.mocked(overviewApi.fetchManagementOverview).mockResolvedValue({
+    mockedTestFunction(overviewApi.fetchManagementOverview).mockResolvedValue({
       ...overview,
       academic: { ...overview.academic, byJenjang: [
         { label: "Primary", average: null, students: 1 },
@@ -85,29 +86,29 @@ describe("ManagementAnalytics overview", () => {
       ] },
     } as never);
     const view = await renderPage();
-    await vi.waitFor(() => expect(view.querySelector('[data-testid="bar-chart"]')?.getAttribute("data-values")).toBe("[null,0]"));
+    await waitForTest(() => expect(view.querySelector('[data-testid="bar-chart"]')?.getAttribute("data-values")).toBe("[null,0]"));
     expect(Array.from(view.querySelectorAll("time"), (time) => time.dateTime)).toEqual(["2026-07-01", "2027-06-30"]);
     expect(view.querySelector('[aria-label="Academic averages by jenjang: Primary unavailable, Secondary 0"]')).toBeTruthy();
   });
 
   it("explains when there are no academic averages to chart", async () => {
-    vi.mocked(overviewApi.fetchManagementOverview).mockResolvedValue({
+    mockedTestFunction(overviewApi.fetchManagementOverview).mockResolvedValue({
       ...overview,
       academic: { ...overview.academic, average: null, byJenjang: [{ label: "Primary", average: null, students: 1 }] },
     } as never);
     const view = await renderPage();
-    await vi.waitFor(() => expect(view.textContent).toContain("No score averages are available for this scope."));
+    await waitForTest(() => expect(view.textContent).toContain("No score averages are available for this scope."));
     expect(view.querySelector('[data-testid="bar-chart"]')).toBeNull();
   });
 
   it("aborts an in-flight overview request when its query is cancelled", async () => {
     let signal: AbortSignal | undefined;
-    vi.mocked(overviewApi.fetchManagementOverview).mockImplementation((_filters, requestSignal) => {
+    mockedTestFunction(overviewApi.fetchManagementOverview).mockImplementation((_filters, requestSignal) => {
       signal = requestSignal;
       return new Promise<never>(() => {});
     });
     await renderPage();
-    await vi.waitFor(() => expect(signal).toBeInstanceOf(AbortSignal));
+    await waitForTest(() => expect(signal).toBeInstanceOf(AbortSignal));
 
     await act(async () => {
       await queryClient.cancelQueries({ queryKey: queryKeys.analytics.managementOverview({ academic_year_id: 10, jenjang_id: null, class_id: null }) });
@@ -117,9 +118,9 @@ describe("ManagementAnalytics overview", () => {
   });
 
   it("shows section-level authorization without exposing unavailable metrics", async () => {
-    vi.mocked(overviewApi.fetchManagementOverview).mockResolvedValue({ ...overview, school: { ...overview.school, staff: { status: "unavailable", reason: "unauthorized" } }, attendance: { status: "unavailable", reason: "unauthorized" }, dataQuality: { ...overview.dataQuality, staff: { status: "unavailable", reason: "unauthorized" } } } as never);
+    mockedTestFunction(overviewApi.fetchManagementOverview).mockResolvedValue({ ...overview, school: { ...overview.school, staff: { status: "unavailable", reason: "unauthorized" } }, attendance: { status: "unavailable", reason: "unauthorized" }, dataQuality: { ...overview.dataQuality, staff: { status: "unavailable", reason: "unauthorized" } } } as never);
     const view = await renderPage({ ...auth, user: { ...auth.user!, capabilities: ["view_student"] }, can: (capability) => capability === "view_student" });
-    await vi.waitFor(() => expect(view.textContent).toContain("Staff snapshot is not available for this account."));
+    await waitForTest(() => expect(view.textContent).toContain("Staff snapshot is not available for this account."));
     expect(view.textContent).toContain("Attendance summary is not available for this account.");
     expect(view.querySelector('[role="img"][aria-label^="Attendance status distribution:"]')).toBeNull();
     expect(view.textContent).toContain("Staff quality is not available for this account.");

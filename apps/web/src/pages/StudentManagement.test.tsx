@@ -1,8 +1,9 @@
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import StudentManagement from "./StudentManagement";
 import { AuthContext, type AuthContextValue } from "../context/AuthContext";
 import * as studentHooks from "../hooks/useStudentQueries";
@@ -64,11 +65,11 @@ let container: HTMLDivElement;
 let root: Root;
 
 const mockHooks = () => {
-  vi.mocked(studentHooks.useStudents).mockReturnValue(pageOf([student], 1, 2, 2) as never);
-  vi.mocked(studentHooks.useStudentQuality).mockReturnValue({ data: {}, isPending: false, isError: false } as never);
-  vi.mocked(studentHooks.useStudentTemplateExport).mockReturnValue({ mutateAsync: vi.fn(), isPending: false } as never);
-  vi.mocked(studentHooks.useStudentsCsvExport).mockReturnValue({ mutateAsync: vi.fn(), isPending: false } as never);
-  vi.mocked(studentHooks.useCreateStudent).mockReturnValue({ mutateAsync: vi.fn(), isPending: false, error: null } as never);
+  mockedTestFunction(studentHooks.useStudents).mockReturnValue(pageOf([student], 1, 2, 2) as never);
+  mockedTestFunction(studentHooks.useStudentQuality).mockReturnValue({ data: {}, isPending: false, isError: false } as never);
+  mockedTestFunction(studentHooks.useStudentTemplateExport).mockReturnValue({ mutateAsync: vi.fn(), isPending: false } as never);
+  mockedTestFunction(studentHooks.useStudentsCsvExport).mockReturnValue({ mutateAsync: vi.fn(), isPending: false } as never);
+  mockedTestFunction(studentHooks.useCreateStudent).mockReturnValue({ mutateAsync: vi.fn(), isPending: false, error: null } as never);
 };
 
 const renderPage = async () => {
@@ -114,7 +115,7 @@ describe("StudentManagement table", () => {
 
   it("renders every server-provided row without client-side pagination", async () => {
     const many = Array.from({ length: 12 }, (_, index) => ({ ...student, id: `student-${index}`, full_name: `Student ${index}` }));
-    vi.mocked(studentHooks.useStudents).mockReturnValue(pageOf(many, 1, 120, 5) as never);
+    mockedTestFunction(studentHooks.useStudents).mockReturnValue(pageOf(many, 1, 120, 5) as never);
     await renderPage();
 
     expect(container.querySelectorAll("tbody tr")).toHaveLength(12);
@@ -124,7 +125,7 @@ describe("StudentManagement table", () => {
   it("requests the next server page and rerenders when the page data changes", async () => {
     await renderPage();
 
-    vi.mocked(studentHooks.useStudents).mockReturnValue(pageOf([secondStudent], 2, 2, 2) as never);
+    mockedTestFunction(studentHooks.useStudents).mockReturnValue(pageOf([secondStudent], 2, 2, 2) as never);
     const next = Array.from(container.querySelectorAll("button")).find((button) => button.textContent === "Next");
     expect(next).toBeDefined();
     await act(async () => next?.click());
@@ -137,8 +138,8 @@ describe("StudentManagement table", () => {
   it("sends NISN filters to the server, resets pagination, and preserves filters for CSV", async () => {
     auth.can = () => true;
     const csv = vi.fn().mockResolvedValue(new Blob());
-    vi.mocked(studentHooks.useStudents).mockImplementation((filters) => pageOf([student], filters.page ?? 1, 100, 4) as never);
-    vi.mocked(studentHooks.useStudentsCsvExport).mockReturnValue({ mutateAsync: csv, isPending: false } as never);
+    mockedTestFunction(studentHooks.useStudents).mockImplementation((filters) => pageOf([student], filters.page ?? 1, 100, 4) as never);
+    mockedTestFunction(studentHooks.useStudentsCsvExport).mockReturnValue({ mutateAsync: csv, isPending: false } as never);
     await renderPage();
 
     const select = container.querySelector<HTMLSelectElement>("#student-nisn-status-filter")!;

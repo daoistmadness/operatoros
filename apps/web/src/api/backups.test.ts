@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import { apiRequest } from "../lib/api/client";
 import {
   backupApiPath,
@@ -35,23 +36,23 @@ const restoreBody: RestoreSubmission = {
 describe("backup API", () => {
   beforeEach(() => vi.clearAllMocks());
   it("uses the canonical status endpoint", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
     await getBackupStatus();
     expect(apiRequest).toHaveBeenCalledWith({ path: "/api/admin/backups/status" });
   });
   it("uses the canonical list and create endpoints", async () => {
-    vi.mocked(apiRequest).mockResolvedValue({ data: [], status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValue({ data: [], status: 200, headers: {} });
     await listBackups();
     await createBackup();
     expect(apiRequest).toHaveBeenNthCalledWith(1, { path: "/api/admin/backups" });
     expect(apiRequest).toHaveBeenNthCalledWith(2, { path: "/api/admin/backups", method: "POST" });
   });
   it("types the create response with current artifact metadata", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: { filename, sha256: "a".repeat(64) }, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: { filename, sha256: "a".repeat(64) }, status: 200, headers: {} });
     await expect(createBackup()).resolves.toMatchObject({ filename, sha256: "a".repeat(64) });
   });
   it("preflights the selected backend filename", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
     await preflightRestore(filename);
     expect(apiRequest).toHaveBeenCalledWith({
       path: `/api/admin/backups/${filename}/restore-preflight`,
@@ -59,7 +60,7 @@ describe("backup API", () => {
     });
   });
   it("sends every guided restore gate without a client username", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
     await restoreBackup(filename, restoreBody);
     expect(apiRequest).toHaveBeenCalledWith({
       path: `/api/admin/backups/${filename}/restore`,
@@ -69,7 +70,7 @@ describe("backup API", () => {
     expect(restoreBody).not.toHaveProperty("username");
   });
   it("keeps scheduler and recovery history distinct", async () => {
-    vi.mocked(apiRequest).mockResolvedValue({ data: [], status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValue({ data: [], status: 200, headers: {} });
     await getBackupScheduler();
     await listBackupHistory();
     await listRecoveryHistory();
@@ -81,7 +82,7 @@ describe("backup API", () => {
   });
   it("updates scheduler settings", async () => {
     const body = { enabled: true, schedule_type: "interval" as const, interval_minutes: 60, hour_utc: 1, minute_utc: 0, weekday_utc: 0, keep_daily: 7, keep_weekly: 4, keep_monthly: 12 };
-    vi.mocked(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
+    mockedTestFunction(apiRequest).mockResolvedValueOnce({ data: {}, status: 200, headers: {} });
     await updateBackupScheduler(body);
     expect(apiRequest).toHaveBeenCalledWith({ path: "/api/admin/backups/scheduler", method: "PUT", body });
   });

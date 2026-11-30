@@ -76,7 +76,7 @@ export function createBundleReport(manifest, readAsset) {
     })
     .sort((left, right) => right.gzipBytes - left.gzipBytes || left.source.localeCompare(right.source));
 
-  if (routeEntries.length === 0) throw new Error("Vite client manifest contains no dynamic route entries under src/routes/.");
+  if (routeEntries.length === 0) throw new Error("Bun client manifest contains no dynamic route entries under src/routes/.");
 
   return {
     totalJavaScript: sumSizes(javascriptFiles),

@@ -1,8 +1,9 @@
+import { mocked as mockedTestFunction, waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
 import { QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import AcademicAnalytics from "./AcademicAnalytics";
 import * as analyticsApi from "../api/analytics";
 import * as academicApi from "../api/academicAnalytics";
@@ -24,17 +25,17 @@ let root: Root;
 describe("AcademicAnalytics", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(analyticsApi.fetchAnalyticsFilters).mockResolvedValue({ academic_years: [{ id: 1, label: "2026/2027", is_default: true }], jenjangs: [], class_names: [], subjects: [] });
-    vi.mocked(academicApi.fetchAcademicAnalyticsOptions).mockResolvedValue({ academicYears: [{ id: 1, label: "2026/2027", startDate: "2026-07-01", endDate: "2027-06-30", isDefault: true }], jenjangs: [{ id: 1, name: "SD" }], classes: [{ id: 1, name: "1A", jenjangId: 1 }], subjects: [{ id: 1, name: "Mathematics", jenjangId: 1 }], assessmentTypes: [{ id: "formatif", label: "Formatif" }, { id: "sumatif", label: "Sumatif" }] });
-    vi.mocked(academicApi.fetchAcademicAnalyticsOverview).mockResolvedValue(overview as never);
-    vi.mocked(academicApi.fetchAcademicAnalyticsStudents).mockResolvedValue({ scope, total: 1, page: 1, pageSize: 25, rows: [{ studentId: 10, studentName: "A Student", className: "1A", subjectsIncluded: 1, assessmentsIncluded: 2, expectedAssessments: 2, missingAssessments: 0, average: 85, formativeAverage: 80, summativeAverage: 90 }], generatedAt: overview.generatedAt } as never);
+    mockedTestFunction(analyticsApi.fetchAnalyticsFilters).mockResolvedValue({ academic_years: [{ id: 1, label: "2026/2027", is_default: true }], jenjangs: [], class_names: [], subjects: [] });
+    mockedTestFunction(academicApi.fetchAcademicAnalyticsOptions).mockResolvedValue({ academicYears: [{ id: 1, label: "2026/2027", startDate: "2026-07-01", endDate: "2027-06-30", isDefault: true }], jenjangs: [{ id: 1, name: "SD" }], classes: [{ id: 1, name: "1A", jenjangId: 1 }], subjects: [{ id: 1, name: "Mathematics", jenjangId: 1 }], assessmentTypes: [{ id: "formatif", label: "Formatif" }, { id: "sumatif", label: "Sumatif" }] });
+    mockedTestFunction(academicApi.fetchAcademicAnalyticsOverview).mockResolvedValue(overview as never);
+    mockedTestFunction(academicApi.fetchAcademicAnalyticsStudents).mockResolvedValue({ scope, total: 1, page: 1, pageSize: 25, rows: [{ studentId: 10, studentName: "A Student", className: "1A", subjectsIncluded: 1, assessmentsIncluded: 2, expectedAssessments: 2, missingAssessments: 0, average: 85, formativeAverage: 80, summativeAverage: 90 }], generatedAt: overview.generatedAt } as never);
   });
   afterEach(async () => { if (root) await act(async () => root.unmount()); container?.remove(); });
 
   it("renders server-computed academic sections and keeps filters in requests", async () => {
     container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
     await act(async () => { root.render(<MemoryRouter><QueryClientProvider client={createTestQueryClient()}><AuthContext.Provider value={auth}><AcademicAnalytics /></AuthContext.Provider></QueryClientProvider></MemoryRouter>); });
-    await vi.waitFor(() => expect(container.textContent).toContain("Academic Analytics"), { timeout: 3000 });
+    await waitForTest(() => expect(container.textContent).toContain("Academic Analytics"), { timeout: 3000 });
     expect(container.textContent).toContain("85.0"); expect(container.textContent).toContain("By Subject"); expect(container.textContent).toContain("Assessments"); expect(container.textContent).toContain("A Student"); expect(container.querySelector('[data-testid="academic-chart"]')).not.toBeNull();
     expect(academicApi.fetchAcademicAnalyticsOverview).toHaveBeenCalledWith({ academic_year_id: 1, jenjang_id: null, class_id: null, subject_id: null, assessment_type: null, term: null });
   });

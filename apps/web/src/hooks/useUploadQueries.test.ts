@@ -1,5 +1,6 @@
+import { mocked as mockedTestFunction, waitFor as waitForTest } from "@/test/bun-test-compat";
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import {
   rosterComparisonOptions,
   uploadConflictCandidatesOptions,
@@ -51,7 +52,7 @@ describe("upload query conventions", () => {
   });
 
   it("forwards TanStack Query's AbortSignal", async () => {
-    vi.mocked(conflictsApi.fetchUploadConflicts).mockResolvedValue({
+    mockedTestFunction(conflictsApi.fetchUploadConflicts).mockResolvedValue({
       items: [],
       page: 1,
       page_size: 20,
@@ -61,11 +62,11 @@ describe("upload query conventions", () => {
     });
     const client = createClient();
     await client.fetchQuery(uploadConflictListOptions({ page: 1, page_size: 20 }));
-    expect(vi.mocked(conflictsApi.fetchUploadConflicts).mock.calls[0][1]).toBeInstanceOf(AbortSignal);
+    expect(mockedTestFunction(conflictsApi.fetchUploadConflicts).mock.calls[0][1]).toBeInstanceOf(AbortSignal);
   });
 
   it("reuses fresh cached history data", async () => {
-    vi.mocked(historyApi.getUploadHistory).mockResolvedValue({
+    mockedTestFunction(historyApi.getUploadHistory).mockResolvedValue({
       items: [], page: 1, page_size: 20, total: 0, pages: 0,
     });
     const client = createClient();
@@ -77,7 +78,7 @@ describe("upload query conventions", () => {
 
   it("cancels an obsolete in-flight query", async () => {
     let observedSignal: AbortSignal | undefined;
-    vi.mocked(historyApi.getUploadHistory).mockImplementation((_filters, signal) => {
+    mockedTestFunction(historyApi.getUploadHistory).mockImplementation((_filters, signal) => {
       observedSignal = signal;
       return new Promise(() => undefined);
     });
@@ -85,7 +86,7 @@ describe("upload query conventions", () => {
     const pending = client
       .fetchQuery(uploadHistoryListOptions({ page: 1, page_size: 20 }))
       .catch(() => undefined);
-    await vi.waitFor(() => expect(observedSignal).toBeDefined());
+    await waitForTest(() => expect(observedSignal).toBeDefined());
     await client.cancelQueries();
     await pending;
     expect(observedSignal?.aborted).toBe(true);

@@ -10,18 +10,19 @@ last_reviewed: 2026-11-23
 ## Context
 
 OperatorOS previously used Node.js 24 and npm 11 as its JavaScript runtime and package manager.
-With Bun 1.4+, Bun provides robust Node.js compatibility, native Playwright/Vitest support,
-and fast, unified package management with frozen lockfiles (`bun.lock`).
+With Bun 1.4+, Bun provides robust Node.js compatibility, native Playwright
+support, a built-in test runner, and fast, unified package management with
+frozen lockfiles (`bun.lock`).
 
 ## Decision
 
 OperatorOS adopts Bun 1.4.5 as its JavaScript runtime, package manager, and
 scripting execution environment in the supported Linux development workflow.
 - `bun.lock` at the repository root is the single dependency lockfile authority.
-- Vite and frontend CLI tools run under Bun (`bun run --bun ...`).
+- Frontend production assets are built by the Bun-native build script.
 - Architecture tests execute via `bun test` and `bun:test`.
 - Governance scripts (`openapi-contracts.mjs`, `frontend-boundaries.mjs`) execute directly under Bun.
-- Playwright and Vitest execute under the Bun runtime.
+- Playwright and frontend unit tests execute under the Bun runtime.
 - Node.js remains pinned through mise for compatibility tooling; npm, npx, and `.nvmrc` are removed.
 - The historical WSL safety helper remains in the repository for compatibility
   evidence; it is not part of current onboarding.
@@ -54,7 +55,7 @@ and `bun install --frozen-lockfile` resolved 392 installs across 490 packages.
 | Capability | Decision | Evidence |
 | --- | --- | --- |
 | Bun 1.4.4 runtime | Adopt | Exact Bun pins in mise, package metadata, CI and active runtime guidance; native `bun:sqlite`/Elysia regressions covered by full tests. Full check was 5:59.68 / 1.33 GB peak RSS versus 6:03.55 / 1.35 GB on 1.4.3; this is not a material speed claim. |
-| Production build | Keep Vite | 124 output files had identical paths and SHA-256 hashes on 1.4.3 and 1.4.4; CSS remained 104.82 kB. |
+| Production build | Keep Vite at that time | Historical 2026-10-24 comparison: 124 output files had identical paths and SHA-256 hashes on 1.4.3 and 1.4.4; CSS remained 104.82 kB. The application later moved to the Bun-native build. |
 | `bun fmt` | Reject as project formatter | `bun fmt --no-script --doctor` found no Prettier/oxfmt config; `--check` reported 697 of 890 files would change. No repository-wide formatting rewrite is justified. |
 | `bun check` | Enforce as complementary CI validation alongside the TypeScript 7.0.2 CLI typecheck adopted below | Five consecutive functional PRs (#305–#309) passed across all six workspaces with zero diagnostics in 626 files per run; native-check command times were 1.40–1.75 s. TypeScript 5.9.3 remains for compiler-API and TypeScript 5 peer consumers. |
 | `bun test --parallel=4` | Reject as default | 368 API tests passed but two restore-safety tests timed out at their existing 15 s and 5 s limits (1:58.71, 384 MB peak RSS). Serial API tests passed 370/370 in 265.88 s. The elapsed reduction does not justify flakiness. |
@@ -99,8 +100,8 @@ checks, OpenAPI drift validation, and the six-workspace Bun check all passed.
 TypeScript 7 declaration emission passed for the five workspace configs that
 emit under the test override and for the agent-skills entrypoint. Web declaration
 emission also passed with `--rootDir apps/web/src`; the existing web tsconfig is
-`noEmit` and its production build uses Vite, so declaration emission is not a
-current project output.
+`noEmit` and the Bun-native production build does not emit declarations, so
+declaration emission is not a current project output.
 
 The official [TypeScript 7 VS Code extension](https://marketplace.visualstudio.com/items?itemName=TypeScriptTeam.native-preview)
 provides the native language server. The repository does not select an editor

@@ -6,7 +6,7 @@ contract is:
 
 - Bun and TypeScript run the application.
 - Elysia is the authoritative API runtime.
-- React and Vite provide the browser UI.
+- React renders the browser UI; Bun builds and serves its static assets through Elysia.
 - SQLite is the supported database. PostgreSQL is not supported.
 - Containers are not required.
 - The Tauri desktop shell is removed.
@@ -56,7 +56,7 @@ architecture and operations documents for detailed procedures.
 | `packages/excel/` | Excel import and export infrastructure |
 | `packages/config/` | Shared workspace configuration |
 | `apps/api/tests/` | API test suites (Bun test) |
-| `apps/web/src/**/*.test.ts(x)` | Web test suites (Vitest) |
+| `apps/web/src/**/*.test.ts(x)` | Web test suites (Bun test with happy-dom) |
 | `e2e/` | Playwright smoke and full regression harnesses |
 | `backend/` | Retained Python reference code, schema tooling, and tests |
 | `openapi/operatoros.openapi.json` | Committed OpenAPI contract |
