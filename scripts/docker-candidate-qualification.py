@@ -261,6 +261,21 @@ def compose_command(project: str, env_file: Path, override: Path, *args: str) ->
     ]
 
 
+def compose_down_command(project: str, env_file: Path, override: Path) -> list[str]:
+    return compose_command(
+        project,
+        env_file,
+        override,
+        "--profile",
+        "cloudflare",
+        "down",
+        "--volumes",
+        "--remove-orphans",
+        "--timeout",
+        "20",
+    )
+
+
 def startup_log_signals(output: str) -> list[str]:
     signals = {
         "sqlite_open_failed": "unable to open database file",
@@ -1120,16 +1135,7 @@ def qualify(args: argparse.Namespace) -> int:
             if private_root and compose_env.is_file() and override.is_file():
                 try:
                     down = subprocess.run(
-                        compose_command(
-                            project,
-                            compose_env,
-                            override,
-                            "down",
-                            "--volumes",
-                            "--remove-orphans",
-                            "--timeout",
-                            "20",
-                        ),
+                        compose_down_command(project, compose_env, override),
                         capture_output=True,
                         text=True,
                         check=False,
