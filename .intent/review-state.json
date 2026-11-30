@@ -5436,15 +5436,15 @@
       ]
     },
     "source:apps/web/src/pages/StaffMonthlyActivities.tsx": {
-      "fingerprint": "36dea85f091e13046020aaa5b18d8063d9b607282087a8c79bcf41ccfefba58b",
+      "fingerprint": "24d21a25843b5f490723ef2096ad1e5b5c96f9f74e8472db2841b55d9793afa7",
       "snapshot": {
-        "apps/web/src/pages/StaffMonthlyActivities.tsx": "8870e618d18298a1da8339a7feeaa6081825adfe5c4df14a6d41d64280e6b52e"
+        "apps/web/src/pages/StaffMonthlyActivities.tsx": "7765365b2982391f9178b5a7c04e20cbc1413e0c4b9f1f3819af4399c8879637"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "ab6b95d93c83efdda5b6ce0288e24144757c05ea",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "Staff table scroll containment and a synthetic report date filter do not change Elysia guidance.",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffMonthlyActivities.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: apps/web/src/pages/StaffMonthlyActivities.tsx at ab6b95d93c83efdda5b6ce0288e24144757c05ea"
       ]
     },
     "source:apps/web/src/routes/routeDefinitions.test.tsx": {
@@ -8614,15 +8614,15 @@
       ]
     },
     "source:e2e/smoke/web/dialog-and-print.spec.ts": {
-      "fingerprint": "a59ecc00b16d323798fd28658741fc073678c0daa59559fd536bf0c92fb9c410",
+      "fingerprint": "2dbe3c3195a3539ffedb48342bb9333fc3a9b2287c28cbc28d9f51f46c6e5d9d",
       "snapshot": {
-        "e2e/smoke/web/dialog-and-print.spec.ts": "f99aa2944bfa47808dbdf1868901f76e399980e0c6a6140c325d7bdc2730b8c0"
+        "e2e/smoke/web/dialog-and-print.spec.ts": "0875cb41f4549d0c4f34f69ffee503fe8a0c2a40b0a1d876dbde10bb924e476e"
       },
-      "head": "df94b6c1760669c8a67f318abcca050625081157",
+      "head": "ab6b95d93c83efdda5b6ce0288e24144757c05ea",
       "outcome": "no-change",
-      "reason": "Reviewed the pending snapshots. The branch changes application auth, dependency remediation, E2E coverage, and test guidance, but does not change the Elysia skill or require new authoring or planning guidance.",
+      "reason": "Staff table scroll containment and a synthetic report date filter do not change Elysia guidance.",
       "evidence": [
-        "Changed: e2e/smoke/web/dialog-and-print.spec.ts at df94b6c1760669c8a67f318abcca050625081157"
+        "Changed: e2e/smoke/web/dialog-and-print.spec.ts at ab6b95d93c83efdda5b6ce0288e24144757c05ea"
       ]
     },
     "source:e2e/smoke/web/employee-management.spec.ts": {
