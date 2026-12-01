@@ -177,51 +177,10 @@ runner. Vite and Vitest are absent from the workspace lockfile.
 
 ## Getting Started
 
-### Prerequisites
-
-- **Native Linux Bun Toolchain**: Bun `1.4.5` installed natively on Linux.
-  > [!WARNING]
-  > Do not use Windows binaries, `/mnt/c`, or Windows-mounted checkouts.
-- **mise-en-place**: Version `2026.10.19` or higher; CI pins `2026.10.19`.
-- **Installed via mise**: Node.js `24.19.0` and hk `2.8.1` (managed automatically by `mise install`).
-- **Browser Smoke Test (Optional)**: Agent Browser installed on the system `PATH` if executing UI smoke verification. Guidance is documented in [COMMANDS.md](COMMANDS.md).
-
-### 1. Install Toolchain and Dependencies
-
-```bash
-mise install
-bun install --frozen-lockfile
-./scripts/doctor
-```
-
-- `mise install`: Installs exact runtime versions from `mise.lock`.
-- `bun install --frozen-lockfile`: Installs all monorepo workspace dependencies from the repository root. Nested workspace installs are forbidden.
-- `./scripts/doctor`: Validates Git worktree integrity first (fails if `core.worktree`, `GIT_DIR`, or another override makes Git read a different checkout), then toolchain versions, native Linux Bun, workspace packages, `origin/main` alignment, development data directory, schema head, and development database state without launching services. Normal uncommitted work is allowed and reported. (Run `git fetch origin main` first if `origin/main` is stale or missing). Use `./scripts/doctor --git-only` for the Git-integrity subset.
-
-### 2. Start the Development Stack
-
-```bash
-bun run dev
-```
-
-Open `http://127.0.0.1:8000` when the launcher reports readiness. The same
-listener serves the React app, API, and OpenAPI documentation at `/openapi`.
-Set `PORT` to select another loopback port. On a fresh database, initialize
-the first administrator in the browser. Press Ctrl-C to stop both the
-listener and the frontend watcher.
-
-Use `bun run build` for a production frontend build. See the
-[development guide](docs/guides/development.md) for startup, reload, and
-disposable data roots, and [canonical commands](COMMANDS.md) for verification.
-
-After building, `bun run start` serves the static SPA and API from one Elysia
-listener in production mode. It requires a configured `AUTH_COOKIE_SECRET` and
-an existing isolated `OPERATOROS_DATA_DIR` (create it with `mkdir -p`); it is a
-local smoke path, not the production deployment interface. Set
-`OPERATOROS_WEB_ROOT` only when the build output is
-not at `apps/web/build/client`. Run `bun run test` from the workspace root for
-the package-aware Bun unit, integration, and script suites; Playwright E2E
-remains a separate runner.
+Use the [developer quick start](COMMANDS.md#developer-quick-start) to install
+the pinned toolchain and dependencies, start the app, select tests, and build
+the SPA locally. The [development guide](docs/guides/development.md) explains
+reload behavior and isolated data directories.
 
 ## Environment Configuration
 
@@ -308,33 +267,7 @@ Per the active branch protection ruleset for `main`, merging requires all of the
 
 ### Local Quality & Verification Commands
 
-Contributors must run corresponding local commands before submitting changes:
-
-```bash
-# Complete quality check: lint, architecture, typecheck, tests
-mise run check
-
-# Execute automated test suites
-mise run test
-
-# Compile production web application build
-mise run build
-
-# Targeted checks for packages modified since origin/main
-mise run check:affected
-
-# Fast iterative changed-path validation tier
-mise run test:fast
-
-# Full release validation suite (incorporates E2E and fresh DB parity)
-mise run check:full
-
-# Authoritative fresh SQLite bootstrap parity gate
-mise run db:fresh
-
-# Verify OpenAPI contract synchronization
-bun --filter @operatoros/web api:check
-```
+Follow the [pre-PR validation instructions](COMMANDS.md#before-opening-a-pr) for your change.
 
 ---
 
@@ -352,7 +285,7 @@ bun --filter @operatoros/web api:check
 1. Read the relevant application, package, and documentation files first.
 2. Make the smallest safe change.
 3. Update or add automated tests when behavior changes.
-4. Run `mise run check` and `mise run test:fast` before opening a pull request.
+4. Complete the [pre-PR checks](COMMANDS.md#before-opening-a-pr) for the changed paths.
 5. For user-visible frontend changes, run `./scripts/verify-browser.sh` when Agent Browser is available.
 6. Document data migrations or operational caveats in the pull request description.
 7. Stage named paths only. Never commit credentials, backups, or real student personal data.
