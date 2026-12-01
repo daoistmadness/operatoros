@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-01
 ---
 
 # SQLite-only local runtime
@@ -24,11 +24,13 @@ with the API; it never connects to SQLite directly.
 - `packages/db` owns the SQLite schema, lifecycle, and canonical data paths.
 - Existing databases are validated at startup and are never migrated by
   ordinary application startup.
-- Fresh bootstrap installs the S4.7 base and sequential migrations through
-  S5.7 (`20261127_s57`), the current application schema head.
-- The latest documented production acceptance is S5.6
-  (`20261126_s56`). Production schema state is established by its deployment
-  receipt; migration requires separate authorization and the canonical Docker
+- Fresh bootstrap installs the S4.7 base and the ordered migrations recorded
+  in [`packages/db/src/manifest.ts`](../../packages/db/src/manifest.ts), which
+  defines the current intended source schema.
+- The [Docker Compose deployment decision](docker-compose-deployment.md) keeps
+  the dated production acceptance record. It does not establish current
+  production schema state; verify the deployment receipt before migration.
+  Migration requires separate authorization and the canonical Docker
   deployment procedure.
 - The API and CLI backup and restore paths retain their single-process
   restrictions.

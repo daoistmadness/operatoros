@@ -1,6 +1,6 @@
 ---
 status: draft
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-01
 ---
 
 # Offline install and start
@@ -75,14 +75,15 @@ repository. This sequence uses only local state.
 
    ```bash
    export OPERATOROS_DATA_DIR="$(mktemp -d /tmp/operatoros-offline.XXXXXX)"
-   bun run db:bootstrap --data-dir "$OPERATOROS_DATA_DIR"   # -> BOOTSTRAPPED 20261127_s57
-   bun run db:validate --data-dir "$OPERATOROS_DATA_DIR"    # -> VALID 20261127_s57
+   bun run db:bootstrap --data-dir "$OPERATOROS_DATA_DIR"   # -> BOOTSTRAPPED <CURRENT_SCHEMA_VERSION>
+   bun run db:validate --data-dir "$OPERATOROS_DATA_DIR"    # -> VALID <CURRENT_SCHEMA_VERSION>
    ```
 
    The CLI usage is `<bootstrap|migrate-existing|validate> --data-dir
-   <absolute-directory>`. `bootstrap` refuses a non-empty directory; `validate`
-   opens read-only. Ordinary service startup validates existing databases and
-   never migrates them.
+   <absolute-directory>`. The reported version is `CURRENT_SCHEMA_VERSION` from
+   [`packages/db/src/manifest.ts`](../../packages/db/src/manifest.ts). `bootstrap`
+   refuses a non-empty directory; `validate` opens read-only. Ordinary service
+   startup validates existing databases and never migrates them.
 
 3. Build the client and start Elysia directly.
 

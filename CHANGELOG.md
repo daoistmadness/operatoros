@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Consolidate source-schema, historical acceptance, release qualification, and production readiness references under their existing canonical documentation owners.
+
 - Correct active engineering guidance to reflect TanStack Router, current toolchain ownership, and the canonical database runbook; mark the 2026-10-01 notes as historical.
 
 - Remove unused developer command aliases while preserving API startup, analytics and security test coverage, and the Excel benchmark source ([#451](https://github.com/daoistmadness/operatoros/pull/451)).

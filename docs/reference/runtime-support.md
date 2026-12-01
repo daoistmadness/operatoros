@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-01
 ---
 
 # Platform portability
@@ -28,9 +28,9 @@ Current application labels:
 
 ## Database contract
 
-Fresh bootstrap installs the S4.7 base and sequential migrations through S5.7.
-The current schema head is `20261127_s57`, defined by
-`packages/db/src/manifest.ts`.
+Fresh bootstrap installs the S4.7 base and ordered migrations from
+[`packages/db/src/manifest.ts`](../../packages/db/src/manifest.ts), which
+defines the current intended source schema.
 
 The connection layer enables `PRAGMA foreign_keys = ON` and uses `BEGIN
 IMMEDIATE` for write transactions. It does not configure WAL. Fresh databases
@@ -38,9 +38,10 @@ use SQLite's default rollback journal; an existing database may use WAL.
 Drizzle is the application data layer.
 
 Ordinary startup validates existing databases and never migrates them. The
-latest documented production acceptance records S5.6
-(`20261126_s56`); verify the exact deployment receipt before an operational
-migration. Production data is never a test target.
+[Docker Compose deployment decision](../decisions/docker-compose-deployment.md)
+records dated production acceptance evidence. Verify the exact deployment
+receipt before an operational migration; the record does not establish current
+production schema state. Production data is never a test target.
 
 Historical PostgreSQL migrations and the PR #35 evaluation documents are audit
 evidence only. They do not establish current deployment or compatibility

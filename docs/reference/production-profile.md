@@ -1,15 +1,18 @@
 ---
 status: current
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-01
 ---
 
 # Production origin and cookie profile
 
 Environment profile for the canonical Docker Compose production deployment on
 OPRSERVER with Elysia API and Caddy reverse proxy over Tailscale HTTPS.
-The application runtime is local-first SQLite. The current source schema is S5.7
-(`20261127_s57`). The latest documented production acceptance records S5.6
-(`20261126_s56`); verify the exact deployment receipt before migration.
+The application runtime is local-first SQLite. The current intended source
+schema is defined by [`packages/db/src/manifest.ts`](../../packages/db/src/manifest.ts).
+The [Docker Compose deployment decision](../decisions/docker-compose-deployment.md)
+records dated production acceptance evidence; verify the exact deployment
+receipt before migration because that record does not establish current
+production schema state.
 
 The defaults in `apps/api/src/config.ts` are loopback-oriented. A LAN, hostname,
 or HTTPS deployment must set the variables below explicitly; the origin checks

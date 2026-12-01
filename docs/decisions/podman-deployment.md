@@ -1,6 +1,6 @@
 ---
 status: deprecated
-last_reviewed: 2026-11-24
+last_reviewed: 2026-12-01
 ---
 
 # Podman single-host deployment
@@ -47,7 +47,7 @@ handoff and the reviewed helper-adoption boundary.
 
 ## Status
 
-**Candidate B remains the accepted design for a synthetic D1 rehearsal; current-source target-host D1 remains open.** This decision does not authorize host changes or production data. The earlier signed Node artifact and hosted rehearsal apply only to source `fe05ad2ca6c115616ec97bfc5a3ad36cf55a2e98`. Current protected main has a Docker candidate for source `99574ecffe84d470e19ab374f3dc7804e158bf63`; its [qualification run](https://github.com/daoistmadness/operatoros/actions/runs/44982611327) verified Bun 1.4.5 / SQLite 3.54.1 and provenance. That Docker run does not qualify this Podman/Quadlet design or a target host. The owner accepted the known SQLite 3.53.4 FTS5 finding only for the prior Bun 1.4.4 image, source ID, and identity described in the [stability report](../../STABILITY_REPORT.md). The Docker selector skipped the separate SBOM, scan, and isolated-consumer checks. Current-source Podman qualification, host rehearsal, independent recovery, access controls, and operational storage remain open. Production remains NO-GO.
+**Candidate B remains the accepted design for a synthetic D1 rehearsal; target-host D1 remained open in this 2026-11-24 review.** This decision does not authorize host changes or production data. The earlier signed Node artifact and hosted rehearsal apply only to source `fe05ad2ca6c115616ec97bfc5a3ad36cf55a2e98`. The historical protected-main Docker candidate for source `99574ecffe84d470e19ab374f3dc7804e158bf63` is documented in the [release-bundle runbook](../runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline); it verified Bun 1.4.5 / SQLite 3.54.1 and provenance but does not qualify this Podman/Quadlet design or a target host. The owner accepted the known SQLite 3.53.4 FTS5 finding only for the prior Bun 1.4.4 image, source ID, and identity described in the [stability report](../../STABILITY_REPORT.md). The 2026-11-29 stability assessment records the remaining Podman, host, recovery, access, and deployment-readiness gates. This historical decision does not report the currently running production release or schema.
 
 Gate C source baseline: harness `b328987fa25338ea518dd15600ea3628fc00449e`, with release source `b9718ab1a6f8b1d855c8a5c62e973bfad2f8ea84`.
 

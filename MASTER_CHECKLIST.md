@@ -1,13 +1,15 @@
 ---
 status: current
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-01
 ---
 
 # OperatorOS stability checklist
 
-**Production decision: NO-GO.** This checklist records verified evidence and
-the remaining acceptance criteria. A green workflow or synthetic test does not
-close a real host, device, recovery, or deployment gate.
+**Production deployment readiness (2026-11-29 assessment): NO-GO.** This
+checklist records evidence and remaining acceptance criteria; it does not
+report the currently running production release or schema, which have not been
+reverified here. A green workflow or synthetic test does not close a real host,
+device, recovery, or deployment gate.
 
 ## Excel feature-freeze status (2026-11-29)
 
@@ -22,24 +24,28 @@ G17 directs agents to freeze the accepted scope after its criteria and
 documentation pass. It does not require a separate owner declaration, so
 `FEATURE_FREEZE_DECLARATION=NOT_REQUIRED_BY_G17`.
 
-`RELEASE_QUALIFICATION=NOT_STARTED` and
-`PRODUCTION_DEPLOYMENT=NOT_AUTHORIZED` remain unchanged. The production
-decision below remains `NO-GO` for the separate host, recovery, access, and
-release gates.
+At the 2026-11-29 review, qualification of the then-current S5.7 source release
+had not started, and production deployment was `NOT_AUTHORIZED`. The dated
+S5.6 production acceptance is a separate historical release record in the
+[Docker Compose deployment decision](docs/decisions/docker-compose-deployment.md).
+These statements record release-readiness and authorization state; they do not
+identify the currently running production release or schema. The deployment
+readiness assessment remains `NO-GO` for the separate host, recovery, access,
+and release gates.
 
 | # | Task | State | Evidence and remaining acceptance |
 |---|---|---|---|
 | 1 | Resolve PR #380 | COMPLETE | PR #380 was squash-merged at `e410a562bce588e70573cc8eb0d0d83b6e0e9106` from exact head `a43d9e170e32f2dd95d10f2f7de9c2474d30e142`. All seven required PR checks passed; post-merge CI run `43259688632` and CodeQL run `43259687780` also passed. |
-| 2 | Qualify the pinned Bun/SQLite finding for the current Docker candidate (G3) | COMPLETE | Protected-main Docker qualification run [44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327) verified exact source `99574ecffe84d470e19ab374f3dc7804e158bf63`, Bun 1.4.5, SQLite 3.54.1, FTS5, and `RESOLVED_BY_FIXED_VERSION`; the main-only attestation job passed. This closes the engine-version finding for this candidate only. It does not prove the production host runs it or complete Task 9's SBOM, image scan, and isolated-consumer checks. The 2026-11-16 acceptance remains limited to the prior Bun 1.4.4 / SQLite 3.53.4 image identity. |
+| 2 | Qualify the pinned Bun/SQLite finding for the Docker candidate (G3) | COMPLETE | The [historical candidate record](docs/runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline) documents the exact source, artifact, Bun 1.4.5 / SQLite 3.54.1 engine evidence, and skipped checks. This closes the engine-version finding for that candidate only; it does not establish the current production runtime or complete Task 9. The 2026-11-16 acceptance remains limited to the prior Bun 1.4.4 / SQLite 3.53.4 image identity. |
 | 3 | Complete Phase 7 follow-up PR | COMPLETE | [PR #381](https://github.com/daoistmadness/operatoros/pull/381) merged by squash at `c9d297b2cf1338d27c59f8d3f19e8646f9033dcf` from exact head `2f0cb65b667334d6b78f7a4464c2dc3df91a4c66`. All 10 PR checks passed. Post-merge CI run `43267597200` and CodeQL run `43267596810` passed. Exact-source nonpublishing run `43265602783` passed full release validation and E2E; its runtime gate correctly kept the candidate BLOCKED. No production artifact was signed or published. |
 | 4 | Verify independent Windows backup restoration | BLOCKED | The Windows package's seven manifest-listed file hashes and static path-safety checks pass, but there is no authorized Windows restore client or independent OneDrive/Restic credential session available yet. The prior same-host restore used existing host credentials and does not satisfy independent recovery. Acceptance requires the real Windows restore, BitLocker destination, escrowed credentials, returned result JSON, checksums, and measured duration. |
 | 5 | Complete real-device Tailscale Identity A/B tests (D2) | BLOCKED | No separate authorized non-admin Identity B device/session is available yet. Effective grants and device/user identity mapping remain unverified. The prepared test rejects offline clients and reachable 443; completion requires real Windows results from Identity A and B plus tailnet-admin mapping of both fingerprints. |
 | 6 | Verify s48 rollback and SQLite data preservation | PARTIAL | A retained synthetic drill restores an s48 snapshot and relaunches the exact rollback source `dd72bbafbf4b9cd493cb07415ac16433c8ed4289` twice under Bun 1.4.4. Both loopback health checks returned 200; the restored database remained `20261002_s48`, passed integrity checking, and retained its sentinel. An isolated copy migrated to `20261027_s54` with the sentinel preserved. Operational data was not read or changed; live-data acceptance needs an authorized isolated snapshot and fresh verified backup. |
 | 7 | Complete Gate E recovery, security, and monitoring | BLOCKED | Still requires encrypted production storage, independent Windows recovery and host reconstruction from escrow, crash/reboot recovery, cross-release rollback with data checks, a host check for any Bun/SQLite service outside the approved release, and verified disk/log alert coverage, delivery, ownership, and retention. A same-host isolated Restic restore passed manifest and SQLite/Homarr validation, cleanup, and systemd exit checks in 663 seconds; it used host credentials. Beszel and Uptime Kuma units and payloads remain active, but their conmon bundle and overlay-container metadata paths are absent even though both use Podman's configured default store. The cause is unknown and no repair or restart occurred. Loopback responses were 200 and 302; they do not prove alert delivery. `mise run health` previously returned 13 PASS, 0 WARN, 3 FAIL, and 7 INFO for the guarded mise bootstrap, AdGuard DNS binding, and one Tailscale route. Alert coverage, delivery, ownership, and log retention remain unverified. See the [stability report](STABILITY_REPORT.md). Evidence: external `gate-e-monitoring-orphaned-state-probe-20261113.json` and its checksum. |
 | 8 | Qualify Podman, Quadlet, SQLite, and runtime stability | PARTIAL | Exact-source Node candidate run [43406466684](https://github.com/daoistmadness/operatoros/actions/runs/43406466684) passed ten same-image lifecycle stages, including clean restart, encrypted backup and restore, SQLite integrity and sentinel checks, and the 5,000-row XLSX/XLS worker smoke. Signed Node artifact run [43408580871](https://github.com/daoistmadness/operatoros/actions/runs/43408580871) passed the isolated release consumer. Hosted rehearsal [43419441002](https://github.com/daoistmadness/operatoros/actions/runs/43419441002), on merge `37bfa038b3054bf2a113bbd58925320cd6b2c55f`, used that prior-source artifact on Ubuntu 24.04 with Podman 4.9.3 and passed its synthetic scenarios. Its marker survived API restart, deployment, rollback, and interrupted recovery; integrity was `ok`, foreign-key violations were zero, and cleanup left no resources. Evidence artifact `14034070389` contains `rehearsal-evidence.json`, whose SHA-256 is `b7c6953b5d7306d598ba4a2c71ad0a2f874dad92c13effb418a1a9fdea8f4301`. Current-source Docker qualification now passes for Bun 1.4.5 / SQLite 3.54.1, but it does not qualify the separate Podman/Quadlet path. Target-host rehearsal, host reboot/crash recovery, and operational storage remain open. |
-| 9 | Build and verify the final immutable release artifact | PARTIAL | Protected-main Docker candidate run [44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327) produced attested archive artifact `14738472380` for source `99574ecffe84d470e19ab374f3dc7804e158bf63`; archive SHA-256 is `6135be84f7ea683a4b106310a8b69ca8c92a6ce624f0bd2567119b0d9ae4e580`. Its Compose rehearsal, full release validation, E2E, checksum, runtime identity, and main provenance passed, but that older workflow did not scan the Docker images or consume the archived Compose bundle separately. PR #400 adds API/Caddy SBOM and Trivy evidence bound to image config digests, archive verification, and a fresh hosted consumer before attestation. Task 9 remains partial until those gates pass on protected `main` and attest the final archive. Target-host acceptance remains a separate Task 8 / Task 10 gate. The earlier signed Node artifact remains historical evidence only. |
+| 9 | Build and verify the final immutable release artifact | PARTIAL | The [historical Docker candidate record](docs/runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline) predates the SBOM, image scan, and isolated-consumer gates added by PR #400 and does not qualify the later S5.7 source. The 2026-11-29 review recorded qualification of that source release as not started. Target-host acceptance remains a separate Task 8 / Task 10 gate. The earlier signed Node artifact remains historical evidence only. |
 | 10 | Prepare Gate F production deployment | BLOCKED | Preparation may continue after mandatory gates pass. Execute only after all gates pass and the owner explicitly authorizes deployment. Keep HTTPS 443 unmapped until then. |
-| 11 | Stabilize AGENTS.md, skills, mise, dotfiles, CI, and runbooks (Gate G) | IN PROGRESS | The 25 newest PRs (#362–#386) were reviewed on 2026-11-13; PR #387 runtime and deployment lessons are recorded in [DECISIONS.md](DECISIONS.md). PR #385 merged at `a4b45a962c20592cb764f24a028ac44bb591a0be` from head `90a94068f7489e107a29728268ab2de82c6a04ef`; its PR checks reported 10 passed and four skipped, and post-merge CI run `43304768196` plus CodeQL run `43304767529` passed. PR #388 merged at `37bfa038b3054bf2a113bbd58925320cd6b2c55f`; post-merge CI run `43418614983` and CodeQL run `43418614165` passed. Hosted rehearsal `43419441002` passed against signed artifact `14028942446` on a disposable Ubuntu 24.04 runner. PR #389 merged at `ee576b0d1c80038435277bf63a5f92dd0718eae5`; post-merge CI run `43426640315` and CodeQL run `43426639877` passed. PR #390 merged at `10cd1708900ef298f76511b2247bb8784416e99c` from exact head `8e0633f358ac65c05eb0700666694191f5a2ccfa`; its PR CI `43428604724`, PR CodeQL `43428597042`, post-merge CI `43429481073`, and post-merge CodeQL `43429481044` passed. PR #399 merged as `99574ecffe84d470e19ab374f3dc7804e158bf63`; post-merge CI `44982092702`, CodeQL `44982092663`, and current-source Docker candidate run `44982611327` passed. The protected-main candidate evidence is recorded in [DECISIONS.md](DECISIONS.md), but it does not qualify OPRSERVER. Repository pins, Intent checks, merge controls, dotfiles, interactive Zsh startup, host health, and draft log-rotation limits remain as recorded. Windows recovery and monitoring ownership/delivery evidence remain outstanding. |
+| 11 | Stabilize AGENTS.md, skills, mise, dotfiles, CI, and runbooks (Gate G) | IN PROGRESS | The 25 newest PRs (#362–#386) were reviewed on 2026-11-13; PR #387 runtime and deployment lessons are recorded in [DECISIONS.md](DECISIONS.md). PR #385 merged at `a4b45a962c20592cb764f24a028ac44bb591a0be` from head `90a94068f7489e107a29728268ab2de82c6a04ef`; its PR checks reported 10 passed and four skipped, and post-merge CI run `43304768196` plus CodeQL run `43304767529` passed. PR #388 merged at `37bfa038b3054bf2a113bbd58925320cd6b2c55f`; post-merge CI run `43418614983` and CodeQL run `43418614165` passed. Hosted rehearsal `43419441002` passed against signed artifact `14028942446` on a disposable Ubuntu 24.04 runner. PR #389 merged at `ee576b0d1c80038435277bf63a5f92dd0718eae5`; post-merge CI run `43426640315` and CodeQL run `43426639877` passed. PR #390 merged at `10cd1708900ef298f76511b2247bb8784416e99c` from exact head `8e0633f358ac65c05eb0700666694191f5a2ccfa`; its PR CI `43428604724`, PR CodeQL `43428597042`, post-merge CI `43429481073`, and post-merge CodeQL `43429481044` passed. PR #399 merged as `99574ecffe84d470e19ab374f3dc7804e158bf63`; its post-merge and candidate evidence is summarized in the [release-bundle runbook](docs/runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline). Repository pins, Intent checks, merge controls, dotfiles, interactive Zsh startup, host health, and draft log-rotation limits remain as recorded. Windows recovery and monitoring ownership/delivery evidence remain outstanding. |
 
 ## Five remaining work packages
 
@@ -68,16 +74,11 @@ not qualify the current Bun source.
    not change Serve, grants, firewall rules, or routes during the test. Port
    8445 is only the proposed HTTPS origin pending approval; testing it alone does
    not meet D2.
-2. **Bun release and target-host qualification (Tasks 6, 8, and 9).** Current
-   protected main `99574ecffe84d470e19ab374f3dc7804e158bf63` has Docker
-   candidate run [44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327),
-   artifact `14738472380`, and archive SHA-256
-   `6135be84f7ea683a4b106310a8b69ca8c92a6ce624f0bd2567119b0d9ae4e580`.
-   Full release validation, E2E, Compose lifecycle, Bun 1.4.5 / SQLite 3.54.1,
-   checksum, and protected-main attestation passed. The run skipped the
-   Manual release bundle, so the same Docker archive still needs SBOM, scan,
-   and isolated-consumer evidence. This does not qualify the Podman/Quadlet
-   path or a target host. Do not use the signed Node artifact for current Bun
+2. **Bun release and target-host qualification (Tasks 6, 8, and 9).** The
+   historical Docker candidate and its skipped gates are recorded in the
+   [release-bundle runbook](docs/runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline).
+   That candidate does not qualify the later S5.7 source, the Podman/Quadlet
+   path, or a target host. Do not use the signed Node artifact for current Bun
    qualification. Collect a fresh read-only OPRSERVER baseline
    before host writes. Get
    separate D1 execution authorization before any host write. Recheck UID/GID
@@ -114,7 +115,8 @@ not qualify the current Bun source.
    draft until their Windows or host procedures pass on the required systems.
 5. **Prepare Gate F (Task 10).** After all mandatory gates pass, prepare the
    deployment and rollback record for the single-host candidate. Keep production
-   NO-GO and HTTPS 443 unmapped until the owner explicitly authorizes deployment.
+   deployment readiness at NO-GO and HTTPS 443 unmapped until the owner
+   explicitly authorizes deployment.
 
 The hosted rehearsal and release evidence remain synthetic and do not replace
 the device, OPRSERVER, or operational-data acceptance above. Follow the
