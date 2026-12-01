@@ -3,7 +3,7 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "1bb326dbe9b35c21b350134fadfc0989172e962ba1d5d7a7396ba2fb44015691",
+      "fingerprint": "325587f7997eb97b98bf2ff4861a485e33c09da41717c0969c51d5448feafb6e",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
@@ -15,7 +15,7 @@
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "ea4c1edfded2f0d7a4b957b2931a6361f54ed13c7ccc2272a6e8e45b6fc29b44",
         "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
-        "package.json": "d054e99792926656504c8dfed8ff92b4baf05145ebd30a1b0ec86d541deb11a1",
+        "package.json": "4d11758b73e4e30d479b3b7c906698b29652d67596ae1a14a5b727362190b77a",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "5f9597a8994b4daddac574855572938d933633f9",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "SIMP-01 removes command aliases and an obsolete command reference; it does not change Elysia guidance, skill examples, or planning records.",
       "evidence": [
-        "Changed: AGENTS.md at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: package.json at 5f9597a8994b4daddac574855572938d933633f9"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "8bb4cbb7d9a699eb7283df0eb56cd2457aa07054c06d2a3c62203b6e1e1bd9d8",
+      "fingerprint": "8b1bdcdcd045d3942074debc38df5ae8744a19fbd52becf7d2398fd3ac751c59",
       "snapshot": {
         ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
@@ -67,7 +67,7 @@
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "ea4c1edfded2f0d7a4b957b2931a6361f54ed13c7ccc2272a6e8e45b6fc29b44",
         "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
-        "package.json": "d054e99792926656504c8dfed8ff92b4baf05145ebd30a1b0ec86d541deb11a1",
+        "package.json": "4d11758b73e4e30d479b3b7c906698b29652d67596ae1a14a5b727362190b77a",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "5f9597a8994b4daddac574855572938d933633f9",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "SIMP-01 removes command aliases and an obsolete command reference; it does not change Elysia guidance, skill examples, or planning records.",
       "evidence": [
-        "Changed: AGENTS.md at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: package.json at 5f9597a8994b4daddac574855572938d933633f9"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -1536,15 +1536,15 @@
       ]
     },
     "source:PROJECT_CONTEXT.md": {
-      "fingerprint": "27e10642db0bf77beac74f34f55dfa3677c0750d2370f7f1d795547320da76fb",
+      "fingerprint": "7f9dd15330c49da6e1979aba4aad9221bb31757bed4feff5ea57d2326590bdaa",
       "snapshot": {
-        "PROJECT_CONTEXT.md": "54f9acb7f5e13fa7f1bd35e351494d35d25f353210fc2aa810c8f004c79d34e9"
+        "PROJECT_CONTEXT.md": "41a219c85a711c3fab70b6b96ca192e85b0212155dcc0f778c23ccb2ac265b68"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "5f9597a8994b4daddac574855572938d933633f9",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "SIMP-01 removes command aliases and an obsolete command reference; it does not change Elysia guidance, skill examples, or planning records.",
       "evidence": [
-        "Changed: PROJECT_CONTEXT.md at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: PROJECT_CONTEXT.md at 5f9597a8994b4daddac574855572938d933633f9"
       ]
     },
     "source:docs/operations/CI_PERFORMANCE.md": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "99f67247ade9dc6ba994be154227fc6f88f98503a968f49be682b2a9fc3b7997",
+      "fingerprint": "6e8e848d64ff621ba282c5101ec5228b078e7f5dcc53c7b6d6a62833dabffd98",
       "snapshot": {
-        "CHANGELOG.md": "7cd65d13d2e03e664723ee43658ee72087833197ccd8fcdf3934d055282b9bde"
+        "CHANGELOG.md": "d875570c934e5b3646b060df753e81c1c305f2d8edf765400b32b9c094d28e10"
       },
-      "head": "d3e38a05cb8632285b0240ab3d32b386580dbe8e",
+      "head": "5f9597a8994b4daddac574855572938d933633f9",
       "outcome": "no-change",
-      "reason": "Link the visual refinement changelog entry to the assigned PR.",
+      "reason": "SIMP-01 removes command aliases and an obsolete command reference; it does not change Elysia guidance, skill examples, or planning records.",
       "evidence": [
-        "Changed: CHANGELOG.md at d3e38a05cb8632285b0240ab3d32b386580dbe8e"
+        "Changed: CHANGELOG.md at 5f9597a8994b4daddac574855572938d933633f9"
       ]
     },
     "source:COMMANDS.md": {

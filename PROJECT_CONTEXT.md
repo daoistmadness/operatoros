@@ -183,7 +183,6 @@ Common focused checks include:
 
 ```bash
 mise run check:affected
-bun run test:security
 bun run security:audit
 cd apps/web && bun run api:check
 cd apps/web && bun run build

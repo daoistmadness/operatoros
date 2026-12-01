@@ -20,7 +20,6 @@
   "scripts": {
     "dev": "bun --no-env-file scripts/dev-bun.ts",
     "start": "HOST=127.0.0.1 NODE_ENV=production OPERATOROS_FRONTEND_DIR= OPERATOROS_DEV_RELOAD=0 OPERATOROS_WEB_ROOT=${OPERATOROS_WEB_ROOT:-$PWD/apps/web/build/client} exec bun --no-env-file apps/api/src/server.ts",
-    "dev:api": "bun --filter @operatoros/api start",
     "test:contracts": "bun --filter @operatoros/contracts test",
     "test:api": "bun --filter @operatoros/api test",
     "test:db": "bun --filter @operatoros/db test",
@@ -43,15 +42,10 @@
     "turbo:check": "turbo run typecheck test build --concurrency=${OPERATOROS_TURBO_CONCURRENCY:-4}",
     "turbo:version": "turbo --version",
     "test:turbo": "bun scripts/test-turbo-invalidation.ts",
-    "benchmark:excel": "bun --filter @operatoros/excel benchmark",
     "security:audit": "bun audit",
-    "test:security": "bun --filter @operatoros/api test tests/security.test.ts tests/auth.test.ts tests/safety.test.ts",
-    "test:analytics": "bun test apps/api/tests/analytics-phase16.test.ts packages/contracts/tests/contracts.test.ts && bun --filter @operatoros/web test src/lib/query/queryKeys.test.ts",
     "check:pre-push": "bash scripts/check-pre-push.sh",
-    "skills:list": "intent list",
     "skills:load": "intent load",
     "skills:validate": "intent validate packages/agent-skills/skills --check",
-    "skills:check": "bun run skills:validate && intent maintainer check",
     "lint": "oxlint --config oxlint.config.mjs --max-warnings=0 --threads=3 apps/api apps/web packages/db packages/contracts packages/excel packages/ui packages/config packages/agent-skills",
     "check:typescript": "bun scripts/check-typescript-version.ts",
     "check": "bun run lint && bun run check:typescript && bun run check:typebox && bun run check:architecture && bun run test:architecture && bun run check:contracts && bun run check:ui && bun run typecheck && bun run test"
