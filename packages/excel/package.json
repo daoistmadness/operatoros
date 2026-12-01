@@ -4,8 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "bun test",
-    "typecheck": "bash ../../scripts/typecheck-tsrs.sh --noEmit",
-    "benchmark": "bun benchmark.ts"
+    "typecheck": "bash ../../scripts/typecheck-tsrs.sh --noEmit"
   },
   "dependencies": {
     "@operatoros/contracts": "workspace:*",
