@@ -4,7 +4,9 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Remove unused developer command aliases while preserving API startup, analytics and security test coverage, and the Excel benchmark source.
+- Correct active engineering guidance to reflect TanStack Router, current toolchain ownership, and the canonical database runbook; mark the 2026-10-01 notes as historical.
+
+- Remove unused developer command aliases while preserving API startup, analytics and security test coverage, and the Excel benchmark source ([#451](https://github.com/daoistmadness/operatoros/pull/451)).
 
 - Refine OperatorOS typography, controls, navigation and data surfaces for a more consistent layout across screen sizes ([#450](https://github.com/daoistmadness/operatoros/pull/450)).
 

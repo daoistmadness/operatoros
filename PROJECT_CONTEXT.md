@@ -14,7 +14,12 @@ contract is:
 See [AGENTS.md](AGENTS.md), [docs/README.md](docs/README.md), and the current
 architecture and operations documents for detailed procedures.
 
-## Recent completed work — 2026-10-01
+## Historical snapshot — 2026-10-01
+
+The notes below preserve the project state recorded on this date. They are
+historical evidence, not current guidance about runtime, production schema,
+acceptance, or deployment authorization. Use the current architecture and
+operations documents above for present-day guidance.
 
 - Phase A metric contracts, Phase B Student Insights, Attendance C0-C4, and
   Analytics Phase C report consolidation are complete. Phase C merged as PR
@@ -35,11 +40,12 @@ architecture and operations documents for detailed procedures.
   S4.6 Variant A and Variant B physical fingerprints. Normal startup validates
   and never migrates.
 - The persistent development database is distinct from the protected
-  operational database. The latter remains S4.3 and needs a separately
-  authorized controlled migration. Follow the database operations runbook for
-  development database maintenance; normal startup validates and never
-  migrates automatically. Do not access protected operational data without
-  explicit authorization for that operation.
+  operational database. The protected database was recorded as S4.3 in this
+  dated snapshot; a migration required separate authorization and a controlled
+  procedure at that time. This historical record does not establish current
+  production schema or authorization status. Follow the current database
+  operations runbook for procedures, and do not access protected data without
+  explicit authorization.
 - Python remains transitional test, fixture, and operations tooling. It is not
   part of application startup or the Bun/TypeScript bootstrap and migration
   paths.
@@ -63,9 +69,13 @@ architecture and operations documents for detailed procedures.
 | `apps/web/src/generated/openapi/` | Generated web API types |
 
 Bun is the runtime, package manager, and workspace resolver. The root
-`bun.lock` is the lockfile authority. Mise manages tool versions. HK manages
-Git lifecycle checks. Turbo manages tasks and cache. Mise pins Bun `1.4.5`,
-hk `1.56.1`, and Python `3.12.3`.
+`bun.lock` is the lockfile authority. Mise pins Bun, hk, and Node.js through
+[`mise.toml`](mise.toml) and resolves them in [`mise.lock`](mise.lock); see the
+[Bun toolchain decision](docs/decisions/bun-toolchain.md) for their roles. HK
+manages Git lifecycle checks, and Turbo manages workspace tasks and cache.
+Python is not pinned by Mise, but Python 3 remains required by CI and
+test/operational scripts, including `scripts/check`, `scripts/docker-deploy.sh`,
+and `.github/workflows/ci.yml`; those environments supply it.
 
 ## Main user groups and domains
 
@@ -85,9 +95,10 @@ Routes validate bodies and queries with TypeBox schemas and use the shared
 `apps/web/` talks to the API through the shared client (`lib/api/client.ts`)
 and endpoint adapters (`lib/api/endpoints.ts`, `src/api/*`). TanStack Query
 owns server state with one `QueryClient`; logout clears protected query data;
-nothing authenticated is persisted to `localStorage`. React Router is the only
-router. Chart adapters format server DTOs; the browser never recomputes
-canonical business metrics.
+nothing authenticated is persisted to `localStorage`. Standalone TanStack
+Router owns navigation (see [frontend architecture](docs/architecture/frontend.md)).
+Chart adapters format server DTOs; the browser never recomputes canonical
+business metrics.
 
 `packages/contracts/` owns TypeBox request and response contracts. Zod is not
 used. `packages/db/` owns the Drizzle schema, SQLite lifecycle, fresh bootstrap,
@@ -142,17 +153,19 @@ assigned-class export routes). Authorization denials are audited to
 
 ## Data safety
 
-- `backend/attendance.db` is the protected operational S4.3 database, not the
-  developer database authority. The Elysia API refuses to open it
+- `backend/attendance.db` is a protected legacy database path, not the
+  development database. The Elysia API refuses to open it
   (`PROTECTED_DATABASE_FORBIDDEN`). Tests, E2E, and development startup must
-  never use it.
+  never use it. See the [database operations runbook](docs/runbooks/database-operations.md)
+  for current storage and migration rules.
 - Ordinary startup validates an existing database and never creates or
   migrates it. Use `bun run db:bootstrap --data-dir <empty-directory>` for a
-  fresh S4.8 (`20261002_s48`) database. Use
+  fresh database at the current schema defined in the
+  [migration manifest](packages/db/src/manifest.ts). Use
   `bun run db:migrate-existing --data-dir <directory>` only for an explicitly
   approved existing source schema. The
   persistent development database migration uses the locked wrapper in
-  [DATABASE_OPERATIONS.md](docs/operations/DATABASE_OPERATIONS.md).
+  [database operations runbook](docs/runbooks/database-operations.md).
 - The persistent development database lives under the canonical data root and
   is distinct from `backend/attendance.db`. Never inspect, copy, or mutate
   protected data outside an explicitly authorized procedure.
