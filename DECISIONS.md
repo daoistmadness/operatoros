@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-01
 ---
 
 # OperatorOS stability decisions
@@ -74,16 +74,13 @@ production NO-GO boundary in place.
   SQLite 3.54.1 engine and marks the finding `RESOLVED_BY_FIXED_VERSION`.
   This evidence applies to the candidate image only; no production runtime was
   checked or changed.
-- PR #399 was merged as `99574ecffe84d470e19ab374f3dc7804e158bf63`.
-  Protected-main run [44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327)
-  passed full release validation, E2E, Docker Compose startup and rollback, and
-  protected-main archive attestation. Artifact `14738472380` has source SHA
-  `99574ecffe84d470e19ab374f3dc7804e158bf63` and archive SHA-256
-  `6135be84f7ea683a4b106310a8b69ca8c92a6ce624f0bd2567119b0d9ae4e580`.
-  The Docker selector skipped the separate Manual release bundle job; there is
-  no SBOM, Trivy image scan, or isolated-consumer result for this archive.
-  Keep it a review candidate until those release checks and target-host gates
-  pass. The prior Node artifact below does not qualify this source.
+- PR #399 was merged as `99574ecffe84d470e19ab374f3dc7804e158bf63`. Its
+  pre-single-image Docker candidate record, including the exact artifact and
+  skipped release checks, is in the
+  [release-bundle runbook](docs/runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline).
+  That candidate did not establish production acceptance or qualify later
+  protected-main source. The prior Node artifact below does not qualify this
+  source.
 - PR #380 was squash-merged at `e410a562bce588e70573cc8eb0d0d83b6e0e9106`
   after all seven required checks passed. Keep the embedded-runtime release
   gate in force; the merge does not qualify the current Bun/SQLite runtime.
@@ -228,6 +225,9 @@ production NO-GO boundary in place.
   logrotate drill does not authorize changes to host logging configuration.
 - Keep production NO-GO until all mandatory gates pass and the owner explicitly
   authorizes deployment.
+
+This is a deployment-readiness and authorization decision. It does not report
+the currently running production release or schema.
 
 These are status decisions, not replacements for the canonical architecture
 and operating procedures linked below.

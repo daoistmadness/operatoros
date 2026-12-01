@@ -3,9 +3,9 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "325587f7997eb97b98bf2ff4861a485e33c09da41717c0969c51d5448feafb6e",
+      "fingerprint": "7b17e00d1baabafbe54dcc482e428783c2947f9c27f9b020b15015539746027e",
       "snapshot": {
-        ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
+        ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
         "AGENTS.md": "ae52efb2aa7aa061a7d8957be756c6336e2dc8a29201cd319a69659ad3ad527e",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
@@ -13,7 +13,7 @@
         "bun.lock": "0b0d34285d4b3bdf889a88ba8f2bde5307d2b5976fab8250f82710daee27160a",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
-        "docs/guides/testing.md": "ea4c1edfded2f0d7a4b957b2931a6361f54ed13c7ccc2272a6e8e45b6fc29b44",
+        "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
         "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
         "package.json": "4d11758b73e4e30d479b3b7c906698b29652d67596ae1a14a5b727362190b77a",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
@@ -44,17 +44,17 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "5f9597a8994b4daddac574855572938d933633f9",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "SIMP-01 removes command aliases and an obsolete command reference; it does not change Elysia guidance, skill examples, or planning records.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: package.json at 5f9597a8994b4daddac574855572938d933633f9"
+        "Changed: .github/CI.md, docs/guides/testing.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "8b1bdcdcd045d3942074debc38df5ae8744a19fbd52becf7d2398fd3ac751c59",
+      "fingerprint": "6501cff341d249b41c67a4c60f3d6bf162c3befd1008f0c53b2e4e5678c56dce",
       "snapshot": {
-        ".github/CI.md": "0ccc71c87c014f0a4891b1fe0cffdcc922912b7215d078d6ea196e4cd28a221f",
+        ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
         "AGENTS.md": "ae52efb2aa7aa061a7d8957be756c6336e2dc8a29201cd319a69659ad3ad527e",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
@@ -65,7 +65,7 @@
         "bun.lock": "0b0d34285d4b3bdf889a88ba8f2bde5307d2b5976fab8250f82710daee27160a",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
-        "docs/guides/testing.md": "ea4c1edfded2f0d7a4b957b2931a6361f54ed13c7ccc2272a6e8e45b6fc29b44",
+        "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
         "docs/reference/security-model.md": "04088aac35b24a50fbd0c91b1d998811f85f9270ec7ea88a87e23bcd363c3531",
         "package.json": "4d11758b73e4e30d479b3b7c906698b29652d67596ae1a14a5b727362190b77a",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "5f9597a8994b4daddac574855572938d933633f9",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "SIMP-01 removes command aliases and an obsolete command reference; it does not change Elysia guidance, skill examples, or planning records.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: package.json at 5f9597a8994b4daddac574855572938d933633f9"
+        "Changed: .github/CI.md, docs/guides/testing.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -580,15 +580,15 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "a2e96ed098a40a8810bbb97556869de4c1bd345f38aee327c1eca66e03639f0d",
+      "fingerprint": "b3f390ac1b7ebd9ae5cecdb7d2c05ff43590b94d146d876af29e5cc1e362509a",
       "snapshot": {
-        "README.md": "7f8d922d8c2be1601cbf6f016034c52b0c14daa827a24bbae1206498eea119cc"
+        "README.md": "bf86d657e74f72dbeb924322ff72d2b5b50f77ef6baaa3459a6a9e55384238a2"
       },
-      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: README.md at 5710511e7469a50ba2d56c4e209b04778776461c"
+        "Changed: README.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:apps/api/src/backup-cli-runner.ts": {
@@ -1712,15 +1712,15 @@
       ]
     },
     "source:docs/README.md": {
-      "fingerprint": "bf35279d93ea27ee77070d9a9c89512f3eb1e1223d2d9fbbd8e43ea41b282920",
+      "fingerprint": "d6b80f941e0856b632714647bc895605aec28879e4544163dfee519097d8a11e",
       "snapshot": {
-        "docs/README.md": "d3e99b24831a99f10326ce0051ab5ab2ecd8408845d047a300ba88179c15508d"
+        "docs/README.md": "83b3300f092f308baff91ce8caa93210b259d8e2593b84c5034dbc88ebd0aaf4"
       },
-      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
+      "reason": "SIMP-03 refined the index, checklist wording, and dated stability summary; reviewed changes preserve existing skills and evidence, with no skill guidance or planning artifact update required.",
       "evidence": [
-        "Changed: docs/README.md at 5710511e7469a50ba2d56c4e209b04778776461c"
+        "Changed: docs/README.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:docs/development/tailscale.md": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "cf5b110bc2d015155f2dc85c83a5cddf5d5af7ad2912cda8328bd65ddb263290",
+      "fingerprint": "e348b1b11d7b233acbeb5efb0cf2d70360af2cad3ea39920f5aeca600131350e",
       "snapshot": {
-        "CHANGELOG.md": "808fcd9efaef65a253d20194a789edb7d6ddb5f265407af91323eb11d7e52b80"
+        "CHANGELOG.md": "fec49aa5b243cd0bc6ab97b0963926f677a68c0c7e5349935c776cc12934bc5b"
       },
-      "head": "d3bf0bcb74d5d9099b090a06d1bbd230f7201a24",
-      "outcome": "updated",
-      "reason": "Corrected active PROJECT_CONTEXT guidance and added SIMP-01 #451 plus the required SIMP-02 changelog entries; no agent skill or planning guidance changed.",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
+      "outcome": "no-change",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: CHANGELOG.md at d3bf0bcb74d5d9099b090a06d1bbd230f7201a24"
+        "Changed: CHANGELOG.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:COMMANDS.md": {
@@ -3201,15 +3201,15 @@
       ]
     },
     "source:docs/architecture/database-schema.md": {
-      "fingerprint": "1524199386f37e460385944579ff9cf8cb0748601ae4d10037a4d011f6bfcc0b",
+      "fingerprint": "0146bb217d36594d9f7cea58611424ed7e8f1dbe2cd2680ab928743041c60978",
       "snapshot": {
-        "docs/architecture/database-schema.md": "fc5518f74fea340c80c6887af41752aa20ba20fae87eef5ddd9382c37d0d9b0b"
+        "docs/architecture/database-schema.md": "87a29cac554b59d8a8aaa503bc6b7aadf0488eeecfb9d7f565762eec6cb2af82"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: docs/architecture/database-schema.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: docs/architecture/database-schema.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:docs/architecture/decisions/ATTENDANCE_CONSOLIDATION_BOUNDARY.md": {
@@ -3489,15 +3489,15 @@
       ]
     },
     "source:docs/decisions/sqlite-only-runtime.md": {
-      "fingerprint": "f8ec08c8b4eca8ba95d44df3c94e7f23f0ad12b5f680d8d4e014770c7719c674",
+      "fingerprint": "e2f52bcbe3a6f87c6fb391ed707280dab4f97f190e0eb84cca4881de26c982b8",
       "snapshot": {
-        "docs/decisions/sqlite-only-runtime.md": "43d25ddcdb1311a35ba4650032413b3917155475b3ff15dc121fcce720a85b1c"
+        "docs/decisions/sqlite-only-runtime.md": "86d6a183c90f50854b5b0f485d0d38d8327f5385cae1719df870124237cfcf0e"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: docs/decisions/sqlite-only-runtime.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: docs/decisions/sqlite-only-runtime.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:docs/decisions/tauri-desktop-architecture.md": {
@@ -3989,15 +3989,15 @@
       ]
     },
     "source:docs/guides/offline-install.md": {
-      "fingerprint": "2b5930c14f20c39ad94f1b256f1c1ea0e94a1783ded72266d2b1a314c873f77b",
+      "fingerprint": "f76110966472b93a0956338144b7ac525039bcd4ec163c226ae041a219ffc415",
       "snapshot": {
-        "docs/guides/offline-install.md": "407135211248282787be72aa2f32749e51ac89e75c20666055ab2f32fec076b9"
+        "docs/guides/offline-install.md": "a23006a6a65e87296a28084e9a45ad40e27f655e5c6b84765d6e1d89e5ba9a1a"
       },
-      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: docs/guides/offline-install.md at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+        "Changed: docs/guides/offline-install.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:docs/guides/real-case-review.md": {
@@ -4555,15 +4555,15 @@
       ]
     },
     "source:docs/reference/production-profile.md": {
-      "fingerprint": "343d955546654bff77f7b7528a5beccec9a01c92dda3fb1224aa2d54a260f783",
+      "fingerprint": "1ae207bf1dd8dda44afe55c7909db7ec31c8827a60762a319a39b90bc9690a28",
       "snapshot": {
-        "docs/reference/production-profile.md": "271aa11025392cb1b9252dd6a6326a8ef620d60e11916d8d8053de0b934f9df5"
+        "docs/reference/production-profile.md": "f142b13896cd1e62d4a0efd13c77867375e208d2863a2e42867d57a266e040f9"
       },
-      "head": "a073a217048559d19841892a74a85f888844879b",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: docs/reference/production-profile.md at a073a217048559d19841892a74a85f888844879b"
+        "Changed: docs/reference/production-profile.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:docs/reference/risk-threshold-validation.md": {
@@ -4581,15 +4581,15 @@
       ]
     },
     "source:docs/reference/runtime-support.md": {
-      "fingerprint": "26e4a404f425d31ce9774faa935c4bd9edb2c43ab50a876809b5daae180dbcd6",
+      "fingerprint": "d2e11cc606d42c2c9173947ddbe5d3138bc44b6f685282f59821cfa8c785153a",
       "snapshot": {
-        "docs/reference/runtime-support.md": "34fd37782fbf8d1beb9300e1dd8047583be0250f895f2cf64db3d9225cfde764"
+        "docs/reference/runtime-support.md": "a8a85f42e38d9c9f643a6ce30c0a9a181fc77b066d73c549854b9ac429906912"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: docs/reference/runtime-support.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: docs/reference/runtime-support.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:docs/reference/student-data/academic-mapping-contract.md": {
@@ -4743,15 +4743,15 @@
       ]
     },
     "source:docs/runbooks/database-operations.md": {
-      "fingerprint": "c064fa154aca03a9b9f826d954646983d5e7e19ffd21634ec7983ea242a06378",
+      "fingerprint": "b3b8c4c879358970ffd4de9c1254a868696bc90c0b6f226b3b906cd1083b2488",
       "snapshot": {
-        "docs/runbooks/database-operations.md": "2640f653eec19ab8e336532895f73416fd88010d7ed17e017f3f8441e12d2fcf"
+        "docs/runbooks/database-operations.md": "ebd0227bb20cf38dda28cf4a627b3b984f9927b7ca4b499799465aaa6a17c7dc"
       },
-      "head": "f3e6c413ecef65a949e59562200be904b04d758b",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "No Intent skill source or package guidance changed; documentation and implementation corrections are within existing guidance.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: docs/runbooks/database-operations.md at f3e6c413ecef65a949e59562200be904b04d758b"
+        "Changed: docs/runbooks/database-operations.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:docs/runbooks/log-rotation.md": {
@@ -4793,15 +4793,15 @@
       ]
     },
     "source:docs/runbooks/ubuntu-server-deployment.md": {
-      "fingerprint": "c8fcdf45bee632641b2887e6d844f7bc84b86ed9db124d533b87028d5ac2ffca",
+      "fingerprint": "88806f79046781f4527f287c85cfb639ceca61ec76069801d23a84d76129f4af",
       "snapshot": {
-        "docs/runbooks/ubuntu-server-deployment.md": "472f660c1450bb4d5df430ffd64d144972a78d4333f56356603a48b64220d627"
+        "docs/runbooks/ubuntu-server-deployment.md": "393681862381eb795970634adf21f99a415749920c80ba014ce94a7b2c131cb4"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:docs/security/ROTATION_RUNBOOK.md": {
@@ -9672,15 +9672,15 @@
       ]
     },
     "source:docs/decisions/podman-deployment.md": {
-      "fingerprint": "a4ab0c84508d2b05c5a70b67dd23c13bc699a27875d971310fe3017a23f230f0",
+      "fingerprint": "057c712b171916469567fde42b23655edf84387cd544fb783993bae9a7c2c705",
       "snapshot": {
-        "docs/decisions/podman-deployment.md": "de8d24ba5c38584c19ca55622a6d2b319cf301b501c24b61deec65cd55398cfe"
+        "docs/decisions/podman-deployment.md": "25a45b05bb1d3b3cf2791c83c23b67850ddf641a70e359aceec961ab4d4f5c91"
       },
-      "head": "1cd6791e6289c09f9629f4ab1761f00092e360ba",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "Docker Compose production convergence; no agent skill library changes apply.",
+      "reason": "Reviewed SIMP-03 changes to the Docker Compose and superseded Podman decision records; they correct dated status and point to existing canonical evidence without changing skill or planning guidance.",
       "evidence": [
-        "Changed: docs/decisions/podman-deployment.md at 1cd6791e6289c09f9629f4ab1761f00092e360ba"
+        "Changed: docs/decisions/podman-deployment.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:e2e/runner-cleanup.sh": {
@@ -10174,39 +10174,39 @@
       ]
     },
     "source:DECISIONS.md": {
-      "fingerprint": "2f59d99fa0c5d907d1cb549e8ce3975a51aa775d7a8d642ca2ea27f8df27a1dd",
+      "fingerprint": "01c0305ca8c39c6461878e626f72b5d118ab20528a28a7302fcd10a2dfffd751",
       "snapshot": {
-        "DECISIONS.md": "dca31aed150bb5e5318c74a647e963a2589c8b4d7015131829aa803e3f549444"
+        "DECISIONS.md": "5cc23cad4d617addc23ae2dedd825f543a54fd3c487a7772dfb9c9c8da15d82f"
       },
-      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
+      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
       "evidence": [
-        "Changed: DECISIONS.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
+        "Changed: DECISIONS.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:MASTER_CHECKLIST.md": {
-      "fingerprint": "216242193e5a10364ae51c44e002cbac46024d5623b6ec4291b25abade314c14",
+      "fingerprint": "d506464e21d436071e6f37c7f7e48a4daa816e00974686206ee4aa312a416888",
       "snapshot": {
-        "MASTER_CHECKLIST.md": "e753d8f6c1d4cbd1ab54375515bdbcba36598a1150b35f2dd4e0bd8af07d1bd9"
+        "MASTER_CHECKLIST.md": "2d6527af74a9bf41c85ba1ff70b86edd324eb9d4610ed77aed898fc75f81bb8c"
       },
-      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
+      "reason": "SIMP-03 refined the index, checklist wording, and dated stability summary; reviewed changes preserve existing skills and evidence, with no skill guidance or planning artifact update required.",
       "evidence": [
-        "Changed: MASTER_CHECKLIST.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
+        "Changed: MASTER_CHECKLIST.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:STABILITY_REPORT.md": {
-      "fingerprint": "33a791d1936405e21800e8f27a6204bcf3135e94eaf2d3db3fb4c54e5a0a1589",
+      "fingerprint": "fea40b34b9ae9bfe4e4eefc1332e5a3779964eed5663112bb608f87c158cb2ff",
       "snapshot": {
-        "STABILITY_REPORT.md": "2e50289b6553c288db4a7676773cbf334e49d2e47ae45ce593fa0f95bc3828a6"
+        "STABILITY_REPORT.md": "73ad37950117695755614fb94ee9a44179b9b1bdb4f4d02132ec24627cab0832"
       },
-      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
+      "reason": "SIMP-03 refined the index, checklist wording, and dated stability summary; reviewed changes preserve existing skills and evidence, with no skill guidance or planning artifact update required.",
       "evidence": [
-        "Changed: STABILITY_REPORT.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
+        "Changed: STABILITY_REPORT.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:scripts/record-embedded-runtime.py": {
@@ -10744,15 +10744,15 @@
       ]
     },
     "source:docs/decisions/docker-compose-deployment.md": {
-      "fingerprint": "ba81a2972523eefdcd3989713a7dcc573a3735196b9f9cc7117399cc671e62f6",
+      "fingerprint": "3b019d7ff314a3a45a87e3b7d00b779cfae710d7775f66c201856249f80331dd",
       "snapshot": {
-        "docs/decisions/docker-compose-deployment.md": "7dba75b679f5000517fd7a04ca361e9a987dc6f24ff60a42bebcf0dee40a3e84"
+        "docs/decisions/docker-compose-deployment.md": "e54d8504bbfcc734146130c506626dd0497c65c388d4e15de4bc36f433860102"
       },
-      "head": "a073a217048559d19841892a74a85f888844879b",
+      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
       "outcome": "no-change",
-      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
+      "reason": "Reviewed SIMP-03 changes to the Docker Compose and superseded Podman decision records; they correct dated status and point to existing canonical evidence without changing skill or planning guidance.",
       "evidence": [
-        "Changed: docs/decisions/docker-compose-deployment.md at a073a217048559d19841892a74a85f888844879b"
+        "Changed: docs/decisions/docker-compose-deployment.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
       ]
     },
     "source:scripts/check-backup-dir.ts": {

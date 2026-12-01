@@ -266,10 +266,10 @@ flowchart TD
 - **Authentication Contracts**: Session state is managed strictly via server-side session tables and HttpOnly, `SameSite=Lax` cookies named `astyx_session`. No JSON Web Tokens (JWT), browser `localStorage` credentials, or token-reading client scripts are permitted. First-run setup cookies use `SameSite=Strict`.
 - **Authorization**: Backend roles are limited to `admin` and `staff`. Request authorization is evaluated solely from database-backed sessions and server-derived capabilities. Client-supplied headers or body fields (`request.role`, `reviewed_by`, `uploaded_by`) are untrusted audit metadata, never authorization proofs.
 - **Database Schema Management**:
-  - The current active application schema head is **S5.7** (`20261127_s57`).
-  - Fresh SQLite bootstrap applies the S4.7 base schema from [`packages/db/src/s47-schema.sql`](packages/db/src/s47-schema.sql), followed by the S4.8–S5.7 migrations covering employee history, school units, monthly PTK activity, UPP workbook archive, student administration, student identity verification, BOSP reminder settings, inventory & label printing, Administrasi PTK V1, and global inventory master data (see [Database Schema Architecture](docs/architecture/database-schema.md)).
+  - [`packages/db/src/manifest.ts`](packages/db/src/manifest.ts) defines the ordered source migrations and exports `CURRENT_SCHEMA_VERSION`.
+  - Fresh SQLite bootstrap applies the S4.7 base schema from [`packages/db/src/s47-schema.sql`](packages/db/src/s47-schema.sql), followed by the migrations in the manifest (see [Database Schema Architecture](docs/architecture/database-schema.md)).
   - Historical baseline and rollback target is **S4.2** (`20260724_s42`).
-  - The latest documented production acceptance records **S5.6** (`20261126_s56`); source now targets S5.7. Verify the exact deployment receipt before any operational migration. Production schema changes require the canonical, separately authorized migration process.
+  - The [Docker Compose deployment decision](docs/decisions/docker-compose-deployment.md) records dated production acceptance evidence. It does not establish the currently running schema; verify the exact deployment receipt before an operational migration. Production schema changes require the canonical, separately authorized migration process.
   - The API server opens databases with `create: false`, validates integrity and schema version on startup, and never automatically applies migrations.
 - **Backup & Restore Lifecycle**:
   - Backups are encrypted with AES-256-GCM envelopes containing authenticated headers and SHA-256 integrity digests. Unencrypted plaintext backups are rejected unless explicit legacy opt-in is enabled.
@@ -363,7 +363,7 @@ bun --filter @operatoros/web api:check
 
 - **Desktop Shell Retirement**: The experimental Tauri desktop wrapper and its Phase 9.6/11 acceptance gates were deprecated and completely removed on 2026-08-20. The application runs exclusively as a local web service in standard modern browsers.
 - **Python / FastAPI Backend Retirement**: The legacy Python runtime was replaced by the Bun/Elysia TypeScript implementation. The retained `backend/` directory holds migration, fixture, and operations tooling; it is not the production backend.
-- **Operational Database Compatibility**: The latest documented production acceptance records schema **S5.6** (`20261126_s56`); current source targets S5.7 (`20261127_s57`). Verify the exact deployment receipt and schema compatibility before operational migration or rollback. Production changes require the canonical authorized deployment process. Historical S4.2 rollback evidence pairs with commit `c06a6220c2c0c2059521c1a396d1b914635aacff` (`maintenance/s42-rollback`).
+- **Historical S4.2 Rollback Evidence**: Commit `c06a6220c2c0c2059521c1a396d1b914635aacff` (`maintenance/s42-rollback`) records the historical rollback target. Current source schema comes from the migration manifest; production schema and compatibility must be verified from the exact deployment receipt.
 
 ---
 

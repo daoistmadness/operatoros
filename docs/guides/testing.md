@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-01
 ---
 
 # Test strategy
@@ -98,7 +98,8 @@ Within that verified scope, tests may cover read-only health, authentication
 and logout using a synthetic account, browser E2E, security tests, SQLite
 bootstrap/validation, and restore of a synthetic fixture to a separate
 disposable destination. A disposable fresh database should report
-`BOOTSTRAPPED 20261127_s57` and `VALID 20261127_s57`. Never restore an
+`BOOTSTRAPPED` and `VALID` with the `CURRENT_SCHEMA_VERSION` from
+[`packages/db/src/manifest.ts`](../../packages/db/src/manifest.ts). Never restore an
 operational snapshot to staging or use real student data. Do not infer a remote
 test command from the local suite: `make e2e-smoke` creates and owns its own
 local stack, temporary database, credentials, ports, and cleanup; it is not a

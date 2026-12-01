@@ -1,16 +1,29 @@
 ---
 status: current
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 ---
 
 # Docker Compose deployment architecture
 
 ## Status
 
-Accepted on 2026-11-24 and established in production on OPRSERVER with S56 (`20261126_s56`, release `5f158ae7f1b14e4f26641ae0f9e8705a04d03ba6`, CI run `45779081840`). This records the last documented production acceptance; current source targets S57 (`20261127_s57`) and does not imply production has migrated. Docker Engine and Docker Compose are the single
+Latest tracked production acceptance record: it attributes acceptance to
+2026-11-24 and identifies release `5f158ae7f1b14e4f26641ae0f9e8705a04d03ba6`
+with S56 (`20261126_s56`) and protected-main qualification
+[run 45779081840](https://github.com/daoistmadness/operatoros/actions/runs/45779081840).
+The record states that this release was consumed on OPRSERVER through
+`scripts/docker-deploy.sh` after full validation, E2E, Docker Compose rehearsal,
+Trivy/SBOM, isolated-consumer, and attestation checks. Git records the release
+commit timestamp as `2026-11-26T04:23:34Z`, later than the recorded acceptance
+date; both dates are preserved pending owner reconciliation. This is dated
+historical evidence, not a re-verification of the currently running release or
+schema, and it does not authorize future production mutations. The current
+intended source schema is defined by
+[`packages/db/src/manifest.ts`](../../packages/db/src/manifest.ts); this record
+does not imply production has migrated to it. Docker Engine and Docker Compose are the single
 canonical production container deployment architecture for OperatorOS on OPRSERVER.
 Production runs under UID/GID 1000:1000 with Caddy reverse proxy, Tailscale HTTPS
-ingress, and persistent LUKS2-backed SQLite storage (last documented production schema `20261126_s56`; current source target `20261127_s57`). Podman and Quadlet alternatives
+ingress, and persistent LUKS2-backed SQLite storage. Podman and Quadlet alternatives
 are discontinued. Native Bun is the single canonical development runtime. Ongoing preflight, migration, and acceptance rules live in [the Ubuntu server deployment runbook](../runbooks/ubuntu-server-deployment.md).
 
 ## Canonical source files
@@ -58,10 +71,8 @@ that a paid Access plan is not required to publish an application through a
 Tunnel ([Tunnel](https://developers.cloudflare.com/tunnel/), [published applications](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/)).
 
 The optional Tunnel source change does not enable Tunnel or constitute a
-production deployment or acceptance. The
-most recent documented production acceptance remains S56; deployment still
-requires qualification of an exact protected-main candidate and separate
-owner authorization.
+production deployment or acceptance. Deployment still requires qualification
+of an exact protected-main candidate and separate owner authorization.
 
 ## Candidate qualification
 
@@ -92,10 +103,11 @@ or database. It does not publish to GHCR and can be loaded without an image
 registry. Each artifact qualifies only its exact source SHA and synthetic
 runner environment.
 
-Protected-main result: [CI run 44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327) qualified source `99574ecffe84d470e19ab374f3dc7804e158bf63`. Full release validation, full E2E, Docker Compose deployment/rollback, and protected-main attestation passed. Artifact `14738472380` is named `operatoros-docker-candidate-99574ecffe84d470e19ab374f3dc7804e158bf63-44982611327-1`; its archive SHA-256 is `6135be84f7ea683a4b106310a8b69ca8c92a6ce624f0bd2567119b0d9ae4e580`. The sanitized report records Bun 1.4.5, SQLite 3.54.1, FTS5 enabled, `RESOLVED_BY_FIXED_VERSION`, and verified cleanup. The exact archive checksum and GitHub provenance were also verified locally against the repository workflow, `refs/heads/main`, and the source SHA.
+The pre-single-image Docker candidate evidence for PR #399 is retained in the
+[release-bundle runbook](../runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline).
 
-The qualification details and run above are historical evidence for their
-recorded source SHA. The current workflow and its required candidate evidence
+The qualification details in the linked runbook are historical evidence for
+their recorded source SHA. The current workflow and its required candidate evidence
 are defined by [CI](../../.github/workflows/ci.yml) and the
 [release-bundle runbook](../runbooks/release-bundles.md). A candidate qualifies
 only its exact source SHA and synthetic runner environment. It does not

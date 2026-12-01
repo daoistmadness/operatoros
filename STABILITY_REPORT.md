@@ -1,13 +1,15 @@
 ---
 status: current
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-01
 ---
 
 # OperatorOS stability report
 
-**Readiness: NO-GO for production.** Protected main now has an attested,
-registry-independent Docker candidate for Bun 1.4.5 / SQLite 3.54.1. The
-candidate passed its hosted Compose startup and image rollback rehearsal. It
+**Readiness assessment (2026-11-29): NO-GO for a new production deployment.**
+This dated assessment does not report the currently running production release
+or schema; neither was reverified for this report. Protected main had an
+attested, registry-independent Docker candidate for Bun 1.4.5 / SQLite 3.54.1.
+The candidate passed its hosted Compose startup and image rollback rehearsal. It
 does not establish production host acceptance, encrypted recovery, access
 controls, monitoring, or deployment authorization.
 
@@ -15,9 +17,9 @@ The approved attendance-focused Excel scope has completed engineering
 stabilization and is `FEATURE_FREEZE_READY`. The owner accepted its bounded
 Option A availability risk on 2026-11-29. The decision and exclusions are in
 [DECISIONS.md](DECISIONS.md). This feature-freeze state does not change the
-production `NO-GO` above.
+production readiness `NO-GO` above.
 
-## Current source and accepted runtime
+## Runtime and historical acceptance evidence
 
 On 2026-11-16, the owner accepted the known SQLite 3.53.4 FTS5 finding only for
 the prior Bun 1.4.4 image with source ID
@@ -28,35 +30,21 @@ current toolchain pins Bun 1.4.5 and its digest-pinned API image; Bun's [release
 notes](https://bun.com/blog/release-notes/bun-v1.4.5) report SQLite 3.54.1.
 The application has no FTS5 query path and rejects virtual tables during
 startup and restore. Those application controls reduce exposure but do not
-patch SQLite. The protected-main Docker candidate now verifies the engine-level
-SQLite 3.54.1 runtime for its exact image; no production host runtime was
-checked or changed.
+patch SQLite. The 2026-11-22 protected-main Docker candidate verified the
+engine-level SQLite 3.54.1 runtime for its exact image. This is historical
+candidate evidence; no production host runtime was checked or changed.
 
-## Protected-main Docker candidate
+## Historical PR #399 Docker candidate
 
-PR #399 was merged as `99574ecffe84d470e19ab374f3dc7804e158bf63`. Post-merge
-CI run `44982092702` and CodeQL run `44982092663` passed. Protected-main
-qualification [run 44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327)
-passed full release validation, full E2E, Docker Compose candidate
-qualification, and the main-only attestation job. It retained artifact
-`14738472380`,
-`operatoros-docker-candidate-99574ecffe84d470e19ab374f3dc7804e158bf63-44982611327-1`.
-The Docker archive SHA-256 is
-`6135be84f7ea683a4b106310a8b69ca8c92a6ce624f0bd2567119b0d9ae4e580`.
+PR #399's protected-main Docker candidate is a historical result for its exact
+source and synthetic runner. The [release-bundle runbook](docs/runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline)
+retains its run, artifact, checksum, verification results, and skipped gates.
+It does not establish production acceptance or qualify later protected-main
+source.
 
-The sanitized report records Bun 1.4.5, SQLite 3.54.1, FTS5 enabled, and
-`RESOLVED_BY_FIXED_VERSION`. Compose startup, health/readiness, SPA and security
-routes, and image rollback passed. A synthetic S5.4 database passed integrity,
-quick-check, schema-checksum, and foreign-key checks before deployment, after
-the candidate, and after rollback. Cleanup was verified. The local archive
-checksum and GitHub provenance were independently verified against the exact
-main source and repository workflow.
-
-The Docker selector skipped the separate Manual release bundle job. No SBOM,
-Trivy image scan, or isolated release-consumer result is recorded for this
-archive. The hosted rollback used synthetic data and does not prove sentinel
-preservation after a real process or host failure. No target Ubuntu host,
-production data, credentials, or listeners were accessed.
+The hosted rollback used synthetic data and does not prove sentinel preservation
+after a real process or host failure. No target Ubuntu host, production data,
+credentials, or listeners were accessed.
 
 ## Earlier release and recovery evidence
 
@@ -69,7 +57,7 @@ production data, credentials, or listeners were accessed.
 | PR #384 hosted validation | PR #384 head `3f70ffacb1efa288346fe10dab2c418e91604b9b` merged at `626d9dc8b3527e51364cfba141679978cfc4f7b8`. All seven required PR checks passed; `gh pr checks` reported 10 passed, zero failed, and four skipped. Post-merge CI run `43297316605` and CodeQL run `43297315808` passed on the merge commit. CI passed preflight, frontend, API, and full E2E regression; full release validation and candidate jobs were skipped by their workflow conditions. | No release artifact or deployment was created. |
 | PR #385 post-merge validation | PR #385 head `90a94068f7489e107a29728268ab2de82c6a04ef` merged at `a4b45a962c20592cb764f24a028ac44bb591a0be`. Its 10 reported checks passed, zero failed, and four were skipped. | Post-merge CI run `43304768196` and CodeQL run `43304767529` passed on the exact merge commit. No release artifact or deployment was created. |
 | Local Bun runtime probe (2026-11-13) | An in-memory probe using the active Bun executable returned SQLite 3.53.4, source ID `2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc`, `ENABLE_FTS5=true`, and one row from a real FTS5 query. | Historical host evidence only. It is not an OCI candidate qualification or evidence for the current uncommitted source. |
-| Adapter assessment | A read-only source scan of `origin/main` at `57c222cc13d19a27d68e01c8230a3e109a28f10c` found 19 production modules and 32 test/tool files importing Bun SQLite APIs. The recorded better-sqlite3 13.1.1 probe uses SQLite 3.54.1. The [Bun v1.4.4 SQLite documentation](https://github.com/oven-sh/bun/blob/bun-v1.4.4/docs/runtime/sqlite.mdx) says SQLite is statically linked outside macOS and `Database.setCustomSQLite()` returns false on those platforms. | This historical scan showed that an adapter-only change would leave Bun's embedded runtime present. PR #387 later shipped a signed Node OCI artifact for its exact source. The owner accepted the pinned Bun finding on 2026-11-16; see Current source and accepted runtime. |
+| Adapter assessment | A read-only source scan of `origin/main` at `57c222cc13d19a27d68e01c8230a3e109a28f10c` found 19 production modules and 32 test/tool files importing Bun SQLite APIs. The recorded better-sqlite3 13.1.1 probe uses SQLite 3.54.1. The [Bun v1.4.4 SQLite documentation](https://github.com/oven-sh/bun/blob/bun-v1.4.4/docs/runtime/sqlite.mdx) says SQLite is statically linked outside macOS and `Database.setCustomSQLite()` returns false on those platforms. | This historical scan showed that an adapter-only change would leave Bun's embedded runtime present. PR #387 later shipped a signed Node OCI artifact for its exact source. The owner accepted the pinned Bun finding on 2026-11-16; see the runtime and historical acceptance evidence. |
 | Rejected Phase 7 runtime candidate | Nonpublishing workflow run `43265602783` built exact source `2f0cb65b667334d6b78f7a4464c2dc3df91a4c66`, whose Git tree matches merged commit `c9d297b2cf1338d27c59f8d3f19e8646f9033dcf`: OCI manifest `sha256:9e15afbac9cfeb4321dd89fc05fcfb5150d4dd507622bd22542ca5b33b9d67bb`, image config `sha256:207cd1f86be82435e44e5bf9e578972503323a66266ffbef215e3d354aebe9a8`, archive SHA-256 `6a1eb52ed85de4fccd506496d56e25f9dd6cb5d3acd44080524e3dbc99921805`. Runtime report records Bun `1.4.4` (binary SHA-256 `29a31375a72f97c7e3fc25dd57d7dde88da5907aa8970808f57f91e0711bdad2`), SQLite `3.53.4`, source ID `2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc`, and FTS5 compile/probe true. CycloneDX records the Bun→SQLite relationship and CVE-2026-119373 as `in_triage` / `OPEN`. | Runtime qualification is `BLOCKED`; the enforcement job passed and retained the reports, not the OCI image. Full release validation and E2E passed on the exact source; the manual release bundle was skipped because this was a non-main dispatch. Trivy reported zero findings in its OS/language scan coverage. No signature, attestation, or publication was produced. |
 | Local Node OCI candidate | Exact local image config ID `sha256:d4f8ec9823322d19306efadd234e46e6e7ce00bbb82b14387eafccdb84b579a3`, built from committed source `4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8`, source-tree SHA-256 `6ca0d21a9c6f30dc397c8cc59558f1b88d377a04bd902a772dd95021f8877f27`, and pinned Node 24.22.3 Alpine base digest `sha256:d8d97e479cdc64f052f81f129362168717c59783ade8dcc1abd22e1cca8dbd7c`. The exact-image runtime gate passed with Node binary SHA-256 `7e027679034844bb06f53bead732673553cf5bb0de424bbbd257b35c989d34b0`; `better-sqlite3` 13.1.1 and `node:sqlite` each reported SQLite 3.54.1, source ID `2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76`, FTS5 compile support, and a successful MATCH probe. The same image passed `/health` and SQLite-backed `/ready`, three SIGTERM stops with exit code 0, encrypted CLI backup and active restore, s54 schema validation, SQLite `quick_check`, and pre/post-backup sentinel verification. Full synthetic lifecycle evidence is `/var/tmp/operatoros-g3-build.7DIBCy0t/fix-4c2ccb4/image-lifecycle.json`; the runtime report is adjacent as `runtime-gate.json`. | The first committed candidate used raw adapter close and failed to run Elysia `onStop` hooks; a scheduler callback queried SQLite after shutdown. The corrected source calls `app.stop(true)`, and the exact rebuilt image now stops cleanly. This is local synthetic evidence, separate from the hosted candidate scan below. Build and test used a private VFS Podman store, temporary synthetic data/credentials, and an ephemeral loopback port. No production data, service, route, or firewall was touched. |
 | Hosted Node candidate scan | Workflow run [43365066088](https://github.com/daoistmadness/operatoros/actions/runs/43365066088) built exact source `5dece3befffcdf3b4015918643b499d37ccb7255`: manifest `sha256:bccc4b8cf987b0d4e8abde1491ba1fd177b668e245ab51944ddcd69c75c2b031`, config `sha256:b80cb757014016ebb31b8e49222200167a29ca93e03bc55c474a36b355a0b5e4`, archive SHA-256 `0482c7c068d08f289951f859bd14b74919fa3b1cfe3d9b64aeb410d2a9ff0d6a`. Node 24.22.3 runtime gate passed with SQLite 3.54.1 and FTS5 in both providers; full validation and E2E passed. The Trivy scan reported 6 High, 12 Medium, and 1 Low finding. Every finding's package path was under `/usr/local/lib/node_modules/npm`; the application does not use npm at runtime. CycloneDX recorded CVE-2026-119373 as resolved for both SQLite components. | The candidate was not releasable: the workflow reported findings but did not enforce a severity threshold. PR #387 now removes the unused base-image npm tree and adds a shared verifier that blocks unresolved High/Critical findings in candidate scans and release bundles. Exact-source rescan remains pending. No artifact was signed, attested, published, or imported. |
@@ -140,15 +128,17 @@ production data, credentials, or listeners were accessed.
 ## Readiness boundary
 
 Local and hosted tests establish behavior only for their synthetic inputs. The
-current Bun Docker candidate is attested for exact source
-`99574ecffe84d470e19ab374f3dc7804e158bf63`; its Docker selector did not run the
-manual release bundle, SBOM/scan, or isolated consumer. The earlier signed Node
+2026-11-22 Bun Docker candidate applies only to its recorded source and did not
+qualify later protected-main source; see the
+[release-bundle runbook](docs/runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline).
+The earlier signed Node
 bundle and Podman rehearsal qualify only their recorded historical source and
 runtime. None of these artifacts were imported to OPRSERVER or used with
 production data. Independent Windows recovery, D2, Gate E, target-host
 acceptance, current-source Podman acceptance, and Gate F remain open.
-Production stays NO-GO until the full gate matrix passes and the owner
-explicitly authorizes deployment.
+At this assessment, production deployment remained NO-GO pending the full gate
+matrix and explicit owner authorization. This readiness status does not
+establish the currently running production release or schema.
 
 See [the master checklist](MASTER_CHECKLIST.md), [decisions](DECISIONS.md), and
 the [Ubuntu deployment runbook](docs/runbooks/ubuntu-server-deployment.md) for
