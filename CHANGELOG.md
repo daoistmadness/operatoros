@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Make setup, daily development commands and required pre-PR checks discoverable from one quick start. (#454)
+
 - Consolidate source-schema, historical acceptance, release qualification, and production readiness references under their existing canonical documentation owners.
 
 - Correct active engineering guidance to reflect TanStack Router, current toolchain ownership, and the canonical database runbook; mark the 2026-10-01 notes as historical.

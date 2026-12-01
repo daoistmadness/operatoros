@@ -1,39 +1,47 @@
 # Commands
 
-`mise tasks` is the current command index. Mise owns developer-facing task
-aliases and pinned tools; the root Bun commands are the canonical application
-and test entry points.
+## Developer quick start
 
-## Core Bun workflow
+Use a native Linux filesystem, including under WSL. Install Git, Bash, Make,
+lsof and Mise, and activate Mise in your shell. From the repository root, run
+`mise install` to install the tools pinned in [mise.toml](mise.toml) and
+[mise.lock](mise.lock), then `bun install --frozen-lockfile` for all workspaces.
+Use `./scripts/doctor` to diagnose setup problems.
 
-Run these commands from the workspace root:
+| During development | Command | What it does |
+|---|---|---|
+| Start the app | `bun run dev` | Prepares the development database, builds and watches the SPA, and serves it alongside the API. Open the loopback URL printed at readiness. Press Ctrl-C in that terminal to stop the listener and watcher. |
+| Get fast feedback | `mise run test:fast` | Selects local checks from changed paths. |
+| Check a product change | `bun run check` | Runs lint, compiler and architecture checks, boundary checks, type checking and the aggregate tests. |
+| Run just the test suites | `bun run test` | Runs workspace unit and integration suites and script tests. Playwright runs separately. |
+| Build locally | `bun run build` | Generates the web workspace’s SPA assets for Elysia. Release artifact construction belongs to protected-main CI. |
 
-```sh
-bun install --frozen-lockfile
-bun run dev
-bun run build
-bun run start
-bun run test
-```
+Use development data only. For concurrent stacks give each an unused loopback
+`PORT` and a dedicated absolute `OPERATOROS_DATA_DIR`. Never point development
+or tests at operational storage or select a database through an inherited
+`DATABASE_URL`. See the [development guide](docs/guides/development.md).
 
-`bun run dev` starts the single Elysia listener with the serialized frontend
-watcher. Run `bun run build` before `bun run start`; start uses production mode
-and serves that SPA from Elysia. Configure and create an isolated
-`OPERATOROS_DATA_DIR` (`mkdir -p "$OPERATOROS_DATA_DIR"`) and provide required
-runtime secrets for a local start. For a new synthetic local database, run
-`bun packages/db/src/db-cli.ts bootstrap --data-dir "$OPERATOROS_DATA_DIR"`
-once before starting. This is not a deployment command; production uses the
-verified Docker Compose release. Root `bun run test`
-invokes package-scoped Bun test suites with their own isolation and preload
-configuration, then runs script tests with two workers. Playwright E2E stays on
-its separate runner. Neither Vite nor Vitest is part of the workspace dependency
-graph.
+### Before opening a PR
 
-## Install
+For product changes run the root check and fast tier above, then run
+`mise run check:affected` for affected packages on the committed branch. Use
+the [test strategy](docs/guides/testing.md) for change-specific E2E coverage. For documentation alone, run the fast tier and the Markdown
+link, organization and current developer documentation checks listed below.
+Push the committed change with hooks enabled. The pre-push gate
+(`bun run check:pre-push`) checks the committed diff against fetched main.
+[Contribution policy](CONTRIBUTING.md) and [CI checks](.github/CI.md) cover
+change-specific and hosted requirements.
 
-- `mise install` — install the pinned Bun, hk, and Node tools.
-- `bun install --frozen-lockfile` — install workspace dependencies from the repository root.
-- `mise run doctor` — verify the active checkout and toolchain.
+## Specialized commands
+
+Use the sections below for diagnostics, individual packages, browser tests,
+release and operations. For example, `bun run test:web` selects the web suite.
+For a local production-mode smoke after building, see the
+[development guide](docs/guides/development.md).
+
+Mise lists all tasks with `mise tasks`. Internally its fast tier invokes Make,
+affected package checks use Turbo, and hk invokes the Git checks. The supported
+`mise run dev` task delegates to the same root development command.
 
 Optional browser tooling is external to the workspace:
 
@@ -43,7 +51,7 @@ Optional browser tooling is external to the workspace:
 
 ## Development
 
-- `mise run dev` — start the single-listener Bun and Elysia stack through `bun run dev`.
+- `mise run doctor` — inspect the active toolchain, checkout and development database status.
 - `./start-dev.sh --check` — validate startup prerequisites without starting services.
 - `make dev-db-status` — inspect the managed development database.
 - `make dev-sessions-status` — inspect managed development sessions.
@@ -64,6 +72,7 @@ Set `OPERATOROS_DATA_DIR` only when an approved absolute override is intentional
 - `mise run check:full` — run the complete release-sensitive repository gate.
 - `mise run db:fresh` — run fresh SQLite database parity.
 - `bun .github/scripts/check-markdown-links.ts` — validate Markdown links.
+- `bun .github/scripts/check-markdown-organization.ts` — validate documentation organization.
 - `bun .github/scripts/check-current-developer-docs.ts` — validate current command documentation.
 
 The affected check requires a locally available `origin/main`; run `git fetch
