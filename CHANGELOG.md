@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Correct G12's required CI list to include `E2E full regression`.
+
 - Clarify database and SPA path precedence, proxy trust and single-worker declarations.
 
 - Make setup, daily development commands and required pre-PR checks discoverable from one quick start. (#454)

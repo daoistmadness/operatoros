@@ -3,11 +3,11 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "053635620419dd96c828b828c7ad456e4d2027d38a3d55a3841a3c4fa8ced871",
+      "fingerprint": "05ab1f5e205ee4705d5e4e0cd602e4faa28f04d21c35f9571b5c883a589931ad",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
-        "AGENTS.md": "ae52efb2aa7aa061a7d8957be756c6336e2dc8a29201cd319a69659ad3ad527e",
+        "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
         "bun.lock": "0b0d34285d4b3bdf889a88ba8f2bde5307d2b5976fab8250f82710daee27160a",
@@ -44,19 +44,19 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec",
+      "head": "22b0fddbc343d061e30c9dc2c46da53c073bb9b4",
       "outcome": "no-change",
-      "reason": "Five configuration explanations and the example comments describe unchanged runtime, ingress and recovery behavior. Elysia skill and planning scope are unchanged.",
+      "reason": "SIMP-06 changes only the required CI check list in AGENTS.md and its changelog note; no skill guidance, examples, or planning records changed.",
       "evidence": [
-        "Changed: docs/reference/security-model.md at 6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec"
+        "Changed: AGENTS.md at 22b0fddbc343d061e30c9dc2c46da53c073bb9b4"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "5701af1d0c67e03a563a87d3e79c437613d7d0b4e510673578b9f4e1723466ee",
+      "fingerprint": "dbe827d7affaf4cb82d986d1c9a158e040ce4e148e287f13f556500ecf6a332e",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
-        "AGENTS.md": "ae52efb2aa7aa061a7d8957be756c6336e2dc8a29201cd319a69659ad3ad527e",
+        "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec",
+      "head": "22b0fddbc343d061e30c9dc2c46da53c073bb9b4",
       "outcome": "no-change",
-      "reason": "Five configuration explanations and the example comments describe unchanged runtime, ingress and recovery behavior. Elysia skill and planning scope are unchanged.",
+      "reason": "SIMP-06 changes only the required CI check list in AGENTS.md and its changelog note; no skill guidance, examples, or planning records changed.",
       "evidence": [
-        "Changed: docs/reference/security-model.md at 6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec"
+        "Changed: AGENTS.md at 22b0fddbc343d061e30c9dc2c46da53c073bb9b4"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "33e7a05d75ac99c130b842b04e01259ba635cecaba03c3f52e15f9c982cfde1e",
+      "fingerprint": "b83c2adee2b583dc27c53ff7f8d2d2679c20f8f6e5c2cf023e44f254296fc7fc",
       "snapshot": {
-        "CHANGELOG.md": "a04cef1a321ebb449ca2b3b895a0644a80bcfc6fce516d0ab3275b8a8c61bbaf"
+        "CHANGELOG.md": "c02f06f2f66001934cdf3fae464642feaaf9ee09990bf9519d5b4da9c566d03f"
       },
-      "head": "6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec",
+      "head": "22b0fddbc343d061e30c9dc2c46da53c073bb9b4",
       "outcome": "no-change",
-      "reason": "Five configuration explanations and the example comments describe unchanged runtime, ingress and recovery behavior. Elysia skill and planning scope are unchanged.",
+      "reason": "SIMP-06 changes only the required CI check list in AGENTS.md and its changelog note; no skill guidance, examples, or planning records changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec"
+        "Changed: CHANGELOG.md at 22b0fddbc343d061e30c9dc2c46da53c073bb9b4"
       ]
     },
     "source:COMMANDS.md": {
