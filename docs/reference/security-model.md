@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-01
 ---
 
 # Security model
@@ -17,12 +17,23 @@ database semantics.
   attempts per direct IP, 10 attempts per trimmed account identifier, and 100
   attempts globally. The limiter keeps at most 10,000 keys and prunes them
   lazily. Successful login clears only the account bucket.
-- The direct socket peer is the IP authority. `CF-Connecting-IP`,
-  `X-Forwarded-For`, and `Forwarded` are ignored unless that peer matches an
-  address or CIDR in `TRUSTED_PROXY_ADDRESSES`. A limited login returns 429 and
-  `Retry-After` without revealing account status. Caddy strips any incoming
-  `CF-Connecting-IP` on local/Tailscale traffic; the optional Cloudflare Tunnel
-  path uses that header only from its dedicated private network.
+- The API uses the socket peer for login rate limiting and audit attribution.
+  An absent peer yields no client IP. An unset or blank
+  `TRUSTED_PROXY_ADDRESSES` trusts no peer. The parser validates nonempty
+  entries as IP addresses or CIDRs and rejects malformed entries. Deployment
+  policy requires exact direct peers. For a matching peer, the API tries a
+  valid `CF-Connecting-IP`, then the first valid IP in `X-Forwarded-For`,
+  then a valid `Forwarded` for-value, then the peer itself. Other peers keep
+  their socket IP regardless of those headers. See [clientIp](../../apps/api/src/auth/service.ts).
+- [Compose](../../deploy/docker/docker-compose.yml) assigns a static peer IP
+  to local Caddy and another to cloudflared. The host API env file supplies
+  the allowlist independently; changing a peer address requires updating both.
+  [The tracked example](../../deploy/docker/api.env.example) matches the default
+  assignments. Selecting a profile controls which proxy runs; it does not
+  rewrite the list. Tailscale Serve reaches the local Caddy listener.
+  [Caddy](../../deploy/docker/Caddyfile) removes incoming `CF-Connecting-IP`
+  on that path. The tunnel reaches the API over its private origin network.
+  Both native development launchers set an empty allowlist.
 
 ### Legacy student-route exception
 
