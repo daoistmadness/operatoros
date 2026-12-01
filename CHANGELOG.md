@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Clarify database and SPA path precedence, proxy trust and single-worker declarations.
+
 - Make setup, daily development commands and required pre-PR checks discoverable from one quick start. (#454)
 
 - Consolidate source-schema, historical acceptance, release qualification, and production readiness references under their existing canonical documentation owners.

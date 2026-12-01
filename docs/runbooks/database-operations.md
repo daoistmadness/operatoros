@@ -20,6 +20,35 @@ validates existing databases and never migrates them automatically.
 
 The schema history builds through S5.6 (Administrasi PTK V1) and S5.7 (global inventory master data). The upgrade runner (`packages/db/src/migrate-existing.ts`) supports direct non-destructive upgrades from recognized S4.6 variants and S4.7–S5.6 databases to `CURRENT_SCHEMA_VERSION`; intermediate release deployments are unnecessary. See [schema architecture](../architecture/database-schema.md) for details.
 
+## Selecting the database
+
+[The path resolver](../../packages/db/src/data-dir.ts) takes the first nonblank
+root from `OPERATOROS_DATA_DIR` and its deprecated alias
+`OPERATOROS_DEV_DATA_DIR`. The selected root must be absolute and outside the
+checkout. With neither set, Linux uses `operatoros/development/<repository-id>`
+under `XDG_DATA_HOME` or `~/.local/share`. Linked worktrees share the Git
+common directory used to derive that ID. The canonical file is
+`operatoros.sqlite` under the root. Compose mounts the required host data
+directory at the explicit container root in its service definition.
+
+For a directly launched API, [loadConfig](../../apps/api/src/config.ts)
+reads `DATABASE_URL` first. Only an **unset** URL enables the
+`DATABASE_PATH` fallback. An empty URL selects the canonical file even if
+`DATABASE_PATH` is set. The parser strips a leading `sqlite:///`; an
+absolute file URL therefore has four slashes before its first path component.
+With either root variable selected, a nonempty database setting must be an
+absolute path resolving to the canonical file or configuration fails.
+Without an explicit root, the selected path passes to the database opener.
+It rejects relative file paths and the protected basename `attendance.db`;
+`:memory:` is a special SQLite value. An unset or empty path falls back to
+the canonical file.
+
+Development launchers first ensure the database under the resolved root,
+then pass its URL to the API. An inherited URL cannot select the development
+file. The shell launcher warns even for an explicitly empty URL. The ordinary
+Bun launcher replaces it in the child environment. Use an isolated data root
+for synthetic runs.
+
 ## Production operational migration
 
 Production schema migrations MUST use the canonical artifact-bound deployment wrapper `scripts/docker-deploy.sh migrate` (with `OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy` and `OPERATOROS_DATA_DIR=/var/lib/operatoros/data`):

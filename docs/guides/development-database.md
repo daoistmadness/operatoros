@@ -1,14 +1,13 @@
 ---
 status: current
-last_reviewed: 2026-11-01
+last_reviewed: 2026-12-01
 ---
 
 # Persistent development database
 
-Development uses one persistent local S5.4 SQLite database per Git common
-directory. Its default location is under `XDG_DATA_HOME` (or
-`~/.local/share`) and it is never located in a runtime session directory.
-The canonical filename is `operatoros.sqlite`.
+Development retains its SQLite database across restarts. See
+[database selection](../runbooks/database-operations.md#selecting-the-database)
+for the root, compatibility alias and inherited URL rules.
 
 `./start-dev.sh` creates an ephemeral owned process session for logs, ports,
 PIDs, locks, and generated configuration. Normal shutdown removes that session
@@ -22,20 +21,16 @@ and refuses a verified active development session. `make dev-db-candidates` and
 `make dev-db-adopt SESSION=<id>` support explicit adoption only; old session
 databases are never selected or merged automatically.
 
-If the canonical directory contains only the legacy
-`operatoros-development.db`, `./start-dev.sh` validates it, migrates a copy
-through the existing development schema chain, verifies the result, and keeps
-the original as a `.migrated` recovery copy. A dual-file, invalid, busy, or
-unsupported layout fails closed. `make dev-db-status` is read-only and reports
-the layout without migrating it.
+Startup refuses legacy-only, dual-file, invalid, busy, unsupported, or older-schema
+layouts. It does not migrate the database. Inspect it with `make dev-db-status`
+and consult the database runbook before any migration.
 
 ## If the setup/admin-creation screen reappears unexpectedly
 
-1. Check inherited shell configuration without exposing other values:
-   `env | grep -E '^(DATABASE_URL|OPERATOROS_DEV_DATA_DIR)='`
-2. Check `backend/.env` for a stale active `DATABASE_URL` assignment; do not
-   print its value unnecessarily.
-3. Run `make dev-db-path` and `make dev-db-status`. Confirm the path is the
+1. Check whether either data-root variable is set in your shell. The shell
+   launcher warns about inherited database URLs and ignores stale URL entries
+   in the backend environment file.
+2. Run `make dev-db-path` and `make dev-db-status`. Confirm the path is the
    expected persistent database, `administrator_configured` is `true`, and
    `users_count` is at least `1`.
 
@@ -43,5 +38,4 @@ Do not delete the persistent database as the first troubleshooting step. Old
 session databases are not adopted automatically.
 
 The protected `backend/attendance.db` is never a development or test runtime
-database. The legacy migration applies only to the persistent development
-directory. Packaged desktop user-data storage remains a separate future scope.
+database.

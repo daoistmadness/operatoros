@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 ---
 
 # Frontend architecture
@@ -14,8 +14,18 @@ authentication, authorization, and domain logic.
 4.2.2 compiles CSS using its Node compiler and Oxide scanner, including sources
 from the shared UI workspace. The build produces `apps/web/build/client/` with
 the shell, assets, and private asset manifest. The application OCI image
-includes this output and sets `OPERATOROS_FRONTEND_DIR` to it; the standalone
-`bun run start` command accepts the equivalent `OPERATOROS_WEB_ROOT` setting.
+includes this output and sets `OPERATOROS_FRONTEND_DIR` to it. Compose sets the same image path.
+The [API configuration](../../apps/api/src/config.ts) takes the first trimmed,
+nonblank value from `OPERATOROS_FRONTEND_DIR` and `OPERATOROS_WEB_ROOT`.
+With neither, the direct API installs no SPA handler. Relative directories
+resolve against the API working directory. A missing or unsafe selected root
+returns 404 for eligible frontend requests.
+
+Development supplies its watcher’s temporary publish directory.
+`bun run start` clears `OPERATOROS_FRONTEND_DIR` and supplies the workspace
+build directory when `OPERATOROS_WEB_ROOT` is unset or empty. The deployment
+script’s host-directory fallback applies only to older Compose files that
+reference `OPERATOROS_WEB_ROOT`.
 Elysia serves
 the shell and assets from the same listener as the API; Caddy remains the
 ingress proxy and forwards requests to that listener. Compose does not mount a

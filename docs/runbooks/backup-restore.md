@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-01
 ---
 
 # Backup and Restore Security
@@ -293,6 +293,12 @@ Before API replacement, the operations-audit path must be writable; if it is una
 `GET /api/admin/backups/recovery-history` returns `{ entries, next_cursor }` with up to 200 valid lifecycle records per page. Each request scans at most 1 MiB of the active audit file and skips malformed lines. Administrators can page through older records without changing the append-only JSONL; operator-managed rotated archives are not combined. A cursor is bound to the active file and page boundary, and returns `409 RECOVERY_HISTORY_CURSOR_STALE` if the audit changes in a way that invalidates that position; refresh the history to start again.
 
 ## Concurrency and deployment restriction
+
+`BACKEND_WORKERS` and `RESTORE_SINGLE_WORKER_REQUIRED` in the root env
+example record the operator’s intended topology. No tracked runtime or
+deployment validator reads either value. Setting, omitting or misspelling a
+value has no effect on process count or restore eligibility. Verify the
+actual single-process topology and writer exclusion before restore.
 
 Backup and restore use process-local operation locks. On Linux, the canonical API server also holds a nonblocking `flock` on the data root for its lifetime. CLI backup, restore, disposable restore, and migration commands acquire the same lock, so they refuse to run while that API server or another CLI operation holds it; a second canonical API process also fails at startup. The kernel releases the lock when its process exits. Data reset uses its own process-local guard and an immediate SQLite transaction. Run exactly one API process per SQLite data root; this lock does not coordinate tools that ignore it, and non-Linux API processes do not acquire this Linux lock.
 
