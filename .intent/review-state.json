@@ -3977,15 +3977,15 @@
       ]
     },
     "source:docs/guides/development-database.md": {
-      "fingerprint": "7d98cdf67fda6db864a513332d598aa7807b8dd44541cdc25910924e3d3f0667",
+      "fingerprint": "469c52cd782d95b2b06d7c2be7f97f05e606eae8ee931292a6660bdf196c3491",
       "snapshot": {
-        "docs/guides/development-database.md": "2e08ac88ab0bce94214af866000514859f9c78f9078f5e8a8070b32b50c768f3"
+        "docs/guides/development-database.md": "95d5ea5f377b7302f5ba2a40d8fa135229d5770e3dcd6e63b54907f9afd3a1bc"
       },
-      "head": "6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec",
+      "head": "29225b490daba1c2ec3a97d4f8897581bde8141c",
       "outcome": "no-change",
-      "reason": "Five configuration explanations and the example comments describe unchanged runtime, ingress and recovery behavior. Elysia skill and planning scope are unchanged.",
+      "reason": "Reviewed the final startup refusal wording against dev-db-cli and start-dev.sh. It describes existing fail-closed behavior.",
       "evidence": [
-        "Changed: docs/guides/development-database.md at 6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec"
+        "Changed: docs/guides/development-database.md at 29225b490daba1c2ec3a97d4f8897581bde8141c"
       ]
     },
     "source:docs/guides/offline-install.md": {
