@@ -1536,15 +1536,15 @@
       ]
     },
     "source:PROJECT_CONTEXT.md": {
-      "fingerprint": "7f9dd15330c49da6e1979aba4aad9221bb31757bed4feff5ea57d2326590bdaa",
+      "fingerprint": "43159c1d5e6c21e567d06ec75fd7500771a364b7b22bab0bb670c9a665d37ffb",
       "snapshot": {
-        "PROJECT_CONTEXT.md": "41a219c85a711c3fab70b6b96ca192e85b0212155dcc0f778c23ccb2ac265b68"
+        "PROJECT_CONTEXT.md": "5939a2234780b768878e63a5d44f5760b32050d9456725131699009cece364ab"
       },
-      "head": "5f9597a8994b4daddac574855572938d933633f9",
-      "outcome": "no-change",
-      "reason": "SIMP-01 removes command aliases and an obsolete command reference; it does not change Elysia guidance, skill examples, or planning records.",
+      "head": "d3bf0bcb74d5d9099b090a06d1bbd230f7201a24",
+      "outcome": "updated",
+      "reason": "Corrected current technical guidance in PROJECT_CONTEXT.md and added the merged SIMP-01 PR reference in CHANGELOG.md; no agent skill or planning guidance changed.",
       "evidence": [
-        "Changed: PROJECT_CONTEXT.md at 5f9597a8994b4daddac574855572938d933633f9"
+        "Changed: PROJECT_CONTEXT.md at d3bf0bcb74d5d9099b090a06d1bbd230f7201a24"
       ]
     },
     "source:docs/operations/CI_PERFORMANCE.md": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "6e8e848d64ff621ba282c5101ec5228b078e7f5dcc53c7b6d6a62833dabffd98",
+      "fingerprint": "cf5b110bc2d015155f2dc85c83a5cddf5d5af7ad2912cda8328bd65ddb263290",
       "snapshot": {
-        "CHANGELOG.md": "d875570c934e5b3646b060df753e81c1c305f2d8edf765400b32b9c094d28e10"
+        "CHANGELOG.md": "808fcd9efaef65a253d20194a789edb7d6ddb5f265407af91323eb11d7e52b80"
       },
-      "head": "5f9597a8994b4daddac574855572938d933633f9",
-      "outcome": "no-change",
-      "reason": "SIMP-01 removes command aliases and an obsolete command reference; it does not change Elysia guidance, skill examples, or planning records.",
+      "head": "d3bf0bcb74d5d9099b090a06d1bbd230f7201a24",
+      "outcome": "updated",
+      "reason": "Corrected active PROJECT_CONTEXT guidance and added SIMP-01 #451 plus the required SIMP-02 changelog entries; no agent skill or planning guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 5f9597a8994b4daddac574855572938d933633f9"
+        "Changed: CHANGELOG.md at d3bf0bcb74d5d9099b090a06d1bbd230f7201a24"
       ]
     },
     "source:COMMANDS.md": {
