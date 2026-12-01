@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Make setup, daily development commands and required pre-PR checks discoverable from one quick start.
+- Make setup, daily development commands and required pre-PR checks discoverable from one quick start. (#454)
 
 - Consolidate source-schema, historical acceptance, release qualification, and production readiness references under their existing canonical documentation owners.
 

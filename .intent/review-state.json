@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "5f06f1af588c4fa250a01e0e2960690d15b0a6a2f8abf043b1abc91d663c3730",
+      "fingerprint": "3b05fdfa16bfe8fad49f10489cbd49ee0d5edc378a449c8d8ed94b1166e275dd",
       "snapshot": {
-        "CHANGELOG.md": "c3979c1a0785cdb4202fb6020673bd2be74c6ef60b9fc505670abe76a53bd57f"
+        "CHANGELOG.md": "8df6f3c3a9a86dddf001af226c07c8d9caff19c7603f9f4c999f2a806d6569ae"
       },
-      "head": "d68d444879f96e6201468a1d1550aa12fd67f376",
+      "head": "fbbe687c1317471be9c833d8f8dc0d8748329feb",
       "outcome": "no-change",
-      "reason": "README and COMMANDS point to existing scripts; changelog describes discovery only. No Elysia guidance changed.",
+      "reason": "Add assigned PR number to the workflow changelog entry only.",
       "evidence": [
-        "Changed: CHANGELOG.md at d68d444879f96e6201468a1d1550aa12fd67f376"
+        "Changed: CHANGELOG.md at fbbe687c1317471be9c833d8f8dc0d8748329feb"
       ]
     },
     "source:COMMANDS.md": {
