@@ -60,6 +60,39 @@ function setup() {
 }
 
 describe("Inventory & Asset Labels V1", () => {
+  it("lists organizational school units through Inventory permissions without widening Staff access", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const staffCookie = await login(app, "staff");
+
+      const unauthenticated = await app.handle(request("GET", "/api/inventory/school-units"));
+      expect(unauthenticated.status).toBe(401);
+
+      const adminResponse = await app.handle(request("GET", "/api/inventory/school-units", adminCookie));
+      expect(adminResponse.status).toBe(200);
+      const adminUnits = await adminResponse.json();
+      expect(adminUnits).toEqual([
+        { id: 1, name: "SD Edelweiss", status: "ACTIVE" },
+        { id: 3, name: "SMA Edelweiss Unit Khusus", status: "INACTIVE" },
+        { id: 2, name: "SMP Edelweiss", status: "ACTIVE" },
+      ]);
+
+      const inventoryStaffResponse = await app.handle(request("GET", "/api/inventory/school-units", staffCookie));
+      expect(inventoryStaffResponse.status).toBe(200);
+      expect(await inventoryStaffResponse.json()).toEqual(adminUnits);
+      expect((await app.handle(request("GET", "/api/staff/school-units", staffCookie))).status).toBe(403);
+
+      database.client.run("DELETE FROM school_units");
+      const emptyResponse = await app.handle(request("GET", "/api/inventory/school-units", staffCookie));
+      expect(emptyResponse.status).toBe(200);
+      expect(await emptyResponse.json()).toEqual([]);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   // This end-to-end case includes database setup, authenticated writes, and an XLSX round trip.
   it("manages shared categories and funding sources without changing asset keys", async () => {
     const { root, database, app } = setup();
@@ -315,6 +348,41 @@ describe("Inventory & Asset Labels V1", () => {
         budget_year: 2026,
       }));
       expect(createRes5.status).toBe(400);
+
+      const unknownOwnerRes = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 999,
+        category: "IT",
+        item_name: "Unknown unit",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(unknownOwnerRes.status).toBe(400);
+
+      const invalidBatchOwnerRes = await app.handle(request("POST", "/api/inventory/assets/batch", cookie, {
+        school_unit_id: 999,
+        category: "IT",
+        item_name: "Unknown unit batch",
+        quantity: 1,
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(invalidBatchOwnerRes.status).toBe(400);
+
+      const inactiveBatchOwnerRes = await app.handle(request("POST", "/api/inventory/assets/batch", cookie, {
+        school_unit_id: 3,
+        category: "IT",
+        item_name: "Inactive unit batch",
+        quantity: 1,
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(inactiveBatchOwnerRes.status).toBe(400);
+
+      database.client.run("UPDATE school_units SET status='INACTIVE' WHERE id=1");
+      const historicalAssetsRes = await app.handle(request("GET", "/api/inventory/assets?school_unit_id=1", cookie));
+      const historicalAssets = await historicalAssetsRes.json() as { items: Array<{ id: string; school_unit_name: string }> };
+      expect(historicalAssetsRes.status).toBe(200);
+      expect(historicalAssets.items.some((asset) => asset.id === created.id && asset.school_unit_name === "SD Edelweiss")).toBe(true);
 
       // Audit logged in operations_audit_events
       const audits = database.client.query("SELECT * FROM operations_audit_events WHERE entity_type = 'INVENTORY_ASSET'").all();

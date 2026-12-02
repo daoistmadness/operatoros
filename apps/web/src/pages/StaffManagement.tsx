@@ -63,9 +63,15 @@ export default function StaffManagement() {
     setUrl(next, { replace: true });
   };
   const hasFilters = Boolean(search.trim() || jobTitle.trim() || dapodik || jenjangId || schoolUnitId || nuptk || positionId || joinedFrom || joinedTo);
-  const refreshUnits = () => Promise.all([queryClient.invalidateQueries({ queryKey: queryKeys.staff.schoolUnits }), queryClient.invalidateQueries({ queryKey: queryKeys.staff.lists }), queryClient.invalidateQueries({ queryKey: queryKeys.staff.details }), queryClient.invalidateQueries({ queryKey: queryKeys.staff.histories })]);
+  const refreshUnits = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.staff.schoolUnits }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.inventory.schoolUnits() }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.staff.lists }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.staff.details }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.staff.histories }),
+  ]);
   const createUnitMutation = useMutation({ mutationFn: () => createSchoolUnit({ name: newUnitName, reason: newUnitReason }), onSuccess: () => { setNewUnitName(""); setNewUnitReason(""); return refreshUnits(); } });
-  const updateUnitMutation = useMutation({ mutationFn: ({ id, body }: { id: number; body: { name: string; status: "ACTIVE" | "INACTIVE"; expected_version: number; reason: string } }) => updateSchoolUnit(id, body), onSuccess: (_result, { id }) => { setUnitDrafts((current) => { const next = { ...current }; delete next[id]; return next; }); setUnitVersionConflicts((current) => { const next = { ...current }; delete next[id]; return next; }); return refreshUnits(); }, onError: (error, { id }) => { if (isApiError(error) && error.status === 409 && error.message.startsWith("School unit changed since it was opened")) { setUnitVersionConflicts((current) => ({ ...current, [id]: true })); return queryClient.invalidateQueries({ queryKey: queryKeys.staff.schoolUnits }); } } });
+  const updateUnitMutation = useMutation({ mutationFn: ({ id, body }: { id: number; body: { name: string; status: "ACTIVE" | "INACTIVE"; expected_version: number; reason: string } }) => updateSchoolUnit(id, body), onSuccess: (_result, { id }) => { setUnitDrafts((current) => { const next = { ...current }; delete next[id]; return next; }); setUnitVersionConflicts((current) => { const next = { ...current }; delete next[id]; return next; }); return refreshUnits(); }, onError: (error, { id }) => { if (isApiError(error) && error.status === 409 && error.message.startsWith("School unit changed since it was opened")) { setUnitVersionConflicts((current) => ({ ...current, [id]: true })); return Promise.all([queryClient.invalidateQueries({ queryKey: queryKeys.staff.schoolUnits }), queryClient.invalidateQueries({ queryKey: queryKeys.inventory.schoolUnits() })]); } } });
   const unitDraft = (unit: { id: number; name: string; status: "ACTIVE" | "INACTIVE"; version: number }) => unitDrafts[unit.id] ?? { name: unit.name, status: unit.status, expected_version: unit.version, reason: "" };
   const updateUnitDraft = (unit: { id: number; name: string; status: "ACTIVE" | "INACTIVE"; version: number }, changes: Partial<{ name: string; status: "ACTIVE" | "INACTIVE"; reason: string }>) => setUnitDrafts((current) => ({ ...current, [unit.id]: { ...(current[unit.id] ?? unitDraft(unit)), ...changes } }));
   const unitMutationError = createUnitMutation.error || updateUnitMutation.error;

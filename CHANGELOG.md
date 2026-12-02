@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Load Inventory school-unit options through Inventory authorization and prevent registration with an inactive or unavailable unit.
+
 - Correct G12's required CI list and update vulnerable transitive dependency resolutions. (#456)
 
 - Clarify database and SPA path precedence, proxy trust and single-worker declarations. (#455)

@@ -82,8 +82,8 @@ describe("full OpenAPI contract", () => {
         const operation = reference.paths[path]?.get as { parameters?: Array<{ name?: string; in?: string }> };
         expect(operation.parameters).toContainEqual(expect.objectContaining({ name: "school_unit_id", in: "query" }));
       }
-      expect(Object.keys(candidateOperations)).toHaveLength(459);
-      expect(Object.keys(operations(reference))).toHaveLength(460);
+      expect(Object.keys(candidateOperations)).toHaveLength(460);
+      expect(Object.keys(operations(reference))).toHaveLength(461);
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.get).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.put).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk/documents"]?.post).toBeDefined();
@@ -101,6 +101,10 @@ describe("full OpenAPI contract", () => {
       expect(reference.paths["/api/inventory/labels/pdf"]?.post).toBeDefined();
       expect(reference.paths["/api/inventory/labels/calibration-pdf"]?.post).toBeDefined();
       expect(reference.paths["/api/inventory/master-data"]?.get).toBeDefined();
+      expect(reference.paths["/api/inventory/school-units"]?.get).toBeDefined();
+      const inventorySchoolUnits = reference.paths["/api/inventory/school-units"]!.get as any;
+      expect(inventorySchoolUnits.responses["200"].content["application/json"].schema.items.required).toEqual(["id", "name", "status"]);
+      expect(inventorySchoolUnits.responses["200"].content["application/json"].schema.items.properties.status.enum).toEqual(["ACTIVE", "INACTIVE"]);
       expect(reference.paths["/api/inventory/master-data/categories"]?.post).toBeDefined();
       expect(reference.paths["/api/inventory/master-data/categories/{code}"]?.patch).toBeDefined();
       expect(reference.paths["/api/inventory/master-data/categories/{code}"]?.delete).toBeDefined();

@@ -6,6 +6,7 @@ import { MemoryRouter } from '../test/TestRouter';
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { createTestQueryClient } from "../lib/query/queryClient";
+import { queryKeys } from "../lib/query/queryKeys";
 import StaffManagement from "./StaffManagement";
 import * as staffApi from "../api/staff";
 import { ApiError } from "../lib/api/errors";
@@ -46,8 +47,10 @@ const response = (status: "ACTIVE" | "FORMER" | "ALL") => ({
 describe("staff directory", () => {
   let container: HTMLDivElement;
   let root: Root;
+  let queryClient: ReturnType<typeof createTestQueryClient>;
 
   beforeEach(() => {
+    queryClient = createTestQueryClient();
     mockedTestFunction(staffApi.fetchStaff).mockResolvedValue(response("ACTIVE"));
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -56,13 +59,14 @@ describe("staff directory", () => {
 
   afterEach(async () => {
     await act(async () => root.unmount());
+    queryClient.clear();
     container.remove();
     vi.clearAllMocks();
   });
 
   async function renderPage() {
     await act(async () => {
-      root.render(<QueryClientProvider client={createTestQueryClient()}><MemoryRouter><StaffManagement /><LocationProbe /></MemoryRouter></QueryClientProvider>);
+      root.render(<QueryClientProvider client={queryClient}><MemoryRouter><StaffManagement /><LocationProbe /></MemoryRouter></QueryClientProvider>);
     });
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
   }
@@ -156,6 +160,29 @@ describe("staff directory", () => {
     expect(container.querySelector<HTMLInputElement>("#new-school-unit-reason")?.disabled).toBe(true);
     await act(async () => { finish({ id: 6, name: "New Campus", status: "ACTIVE", version: 1, created_at: "2026-01-01", updated_at: "2026-01-01" }); await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(container.querySelector<HTMLInputElement>("#new-school-unit")?.value).toBe("");
+  });
+
+  it("invalidates the Inventory school-unit lookup after successful Staff master-data mutations", async () => {
+    const inventoryUnitsKey = queryKeys.inventory.schoolUnits();
+    queryClient.setQueryData(inventoryUnitsKey, [{ id: 9, name: "Cached Inventory Unit", status: "ACTIVE" }]);
+    mockedTestFunction(staffApi.createSchoolUnit).mockResolvedValue({ id: 6, name: "New Campus", status: "ACTIVE", version: 1, created_at: "2026-01-01", updated_at: "2026-01-01" });
+    await renderPage();
+
+    await setInputValue("new-school-unit", "New Campus");
+    await setInputValue("new-school-unit-reason", "Open campus");
+    const addUnit = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Add unit"))!;
+    await act(async () => addUnit.click());
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(queryClient.getQueryState(inventoryUnitsKey)?.isInvalidated).toBe(true);
+
+    queryClient.setQueryData(inventoryUnitsKey, [{ id: 9, name: "Cached Inventory Unit", status: "ACTIVE" }]);
+    mockedTestFunction(staffApi.updateSchoolUnit).mockResolvedValue({ id: 4, name: "Renamed Campus", status: "ACTIVE", version: 2, created_at: "2026-01-01", updated_at: "2026-01-02" });
+    await setInputValue("school-unit-name-4", "Renamed Campus");
+    await setInputValue("school-unit-reason-4", "Rename campus");
+    const saveUnit = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Save unit"))!;
+    await act(async () => saveUnit.click());
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(queryClient.getQueryState(inventoryUnitsKey)?.isInvalidated).toBe(true);
   });
 
   it("shows a stale version conflict only on the unit that failed to save", async () => {
