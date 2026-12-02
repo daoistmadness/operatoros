@@ -292,24 +292,24 @@ export default function InventoryManagement() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card className="p-4">
           <div className="text-xs font-medium text-muted-foreground">Total Aset</div>
-          <div className="mt-1 text-2xl font-bold">{summary?.total_assets ?? "-"}</div>
+          <div className="mt-1 text-2xl font-bold tabular-nums">{summary?.total_assets ?? "-"}</div>
           <div className="text-xs text-muted-foreground mt-0.5">Semua unit terdaftar</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs font-medium text-muted-foreground">Total Nilai Buku</div>
-          <div className="mt-1 text-2xl font-bold font-mono text-emerald-700">
+          <div className="mt-1 whitespace-nowrap font-mono text-sm font-bold tabular-nums text-success sm:text-base lg:text-2xl">
             {summary ? formatRupiah(summary.total_value) : "-"}
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">Biaya perolehan aset</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs font-medium text-muted-foreground">Aset Aktif</div>
-          <div className="mt-1 text-2xl font-bold text-primary">{summary?.active_count ?? "-"}</div>
+          <div className="mt-1 text-2xl font-bold tabular-nums text-primary">{summary?.active_count ?? "-"}</div>
           <div className="text-xs text-muted-foreground mt-0.5">Operasional sekolah</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs font-medium text-muted-foreground">Kondisi Baik</div>
-          <div className="mt-1 text-2xl font-bold text-emerald-600">
+          <div className="mt-1 text-2xl font-bold tabular-nums text-success">
             {summary?.by_condition.baik ?? "-"}
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">
@@ -466,8 +466,8 @@ export default function InventoryManagement() {
               description="Daftarkan barang atau aset sekolah dengan tombol Tambah Aset di atas."
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+            <div role="region" aria-label="Inventory asset records" tabIndex={0} className="overflow-x-auto focus-visible:outline-offset-2">
+              <table className="w-full min-w-[67rem] text-left text-sm [&_th]:whitespace-nowrap">
                 <thead className="bg-muted/50 text-xs font-medium uppercase text-muted-foreground">
                   <tr>
                     <th className="w-10 px-4 py-3 text-center">
@@ -549,11 +549,11 @@ export default function InventoryManagement() {
                         </td>
                         <td className="px-4 py-3">
                           {isRetired ? (
-                            <Badge variant="secondary" className="text-xs bg-slate-200 text-slate-800">
+                            <Badge variant="secondary" className="text-xs">
                               Dihapus
                             </Badge>
                           ) : (
-                            <Badge variant="secondary" className="text-xs border border-emerald-500 text-emerald-700 bg-emerald-50">
+                            <Badge variant="success" className="text-xs">
                               Aktif
                             </Badge>
                           )}
@@ -567,6 +567,7 @@ export default function InventoryManagement() {
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => setEditingAsset(asset)}
+                                    aria-label={`Edit asset ${asset.asset_code}`}
                                     title="Edit data aset"
                                     className="h-8 w-8 p-0"
                                   >
@@ -576,6 +577,7 @@ export default function InventoryManagement() {
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => setRetiringAsset(asset)}
+                                    aria-label={`Retire asset ${asset.asset_code}`}
                                     title="Hapusbukukan aset"
                                     className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10"
                                   >
@@ -823,8 +825,8 @@ function SingleAssetRegisterModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
-          <div className="min-h-0 space-y-4 overflow-y-auto px-5 py-4">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div role="region" aria-label="Asset registration fields" tabIndex={0} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
             {errorMsg && (
               <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
             )}
@@ -1133,20 +1135,21 @@ function BatchAssetRegisterModal({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
           <DialogTitle>Pendaftaran Aset Massal (Batch)</DialogTitle>
           <DialogDescription>
             Daftarkan kelompok barang identik (misal: 20 Meja Siswa). Sistem akan mengalokasikan nomor kode berurutan secara otomatis tanpa celah.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {errorMsg && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
-          )}
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div role="region" aria-label="Batch asset registration fields" tabIndex={0} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
+            {errorMsg && (
+              <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
+            )}
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <SchoolUnitSelector
               id="batch-unit"
               activeUnits={activeUnits}
@@ -1323,7 +1326,8 @@ function BatchAssetRegisterModal({
             />
           </div>
 
-          <DialogFooter>
+          </div>
+          <DialogFooter className="mt-0 shrink-0 border-t px-5 py-3">
             <Button type="button" variant="outline" onClick={onClose}>
               Batal
             </Button>

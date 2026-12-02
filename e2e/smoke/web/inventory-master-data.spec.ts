@@ -79,6 +79,13 @@ test("@inventory-school-units @release loads active units for single and batch a
 
   await page.getByRole("button", { name: "Tambah Massal" }).click();
   const batch = page.getByRole("dialog", { name: "Pendaftaran Aset Massal (Batch)" });
+  await page.setViewportSize({ width: 720, height: 450 });
+  const batchFields = batch.getByRole("region", { name: "Batch asset registration fields" });
+  await batchFields.focus();
+  await page.keyboard.press("End");
+  await expect.poll(() => batchFields.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expect(batch.getByRole("button", { name: "Daftarkan 10 Aset" })).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
   const batchUnit = batch.getByLabel("Pilih Unit Sekolah");
   await expect(batchUnit.locator("option")).toHaveCount(activeUnits.length + 1);
   expect(await batchUnit.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value)))
@@ -94,4 +101,12 @@ test("@inventory-school-units @release loads active units for single and batch a
   const batchResponse = await batchRequest;
   expect(batchResponse.status()).toBe(201);
   expect(batchResponse.request().postDataJSON()).toMatchObject({ school_unit_id: createdUnit.id, item_name: batchName, quantity: 1 });
+
+  await page.goto("/inventory");
+  const assetRecords = page.getByRole("region", { name: "Inventory asset records" });
+  await assetRecords.focus();
+  expect(await assetRecords.evaluate((element) => document.activeElement === element)).toBe(true);
+  const singleAssetRow = assetRecords.getByRole("row").filter({ hasText: singleName });
+  await assetRecords.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+  await expect(singleAssetRow.getByRole("button", { name: /Edit asset/ })).toBeVisible();
 });
