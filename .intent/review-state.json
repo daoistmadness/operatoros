@@ -131,27 +131,27 @@
       ]
     },
     "source:apps/web/src/pages/StudentManagement.test.tsx": {
-      "fingerprint": "d3b6377de3b073d89a415979a2d844527365ddd77b9e8ec8f9dce6e29d8a9304",
+      "fingerprint": "008dbf5755debb6840c76b4c844389ee1880b52cec88aa50199cec6065661912",
       "snapshot": {
-        "apps/web/src/pages/StudentManagement.test.tsx": "9dab7072c039dc7e5878149f2391a92fd8457320db542c2c3e2f427177c6279e"
+        "apps/web/src/pages/StudentManagement.test.tsx": "34937ed4ae8c02a588f230b07de4abef03771d1ccf7a321d98a5bf57fa38fe6c"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/pages/StudentManagement.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/StudentManagement.test.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/pages/StudentManagement.tsx": {
-      "fingerprint": "99f212bf95492382a2bbf5f4b2d8ae2956127e57872340124250928f3cf52e2d",
+      "fingerprint": "917e6ddf2e1fa26b48b14aa5cfd08e02757d52aafb219f5dcd777f5648916bea",
       "snapshot": {
-        "apps/web/src/pages/StudentManagement.tsx": "f2a87358adceaa59ccfdb000aca608073a0ad57b382eb958ce3dada4bb10dbb6"
+        "apps/web/src/pages/StudentManagement.tsx": "55b01aac6b49a10a5ec0f59957d0adb7cb4dc62a099609e8017f2b21ed46f32e"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/pages/StudentManagement.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: apps/web/src/pages/StudentManagement.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/pages/StudentTrendInsights.test.tsx": {
@@ -484,15 +484,15 @@
       ]
     },
     "source:apps/web/src/generated/openapi/schema.ts": {
-      "fingerprint": "db6b3bf37be0ed7718840ad905ee8c71837de5d6702f654e7f9f98f9b0ca86a0",
+      "fingerprint": "f4bf8b3c5312ebaec6bcd53198b65d45d5d044d3fb5e053cbb4faee06a5f845c",
       "snapshot": {
-        "apps/web/src/generated/openapi/schema.ts": "9465706490ab041689769eebe3cf176149dfdb8f75f5d20bbeed99fc9417e575"
+        "apps/web/src/generated/openapi/schema.ts": "3bfbb1ef8e7a536008c9c4513046bf7cba64415ef0710239ac7be42569b3d4d1"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/generated/openapi/schema.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: apps/web/src/generated/openapi/schema.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/pages/BackupManagement.test.tsx": {
@@ -508,15 +508,15 @@
       ]
     },
     "source:openapi/operatoros.openapi.json": {
-      "fingerprint": "0ec801f57e944a51a2f7e8b317a42d346ba12443ea7a1df306b618b64812e90c",
+      "fingerprint": "90cc71f154eb3c19a8fdc436f4e34c1332386a23fac35a6cd7dff7829e0c1be7",
       "snapshot": {
-        "openapi/operatoros.openapi.json": "9005344b26864d72917b1b116839c9dac5a4523439bc0f01d7f2ce3f8f034885"
+        "openapi/operatoros.openapi.json": "ae8609478206dd321fdb8457d67e5d5599ae23a1ef652d2fa358f4d300a31f61"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: openapi/operatoros.openapi.json at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: openapi/operatoros.openapi.json at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/api/tests/backup-cli-migration.test.ts": {
@@ -2544,27 +2544,27 @@
       ]
     },
     "source:apps/web/src/pages/StaffManagement.test.tsx": {
-      "fingerprint": "fa7a46cd3c88e7046cd098832e016276307d7274fb47ef5f6062a5b026547167",
+      "fingerprint": "75b46b0d2df3d04fc93a373b8627c8465a37a289ea9e803ab97cb3d52f78c5fa",
       "snapshot": {
-        "apps/web/src/pages/StaffManagement.test.tsx": "19e45f1de13007ff01b5d351b47cda3746caab8ff7806ae24b151451c3c7dd9b"
+        "apps/web/src/pages/StaffManagement.test.tsx": "9b8771852eb2cf7a624541803f4793ee87e8fca102437a42b8569807256c0947"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffManagement.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/StaffManagement.test.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/pages/StaffManagement.tsx": {
-      "fingerprint": "b1def20085bbead58d671926bb063488c3156c52655740df6b75d792d3fc289a",
+      "fingerprint": "4fb72da615a7dd6e851d76b0b6dfc45d3e0a73fc462b4f29cea771bd3a942c84",
       "snapshot": {
-        "apps/web/src/pages/StaffManagement.tsx": "45cd1b641cb39465f0cd463a640ba03f584ce35a23a14331ed6c7b1ff83cad97"
+        "apps/web/src/pages/StaffManagement.tsx": "a0432279e9588b644e78731c3b7bcf311369238610df22dfb18c569e930b90bc"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffManagement.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: apps/web/src/pages/StaffManagement.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/pages/StaffWorkflows.test.tsx": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "4a64024d305d7bbf051d296974a29e4113004fa76215f355a6e9568ea436ebfb",
+      "fingerprint": "ce3264f4bd5988e9c0cd6dc34bf8ad434abf1ec57ff1b4d6511a706bfefda466",
       "snapshot": {
-        "CHANGELOG.md": "211c2444b6c05bddfc9dabf1a7d86cd8c2a66c3377d02618f678cc2ccb42111f"
+        "CHANGELOG.md": "0cca1855798e5859e98c39082b56fda418d38c67f5cedf8b62dd3e1327f94970"
       },
-      "head": "46defef8c2bd6a9d71836141cdeecbf880849d4a",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Updated only the vulnerable minimatch overrides and transitive ws lock resolution, with the related G13 changelog entry; no Elysia skill guidance or planning records changed.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: CHANGELOG.md at 46defef8c2bd6a9d71836141cdeecbf880849d4a"
+        "Changed: CHANGELOG.md at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:COMMANDS.md": {
@@ -5182,15 +5182,15 @@
       ]
     },
     "source:apps/api/tests/openapi-contract.test.ts": {
-      "fingerprint": "a992760616e498f19d85a07333cd866076c3fde1be6a540bf5e8e2198e1dfa0c",
+      "fingerprint": "7ed77df60b1aa9bd612e8313f4f017c6e170d2f9e998229edbf3c49ab0003aac",
       "snapshot": {
-        "apps/api/tests/openapi-contract.test.ts": "3d1001906c56ed82cb268eefce848417e4a5988cc203317fed17c0c0a0efede3"
+        "apps/api/tests/openapi-contract.test.ts": "af5a4ec42439102bcf5c77fad3453fb2e55ba9f4420b38869edefd0cadb6cffb"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/api/tests/openapi-contract.test.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: apps/api/tests/openapi-contract.test.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/api/tests/staff-management.test.ts": {
@@ -5232,15 +5232,15 @@
       ]
     },
     "source:apps/web/src/lib/query/queryKeys.ts": {
-      "fingerprint": "1f5b815bcae11007db6a59a6822e55acb3cd75c26455b1ce38b5c1849c08aa15",
+      "fingerprint": "ec6ec9e7057be1ca2c05f8119fea255a16ff3eb0128a868690f497974765a0c9",
       "snapshot": {
-        "apps/web/src/lib/query/queryKeys.ts": "01e230128fd5f254f2e497736aff98ef4fa50912f5d23d3973770a65173eb25e"
+        "apps/web/src/lib/query/queryKeys.ts": "0cd991053f4213f087a703b8fe2b71ac67c5d6e6b9d074efd9db0a59d373b208"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/lib/query/queryKeys.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: apps/web/src/lib/query/queryKeys.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:packages/contracts/src/staff.ts": {
@@ -5546,15 +5546,15 @@
       ]
     },
     "source:apps/web/src/features/operator-work-queue/pages/OperatorWorkQueue.tsx": {
-      "fingerprint": "3759de391efc803d66f3f0311a39180e58e516ad9e92b66ec1f368d20bad74a0",
+      "fingerprint": "90681f25dac26e445d5fbed96fec0a836470aadd6368b73885a2fce8bd9e3150",
       "snapshot": {
-        "apps/web/src/features/operator-work-queue/pages/OperatorWorkQueue.tsx": "1c4f3993deeb37661e4cb3bfd36db1fc3864905dba950e21cf450aa1acaca70b"
+        "apps/web/src/features/operator-work-queue/pages/OperatorWorkQueue.tsx": "2627cdc5898f05e3c2a48f9eff5278f27fdb9954b5815f5475403839d1971ed4"
       },
-      "head": "456a787bb2c11129ee22fa4cfada1a252b821b14",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed Home and queue presentation, existing route links, browser regression coverage, and UI documentation. The changes reuse the existing Elysia responses without touching the API, and no registered Elysia skill or planning artifact requires revision.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/features/operator-work-queue/pages/OperatorWorkQueue.tsx at 456a787bb2c11129ee22fa4cfada1a252b821b14"
+        "Changed: apps/web/src/features/operator-work-queue/pages/OperatorWorkQueue.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/features/operator-work-queue/queries/useOperatorQueries.ts": {
@@ -5800,15 +5800,15 @@
       ]
     },
     "source:e2e/smoke/web/student-administration-phase56.spec.ts": {
-      "fingerprint": "c824f5570d1da672d291bf5c81a8e970189d17df8008d42f4bdeeddea5a4cdc7",
+      "fingerprint": "81c083ec167392836d0ce2a2c0b4cb8e4075908aa101607aa95a1d76d30ba991",
       "snapshot": {
-        "e2e/smoke/web/student-administration-phase56.spec.ts": "a79159d74b814cac177e9be0a7339b682cced314d891052016f1b3bfc1b1b175"
+        "e2e/smoke/web/student-administration-phase56.spec.ts": "02a23e0da78796985c54261c03962dcb6997e9b269f9027a89cf5d4072a0ba60"
       },
-      "head": "456a787bb2c11129ee22fa4cfada1a252b821b14",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed Home and queue presentation, existing route links, browser regression coverage, and UI documentation. The changes reuse the existing Elysia responses without touching the API, and no registered Elysia skill or planning artifact requires revision.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: e2e/smoke/web/student-administration-phase56.spec.ts at 456a787bb2c11129ee22fa4cfada1a252b821b14"
+        "Changed: e2e/smoke/web/student-administration-phase56.spec.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:packages/db/src/s54-migration.sql": {
@@ -5934,15 +5934,15 @@
       ]
     },
     "source:apps/web/src/components/AppShell.tsx": {
-      "fingerprint": "2c6de6791a53d197b34bada27fdced9c6698ff837ef6bc2f3b638a3be11237a1",
+      "fingerprint": "f9aef666c4d1810f9b0c26ca58e03be812c3a8452b13f88ab67f4556a2544a63",
       "snapshot": {
-        "apps/web/src/components/AppShell.tsx": "65395be7708bdc3f2abd1d271352d23fc05511f9c9026f1167d5334619e2182a"
+        "apps/web/src/components/AppShell.tsx": "d618ebfbd998586031709c5c93b291e500225f035767d0781e346f7cb8e0ec8e"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/components/AppShell.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: apps/web/src/components/AppShell.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/components/NotFoundPage.tsx": {
@@ -7094,15 +7094,15 @@
       ]
     },
     "source:apps/web/src/index.css": {
-      "fingerprint": "a4b7b00a12962a9f167baafb67d60d6dd0162cfa71088c6d5f14d9291edbcd7a",
+      "fingerprint": "9b8adeff3ce8a86328442bcb54a8d7016ff82ec622a80f1a08617b99d44df46a",
       "snapshot": {
-        "apps/web/src/index.css": "6a6533880faccf31c5672e386a5ce85cde6015ce0a8c8b17470c3c3b002149c6"
+        "apps/web/src/index.css": "8259f44879792e3707f8b821ec0d9c224ef9f1af6480297a5dd8649db743eff7"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/index.css at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: apps/web/src/index.css at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:docs/audits/dependency-optimization.md": {
@@ -7142,15 +7142,15 @@
       ]
     },
     "source:apps/web/DESIGN.md": {
-      "fingerprint": "0a2441f970e54727ec8f191101de9538bef4e3f8ba6336a10a135a4e618213dd",
+      "fingerprint": "4e62f07e709fdd0fd34f859a85059ce5faa3d7f61306e13f2e65166167aa8a63",
       "snapshot": {
-        "apps/web/DESIGN.md": "610076f41c5286ba0988abb083a66a585d5a2199a7f098cb32c206e7dd021159"
+        "apps/web/DESIGN.md": "6d9044cfd37a46d631f4d53acefd830bfb2e82da3954d87ed83e1db215eb97a1"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/DESIGN.md at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: apps/web/DESIGN.md at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/api/attendanceCalendar.ts": {
@@ -7690,15 +7690,15 @@
       ]
     },
     "source:apps/web/src/lib/query/queryKeys.test.ts": {
-      "fingerprint": "3fcaab6075a5e71e3f4ce0f2d3316658adabcfe3f58fb13d286e160f6ff38489",
+      "fingerprint": "1aef40936c1e165ef98d4ca3b762f00b9d1e489c5c1f036a801c75a6d8b9af35",
       "snapshot": {
-        "apps/web/src/lib/query/queryKeys.test.ts": "5a618ab775acc29bc66100b35eabef2d97397f7e101566c9a464b2f9169fe26b"
+        "apps/web/src/lib/query/queryKeys.test.ts": "7e8130a921d449673d2ede64d5da885fd4d28d42a646951eafe690b6a622e18b"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/lib/query/queryKeys.test.ts at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/lib/query/queryKeys.test.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/lib/ui-preferences.test.ts": {
@@ -11390,63 +11390,63 @@
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "dc63620aa50400df79962c5703480bf2ba1167d65ae7a6947ac05195ff3c93b5",
+      "fingerprint": "3f7c33b9f17c3f1e757a0ed3007a701a0f3e48c079dbc2bb2b5154a634e8f0ef",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "c1dd0584e4a3cf89a33fa79cbf82484d23d09fd18d8346221887b3d8f8f38bb1"
+        "apps/api/src/domains/inventory.ts": "87f14bb28deac6b2d2d035ba0b320c94ac494bced528f3094e7e5d4791057a8f"
       },
-      "head": "0789fd9e78ed7c8786993080e5f0dd493860a6d5",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Gate 5C Excel resource containment closure does not alter Elysia v1 skill guidance.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at 0789fd9e78ed7c8786993080e5f0dd493860a6d5"
+        "Changed: apps/api/src/domains/inventory.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "5980f74e31c0eafc76bebadf651500d75a29e6dfdf605664a407c9ef4fcc3a9a",
+      "fingerprint": "2c4c6afabc1f38b393bb2d49e696cc4ea8b993422d2162e88355d11a1304a06a",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "a8df7f138720c3ace3513f71989b7dc9430ed883334a7c5fc8bcd058963df2fc"
+        "apps/api/tests/inventory.test.ts": "528d34fd6bfa5369dbff94db0fd6ba6321b6e70efeb74416a810b9a5b02bcc2f"
       },
-      "head": "888b1819ef3a9cbf44763d5bfeac77fc3f4ff525",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Inventory integration test timeout only; Elysia framework guidance and application behavior are unchanged.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at 888b1819ef3a9cbf44763d5bfeac77fc3f4ff525"
+        "Changed: apps/api/tests/inventory.test.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
-      "fingerprint": "e3b4e9b404c5e26f907208157efbd3213534f4b6dd1cc63e64491ead32808711",
+      "fingerprint": "556fb55427777ef46301c4b16317a4bd10e74e6a21e95413a66227d4bb233273",
       "snapshot": {
-        "apps/web/src/api/inventory.ts": "ff6bbfc83c9e5ef0030735ccb104d73a644e9e13cc78fdd5eb01631c52a14cf4"
+        "apps/web/src/api/inventory.ts": "5d7feb8fae78377ee3551d8821503425bb40a35c150d1ec44a17cd6c59f6cc6d"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/api/inventory.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: apps/web/src/api/inventory.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.test.tsx": {
-      "fingerprint": "d9805c3b57c32392e62c6dca401d1a6579dacfe6ecadabef70ada274cbf84d02",
+      "fingerprint": "a09fb7d57dee211b882478429691027fdfa2110149dca62e1fdce35f0f65fb72",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.test.tsx": "00594e673e969da2646e83e3bc5eb09693faf3a24371108df49b5b8f543865a3"
+        "apps/web/src/pages/InventoryManagement.test.tsx": "fac70f5cc1e9f4314f4605783687b9226f9c255f453ff736c63cd6fe5ba73ac4"
       },
-      "head": "aae607db51ffb6f18e94c529fd1217675c45a81e",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Inventory dialog layout and component tests only; Elysia framework guidance is unaffected.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at aae607db51ffb6f18e94c529fd1217675c45a81e"
+        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.tsx": {
-      "fingerprint": "2403e8fdf8c879a46a202cfa73cbe1db738a81caee98ec07ea18826d4e3fcd55",
+      "fingerprint": "ed04b1b6a9c08abc00b26541a8fd20bd09fa6573a30e8b9578d2636c216476d0",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.tsx": "0484233f4cc52b6be291160598d76112f90616c6e5b426f18bd3a4bd08771fcd"
+        "apps/web/src/pages/InventoryManagement.tsx": "cc64e4845dba7bc814ecbd5143e0eec7e58cac222bdead65f87cef232ce0f639"
       },
-      "head": "aae607db51ffb6f18e94c529fd1217675c45a81e",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Inventory dialog layout and component tests only; Elysia framework guidance is unaffected.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.tsx at aae607db51ffb6f18e94c529fd1217675c45a81e"
+        "Changed: apps/web/src/pages/InventoryManagement.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:apps/web/src/routes/_authenticated/inventory.tsx": {
@@ -11462,15 +11462,15 @@
       ]
     },
     "source:packages/contracts/src/inventory.ts": {
-      "fingerprint": "70842dc74b3ee30519883a8dd4cebc8c3b7cf52eb0b047199da5442165163d59",
+      "fingerprint": "eaee57b9da2cd350ed4ffe186f27f5018849aabc4ad1b91e63aa1862bb0d8f96",
       "snapshot": {
-        "packages/contracts/src/inventory.ts": "4f966f111f99514c2718f2b10b701751d01a48dbec63123717362f29162f45dd"
+        "packages/contracts/src/inventory.ts": "142f9691090b70b7bedb1d7d7a59baa09b7a72b0e93fc20880b3bc2bb695c682"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: packages/contracts/src/inventory.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: packages/contracts/src/inventory.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:packages/db/src/s55-migration.sql": {
@@ -11582,15 +11582,15 @@
       ]
     },
     "source:e2e/smoke/web/inventory-master-data.spec.ts": {
-      "fingerprint": "c04a83d91ad7fa98e179d804c17b377d0871548d413c4bb6303601ffaf61d7ed",
+      "fingerprint": "94424e89c510c8b97f78ce7ab12286eeba2e63b7effa7d6a0d72740fb80f2a6a",
       "snapshot": {
-        "e2e/smoke/web/inventory-master-data.spec.ts": "8604f8ed243fbfe2af2c179f27fdbaffd74b8daba96c4bc38fe1c2429daa24f6"
+        "e2e/smoke/web/inventory-master-data.spec.ts": "b3e9aa6dd54ca18345b95d69e12d93fd7f3c4f1bb206d713833998ede92a66ea"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: e2e/smoke/web/inventory-master-data.spec.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: e2e/smoke/web/inventory-master-data.spec.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:packages/db/src/s57-migration.sql": {
@@ -11642,15 +11642,15 @@
       ]
     },
     "source:apps/web/src/components/common/page-header.tsx": {
-      "fingerprint": "c47c39e757d3e9deff602a66f71098398ab60a4f91d8c47435192bb271001254",
+      "fingerprint": "4159a433c83373e68fb5384c324cf9012b4d9ae347072acc69ff1abb5b37dab1",
       "snapshot": {
-        "apps/web/src/components/common/page-header.tsx": "56ffdd58b0051d62f36169fbbe7505f4e846c7aab94e66911893d21209c9456a"
+        "apps/web/src/components/common/page-header.tsx": "3f57ee5989e6900a4ad96650f8e0c7c7cbde1f7e178f43b9d38d6645b21d0b28"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/components/common/page-header.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: apps/web/src/components/common/page-header.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:e2e/smoke/web/z-data-reset.spec.ts": {
