@@ -51,6 +51,21 @@ API/service DTO -> workbook factory -> sheets and styles -> XLSX buffer
 The browser downloads the server-created `.xlsx` file. It does not generate
 authoritative reports.
 
+Inventory asset workbooks are managed by the API and require the existing
+`manage_inventory` capability for template download and import. The import
+template provides active-unit, category, funding-source, and condition lists;
+the preview validates every row before a separate confirmation request can
+write anything. Imports are limited to 500 new assets per workbook, allocate
+asset codes on the server, preserve existing unit IDs for historical current
+assignments, and use the uploaded workbook SHA-256 in the audit event to make
+retries idempotent. A failed row or audit write rolls back the entire import.
+The export uses the existing `export_inventory` capability, applies the
+directory filters (including current unit) to all matching records, freezes
+the header, enables worksheet filtering, keeps dates and amounts as typed
+cells, leaves unavailable values blank, and escapes formula-like text.
+Neither workflow changes the database schema or generates business values in
+the workbook.
+
 ## Metadata and templates
 
 The workbook factory sets safe OperatorOS metadata. The export format marker is

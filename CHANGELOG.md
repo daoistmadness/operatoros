@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Add audited XLSX import with template, row-level preview, all-or-nothing confirmation, server-generated asset codes, and fully filtered inventory exports.
+
 - Load Inventory school-unit options through Inventory authorization and prevent registration with an inactive or unavailable unit.
 
 - Refine workspace widths and Student/Staff directory presentation, and keep Inventory registration actions reachable on short screens.

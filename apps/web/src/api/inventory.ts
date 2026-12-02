@@ -17,6 +17,8 @@ import type {
   ResolvedLabelTemplate,
   RetireAssetRequestDto,
   UpdateAssetRequestDto,
+  InventoryImportPreviewResponseDto,
+  InventoryImportCommitResponseDto,
 } from "@operatoros/contracts/inventory";
 import { apiRequest } from "../lib/api/client";
 
@@ -176,5 +178,34 @@ export async function downloadInventoryXlsx(query: Record<string, any> = {}): Pr
     params: query,
     responseType: "blob",
     expectedBlobTypes: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+  })).data;
+}
+
+export async function downloadInventoryImportTemplate(): Promise<Blob> {
+  return (await apiRequest<Blob>({
+    path: "/api/inventory/import/template.xlsx",
+    responseType: "blob",
+    expectedBlobTypes: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+  })).data;
+}
+
+export async function previewInventoryImport(file: File): Promise<InventoryImportPreviewResponseDto> {
+  const body = new FormData();
+  body.set("file", file, file.name);
+  return (await apiRequest<InventoryImportPreviewResponseDto>({
+    path: "/api/inventory/import/preview",
+    method: "POST",
+    body,
+  })).data;
+}
+
+export async function commitInventoryImport(file: File, fileSha256: string): Promise<InventoryImportCommitResponseDto> {
+  const body = new FormData();
+  body.set("file", file, file.name);
+  body.set("file_sha256", fileSha256);
+  return (await apiRequest<InventoryImportCommitResponseDto>({
+    path: "/api/inventory/import/commit",
+    method: "POST",
+    body,
   })).data;
 }

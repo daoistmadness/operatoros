@@ -34,6 +34,9 @@ vi.mock("../api/inventory", () => ({
   downloadCalibrationPdf: vi.fn(),
   fetchLabelTemplates: vi.fn(),
   downloadInventoryXlsx: vi.fn(),
+  downloadInventoryImportTemplate: vi.fn(),
+  previewInventoryImport: vi.fn(),
+  commitInventoryImport: vi.fn(),
 }));
 
 const sampleAssets: AssetDtoType[] = [
@@ -236,6 +239,47 @@ describe("InventoryManagement Page", () => {
     expect(container.textContent).toContain("Tambah Massal");
     expect(container.textContent).toContain("Cetak Label");
     expect(container.textContent).toContain("Ekspor Excel");
+  });
+
+  it("previews an XLSX file before committing and refreshes inventory data", async () => {
+    const file = new File(["synthetic workbook"], "assets.xlsx", {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    mockedTestFunction(api.previewInventoryImport).mockResolvedValue({
+      file_sha256: "a".repeat(64),
+      total_rows: 1,
+      valid_rows: 1,
+      invalid_rows: 0,
+      already_imported: false,
+      can_commit: true,
+      issues: [],
+    });
+    mockedTestFunction(api.commitInventoryImport).mockResolvedValue({
+      created_count: 1,
+      asset_codes: ["SD-IT-0003"],
+      idempotent_replay: false,
+    });
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await renderInventory(container, root);
+    await openInventoryButton("Impor Excel");
+
+    const previewButton = Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Pratinjau"));
+    expect(previewButton?.hasAttribute("disabled")).toBe(true);
+    const input = document.querySelector<HTMLInputElement>("#inventory-import-file")!;
+    Object.defineProperty(input, "files", { configurable: true, value: [file] });
+    await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
+    await openInventoryButton("Pratinjau");
+
+    expect(api.previewInventoryImport).toHaveBeenCalledTimes(1);
+    expect(mockedTestFunction(api.previewInventoryImport).mock.calls[0]?.[0]?.name).toBe("assets.xlsx");
+    expect(document.body.textContent).toContain("1 baris · 1 valid · 0 bermasalah");
+    await openInventoryButton("Impor aset");
+    expect(api.commitInventoryImport).toHaveBeenCalledTimes(1);
+    expect(mockedTestFunction(api.commitInventoryImport).mock.calls[0]?.[0]?.name).toBe("assets.xlsx");
+    expect(mockedTestFunction(api.commitInventoryImport).mock.calls[0]?.[1]).toBe("a".repeat(64));
+    expect(document.body.textContent).toContain("1 aset berhasil diimpor.");
   });
 
   it("opens single asset registration modal when clicking Tambah Aset", async () => {

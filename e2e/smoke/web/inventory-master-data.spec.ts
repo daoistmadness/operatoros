@@ -1,5 +1,12 @@
 import { expect, test } from "../../../apps/web/node_modules/@playwright/test";
+import { addWorksheet, appendRow, createWorkbook, loadXlsxWorkbook, writeXlsxWorkbook } from "../../../packages/excel/src/index";
 import { loginForFeature } from "../../helpers/feature-login";
+
+const INVENTORY_IMPORT_HEADERS = [
+  "Unit Perolehan ID", "Unit Saat Ini ID", "Kode Kategori", "Nama Barang", "Merek", "Model", "Nomor Seri",
+  "Lokasi / Ruangan", "Kode Sumber Dana", "Tahun Anggaran", "Kode Rekening ARKAS", "Referensi Dokumen Pembelian",
+  "Tanggal Perolehan (YYYY-MM-DD)", "Harga (IDR)", "Kondisi", "Catatan",
+];
 
 test("@inventory-master-data @release manages category and funding options without discarding an asset draft", async ({ page }) => {
   await loginForFeature(page, { home: true });
@@ -109,4 +116,40 @@ test("@inventory-school-units @release loads active units for single and batch a
   const singleAssetRow = assetRecords.getByRole("row").filter({ hasText: singleName });
   await assetRecords.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
   await expect(singleAssetRow.getByRole("button", { name: /Edit asset/ })).toBeVisible();
+});
+
+test("@inventory-xlsx-import @release previews and confirms a new asset workbook", async ({ page }) => {
+  await loginForFeature(page, { home: true });
+  const templateResponse = await page.request.get("/api/inventory/import/template.xlsx");
+  expect(templateResponse.status()).toBe(200);
+  expect(templateResponse.headers()["content-type"]).toContain("spreadsheetml");
+  const template = await loadXlsxWorkbook(await templateResponse.body());
+  expect(template.getWorksheet("Data Aset")?.getRow(1).values).toEqual([undefined, ...INVENTORY_IMPORT_HEADERS]);
+
+  const suffix = Date.now();
+  const workbook = createWorkbook({ exportType: "inventory-asset-import-template" });
+  const sheet = addWorksheet(workbook, "Data Aset");
+  appendRow(sheet, INVENTORY_IMPORT_HEADERS);
+  appendRow(sheet, [1, null, "IT", `Synthetic XLSX asset ${suffix}`, "E2E", null, `SERIAL-${suffix}`, "Ruang Uji", "BOS", 2026, null, null, "2026-03-04", 1250000, "BAIK", "Synthetic browser import"]);
+  const bytes = await writeXlsxWorkbook(workbook);
+
+  await page.goto("/inventory");
+  await page.getByRole("button", { name: "Impor Excel" }).click();
+  const dialog = page.getByRole("dialog", { name: "Impor Aset dari Excel" });
+  await dialog.locator("#inventory-import-file").setInputFiles({
+    name: "inventory-import.xlsx",
+    mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: Buffer.from(bytes),
+  });
+  const previewResponse = page.waitForResponse((response) => response.url().endsWith("/api/inventory/import/preview"));
+  await dialog.getByRole("button", { name: "Pratinjau" }).click();
+  expect((await previewResponse).status()).toBe(200);
+  await expect(dialog.getByText("1 baris · 1 valid · 0 bermasalah")).toBeVisible();
+
+  const commitResponse = page.waitForResponse((response) => response.url().endsWith("/api/inventory/import/commit"));
+  await dialog.getByRole("button", { name: "Impor aset" }).click();
+  const commit = await commitResponse;
+  expect(commit.status()).toBe(201);
+  expect(await commit.json()).toMatchObject({ created_count: 1, idempotent_replay: false });
+  await expect(dialog.getByText("1 aset berhasil diimpor.")).toBeVisible();
 });

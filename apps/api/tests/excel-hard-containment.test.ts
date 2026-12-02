@@ -16,6 +16,7 @@ import {
   admitExcelUploadRequest,
   ExcelUploadLimitError,
   getExcelUploadAdmissionStats,
+  excelUploadLimitForRequest,
   readBoundedUploadFormData,
   releaseExcelUploadRequest,
 } from "../src/import/excel-upload-admission";
@@ -88,6 +89,8 @@ describe("Gate 5B hard resource containment & automatic recovery", () => {
   });
 
   it("enforces early upload admission before multipart parsing and releases on completion or abort", () => {
+    expect(excelUploadLimitForRequest("POST", "/api/inventory/import/preview")).toBe(25 * 1024 * 1024);
+    expect(excelUploadLimitForRequest("POST", "/api/inventory/import/commit")).toBe(25 * 1024 * 1024);
     const oversize = new Request("http://localhost/api/uploads/preview", {
       method: "POST",
       headers: { "content-length": String(26 * 1024 * 1024) },

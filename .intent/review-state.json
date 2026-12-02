@@ -484,15 +484,15 @@
       ]
     },
     "source:apps/web/src/generated/openapi/schema.ts": {
-      "fingerprint": "f4bf8b3c5312ebaec6bcd53198b65d45d5d044d3fb5e053cbb4faee06a5f845c",
+      "fingerprint": "3a3764bfccaddb7b242dde6d0ca86c3014c6326b5307dadf6a0c708e92f8218c",
       "snapshot": {
-        "apps/web/src/generated/openapi/schema.ts": "3bfbb1ef8e7a536008c9c4513046bf7cba64415ef0710239ac7be42569b3d4d1"
+        "apps/web/src/generated/openapi/schema.ts": "fc548cddbbbe16ce6a35c4d7c0b188a20ed88609af40ac18806101cc03887180"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: apps/web/src/generated/openapi/schema.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: apps/web/src/generated/openapi/schema.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/web/src/pages/BackupManagement.test.tsx": {
@@ -508,15 +508,15 @@
       ]
     },
     "source:openapi/operatoros.openapi.json": {
-      "fingerprint": "90cc71f154eb3c19a8fdc436f4e34c1332386a23fac35a6cd7dff7829e0c1be7",
+      "fingerprint": "8e01b46a440ab82e123b0756663ed6561fd96813689e4c9049e81a952768c566",
       "snapshot": {
-        "openapi/operatoros.openapi.json": "ae8609478206dd321fdb8457d67e5d5599ae23a1ef652d2fa358f4d300a31f61"
+        "openapi/operatoros.openapi.json": "01db00ed32259f8f2b3181c012ddd76450163021c76a585c2a6a920b56227147"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: openapi/operatoros.openapi.json at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: openapi/operatoros.openapi.json at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/api/tests/backup-cli-migration.test.ts": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "ce3264f4bd5988e9c0cd6dc34bf8ad434abf1ec57ff1b4d6511a706bfefda466",
+      "fingerprint": "576c064374dda38ad91cd8a6a45a93cc9fb765c09c18aa4eedf88137ea6e28b3",
       "snapshot": {
-        "CHANGELOG.md": "0cca1855798e5859e98c39082b56fda418d38c67f5cedf8b62dd3e1327f94970"
+        "CHANGELOG.md": "afe17618935e6beb0bec8c6f8f241fd99ea83dda9556a71dcb08379eefba2758"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: CHANGELOG.md at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:COMMANDS.md": {
@@ -3255,15 +3255,15 @@
       ]
     },
     "source:docs/architecture/excel.md": {
-      "fingerprint": "5198bebd45b06d556c54679bc5ab520e8fe76612e999ad28bb6fdb90c74acab5",
+      "fingerprint": "f4bff06b548dc11389d7b9e825d291304b9adc32bd4f0dfddba0ee0a5c9edd2a",
       "snapshot": {
-        "docs/architecture/excel.md": "8831e2f52960e3f36f6181183705c8691578dfc84d34f17b275378f25bd39a76"
+        "docs/architecture/excel.md": "9794713a0a328b9448fefb24cfeafb483c5baae11bf9e5fc667f79efefdd3d8d"
       },
-      "head": "d4d46e2d971c78b1a303fc8cf29b1f84dda77b34",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "This documentation-only change records the bounded Excel owner decision and synchronizes architecture, recovery, stability, checklist, and changelog records. It does not change the registered Elysia skill or its guidance, so no skill update is warranted.",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: docs/architecture/excel.md at d4d46e2d971c78b1a303fc8cf29b1f84dda77b34"
+        "Changed: docs/architecture/excel.md at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:docs/architecture/first-run-admin.md": {
@@ -5182,15 +5182,15 @@
       ]
     },
     "source:apps/api/tests/openapi-contract.test.ts": {
-      "fingerprint": "7ed77df60b1aa9bd612e8313f4f017c6e170d2f9e998229edbf3c49ab0003aac",
+      "fingerprint": "962cd53e2bf87a8185ff8f975644ac747354420780bccbfcbf90a3ac49f4fae4",
       "snapshot": {
-        "apps/api/tests/openapi-contract.test.ts": "af5a4ec42439102bcf5c77fad3453fb2e55ba9f4420b38869edefd0cadb6cffb"
+        "apps/api/tests/openapi-contract.test.ts": "603d2a28f98332b8cd00f991af9b5316ee0775d5160cf28d2d0832bf520baa36"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: apps/api/tests/openapi-contract.test.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: apps/api/tests/openapi-contract.test.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/api/tests/staff-management.test.ts": {
@@ -11390,63 +11390,63 @@
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "3f7c33b9f17c3f1e757a0ed3007a701a0f3e48c079dbc2bb2b5154a634e8f0ef",
+      "fingerprint": "afa35e90151e4bf71cf3b9d016ed64656803cb2aef46626c14951c8b02142e58",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "87f14bb28deac6b2d2d035ba0b320c94ac494bced528f3094e7e5d4791057a8f"
+        "apps/api/src/domains/inventory.ts": "01cd3b896081044ca243758a6445d91745f816acccce29275097284a384a6240"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: apps/api/src/domains/inventory.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "2c4c6afabc1f38b393bb2d49e696cc4ea8b993422d2162e88355d11a1304a06a",
+      "fingerprint": "e8d9e5c9ec85b97b0aab1eb0f497a8353fe10a66c50925533b39b199f12830c1",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "528d34fd6bfa5369dbff94db0fd6ba6321b6e70efeb74416a810b9a5b02bcc2f"
+        "apps/api/tests/inventory.test.ts": "e7c1be5e8231e54165d048e557161c0cecdbdfbcd30ffc60b674a71388cb7d44"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: apps/api/tests/inventory.test.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
-      "fingerprint": "556fb55427777ef46301c4b16317a4bd10e74e6a21e95413a66227d4bb233273",
+      "fingerprint": "33b3cc7a13b1489789425671d093c65a432ad4bda31212a41ef927ef1dc7682c",
       "snapshot": {
-        "apps/web/src/api/inventory.ts": "5d7feb8fae78377ee3551d8821503425bb40a35c150d1ec44a17cd6c59f6cc6d"
+        "apps/web/src/api/inventory.ts": "818c135fe60da436ecebb7a9a71a200b93c6f87571809173f4b91c96c4902e09"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: apps/web/src/api/inventory.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: apps/web/src/api/inventory.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.test.tsx": {
-      "fingerprint": "a09fb7d57dee211b882478429691027fdfa2110149dca62e1fdce35f0f65fb72",
+      "fingerprint": "e14444b27f82259510b45c0fafa501b64dd3217ffb112689e3a745fa78718957",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.test.tsx": "fac70f5cc1e9f4314f4605783687b9226f9c255f453ff736c63cd6fe5ba73ac4"
+        "apps/web/src/pages/InventoryManagement.test.tsx": "0970342819525903386ef9932fb08627a096b8e27a4fde5c61e64b405ca072e6"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.tsx": {
-      "fingerprint": "ed04b1b6a9c08abc00b26541a8fd20bd09fa6573a30e8b9578d2636c216476d0",
+      "fingerprint": "97b79e790c7c5762eef8f014b41de03fe5579555ffe57aaf9326179ed9c07120",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.tsx": "cc64e4845dba7bc814ecbd5143e0eec7e58cac222bdead65f87cef232ce0f639"
+        "apps/web/src/pages/InventoryManagement.tsx": "4195b2be61c51fcfe74ee6def317a13e3a9da50e99c9a1fe4efe213f43620878"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.tsx at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: apps/web/src/pages/InventoryManagement.tsx at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/web/src/routes/_authenticated/inventory.tsx": {
@@ -11462,15 +11462,15 @@
       ]
     },
     "source:packages/contracts/src/inventory.ts": {
-      "fingerprint": "eaee57b9da2cd350ed4ffe186f27f5018849aabc4ad1b91e63aa1862bb0d8f96",
+      "fingerprint": "0d80435d8de719ac103c9af6dc4d920575132c43eee895da9ebf91b39b071ce3",
       "snapshot": {
-        "packages/contracts/src/inventory.ts": "142f9691090b70b7bedb1d7d7a59baa09b7a72b0e93fc20880b3bc2bb695c682"
+        "packages/contracts/src/inventory.ts": "210bbb0125f536966bca28391aa7e564fa99e2ecb354aee2ff4acfe04bd86392"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: packages/contracts/src/inventory.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: packages/contracts/src/inventory.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:packages/db/src/s55-migration.sql": {
@@ -11582,15 +11582,15 @@
       ]
     },
     "source:e2e/smoke/web/inventory-master-data.spec.ts": {
-      "fingerprint": "94424e89c510c8b97f78ce7ab12286eeba2e63b7effa7d6a0d72740fb80f2a6a",
+      "fingerprint": "91e51a2c6deb6c417e8a5537b88a573c58d083b4991f8009f8f5c099fc45d3ce",
       "snapshot": {
-        "e2e/smoke/web/inventory-master-data.spec.ts": "b3e9aa6dd54ca18345b95d69e12d93fd7f3c4f1bb206d713833998ede92a66ea"
+        "e2e/smoke/web/inventory-master-data.spec.ts": "e572a26a3f5f38e8552174c9e3d0d905c1c7eadf421a89d8a296f562ce8fa280"
       },
-      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: e2e/smoke/web/inventory-master-data.spec.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
+        "Changed: e2e/smoke/web/inventory-master-data.spec.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:packages/db/src/s57-migration.sql": {
@@ -11894,27 +11894,27 @@
       ]
     },
     "source:apps/api/src/import/excel-upload-admission.ts": {
-      "fingerprint": "813f7b9ed94215176ce44271ca52ca312657aa96d0270fd5a066603050b8d832",
+      "fingerprint": "8a9da73e06a2c8e13cd5f742c573745bbc485b814c425e4f94af4157152e3859",
       "snapshot": {
-        "apps/api/src/import/excel-upload-admission.ts": "4c88eb9e2d5070097c56b47cc647c41a99db8a85936b212689bf4118c6f123cd"
+        "apps/api/src/import/excel-upload-admission.ts": "b3ac563289de58d58573fe9ba58ef57bc0fe2746bcab6842fbab98c0facc1def"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: apps/api/src/import/excel-upload-admission.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: apps/api/src/import/excel-upload-admission.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/api/tests/excel-hard-containment.test.ts": {
-      "fingerprint": "f1992c9dc59c6bc3185193147961de963e372418a0582835cea49252a7d6b227",
+      "fingerprint": "ac9918be82f403753786de076eeae79d18cfc355e81567aaea900a9b421c8fc1",
       "snapshot": {
-        "apps/api/tests/excel-hard-containment.test.ts": "9f37d755360c5769a3de75c5d38083c4039985a2ba8720ede4bbaf969a94ebf8"
+        "apps/api/tests/excel-hard-containment.test.ts": "8e33ebee6a7e8e0861465e11494c5f2359e766cc1cb6a42c07f3c5a1449a7fad"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
-        "Changed: apps/api/tests/excel-hard-containment.test.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: apps/api/tests/excel-hard-containment.test.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     },
     "source:apps/api/src/domains/data-quality.ts": {
@@ -13091,6 +13091,18 @@
       "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
       "evidence": [
         "Changed: packages/ui/src/components/input.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+      ]
+    },
+    "source:apps/api/src/domains/inventory-xlsx.ts": {
+      "fingerprint": "5837f9c68bdffa99dba21985257c13acb6cde896eb0aa8ca2f50f0f54a9450c4",
+      "snapshot": {
+        "apps/api/src/domains/inventory-xlsx.ts": "0d819afe85f04561783897c82e897795514fb4c28078af0bf2892a6dc6b0779f"
+      },
+      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "outcome": "no-change",
+      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "evidence": [
+        "Changed: apps/api/src/domains/inventory-xlsx.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
       ]
     }
   }

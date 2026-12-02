@@ -9,6 +9,7 @@ import {
   Trash2,
   FileSpreadsheet,
   SlidersHorizontal,
+  Upload,
 } from "lucide-react";
 import {
   DEFAULT_LABEL_TEMPLATE_ID,
@@ -47,12 +48,16 @@ import {
   updateAsset,
   retireAsset,
   downloadInventoryXlsx,
+  downloadInventoryImportTemplate,
+  previewInventoryImport,
+  commitInventoryImport,
   downloadLabelsPdf,
   downloadCalibrationPdf,
 } from "../api/inventory";
 import { useAuth } from "../context/AuthContext";
 import { fetchInventoryMasterData } from "../api/inventory";
 import { InventoryMasterDataDialog } from "../components/inventory/InventoryMasterDataDialog";
+import { saveBlob } from "../lib/download";
 
 const CONDITIONS: { value: AssetConditionDto; label: string; variant: "success" | "warning" | "danger" }[] = [
   { value: "BAIK", label: "Baik", variant: "success" },
@@ -167,6 +172,8 @@ export default function InventoryManagement() {
   const [retiringAsset, setRetiringAsset] = useState<AssetDtoType | null>(null);
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
   const [isMasterDataOpen, setIsMasterDataOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
 
   // School units query
   const schoolUnitsQuery = useQuery({
@@ -221,6 +228,24 @@ export default function InventoryManagement() {
   const totalPages = Math.ceil(totalAssets / pageSize);
   const summary = summaryQuery.data;
 
+  const templateMutation = useMutation({
+    mutationFn: downloadInventoryImportTemplate,
+    onSuccess: (blob) => saveBlob(blob, "template-impor-aset-operatoros.xlsx"),
+  });
+  const importPreviewMutation = useMutation({ mutationFn: previewInventoryImport });
+  const importCommitMutation = useMutation({
+    mutationFn: ({ file, fileSha256 }: { file: File; fileSha256: string }) => commitInventoryImport(file, fileSha256),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.inventory.all }),
+  });
+
+  const closeImportDialog = () => {
+    setIsImportOpen(false);
+    setImportFile(null);
+    templateMutation.reset();
+    importPreviewMutation.reset();
+    importCommitMutation.reset();
+  };
+
   const toggleSelectAll = () => {
     if (selectedAssetIds.size === assets.length && assets.length > 0) {
       setSelectedAssetIds(new Set());
@@ -266,6 +291,10 @@ export default function InventoryManagement() {
                 <Button onClick={() => setIsBatchOpen(true)} variant="outline" className="gap-1.5">
                   <Layers className="size-4" />
                   Tambah Massal
+                </Button>
+                <Button onClick={() => setIsImportOpen(true)} variant="outline" className="gap-1.5">
+                  <Upload className="size-4" />
+                  Impor Excel
                 </Button>
               </>
             )}
@@ -629,6 +658,113 @@ export default function InventoryManagement() {
       </Card>
 
       {/* Modals */}
+      {isImportOpen && (
+        <Dialog open onOpenChange={(open) => { if (!open) closeImportDialog(); }}>
+          <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+            <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
+              <DialogTitle>Impor Aset dari Excel</DialogTitle>
+              <DialogDescription>
+                Unduh template, isi satu aset baru per baris, lalu pratinjau semua data sebelum menyimpan.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="min-h-0 space-y-4 overflow-y-auto px-5 py-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={templateMutation.isPending}
+                  onClick={() => templateMutation.mutate()}
+                >
+                  <FileSpreadsheet className="size-4" />
+                  {templateMutation.isPending ? "Menyiapkan template..." : "Unduh template XLSX"}
+                </Button>
+                <p className="text-xs text-muted-foreground">Maksimal 500 aset per file. Kode aset dibuat oleh OperatorOS.</p>
+              </div>
+              {templateMutation.isError && <p role="alert" className="text-sm text-destructive">{getPageApiError(templateMutation.error, "Template XLSX gagal diunduh.")}</p>}
+
+              <div className="space-y-2">
+                <Label htmlFor="inventory-import-file">File workbook (.xlsx)</Label>
+                <Input
+                  id="inventory-import-file"
+                  type="file"
+                  accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  disabled={importPreviewMutation.isPending || importCommitMutation.isPending}
+                  onChange={(event) => {
+                    setImportFile(event.currentTarget.files?.[0] ?? null);
+                    importPreviewMutation.reset();
+                    importCommitMutation.reset();
+                  }}
+                />
+              </div>
+
+              {importPreviewMutation.isError && <p role="alert" className="text-sm text-destructive">{getPageApiError(importPreviewMutation.error, "Workbook gagal dipratinjau.")}</p>}
+              {importPreviewMutation.data && (
+                <section aria-live="polite" className="space-y-3 rounded-lg border border-border bg-surface-muted p-4">
+                  <h3 className="text-sm font-semibold">Hasil pratinjau</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {importPreviewMutation.data.total_rows} baris · {importPreviewMutation.data.valid_rows} valid · {importPreviewMutation.data.invalid_rows} bermasalah
+                  </p>
+                  {importPreviewMutation.data.already_imported && <p role="status" className="text-sm text-warning-foreground">Workbook ini sudah pernah diimpor. Pengiriman ulang tidak akan membuat aset duplikat.</p>}
+                  {importPreviewMutation.data.issues.length > 0 && (
+                    <ul className="max-h-52 space-y-2 overflow-y-auto text-sm" aria-label="Kesalahan baris impor">
+                      {importPreviewMutation.data.issues.slice(0, 50).map((issue) => (
+                        <li key={issue.row_number} className="rounded-md border border-border bg-surface p-3">
+                          <p className="font-medium">Baris {issue.row_number}{issue.item_name ? ` · ${issue.item_name}` : ""}</p>
+                          <ul className="mt-1 list-inside list-disc text-muted-foreground">
+                            {issue.errors.map((error, index) => <li key={`${error.column}-${index}`}>{error.column}: {error.message}</li>)}
+                          </ul>
+                        </li>
+                      ))}
+                      {importPreviewMutation.data.issues.length > 50 && <li className="text-muted-foreground">Menampilkan 50 kesalahan pertama.</li>}
+                    </ul>
+                  )}
+                </section>
+              )}
+
+              {importCommitMutation.isError && <p role="alert" className="text-sm text-destructive">{getPageApiError(importCommitMutation.error, "Impor gagal. Periksa kembali workbook lalu coba lagi.")}</p>}
+              {importCommitMutation.isSuccess && (
+                <p role="status" className="rounded-md border border-success/20 bg-success/5 p-3 text-sm text-success">
+                  {importCommitMutation.data.idempotent_replay
+                    ? `Workbook ini sudah diproses sebelumnya (${importCommitMutation.data.created_count} aset). Tidak ada duplikat yang dibuat.`
+                    : `${importCommitMutation.data.created_count} aset berhasil diimpor.`}
+                </p>
+              )}
+            </div>
+            <DialogFooter className="mt-0 shrink-0 border-t px-5 py-3">
+              <Button type="button" variant="outline" onClick={closeImportDialog}>
+                {importCommitMutation.isSuccess ? "Selesai" : "Batal"}
+              </Button>
+              {!importPreviewMutation.data?.already_imported && !importCommitMutation.isSuccess && (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!importFile || importPreviewMutation.isPending || importCommitMutation.isPending}
+                    onClick={() => importFile && importPreviewMutation.mutate(importFile)}
+                  >
+                    {importPreviewMutation.isPending ? "Memeriksa..." : "Pratinjau"}
+                  </Button>
+                  {importPreviewMutation.data?.can_commit && (
+                    <Button
+                      type="button"
+                      disabled={importCommitMutation.isPending}
+                      onClick={() => {
+                        const preview = importPreviewMutation.data;
+                        if (importFile && preview?.can_commit) {
+                          importCommitMutation.mutate({ file: importFile, fileSha256: preview.file_sha256 });
+                        }
+                      }}
+                    >
+                      {importCommitMutation.isPending ? "Mengimpor..." : "Impor aset"}
+                    </Button>
+                  )}
+                </>
+              )}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
       {isRegisterOpen && (
         <SingleAssetRegisterModal
           schoolUnits={schoolUnitsQuery.data ?? []}

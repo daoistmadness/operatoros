@@ -4,7 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import { openDatabase } from "@operatoros/db";
-import { loadXlsxWorkbook } from "@operatoros/excel";
+import {
+  addWorksheet,
+  appendRow,
+  createWorkbook,
+  loadXlsxWorkbook,
+  writeXlsxWorkbook,
+  XLSX_MIME_TYPE,
+} from "@operatoros/excel";
 import {
   getLabelTemplate,
   getRegisteredLabelTemplates,
@@ -26,6 +33,48 @@ function request(method: string, path: string, cookie?: string, body?: any): Req
     headers,
     body: body ? JSON.stringify(body) : undefined,
   });
+}
+
+const INVENTORY_IMPORT_HEADERS = [
+  "Unit Perolehan ID",
+  "Unit Saat Ini ID",
+  "Kode Kategori",
+  "Nama Barang",
+  "Merek",
+  "Model",
+  "Nomor Seri",
+  "Lokasi / Ruangan",
+  "Kode Sumber Dana",
+  "Tahun Anggaran",
+  "Kode Rekening ARKAS",
+  "Referensi Dokumen Pembelian",
+  "Tanggal Perolehan (YYYY-MM-DD)",
+  "Harga (IDR)",
+  "Kondisi",
+  "Catatan",
+];
+
+async function createInventoryImportFile(rows: unknown[][], filename = "inventory-assets.xlsx"): Promise<File> {
+  const workbook = createWorkbook({ exportType: "inventory-asset-import-template" });
+  const sheet = addWorksheet(workbook, "Data Aset");
+  appendRow(sheet, INVENTORY_IMPORT_HEADERS);
+  for (const row of rows) appendRow(sheet, row);
+  const bytes = await writeXlsxWorkbook(workbook);
+  return new File([Buffer.from(bytes)], filename, { type: XLSX_MIME_TYPE });
+}
+
+function uploadRequest(
+  path: string,
+  cookie: string | undefined,
+  file: File,
+  values: Record<string, string> = {},
+): Request {
+  const headers = new Headers({ origin: "http://local" });
+  if (cookie) headers.set("cookie", cookie);
+  const form = new FormData();
+  form.set("file", file, file.name);
+  for (const [key, value] of Object.entries(values)) form.set(key, value);
+  return new Request(`http://local${path}`, { method: "POST", headers, body: form });
 }
 
 async function login(app: ReturnType<typeof createApp>, role = "admin"): Promise<string> {
@@ -673,6 +722,202 @@ describe("Inventory & Asset Labels V1", () => {
       expect(exportRes.headers.get("content-type")).toContain("spreadsheetml");
       const bytes = await exportRes.arrayBuffer();
       expect(bytes.byteLength).toBeGreaterThan(1000);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("exports the requested current-unit slice as a safe, filterable XLSX workbook", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const included = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        current_unit_id: 2,
+        category: "IT",
+        item_name: '=HYPERLINK("https://example.invalid","Open")',
+        funding_source: "BOS",
+        budget_year: 2026,
+        price: 1250000,
+        acquisition_date: "2026-03-04",
+      }));
+      expect(included.status).toBe(201);
+      await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        current_unit_id: 1,
+        category: "IT",
+        item_name: "Other unit asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+
+      const exportRes = await app.handle(request("GET", "/api/inventory/export/xlsx?current_unit_id=2", cookie));
+      expect(exportRes.status).toBe(200);
+      expect(exportRes.headers.get("content-disposition")).toMatch(/^attachment; filename="inventaris-aset-\d{8}\.xlsx"$/);
+      expect(exportRes.headers.get("cache-control")).toBe("no-store");
+      const workbook = await loadXlsxWorkbook(await exportRes.arrayBuffer());
+      const sheet = workbook.getWorksheet("Buku Inventaris")!;
+      expect(sheet.rowCount).toBe(2);
+      expect(sheet.autoFilter).toBeTruthy();
+      expect(sheet.views[0]).toMatchObject({ state: "frozen", ySplit: 1 });
+      expect(sheet.getCell("C2").value).toBe("'=HYPERLINK(\"https://example.invalid\",\"Open\")");
+      expect(sheet.getCell("C2").formula).toBeUndefined();
+      expect(sheet.getCell("G2").value).toBeNull();
+      expect(sheet.getCell("P2").value).toBe(1250000);
+      expect(sheet.getCell("P2").numFmt).toBe("#,##0");
+      expect(sheet.getCell("O2").value).toBeInstanceOf(Date);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("provides an authorized import template and previews then commits assets atomically", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const staffCookie = await login(app, "staff");
+
+      const unauthenticatedTemplate = await app.handle(request("GET", "/api/inventory/import/template.xlsx"));
+      expect(unauthenticatedTemplate.status).toBe(401);
+      expect((await app.handle(request("GET", "/api/inventory/import/template.xlsx", staffCookie))).status).toBe(403);
+
+      const templateResponse = await app.handle(request("GET", "/api/inventory/import/template.xlsx", adminCookie));
+      expect(templateResponse.status).toBe(200);
+      expect(templateResponse.headers.get("content-type")).toContain("spreadsheetml");
+      const template = await loadXlsxWorkbook(await templateResponse.arrayBuffer());
+      const dataSheet = template.getWorksheet("Data Aset")!;
+      expect(dataSheet.getRow(1).values).toEqual([undefined, ...INVENTORY_IMPORT_HEADERS]);
+      expect(dataSheet.views[0]).toMatchObject({ state: "frozen", ySplit: 1 });
+      expect(dataSheet.getCell("A2").dataValidation).toMatchObject({ type: "list", formulae: ["=ActiveSchoolUnitIds"] });
+      expect(template.getWorksheet("Referensi")).toBeDefined();
+      expect(template.getWorksheet("Panduan")).toBeDefined();
+
+      const file = await createInventoryImportFile([[
+        1, 3, "IT", "Laptop Import", "Lenovo", "ThinkPad", "000123", "Ruang Lab", "BOS", 2026,
+        "5.1.02.01", "INV-IMPORT-01", "2026-03-04", 1250000, "BAIK", "Batch synthetic",
+      ]]);
+      const staffPreview = await app.handle(uploadRequest("/api/inventory/import/preview", staffCookie, file));
+      expect(staffPreview.status).toBe(403);
+      const unauthenticatedPreview = await app.handle(uploadRequest("/api/inventory/import/preview", undefined, file));
+      expect(unauthenticatedPreview.status).toBe(401);
+
+      const previewResponse = await app.handle(uploadRequest("/api/inventory/import/preview", adminCookie, file));
+      expect(previewResponse.status).toBe(200);
+      const preview = await previewResponse.json() as {
+        file_sha256: string;
+        total_rows: number;
+        valid_rows: number;
+        invalid_rows: number;
+        can_commit: boolean;
+        issues: unknown[];
+      };
+      expect(preview).toMatchObject({ total_rows: 1, valid_rows: 1, invalid_rows: 0, can_commit: true, issues: [] });
+      expect(preview.file_sha256).toMatch(/^[a-f0-9]{64}$/);
+
+      const commitResponse = await app.handle(uploadRequest(
+        "/api/inventory/import/commit",
+        adminCookie,
+        file,
+        { file_sha256: preview.file_sha256 },
+      ));
+      expect(commitResponse.status).toBe(201);
+      const committed = await commitResponse.json() as { created_count: number; asset_codes: string[]; idempotent_replay: boolean };
+      expect(committed).toEqual({ created_count: 1, asset_codes: ["SD-IT-0001"], idempotent_replay: false });
+      expect(database.client.query("SELECT school_unit_id,current_unit_id,item_name,serial_number,price,acquisition_date FROM inventory_assets WHERE asset_code = 'SD-IT-0001'").get()).toEqual({
+        school_unit_id: 1,
+        current_unit_id: 3,
+        item_name: "Laptop Import",
+        serial_number: "000123",
+        price: 1250000,
+        acquisition_date: "2026-03-04",
+      });
+
+      const replayResponse = await app.handle(uploadRequest(
+        "/api/inventory/import/commit",
+        adminCookie,
+        file,
+        { file_sha256: preview.file_sha256 },
+      ));
+      expect(replayResponse.status).toBe(200);
+      expect(await replayResponse.json()).toEqual({ created_count: 1, asset_codes: ["SD-IT-0001"], idempotent_replay: true });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 1 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("blocks the whole import when any row is invalid or the preview file changes", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const mixedFile = await createInventoryImportFile([
+        [1, null, "IT", "Valid synthetic asset", null, null, null, null, "BOS", 2026, null, null, null, 100, "BAIK", null],
+        [3, null, "UNKNOWN", "Invalid synthetic asset", null, null, null, null, "BOS", 2026, null, null, null, -1, "BROKEN", null],
+      ]);
+      const previewResponse = await app.handle(uploadRequest("/api/inventory/import/preview", cookie, mixedFile));
+      expect(previewResponse.status).toBe(200);
+      const preview = await previewResponse.json() as { file_sha256: string; total_rows: number; valid_rows: number; invalid_rows: number; can_commit: boolean; issues: Array<{ row_number: number; errors: unknown[] }> };
+      expect(preview).toMatchObject({ total_rows: 2, valid_rows: 1, invalid_rows: 1, can_commit: false });
+      expect(preview.issues).toHaveLength(1);
+      expect(preview.issues[0]?.row_number).toBe(3);
+
+      const invalidCommit = await app.handle(uploadRequest(
+        "/api/inventory/import/commit",
+        cookie,
+        mixedFile,
+        { file_sha256: preview.file_sha256 },
+      ));
+      expect(invalidCommit.status).toBe(422);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 0 });
+
+      const validFile = await createInventoryImportFile([
+        [1, null, "IT", "Valid asset", null, null, null, null, "BOS", 2026, null, null, null, 100, "BAIK", null],
+      ]);
+      const validPreview = await app.handle(uploadRequest("/api/inventory/import/preview", cookie, validFile));
+      const validToken = (await validPreview.json() as { file_sha256: string }).file_sha256;
+      const alteredFile = await createInventoryImportFile([
+        [1, null, "IT", "Changed asset", null, null, null, null, "BOS", 2026, null, null, null, 100, "BAIK", null],
+      ]);
+      const mismatch = await app.handle(uploadRequest(
+        "/api/inventory/import/commit",
+        cookie,
+        alteredFile,
+        { file_sha256: validToken },
+      ));
+      expect(mismatch.status).toBe(409);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rolls back imported assets when the import audit record cannot be written", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const file = await createInventoryImportFile([[
+        1, null, "IT", "Audit rollback asset", null, null, null, null, "BOS", 2026, null, null, null, 100, "BAIK", null,
+      ]]);
+      const previewResponse = await app.handle(uploadRequest("/api/inventory/import/preview", cookie, file));
+      const preview = await previewResponse.json() as { file_sha256: string };
+      database.client.run(`CREATE TRIGGER fail_inventory_import_audit
+        BEFORE INSERT ON operations_audit_events
+        WHEN NEW.operation = 'IMPORT_INVENTORY_XLSX'
+        BEGIN SELECT RAISE(ABORT, 'synthetic audit failure'); END`);
+
+      const failed = await app.handle(uploadRequest(
+        "/api/inventory/import/commit",
+        cookie,
+        file,
+        { file_sha256: preview.file_sha256 },
+      ));
+      expect(failed.status).toBe(500);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 0 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_asset_sequences").get()).toEqual({ count: 0 });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });

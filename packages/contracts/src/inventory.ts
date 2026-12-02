@@ -166,6 +166,37 @@ export const RetireAssetRequest = Type.Object({
 });
 export type RetireAssetRequestDto = Static<typeof RetireAssetRequest>;
 
+export const InventoryImportIssue = Type.Object({
+  column: Type.String({ minLength: 1 }),
+  message: Type.String({ minLength: 1 }),
+});
+export type InventoryImportIssueDto = Static<typeof InventoryImportIssue>;
+
+export const InventoryImportRowIssue = Type.Object({
+  row_number: Type.Integer({ minimum: 2 }),
+  item_name: Type.String(),
+  errors: Type.Array(InventoryImportIssue),
+});
+export type InventoryImportRowIssueDto = Static<typeof InventoryImportRowIssue>;
+
+export const InventoryImportPreviewResponse = Type.Object({
+  file_sha256: Type.String({ pattern: "^[a-f0-9]{64}$" }),
+  total_rows: Type.Integer({ minimum: 0 }),
+  valid_rows: Type.Integer({ minimum: 0 }),
+  invalid_rows: Type.Integer({ minimum: 0 }),
+  already_imported: Type.Boolean(),
+  can_commit: Type.Boolean(),
+  issues: Type.Array(InventoryImportRowIssue),
+});
+export type InventoryImportPreviewResponseDto = Static<typeof InventoryImportPreviewResponse>;
+
+export const InventoryImportCommitResponse = Type.Object({
+  created_count: Type.Integer({ minimum: 0 }),
+  asset_codes: Type.Array(Type.String()),
+  idempotent_replay: Type.Boolean(),
+});
+export type InventoryImportCommitResponseDto = Static<typeof InventoryImportCommitResponse>;
+
 export const AssetQuery = Type.Object({
   school_unit_id: Type.Optional(Type.String()),
   current_unit_id: Type.Optional(Type.String()),

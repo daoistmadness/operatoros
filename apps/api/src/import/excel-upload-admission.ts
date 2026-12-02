@@ -14,6 +14,8 @@ const EXCEL_UPLOAD_ROUTE_LIMITS: Array<{ pattern: RegExp; maxBytes: number }> = 
   { pattern: /^\/api\/student-enrollments\/roster-preview$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
   { pattern: /^\/api\/student-masters\/management\/update-preview$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
   { pattern: /^\/api\/staff\/import\/preview$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
+  { pattern: /^\/api\/inventory\/import\/preview$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
+  { pattern: /^\/api\/inventory\/import\/commit$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
   { pattern: /^\/api\/upp-reports(?:\/\d+\/versions)?$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
 ];
 
