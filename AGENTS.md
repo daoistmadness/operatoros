@@ -346,7 +346,7 @@ Follow the repository Git and merge policies in this document and [CONTRIBUTING.
 - Never amend, rebase, squash locally, force-push, or push directly to `main`.
 - Never use `--admin` or `--no-verify` to bypass failing checks.
 - Authorized PRs use GitHub squash merge with `--match-head-commit`; auto-merge may wait for checks.
-- Zero human approvals does not remove technical gates. CI required checks are mandatory: `preflight`, `frontend`, `api`, `Select E2E scope`, `E2E regression result`, and `CodeQL`.
+- Zero human approvals does not remove technical gates. CI required checks are mandatory: `preflight`, `frontend`, `api`, `Select E2E scope`, `E2E full regression`, `E2E regression result`, and `CodeQL`.
 - Follow two-attempt focused correction limit before escalating.
 - When the primary checkout is behind upstream, synchronize through the safe fast-forward procedure. Do not remove the `PRIMARY_CHECKOUT_BEHIND_ORIGIN` safeguard or introduce hidden automatic Git mutations.
 - Protect `~/code/repos/operatoros`, `~/code/worktrees/operatoros/`, and `~/.local/share/operatoros/development/`. Prune only clean integrated worktrees after verifying merged-main: inspect `wt step prune --dry-run --min-age=0s` before `--foreground`.
