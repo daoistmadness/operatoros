@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Correct G12's required CI list to include `E2E full regression`.
+- Correct G12's required CI list and update vulnerable transitive dependency resolutions. (#456)
 
 - Clarify database and SPA path precedence, proxy trust and single-worker declarations. (#455)
 
