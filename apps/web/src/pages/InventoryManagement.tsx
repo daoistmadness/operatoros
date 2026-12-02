@@ -24,7 +24,9 @@ import {
   type UpdateAssetRequestDto,
   type ResolvedLabelTemplate,
   type InventoryMasterEntryDto,
+  type InventorySchoolUnitDto,
 } from "@operatoros/contracts/inventory";
+import { AppLink } from "../components/AppLink";
 import { PageHeader } from "../components/common/page-header";
 import { EmptyState, ErrorState, LoadingState } from "../components/common/state-message";
 import { Badge } from "../components/ui/badge";
@@ -36,9 +38,9 @@ import { Textarea } from "../components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { queryKeys } from "../lib/query/queryKeys";
 import { getPageApiError } from "../lib/api/errors";
-import { fetchSchoolUnits } from "../api/staff";
 import {
   fetchAssets,
+  fetchInventorySchoolUnits,
   fetchInventorySummary,
   createAsset,
   batchCreateAssets,
@@ -63,10 +65,85 @@ function formatRupiah(amount: number | null): string {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);
 }
 
+function useActiveSchoolUnitSelection(schoolUnits: InventorySchoolUnitDto[], ready: boolean) {
+  const activeUnits = useMemo(() => schoolUnits.filter((unit) => unit.status === "ACTIVE"), [schoolUnits]);
+  const [selectedUnitId, setSelectedUnitId] = useState<number | "">("");
+
+  useEffect(() => {
+    if (!ready) return;
+    setSelectedUnitId((current) => {
+      if (current !== "" && activeUnits.some((unit) => unit.id === current)) return current;
+      return activeUnits.length === 1 ? activeUnits[0]!.id : "";
+    });
+  }, [activeUnits, ready]);
+
+  return {
+    activeUnits,
+    selectedUnitId,
+    setSelectedUnitId,
+    hasValidSelection: selectedUnitId !== "" && activeUnits.some((unit) => unit.id === selectedUnitId),
+  };
+}
+
+function SchoolUnitSelector({
+  id,
+  activeUnits,
+  selectedUnitId,
+  onChange,
+  loading,
+  error,
+  ready,
+  onRetry,
+  canManageSchoolUnits,
+}: {
+  id: string;
+  activeUnits: InventorySchoolUnitDto[];
+  selectedUnitId: number | "";
+  onChange: (value: string) => void;
+  loading: boolean;
+  error: boolean;
+  ready: boolean;
+  onRetry: () => void;
+  canManageSchoolUnits: boolean;
+}) {
+  return (
+    <div>
+      <Label htmlFor={id} className="flex min-h-6 items-center justify-between">Unit Sekolah *</Label>
+      {loading ? (
+        <p className="mt-1 text-sm text-muted-foreground" role="status">Memuat unit sekolah...</p>
+      ) : error ? (
+        <div className="mt-1 flex flex-wrap items-center gap-2" role="alert">
+          <p className="text-sm text-destructive">Gagal memuat unit sekolah.</p>
+          <Button type="button" size="sm" variant="outline" onClick={onRetry}>Coba lagi</Button>
+        </div>
+      ) : activeUnits.length === 0 ? (
+        <div className="mt-1 space-y-1" role="status">
+          <p className="text-sm text-muted-foreground">Belum ada unit sekolah aktif.</p>
+          {canManageSchoolUnits && <AppLink className="inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline" to="/staff">Kelola unit sekolah</AppLink>}
+        </div>
+      ) : (
+        <select
+          id={id}
+          aria-label="Pilih Unit Sekolah"
+          className="mt-1 flex h-11 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
+          value={selectedUnitId}
+          required
+          disabled={!ready}
+          onChange={(event) => onChange(event.target.value)}
+        >
+          <option value="" disabled>Pilih unit sekolah</option>
+          {activeUnits.map((unit) => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
+        </select>
+      )}
+    </div>
+  );
+}
+
 export default function InventoryManagement() {
   const queryClient = useQueryClient();
   const { can } = useAuth();
   const canManage = can("manage_inventory");
+  const canManageSchoolUnits = can("view_staff") && can("manage_staff");
   const canExport = can("export_inventory");
 
   // Filter state
@@ -93,9 +170,11 @@ export default function InventoryManagement() {
 
   // School units query
   const schoolUnitsQuery = useQuery({
-    queryKey: ["staff", "school-units"],
-    queryFn: fetchSchoolUnits,
+    queryKey: queryKeys.inventory.schoolUnits(),
+    queryFn: fetchInventorySchoolUnits,
   });
+  const schoolUnitsLoading = schoolUnitsQuery.isPending || schoolUnitsQuery.isFetching;
+  const schoolUnitsReady = schoolUnitsQuery.isSuccess && !schoolUnitsQuery.isFetching;
 
   const masterDataQuery = useQuery({
     queryKey: queryKeys.inventory.masterData(),
@@ -213,24 +292,24 @@ export default function InventoryManagement() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card className="p-4">
           <div className="text-xs font-medium text-muted-foreground">Total Aset</div>
-          <div className="mt-1 text-2xl font-bold">{summary?.total_assets ?? "-"}</div>
+          <div className="mt-1 text-2xl font-bold tabular-nums">{summary?.total_assets ?? "-"}</div>
           <div className="text-xs text-muted-foreground mt-0.5">Semua unit terdaftar</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs font-medium text-muted-foreground">Total Nilai Buku</div>
-          <div className="mt-1 text-2xl font-bold font-mono text-emerald-700">
+          <div className="mt-1 whitespace-nowrap font-mono text-sm font-bold tabular-nums text-success sm:text-base lg:text-2xl">
             {summary ? formatRupiah(summary.total_value) : "-"}
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">Biaya perolehan aset</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs font-medium text-muted-foreground">Aset Aktif</div>
-          <div className="mt-1 text-2xl font-bold text-primary">{summary?.active_count ?? "-"}</div>
+          <div className="mt-1 text-2xl font-bold tabular-nums text-primary">{summary?.active_count ?? "-"}</div>
           <div className="text-xs text-muted-foreground mt-0.5">Operasional sekolah</div>
         </Card>
         <Card className="p-4">
           <div className="text-xs font-medium text-muted-foreground">Kondisi Baik</div>
-          <div className="mt-1 text-2xl font-bold text-emerald-600">
+          <div className="mt-1 text-2xl font-bold tabular-nums text-success">
             {summary?.by_condition.baik ?? "-"}
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">
@@ -387,8 +466,8 @@ export default function InventoryManagement() {
               description="Daftarkan barang atau aset sekolah dengan tombol Tambah Aset di atas."
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+            <div role="region" aria-label="Inventory asset records" tabIndex={0} className="overflow-x-auto focus-visible:outline-offset-2">
+              <table className="w-full min-w-[67rem] text-left text-sm [&_th]:whitespace-nowrap">
                 <thead className="bg-muted/50 text-xs font-medium uppercase text-muted-foreground">
                   <tr>
                     <th className="w-10 px-4 py-3 text-center">
@@ -470,11 +549,11 @@ export default function InventoryManagement() {
                         </td>
                         <td className="px-4 py-3">
                           {isRetired ? (
-                            <Badge variant="secondary" className="text-xs bg-slate-200 text-slate-800">
+                            <Badge variant="secondary" className="text-xs">
                               Dihapus
                             </Badge>
                           ) : (
-                            <Badge variant="secondary" className="text-xs border border-emerald-500 text-emerald-700 bg-emerald-50">
+                            <Badge variant="success" className="text-xs">
                               Aktif
                             </Badge>
                           )}
@@ -488,6 +567,7 @@ export default function InventoryManagement() {
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => setEditingAsset(asset)}
+                                    aria-label={`Edit asset ${asset.asset_code}`}
                                     title="Edit data aset"
                                     className="h-8 w-8 p-0"
                                   >
@@ -497,6 +577,7 @@ export default function InventoryManagement() {
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => setRetiringAsset(asset)}
+                                    aria-label={`Retire asset ${asset.asset_code}`}
                                     title="Hapusbukukan aset"
                                     className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10"
                                   >
@@ -550,7 +631,12 @@ export default function InventoryManagement() {
       {/* Modals */}
       {isRegisterOpen && (
         <SingleAssetRegisterModal
-          schoolUnits={schoolUnitsQuery.data?.filter((unit) => unit.status === "ACTIVE") ?? []}
+          schoolUnits={schoolUnitsQuery.data ?? []}
+          schoolUnitsLoading={schoolUnitsLoading}
+          schoolUnitsError={schoolUnitsQuery.isError}
+          schoolUnitsReady={schoolUnitsReady}
+          onRetrySchoolUnits={() => { void schoolUnitsQuery.refetch(); }}
+          canManageSchoolUnits={canManageSchoolUnits}
           categories={categories}
           fundingSources={fundingSources}
           canManage={canManage}
@@ -566,6 +652,11 @@ export default function InventoryManagement() {
       {isBatchOpen && (
         <BatchAssetRegisterModal
           schoolUnits={schoolUnitsQuery.data ?? []}
+          schoolUnitsLoading={schoolUnitsLoading}
+          schoolUnitsError={schoolUnitsQuery.isError}
+          schoolUnitsReady={schoolUnitsReady}
+          onRetrySchoolUnits={() => { void schoolUnitsQuery.refetch(); }}
+          canManageSchoolUnits={canManageSchoolUnits}
           categories={categories}
           fundingSources={fundingSources}
           canManage={canManage}
@@ -627,6 +718,11 @@ export default function InventoryManagement() {
 
 function SingleAssetRegisterModal({
   schoolUnits,
+  schoolUnitsLoading,
+  schoolUnitsError,
+  schoolUnitsReady,
+  onRetrySchoolUnits,
+  canManageSchoolUnits,
   categories,
   fundingSources,
   canManage,
@@ -634,7 +730,12 @@ function SingleAssetRegisterModal({
   onClose,
   onSuccess,
 }: {
-  schoolUnits: { id: number; name: string }[];
+  schoolUnits: InventorySchoolUnitDto[];
+  schoolUnitsLoading: boolean;
+  schoolUnitsError: boolean;
+  schoolUnitsReady: boolean;
+  onRetrySchoolUnits: () => void;
+  canManageSchoolUnits: boolean;
   categories: InventoryMasterEntryDto[];
   fundingSources: InventoryMasterEntryDto[];
   canManage: boolean;
@@ -642,8 +743,7 @@ function SingleAssetRegisterModal({
   onClose: () => void;
   onSuccess: () => void;
 }) {
-  const [selectedUnitId, setUnitId] = useState<number | "">("");
-  const unitId = selectedUnitId || (schoolUnits.length === 1 ? schoolUnits[0]?.id ?? "" : "");
+  const { activeUnits, selectedUnitId: unitId, setSelectedUnitId, hasValidSelection } = useActiveSchoolUnitSelection(schoolUnits, schoolUnitsReady);
   const [category, setCategory] = useState<AssetCategoryDto>("");
   const [itemName, setItemName] = useState("");
   const [brand, setBrand] = useState("");
@@ -679,7 +779,7 @@ function SingleAssetRegisterModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (unitId === "" || !schoolUnits.some((unit) => unit.id === unitId)) {
+    if (!schoolUnitsReady || unitId === "" || !activeUnits.some((unit) => unit.id === unitId)) {
       setErrorMsg("Pilih unit sekolah.");
       return;
     }
@@ -725,29 +825,24 @@ function SingleAssetRegisterModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
-          <div className="min-h-0 space-y-4 overflow-y-auto px-5 py-4">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div role="region" aria-label="Asset registration fields" tabIndex={0} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
             {errorMsg && (
               <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
             )}
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="reg-unit" className="flex min-h-6 items-center justify-between">Unit Sekolah *</Label>
-                <select
-                  id="reg-unit"
-                  aria-label="Pilih Unit Sekolah"
-                  className="mt-1 flex h-11 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                  value={unitId}
-                  required
-                  onChange={(e) => setUnitId(e.target.value === "" ? "" : Number(e.target.value))}
-                >
-                  <option value="" disabled>Pilih unit sekolah</option>
-                  {schoolUnits.map((u) => (
-                    <option key={u.id} value={u.id}>{u.name}</option>
-                  ))}
-                </select>
-              </div>
+              <SchoolUnitSelector
+                id="reg-unit"
+                activeUnits={activeUnits}
+                selectedUnitId={unitId}
+                onChange={(value) => setSelectedUnitId(value === "" ? "" : Number(value))}
+                loading={schoolUnitsLoading}
+                error={schoolUnitsError}
+                ready={schoolUnitsReady}
+                onRetry={onRetrySchoolUnits}
+                canManageSchoolUnits={canManageSchoolUnits}
+              />
 
               <div>
                 <div className="flex min-h-6 items-center justify-between gap-1">
@@ -927,7 +1022,7 @@ function SingleAssetRegisterModal({
             <Button type="button" variant="outline" onClick={onClose}>
               Batal
             </Button>
-            <Button type="submit" disabled={createMutation.isPending}>
+            <Button type="submit" disabled={createMutation.isPending || !schoolUnitsReady || !hasValidSelection}>
               {createMutation.isPending ? "Menyimpan…" : "Simpan Aset"}
             </Button>
           </DialogFooter>
@@ -939,6 +1034,11 @@ function SingleAssetRegisterModal({
 
 function BatchAssetRegisterModal({
   schoolUnits,
+  schoolUnitsLoading,
+  schoolUnitsError,
+  schoolUnitsReady,
+  onRetrySchoolUnits,
+  canManageSchoolUnits,
   categories,
   fundingSources,
   canManage,
@@ -946,7 +1046,12 @@ function BatchAssetRegisterModal({
   onClose,
   onSuccess,
 }: {
-  schoolUnits: { id: number; name: string }[];
+  schoolUnits: InventorySchoolUnitDto[];
+  schoolUnitsLoading: boolean;
+  schoolUnitsError: boolean;
+  schoolUnitsReady: boolean;
+  onRetrySchoolUnits: () => void;
+  canManageSchoolUnits: boolean;
   categories: InventoryMasterEntryDto[];
   fundingSources: InventoryMasterEntryDto[];
   canManage: boolean;
@@ -954,7 +1059,7 @@ function BatchAssetRegisterModal({
   onClose: () => void;
   onSuccess: () => void;
 }) {
-  const [unitId, setUnitId] = useState<number>(schoolUnits[0]?.id ?? 1);
+  const { activeUnits, selectedUnitId: unitId, setSelectedUnitId, hasValidSelection } = useActiveSchoolUnitSelection(schoolUnits, schoolUnitsReady);
   const [category, setCategory] = useState<AssetCategoryDto>("");
   const [quantity, setQuantity] = useState<number>(10);
   const [itemName, setItemName] = useState("");
@@ -989,6 +1094,10 @@ function BatchAssetRegisterModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!schoolUnitsReady || unitId === "" || !activeUnits.some((unit) => unit.id === unitId)) {
+      setErrorMsg("Pilih unit sekolah aktif.");
+      return;
+    }
     if (!itemName.trim()) {
       setErrorMsg("Nama barang wajib diisi.");
       return;
@@ -1026,34 +1135,32 @@ function BatchAssetRegisterModal({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
+        <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12">
           <DialogTitle>Pendaftaran Aset Massal (Batch)</DialogTitle>
           <DialogDescription>
             Daftarkan kelompok barang identik (misal: 20 Meja Siswa). Sistem akan mengalokasikan nomor kode berurutan secara otomatis tanpa celah.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {errorMsg && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
-          )}
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div role="region" aria-label="Batch asset registration fields" tabIndex={0} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 py-4">
+            {errorMsg && (
+              <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
+            )}
 
-          <div className="grid grid-cols-3 gap-3">
-            <div>
-              <Label htmlFor="batch-unit">Unit Sekolah</Label>
-              <select
-                id="batch-unit"
-                aria-label="Pilih Unit Sekolah"
-                className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                value={unitId}
-                onChange={(e) => setUnitId(Number(e.target.value))}
-              >
-                {schoolUnits.map((u) => (
-                  <option key={u.id} value={u.id}>{u.name}</option>
-                ))}
-              </select>
-            </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <SchoolUnitSelector
+              id="batch-unit"
+              activeUnits={activeUnits}
+              selectedUnitId={unitId}
+              onChange={(value) => setSelectedUnitId(value === "" ? "" : Number(value))}
+              loading={schoolUnitsLoading}
+              error={schoolUnitsError}
+              ready={schoolUnitsReady}
+              onRetry={onRetrySchoolUnits}
+              canManageSchoolUnits={canManageSchoolUnits}
+            />
 
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -1219,11 +1326,12 @@ function BatchAssetRegisterModal({
             />
           </div>
 
-          <DialogFooter>
+          </div>
+          <DialogFooter className="mt-0 shrink-0 border-t px-5 py-3">
             <Button type="button" variant="outline" onClick={onClose}>
               Batal
             </Button>
-            <Button type="submit" disabled={batchMutation.isPending}>
+            <Button type="submit" disabled={batchMutation.isPending || !schoolUnitsReady || !hasValidSelection}>
               {batchMutation.isPending ? "Menyimpan Massal…" : `Daftarkan ${quantity} Aset`}
             </Button>
           </DialogFooter>

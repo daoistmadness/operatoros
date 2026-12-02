@@ -21,6 +21,16 @@ export const InventoryMasterDataResponse = Type.Object({
 });
 export type InventoryMasterDataResponseDto = Static<typeof InventoryMasterDataResponse>;
 
+export const InventorySchoolUnit = Type.Object({
+  id: Type.Integer({ minimum: 1 }),
+  name: Type.String(),
+  status: Type.Union([Type.Literal("ACTIVE"), Type.Literal("INACTIVE")]),
+}, { additionalProperties: false });
+export type InventorySchoolUnitDto = Static<typeof InventorySchoolUnit>;
+
+export const InventorySchoolUnitListResponse = Type.Array(InventorySchoolUnit);
+export type InventorySchoolUnitListResponseDto = Static<typeof InventorySchoolUnitListResponse>;
+
 export const CreateAssetCategoryRequest = Type.Object({
   code: AssetCategory,
   name: Type.String({ minLength: 1, maxLength: 80 }),

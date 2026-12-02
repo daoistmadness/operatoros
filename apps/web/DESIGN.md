@@ -197,7 +197,7 @@ Inter is the preferred face, followed by the system UI stack for offline resilie
 
 ## Layout
 
-The application shell owns navigation and provides a centered content area with a maximum width of `80rem`. Pages should use responsive horizontal padding from 1rem on small screens to 2rem on large screens, and a primary vertical rhythm of 1.5rem.
+The application shell owns navigation and provides a centered content area. Primary workspaces such as directories and module landing pages may use up to `96rem`; detail, settings, and text-focused pages remain limited to `80rem`. Pages should use responsive horizontal padding from 1rem on small screens to 2rem on large screens, and a primary vertical rhythm of 1.5rem.
 
 - Begin feature pages with the shared `PageHeader`. Place title and description on the left and wrap page actions on the right; actions stack naturally on narrow screens.
 - Use `Card` for bounded content and `FilterBar` for filter controls. Use responsive grids that collapse to one column before controls become cramped.

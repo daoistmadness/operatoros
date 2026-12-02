@@ -15,6 +15,7 @@ import { isRouteAuthorized } from '../lib/router/access';
 import {
   activeNavigationEntry,
   canSelectNavigationItem,
+  navigationGroups,
   navigationPresentationForPath,
   visibleNavigationGroups,
 } from '../lib/navigation/registry';
@@ -59,6 +60,11 @@ function AppShellContent() {
   const groups = useMemo(() => visibleNavigationGroups(navigationContext), [navigationContext]);
   const activeEntry = useMemo(() => activeNavigationEntry(groups, pathname), [groups, pathname]);
   const presentation = useMemo(() => navigationPresentationForPath(groups, pathname), [groups, pathname]);
+  const isPrimaryWorkspace = Boolean(
+    activeEntry
+    && activeEntry.group.id !== 'settings'
+    && pathname === navigationGroups.find((group) => group.id === activeEntry.group.id)?.items[0]?.path,
+  );
   const pageTitle = accessDenied ? 'Access denied' : presentation?.title;
 
   useEffect(() => {
@@ -243,16 +249,16 @@ function AppShellContent() {
           }}
         />
         <main ref={mainRef} id="main-content" tabIndex={-1} aria-hidden={navigationOpen ? 'true' : undefined} className={`app-main min-w-0 flex-1 px-4 pb-8 pt-4 outline-none sm:px-6 sm:pt-6 xl:p-8 ${navigationCollapsed ? 'xl:ml-20' : 'xl:ml-64'}`}>
-          <div className="mx-auto max-w-7xl">
+          <div className={`mx-auto w-full min-w-0 ${isPrimaryWorkspace ? 'max-w-screen-2xl' : 'max-w-7xl'}`}>
             {presentation && !accessDenied && (
-              <nav aria-label="Breadcrumb" className="mb-3 text-sm text-muted-foreground no-print">
-                <ol className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1">
+              <nav aria-label="Breadcrumb" className="mb-4 text-xs text-muted-foreground no-print">
+                <ol className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
                   {presentation.breadcrumbs.map((breadcrumb, index) => (
                     <li key={`${breadcrumb.label}-${index}`} aria-current={index === presentation.breadcrumbs.length - 1 ? 'page' : undefined}>
                       {breadcrumb.href
                         ? <AppLink to={breadcrumb.href} className="rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{breadcrumb.label}</AppLink>
                         : <span className="font-semibold text-foreground">{breadcrumb.label}</span>}
-                      {index < presentation.breadcrumbs.length - 1 && <span aria-hidden="true" className="ml-2">/</span>}
+                      {index < presentation.breadcrumbs.length - 1 && <span aria-hidden="true" className="ml-2 text-muted-foreground/60">/</span>}
                     </li>
                   ))}
                 </ol>

@@ -169,6 +169,15 @@ describe("StudentManagement table", () => {
     expect(studentHooks.useStudents).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
     await act(async () => { select.value = ""; select.dispatchEvent(new Event("change", { bubbles: true })); });
     expect(studentHooks.useStudents).toHaveBeenLastCalledWith(expect.objectContaining({ nisn_status: undefined, page: 1, search: "Alya", status: "active" }));
+
+    const clearFilters = () => Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Clear filters"));
+    expect(clearFilters()).toBeDefined();
+    await act(async () => clearFilters()?.click());
+    expect(search.value).toBe("");
+    expect(status.value).toBe("");
+    expect(select.value).toBe("");
+    expect(studentHooks.useStudents).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, search: undefined, status: undefined, nisn_status: undefined }));
+    expect(clearFilters()).toBeUndefined();
   });
 
 });

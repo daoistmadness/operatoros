@@ -6,6 +6,7 @@ import type {
   CreateAssetRequestDto,
   InventorySummaryResponseDto,
   InventoryMasterDataResponseDto,
+  InventorySchoolUnitListResponseDto,
   InventoryMasterEntryDto,
   CreateAssetCategoryRequestDto,
   CreateFundingSourceRequestDto,
@@ -18,6 +19,12 @@ import type {
   UpdateAssetRequestDto,
 } from "@operatoros/contracts/inventory";
 import { apiRequest } from "../lib/api/client";
+
+export async function fetchInventorySchoolUnits(): Promise<InventorySchoolUnitListResponseDto> {
+  return (await apiRequest<InventorySchoolUnitListResponseDto>({
+    path: "/api/inventory/school-units",
+  })).data;
+}
 
 export async function fetchInventoryMasterData(): Promise<InventoryMasterDataResponseDto> {
   return (await apiRequest<InventoryMasterDataResponseDto>({

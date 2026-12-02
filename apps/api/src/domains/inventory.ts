@@ -15,6 +15,7 @@ import {
   CreateFundingSourceRequest,
   UpdateInventoryMasterEntryRequest,
   ReorderInventoryMasterEntriesRequest,
+  InventorySchoolUnitListResponse,
   getLabelTemplate,
   getRegisteredLabelTemplates,
   paginateLabelItems,
@@ -222,6 +223,15 @@ function mapRowToAssetDto(row: Row): AssetDtoType {
 }
 
 export function inventoryRoutes(app: any, context: AuthContext) {
+  app.get("/api/inventory/school-units", ({ set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
+    if (!user) return { detail: "Authentication required" };
+
+    return context.database.client.query(
+      "SELECT id, name, status FROM school_units ORDER BY name COLLATE NOCASE, id",
+    ).all();
+  }, { response: InventorySchoolUnitListResponse });
+
   app.get("/api/inventory/master-data", ({ set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
     if (!user) return { detail: "Authentication required" };

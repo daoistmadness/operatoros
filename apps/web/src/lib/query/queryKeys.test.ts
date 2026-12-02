@@ -22,6 +22,11 @@ describe("query-key conventions", () => {
     expect(queryKeys.uploads.history.detail("00017")).toContain("00017");
   });
 
+  it("isolates the Inventory school-unit lookup from Staff-authorized master data", () => {
+    expect(queryKeys.inventory.schoolUnits()).toEqual(["inventory", "school-units"]);
+    expect(queryKeys.inventory.schoolUnits()).not.toEqual(queryKeys.staff.schoolUnits);
+  });
+
   it("does not collide distinct detail identifiers", () => {
     expect(queryKeys.uploads.history.detail("001")).not.toEqual(queryKeys.uploads.history.detail("1"));
   });

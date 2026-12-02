@@ -5,12 +5,14 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { AssetListResponseDto, AssetDtoType } from "@operatoros/contracts/inventory";
 import * as api from "../api/inventory";
-import * as staffApi from "../api/staff";
 import { createTestQueryClient } from "../lib/query/queryClient";
+import { queryKeys } from "../lib/query/queryKeys";
 import InventoryManagement from "./InventoryManagement";
 import { AuthContext } from "../context/AuthContext";
+import { MemoryRouter } from "../test/TestRouter";
 
 vi.mock("../api/inventory", () => ({
+  fetchInventorySchoolUnits: vi.fn(),
   fetchAssets: vi.fn(),
   fetchInventoryMasterData: vi.fn(),
   createAssetCategory: vi.fn(),
@@ -32,10 +34,6 @@ vi.mock("../api/inventory", () => ({
   downloadCalibrationPdf: vi.fn(),
   fetchLabelTemplates: vi.fn(),
   downloadInventoryXlsx: vi.fn(),
-}));
-
-vi.mock("../api/staff", () => ({
-  fetchSchoolUnits: vi.fn(),
 }));
 
 const sampleAssets: AssetDtoType[] = [
@@ -122,6 +120,7 @@ const mockMasterData = {
 const mockSchoolUnits = [
   { id: 1, name: "SD Edelweiss", status: "ACTIVE" as const, version: 1, created_at: "", updated_at: "" },
   { id: 2, name: "SMP Edelweiss", status: "ACTIVE" as const, version: 1, created_at: "", updated_at: "" },
+  { id: 3, name: "SMA Edelweiss Nonaktif", status: "INACTIVE" as const, version: 1, created_at: "", updated_at: "" },
 ];
 
 const mockAuthValue: any = {
@@ -146,10 +145,50 @@ async function flush(): Promise<void> {
   });
 }
 
+async function renderInventory(container: HTMLDivElement, root: Root): Promise<void> {
+  await act(async () => {
+    root.render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <AuthContext.Provider value={mockAuthValue}>
+            <InventoryManagement />
+          </AuthContext.Provider>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+  });
+  await flush();
+}
+
+async function openInventoryButton(label: string): Promise<void> {
+  const button = Array.from(document.body.querySelectorAll("button")).find((item) => item.textContent?.includes(label));
+  expect(button).toBeDefined();
+  await act(async () => button?.click());
+  await flush();
+}
+
+async function setInputValue(selector: string, value: string): Promise<void> {
+  const input = document.querySelector<HTMLInputElement>(selector)!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+async function setSelectValue(selector: string, value: string): Promise<void> {
+  const select = document.querySelector<HTMLSelectElement>(selector)!;
+  await act(async () => {
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await flush();
+}
+
 describe("InventoryManagement Page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     queryClient.clear();
+    mockAuthValue.can = () => true;
     mockedTestFunction(api.fetchAssets).mockResolvedValue(mockAssetList);
     mockedTestFunction(api.fetchInventoryMasterData).mockResolvedValue(mockMasterData);
     mockedTestFunction(api.fetchInventorySummary).mockResolvedValue({
@@ -162,7 +201,7 @@ describe("InventoryManagement Page", () => {
       by_funding: [{ funding_source: "BOS", funding_source_name: "BOS (ARKAS)", count: 1 }, { funding_source: "YAYASAN", funding_source_name: "Yayasan", count: 1 }],
       by_unit: [{ unit_id: 1, unit_name: "SD Edelweiss", count: 2 }],
     });
-    mockedTestFunction(staffApi.fetchSchoolUnits).mockResolvedValue(mockSchoolUnits);
+    mockedTestFunction(api.fetchInventorySchoolUnits).mockResolvedValue(mockSchoolUnits);
   });
 
   afterEach(async () => {
@@ -246,6 +285,116 @@ describe("InventoryManagement Page", () => {
     expect(api.createAsset).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain("Nomor kode aset unik akan otomatis dialokasikan");
     expect((document.querySelector("#reg-cat option[value='CUS']") as HTMLOptionElement)?.textContent).toBe("Peralatan Khusus");
+  });
+
+  it("keeps the selector in loading until a delayed lookup selects its sole active unit", async () => {
+    let resolveUnits!: (units: typeof mockSchoolUnits) => void;
+    mockedTestFunction(api.fetchInventorySchoolUnits).mockReturnValueOnce(new Promise((resolve) => { resolveUnits = resolve; }));
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await renderInventory(container, root);
+    await openInventoryButton("Tambah Aset");
+
+    expect(document.body.textContent).toContain("Memuat unit sekolah...");
+    expect(document.querySelector("#reg-unit")).toBeNull();
+
+    await act(async () => resolveUnits([mockSchoolUnits[0]!]));
+    await flush();
+    const unit = document.querySelector<HTMLSelectElement>("#reg-unit")!;
+    expect(unit.value).toBe("1");
+    expect(Array.from(unit.options).map((option) => option.value)).toEqual(["", "1"]);
+  });
+
+  it("shows an explicit lookup error and retries successfully", async () => {
+    mockedTestFunction(api.fetchInventorySchoolUnits)
+      .mockRejectedValueOnce(new Error("synthetic lookup failure"))
+      .mockResolvedValueOnce(mockSchoolUnits);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await renderInventory(container, root);
+    await openInventoryButton("Tambah Aset");
+
+    expect(document.body.textContent).toContain("Gagal memuat unit sekolah.");
+    expect(document.querySelector("#reg-unit")).toBeNull();
+    await openInventoryButton("Coba lagi");
+    expect(document.querySelector<HTMLSelectElement>("#reg-unit")?.value).toBe("");
+    expect(Array.from(document.querySelectorAll("#reg-unit option")).map((option) => option.getAttribute("value"))).toEqual(["", "1", "2"]);
+    expect(api.fetchInventorySchoolUnits).toHaveBeenCalledTimes(2);
+  });
+
+  it("explains that no active school units exist and links managers to Staff management", async () => {
+    mockedTestFunction(api.fetchInventorySchoolUnits).mockResolvedValue([]);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await renderInventory(container, root);
+    await openInventoryButton("Tambah Aset");
+
+    expect(document.body.textContent).toContain("Belum ada unit sekolah aktif.");
+    expect(document.querySelector("#reg-unit")).toBeNull();
+    expect(document.body.querySelector('a[href="/staff"]')?.textContent).toContain("Kelola unit sekolah");
+  });
+
+  it("does not expose Staff management to an Inventory-only user", async () => {
+    mockedTestFunction(api.fetchInventorySchoolUnits).mockResolvedValue([]);
+    mockAuthValue.can = (capability: string) => capability === "view_inventory" || capability === "manage_inventory";
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await renderInventory(container, root);
+    await openInventoryButton("Tambah Aset");
+
+    expect(document.body.textContent).toContain("Belum ada unit sekolah aktif.");
+    expect(document.body.querySelector('a[href="/staff"]')).toBeNull();
+  });
+
+  it("submits only selected active units for single and batch registration and preserves a valid selection", async () => {
+    mockedTestFunction(api.fetchInventorySchoolUnits).mockResolvedValue([
+      ...mockSchoolUnits,
+      { id: 4, name: "TK Edelweiss", status: "ACTIVE" as const, version: 1, created_at: "", updated_at: "" },
+    ]);
+    mockedTestFunction(api.createAsset).mockResolvedValue(sampleAssets[0]!);
+    mockedTestFunction(api.batchCreateAssets).mockResolvedValue({ created_count: 1, items: [sampleAssets[0]!] } as never);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await renderInventory(container, root);
+    await openInventoryButton("Tambah Aset");
+
+    const singleUnit = document.querySelector<HTMLSelectElement>("#reg-unit")!;
+    expect(singleUnit.value).toBe("");
+    expect(Array.from(singleUnit.options).map((option) => option.value)).toEqual(["", "1", "2", "4"]);
+    await setSelectValue("#reg-unit", "2");
+    await act(async () => {
+      queryClient.setQueryData(queryKeys.inventory.schoolUnits(), [
+        ...mockSchoolUnits,
+        { id: 4, name: "TK Edelweiss", status: "ACTIVE" as const, version: 1, created_at: "", updated_at: "" },
+      ]);
+    });
+    await flush();
+    expect(document.querySelector<HTMLSelectElement>("#reg-unit")?.value).toBe("2");
+    await setInputValue("#reg-name", "Synthetic single registration");
+    await act(async () => document.querySelector("#reg-unit")?.closest("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    await flush();
+    expect(mockedTestFunction(api.createAsset).mock.calls[0]?.[0]).toMatchObject({ school_unit_id: 2, item_name: "Synthetic single registration" });
+
+    await openInventoryButton("Tambah Massal");
+    const batchUnit = document.querySelector<HTMLSelectElement>("#batch-unit")!;
+    expect(batchUnit.value).toBe("");
+    expect(Array.from(batchUnit.options).map((option) => option.value)).toEqual(["", "1", "2", "4"]);
+    const batchForm = batchUnit.closest("form")!;
+    await setInputValue("#batch-name", "Synthetic batch registration");
+    await act(async () => batchForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    await flush();
+    expect(document.body.textContent).toContain("Pilih unit sekolah aktif.");
+    expect(api.batchCreateAssets).not.toHaveBeenCalled();
+
+    await setSelectValue("#batch-unit", "4");
+    await act(async () => batchForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    await flush();
+    expect(mockedTestFunction(api.batchCreateAssets).mock.calls[0]?.[0]).toMatchObject({ school_unit_id: 4, item_name: "Synthetic batch registration" });
   });
 
   it("opens master management without losing the registration draft", async () => {

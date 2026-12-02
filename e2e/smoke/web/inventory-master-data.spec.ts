@@ -37,3 +37,76 @@ test("@inventory-master-data @release manages category and funding options witho
   await expect(page.locator("#reg-cat option").filter({ hasText: "Kategori Uji Browser" })).toHaveCount(1);
   await expect(page.locator("#reg-fund option").filter({ hasText: "Sumber Uji Browser" })).toHaveCount(1);
 });
+
+test("@inventory-school-units @release loads active units for single and batch asset registration", async ({ page }) => {
+  await loginForFeature(page, { home: true });
+  const schoolUnitsUrl = "/api/inventory/school-units";
+  const initialLookup = await page.request.get(schoolUnitsUrl);
+  expect(initialLookup.status()).toBe(200);
+  expect(await initialLookup.json()).toBeInstanceOf(Array);
+
+  const suffix = Date.now();
+  const createdUnitResponse = await page.request.post("/api/staff/school-units", {
+    headers: { origin: process.env.OPERATOROS_E2E_FRONTEND_URL! },
+    data: { name: `Synthetic Inventory Unit ${suffix}`, reason: "Disposable Inventory lookup E2E fixture" },
+  });
+  expect(createdUnitResponse.status()).toBe(201);
+  const createdUnit = await createdUnitResponse.json() as { id: number };
+  const lookup = await page.request.get(schoolUnitsUrl);
+  expect(lookup.status()).toBe(200);
+  const units = await lookup.json() as Array<{ id: number; name: string; status: "ACTIVE" | "INACTIVE" }>;
+  const activeUnits = units.filter((unit) => unit.status === "ACTIVE");
+  expect(activeUnits.some((unit) => unit.id === createdUnit.id)).toBe(true);
+
+  await page.goto("/inventory");
+  await expect(page.getByRole("heading", { name: "Inventaris & Label Aset" })).toBeVisible();
+  await page.getByRole("button", { name: "Tambah Aset" }).click();
+  const single = page.getByRole("dialog", { name: "Tambah Aset Baru" });
+  const singleUnit = single.getByLabel("Pilih Unit Sekolah");
+  await expect(singleUnit.locator("option")).toHaveCount(activeUnits.length + 1);
+  expect(await singleUnit.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value)))
+    .toEqual(["", ...activeUnits.map((unit) => String(unit.id))]);
+  if (activeUnits.length === 1) await expect(singleUnit).toHaveValue(String(activeUnits[0]!.id));
+  else await expect(singleUnit).toHaveValue("");
+  await singleUnit.selectOption(String(createdUnit.id));
+  const singleName = `Synthetic single asset ${suffix}`;
+  await single.getByLabel("Nama Barang *").fill(singleName);
+  const singleRequest = page.waitForResponse((response) => response.url().endsWith("/api/inventory/assets") && response.request().method() === "POST");
+  await single.getByRole("button", { name: "Simpan Aset" }).click();
+  const singleResponse = await singleRequest;
+  expect(singleResponse.status()).toBe(201);
+  expect(singleResponse.request().postDataJSON()).toMatchObject({ school_unit_id: createdUnit.id, item_name: singleName });
+
+  await page.getByRole("button", { name: "Tambah Massal" }).click();
+  const batch = page.getByRole("dialog", { name: "Pendaftaran Aset Massal (Batch)" });
+  await page.setViewportSize({ width: 720, height: 450 });
+  const batchFields = batch.getByRole("region", { name: "Batch asset registration fields" });
+  await batchFields.focus();
+  await page.keyboard.press("End");
+  await expect.poll(() => batchFields.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expect(batch.getByRole("button", { name: "Daftarkan 10 Aset" })).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const batchUnit = batch.getByLabel("Pilih Unit Sekolah");
+  await expect(batchUnit.locator("option")).toHaveCount(activeUnits.length + 1);
+  expect(await batchUnit.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value)))
+    .toEqual(["", ...activeUnits.map((unit) => String(unit.id))]);
+  if (activeUnits.length === 1) await expect(batchUnit).toHaveValue(String(activeUnits[0]!.id));
+  else await expect(batchUnit).toHaveValue("");
+  await batchUnit.selectOption(String(createdUnit.id));
+  const batchName = `Synthetic batch asset ${suffix}`;
+  await batch.getByLabel("Nama Barang *").fill(batchName);
+  await batch.getByLabel("Jumlah Unit (1-100) *").fill("1");
+  const batchRequest = page.waitForResponse((response) => response.url().endsWith("/api/inventory/assets/batch") && response.request().method() === "POST");
+  await batch.getByRole("button", { name: "Daftarkan 1 Aset" }).click();
+  const batchResponse = await batchRequest;
+  expect(batchResponse.status()).toBe(201);
+  expect(batchResponse.request().postDataJSON()).toMatchObject({ school_unit_id: createdUnit.id, item_name: batchName, quantity: 1 });
+
+  await page.goto("/inventory");
+  const assetRecords = page.getByRole("region", { name: "Inventory asset records" });
+  await assetRecords.focus();
+  expect(await assetRecords.evaluate((element) => document.activeElement === element)).toBe(true);
+  const singleAssetRow = assetRecords.getByRole("row").filter({ hasText: singleName });
+  await assetRecords.evaluate((element) => { element.scrollLeft = element.scrollWidth; });
+  await expect(singleAssetRow.getByRole("button", { name: /Edit asset/ })).toBeVisible();
+});
