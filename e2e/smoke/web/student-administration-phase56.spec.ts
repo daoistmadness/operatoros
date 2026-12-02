@@ -30,9 +30,9 @@ test("@student-admin @critical verifies identity, DAPODIK, IOM archive, dashboar
   await page.locator("select").first().selectOption("STUDENT_VERIFICATION");
   const search = page.getByPlaceholder("Cari berdasarkan nama siswa/staf, judul, atau ringkasan...");
   await search.fill(name);
-  const task = page.locator("div.rounded-xl.border").filter({ hasText: name }).first();
-  await expect(task.getByRole("link", { name: "Buka" })).toBeVisible();
-  await task.getByRole("link", { name: "Buka" }).click();
+  const taskLink = page.getByRole("link", { name: new RegExp(name) });
+  await expect(taskLink).toBeVisible();
+  await taskLink.click();
   await expect(page).toHaveURL(new RegExp(`/students/${studentId}$`));
 
   await page.getByRole("tab", { name: "Personal Data" }).click();

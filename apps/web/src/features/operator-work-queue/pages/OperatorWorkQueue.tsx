@@ -110,7 +110,7 @@ export default function OperatorWorkQueue() {
   const renderItemCard = (item: OperatorWorkQueueItem) => (
     <div
       key={`${item.item_type}:${item.source_id}`}
-      className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-3"
+      className="flex min-w-0 flex-col justify-between gap-3 rounded-lg border border-border bg-surface p-3"
     >
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -207,7 +207,7 @@ export default function OperatorWorkQueue() {
             <div>
               <div className="mb-3 flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-rose-600" />
-                <h2 className="font-bold text-rose-900 dark:text-rose-400">
+                <h2 className="font-semibold text-rose-900 dark:text-rose-400">
                   Memerlukan Perhatian Segera (Terlambat - {sections.overdue.length})
                 </h2>
               </div>
@@ -222,7 +222,7 @@ export default function OperatorWorkQueue() {
             <div>
               <div className="mb-3 flex items-center gap-2">
                 <Clock className="h-4 w-4 text-amber-600" />
-                <h2 className="font-bold text-amber-900 dark:text-amber-400">
+                <h2 className="font-semibold text-amber-900 dark:text-amber-400">
                   Jatuh Tempo Hari Ini ({sections.dueToday.length})
                 </h2>
               </div>
@@ -235,7 +235,7 @@ export default function OperatorWorkQueue() {
           {/* Due Later & No Due Date */}
           {(sections.dueLater.length > 0 || sections.noDueDate.length > 0) && (
             <div>
-              <h2 className="mb-3 font-bold text-slate-900 dark:text-white">
+              <h2 className="mb-3 font-semibold text-slate-900 dark:text-white">
                 Antrean Pekerjaan Aktif ({sections.dueLater.length + sections.noDueDate.length})
               </h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -248,7 +248,7 @@ export default function OperatorWorkQueue() {
           {/* Completed Section */}
           {sections.completed.length > 0 && (
             <div>
-              <h2 className="mb-3 font-bold text-slate-500">Baru Saja Selesai ({sections.completed.length})</h2>
+              <h2 className="mb-3 font-semibold text-slate-500">Baru Saja Selesai ({sections.completed.length})</h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {sections.completed.map(renderItemCard)}
               </div>
