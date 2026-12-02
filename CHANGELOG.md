@@ -6,13 +6,13 @@ Notable user-facing changes are recorded here.
 
 - Correct G12's required CI list to include `E2E full regression`.
 
-- Clarify database and SPA path precedence, proxy trust and single-worker declarations.
+- Clarify database and SPA path precedence, proxy trust and single-worker declarations. (#455)
 
 - Make setup, daily development commands and required pre-PR checks discoverable from one quick start. (#454)
 
-- Consolidate source-schema, historical acceptance, release qualification, and production readiness references under their existing canonical documentation owners.
+- Consolidate source-schema, historical acceptance, release qualification, and production readiness references under their existing canonical documentation owners. (#453)
 
-- Correct active engineering guidance to reflect TanStack Router, current toolchain ownership, and the canonical database runbook; mark the 2026-10-01 notes as historical.
+- Correct active engineering guidance to reflect TanStack Router, current toolchain ownership, and the canonical database runbook; mark the 2026-10-01 notes as historical. (#452)
 
 - Remove unused developer command aliases while preserving API startup, analytics and security test coverage, and the Excel benchmark source ([#451](https://github.com/daoistmadness/operatoros/pull/451)).
 

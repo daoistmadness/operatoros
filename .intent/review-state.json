@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "b83c2adee2b583dc27c53ff7f8d2d2679c20f8f6e5c2cf023e44f254296fc7fc",
+      "fingerprint": "56a8abd49c8aa52c37272e64a720fd61451f4f098946972c9467888bd83899a0",
       "snapshot": {
-        "CHANGELOG.md": "c02f06f2f66001934cdf3fae464642feaaf9ee09990bf9519d5b4da9c566d03f"
+        "CHANGELOG.md": "88b1b1a11cfb456325f72df67967719dc5c185cc28975fc72fdc1fba5754550f"
       },
-      "head": "22b0fddbc343d061e30c9dc2c46da53c073bb9b4",
+      "head": "4865994b49427dfd1377f8097232e186800d834d",
       "outcome": "no-change",
-      "reason": "SIMP-06 changes only the required CI check list in AGENTS.md and its changelog note; no skill guidance, examples, or planning records changed.",
+      "reason": "Added the already-assigned PR references required by G13 to existing changelog entries; no skill guidance, examples, or planning records changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 22b0fddbc343d061e30c9dc2c46da53c073bb9b4"
+        "Changed: CHANGELOG.md at 4865994b49427dfd1377f8097232e186800d834d"
       ]
     },
     "source:COMMANDS.md": {
