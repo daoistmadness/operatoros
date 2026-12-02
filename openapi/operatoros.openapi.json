@@ -41854,6 +41854,243 @@
           }
         }
       }
+    },
+    "/api/inventory/import/template.xlsx": {
+      "get": {
+        "operationId": "downloadInventoryImportTemplate",
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Download the Inventory XLSX import template",
+        "description": "Downloads a workbook template with the supported asset columns and current reference values. Requires manage_inventory.",
+        "responses": {
+          "200": {
+            "description": "XLSX workbook template",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/import/preview": {
+      "post": {
+        "operationId": "previewInventoryXlsxImport",
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Preview an Inventory XLSX import",
+        "description": "Validates the workbook and reports row errors without creating assets. Requires manage_inventory.",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "default": "File",
+                    "maxSize": 26214400,
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "file_sha256",
+                    "total_rows",
+                    "valid_rows",
+                    "invalid_rows",
+                    "already_imported",
+                    "can_commit",
+                    "issues"
+                  ],
+                  "properties": {
+                    "file_sha256": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "total_rows": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "valid_rows": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "invalid_rows": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "already_imported": {
+                      "type": "boolean"
+                    },
+                    "can_commit": {
+                      "type": "boolean"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "row_number",
+                          "item_name",
+                          "errors"
+                        ],
+                        "properties": {
+                          "row_number": {
+                            "minimum": 2,
+                            "type": "integer"
+                          },
+                          "item_name": {
+                            "type": "string"
+                          },
+                          "errors": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "column",
+                                "message"
+                              ],
+                              "properties": {
+                                "column": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "message": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/import/commit": {
+      "post": {
+        "operationId": "commitInventoryXlsxImport",
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Commit a validated Inventory XLSX import",
+        "description": "Revalidates the previewed workbook and creates all assets atomically. Requires manage_inventory.",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "file_sha256"
+                ],
+                "properties": {
+                  "file": {
+                    "default": "File",
+                    "maxSize": 26214400,
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "file_sha256": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "created_count",
+                    "asset_codes",
+                    "idempotent_replay"
+                  ],
+                  "properties": {
+                    "created_count": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "asset_codes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "idempotent_replay": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Response for status 201",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "created_count",
+                    "asset_codes",
+                    "idempotent_replay"
+                  ],
+                  "properties": {
+                    "created_count": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "asset_codes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "idempotent_replay": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

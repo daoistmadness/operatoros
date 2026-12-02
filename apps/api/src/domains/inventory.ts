@@ -1,4 +1,4 @@
-import type { Elysia } from "elysia";
+import { t, type Elysia } from "elysia";
 import type { AuthContext, CurrentUser } from "../auth/service";
 import { actor } from "./core";
 import type { SqliteClient, SqliteBinding } from "@operatoros/db";
@@ -16,6 +16,8 @@ import {
   UpdateInventoryMasterEntryRequest,
   ReorderInventoryMasterEntriesRequest,
   InventorySchoolUnitListResponse,
+  InventoryImportPreviewResponse,
+  InventoryImportCommitResponse,
   getLabelTemplate,
   getRegisteredLabelTemplates,
   paginateLabelItems,
@@ -25,8 +27,10 @@ import {
   type FundingSourceDto,
   type AssetConditionDto,
   type AssetStatusDto,
+  type InventoryImportCommitResponseDto,
+  type InventoryImportPreviewResponseDto,
 } from "@operatoros/contracts/inventory";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   generateAssetLabelsPdf,
   generateCalibrationPdf,
@@ -42,8 +46,17 @@ import {
   writeXlsxWorkbook,
   XLSX_MIME_TYPE,
   safeExportFilename,
+  EXCEL_RESOURCE_LIMITS,
 } from "@operatoros/excel";
 import { createAdmittedXlsxResponse, ExcelAdmissionError } from "../import/excel-admission";
+import {
+  createInventoryImportTemplate,
+  InventoryImportWorkbookError,
+  readInventoryImportWorkbook,
+  validateInventoryImportWorkbook,
+  type InventoryImportReferenceData,
+  type ValidInventoryImportRow,
+} from "./inventory-xlsx";
 
 type Row = Record<string, any>;
 type Context = any;
@@ -69,6 +82,13 @@ function deriveSchoolUnitPrefix(name: string): string {
   if (upper.includes("TK")) return "TK";
   const cleaned = upper.replace(/[^A-Z0-9]/g, "");
   return cleaned.slice(0, 4) || "ASET";
+}
+
+function workbookDateValue(value: unknown, dateOnly = false): Date | string | null {
+  if (value == null || value === "") return null;
+  const stored = String(value);
+  const date = new Date(dateOnly ? `${stored}T00:00:00.000Z` : stored);
+  return Number.isNaN(date.getTime()) ? stored : date;
 }
 
 function allocateSequences(
@@ -188,6 +208,73 @@ function requireActiveMaster(
 function inactiveMasterError(error: unknown): boolean {
   const message = String((error as { message?: unknown })?.message ?? error);
   return message === "CATEGORY_NOT_ACTIVE" || message === "FUNDING_SOURCE_NOT_ACTIVE";
+}
+
+function inventoryImportReferences(db: SqliteClient): InventoryImportReferenceData {
+  const schoolUnits = db.query(
+    "SELECT id, name, status FROM school_units ORDER BY name COLLATE NOCASE, id",
+  ).all() as InventoryImportReferenceData["schoolUnits"];
+  const categories = db.query(
+    "SELECT code, display_name AS name FROM inventory_asset_categories WHERE is_active = 1 ORDER BY sort_order, code",
+  ).all() as InventoryImportReferenceData["categories"];
+  const fundingSources = db.query(
+    "SELECT code, display_name AS name FROM inventory_funding_sources WHERE is_active = 1 ORDER BY sort_order, code",
+  ).all() as InventoryImportReferenceData["fundingSources"];
+  return { schoolUnits, categories, fundingSources };
+}
+
+type InventoryImportReceipt = Pick<InventoryImportCommitResponseDto, "created_count" | "asset_codes">;
+
+function previousInventoryImport(db: SqliteClient, fileSha256: string): InventoryImportReceipt | null {
+  const row = db.query(
+    `SELECT metadata FROM operations_audit_events
+     WHERE entity_type = 'INVENTORY_ASSET_IMPORT'
+       AND operation = 'IMPORT_INVENTORY_XLSX'
+       AND entity_reference = ?
+       AND success = 1
+     ORDER BY occurred_at DESC, id DESC LIMIT 1`,
+  ).get(fileSha256) as { metadata: string } | null;
+  if (!row) return null;
+
+  try {
+    const metadata: unknown = JSON.parse(row.metadata);
+    if (metadata && typeof metadata === "object" && "created_count" in metadata && "asset_codes" in metadata) {
+      const receipt = metadata as { created_count: unknown; asset_codes: unknown };
+      if (Number.isSafeInteger(receipt.created_count) && Array.isArray(receipt.asset_codes) && receipt.asset_codes.every((code) => typeof code === "string")) {
+        return { created_count: Number(receipt.created_count), asset_codes: receipt.asset_codes };
+      }
+    }
+  } catch {
+    // Fail closed when an existing idempotency record cannot be trusted.
+  }
+  throw new Error("INVENTORY_IMPORT_REPLAY_RECORD_INVALID");
+}
+
+function importIssues(validation: ReturnType<typeof validateInventoryImportWorkbook>): InventoryImportPreviewResponseDto["issues"] {
+  return validation.rows.flatMap((row) => row.kind === "invalid"
+    ? [{ row_number: row.rowNumber, item_name: row.itemName, errors: row.errors }]
+    : []);
+}
+
+function writeInventoryImportAudit(
+  db: SqliteClient,
+  user: CurrentUser,
+  fileSha256: string,
+  receipt: InventoryImportReceipt,
+): void {
+  db.run(
+    `INSERT INTO operations_audit_events
+      (event_id, actor_id, actor_role, capability, entity_type, entity_reference, operation, risk_level, source, success, changed_fields, metadata, schema_version)
+     VALUES (?, ?, ?, 'manage_inventory', 'INVENTORY_ASSET_IMPORT', ?, 'IMPORT_INVENTORY_XLSX', 'MEDIUM', 'API', 1, ?, ?, '1')`,
+    [
+      randomUUID(),
+      user.username,
+      user.role,
+      fileSha256,
+      JSON.stringify(["inventory_assets", "asset_sequences"]),
+      JSON.stringify(receipt),
+    ],
+  );
 }
 
 function mapRowToAssetDto(row: Row): AssetDtoType {
@@ -1119,6 +1206,246 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     return mapRowToAssetDto(updated);
   }, { body: RetireAssetRequest });
 
+  app.get("/api/inventory/import/template.xlsx", async ({ set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { capability: "manage_inventory" });
+    if (!user) return { detail: "Insufficient permissions" };
+
+    try {
+      return await createAdmittedXlsxResponse(async () => ({
+        bytes: await createInventoryImportTemplate(inventoryImportReferences(context.database.client)),
+        headers: {
+          "content-type": XLSX_MIME_TYPE,
+          "content-disposition": 'attachment; filename="template-impor-aset-operatoros.xlsx"',
+          "cache-control": "no-store",
+        },
+      }), ctx.request?.signal);
+    } catch (error) {
+      if (error instanceof ExcelAdmissionError) {
+        set.status = error.status;
+        return { detail: error.message };
+      }
+      set.status = 500;
+      return { detail: "Gagal membuat template impor inventaris." };
+    }
+  }, {
+    detail: {
+      operationId: "downloadInventoryImportTemplate",
+      tags: ["Inventory"],
+      summary: "Download the Inventory XLSX import template",
+      description: "Downloads a workbook template with the supported asset columns and current reference values. Requires manage_inventory.",
+      responses: {
+        "200": {
+          description: "XLSX workbook template",
+          content: {
+            [XLSX_MIME_TYPE]: { schema: { type: "string", format: "binary" } },
+          },
+        },
+      },
+    },
+  });
+
+  app.post("/api/inventory/import/preview", async ({ body, set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { capability: "manage_inventory" });
+    if (!user) return { detail: "Insufficient permissions" };
+    const file = body.file as File;
+    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+      set.status = 400;
+      return { detail: "Pilih file XLSX menggunakan template Inventaris OperatorOS." };
+    }
+
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (!bytes.byteLength || bytes.byteLength > EXCEL_RESOURCE_LIMITS.maxFileBytes) {
+        set.status = bytes.byteLength ? 413 : 400;
+        return { detail: "Ukuran file XLSX tidak valid." };
+      }
+      const fileSha256 = createHash("sha256").update(bytes).digest("hex");
+      const workbook = await readInventoryImportWorkbook(bytes, file.name);
+      const db = context.database.client;
+      const validation = validateInventoryImportWorkbook(workbook, inventoryImportReferences(db));
+      const alreadyImported = previousInventoryImport(db, fileSha256) !== null;
+      return {
+        file_sha256: fileSha256,
+        total_rows: validation.rows.length,
+        valid_rows: validation.validRows,
+        invalid_rows: validation.invalidRows,
+        already_imported: alreadyImported,
+        can_commit: validation.validRows > 0 && validation.invalidRows === 0 && !alreadyImported,
+        issues: importIssues(validation),
+      } satisfies InventoryImportPreviewResponseDto;
+    } catch (error) {
+      if (error instanceof ExcelAdmissionError) {
+        set.status = error.status;
+        return { detail: error.message };
+      }
+      if (error instanceof InventoryImportWorkbookError) {
+        set.status = error.status;
+        return { detail: error.message };
+      }
+      if (String((error as { message?: unknown })?.message ?? error) === "INVENTORY_IMPORT_REPLAY_RECORD_INVALID") {
+        set.status = 409;
+        return { detail: "Riwayat impor tidak dapat diverifikasi. Hubungi administrator sebelum mengirim ulang file ini." };
+      }
+      set.status = 400;
+      return { detail: "Workbook tidak dapat dipratinjau. Periksa file lalu coba lagi." };
+    }
+  }, {
+    parse: "multipart/form-data",
+    body: t.Object({ file: t.File({ maxSize: EXCEL_RESOURCE_LIMITS.maxFileBytes }) }),
+    response: { 200: InventoryImportPreviewResponse },
+    detail: {
+      operationId: "previewInventoryXlsxImport",
+      tags: ["Inventory"],
+      summary: "Preview an Inventory XLSX import",
+      description: "Validates the workbook and reports row errors without creating assets. Requires manage_inventory.",
+    },
+  });
+
+  app.post("/api/inventory/import/commit", async ({ body, set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { capability: "manage_inventory" });
+    if (!user) return { detail: "Insufficient permissions" };
+    const file = body.file as File;
+    if (!file.name.toLowerCase().endsWith(".xlsx")) {
+      set.status = 400;
+      return { detail: "Pilih file XLSX menggunakan template Inventaris OperatorOS." };
+    }
+
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (!bytes.byteLength || bytes.byteLength > EXCEL_RESOURCE_LIMITS.maxFileBytes) {
+        set.status = bytes.byteLength ? 413 : 400;
+        return { detail: "Ukuran file XLSX tidak valid." };
+      }
+      const fileSha256 = createHash("sha256").update(bytes).digest("hex");
+      if (fileSha256 !== body.file_sha256) {
+        set.status = 409;
+        return { detail: "File berubah setelah pratinjau. Unggah ulang dan periksa hasil pratinjau sebelum mengonfirmasi." };
+      }
+
+      const db = context.database.client;
+      const prior = previousInventoryImport(db, fileSha256);
+      if (prior) {
+        set.status = 200;
+        return { ...prior, idempotent_replay: true } satisfies InventoryImportCommitResponseDto;
+      }
+
+      const workbook = await readInventoryImportWorkbook(bytes, file.name);
+      const preview = validateInventoryImportWorkbook(workbook, inventoryImportReferences(db));
+      if (preview.invalidRows > 0 || preview.validRows === 0) {
+        set.status = 422;
+        return { detail: "Semua baris harus valid dan memuat sedikitnya satu aset sebelum impor dapat dikonfirmasi.", issues: importIssues(preview) };
+      }
+
+      const result: { value?: InventoryImportCommitResponseDto } = {};
+      inTransaction(db, () => {
+        const replay = previousInventoryImport(db, fileSha256);
+        if (replay) {
+          result.value = { ...replay, idempotent_replay: true };
+          return;
+        }
+
+        const validation = validateInventoryImportWorkbook(workbook, inventoryImportReferences(db));
+        if (validation.invalidRows > 0 || validation.validRows === 0) {
+          throw new InventoryImportWorkbookError(422, "Data master berubah atau baris tidak lagi valid. Pratinjau workbook kembali.");
+        }
+
+        const validRows = validation.rows.filter((row): row is ValidInventoryImportRow => row.kind === "valid");
+        const unitsById = new Map(inventoryImportReferences(db).schoolUnits.map((unit) => [unit.id, unit]));
+        const groups = new Map<string, ValidInventoryImportRow[]>();
+        for (const row of validRows) {
+          const key = `${row.payload.school_unit_id}\u0000${row.payload.category}`;
+          const group = groups.get(key) ?? [];
+          group.push(row);
+          groups.set(key, group);
+        }
+
+        const assetCodesByRow = new Map<number, string>();
+        for (const group of groups.values()) {
+          const firstPayload = group[0]!.payload;
+          const unit = unitsById.get(firstPayload.school_unit_id);
+          if (!unit || unit.status !== "ACTIVE") {
+            throw new InventoryImportWorkbookError(422, "Unit perolehan tidak lagi aktif. Pratinjau workbook kembali.");
+          }
+          const sequences = allocateSequences(db, unit.id, firstPayload.category, group.length);
+          const prefix = deriveSchoolUnitPrefix(unit.name);
+          group.forEach((row, index) => {
+            const payload = row.payload;
+            const assetCode = `${prefix}-${payload.category}-${String(sequences[index]).padStart(4, "0")}`;
+            const assetId = `ast_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
+            db.run(
+              `INSERT INTO inventory_assets
+                (id, asset_code, school_unit_id, current_unit_id, category, item_name, brand, model, serial_number, location, funding_source, budget_year, arkas_account_code, purchase_document_reference, acquisition_date, price, condition, notes)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              [
+                assetId,
+                assetCode,
+                payload.school_unit_id,
+                payload.current_unit_id ?? payload.school_unit_id,
+                payload.category,
+                payload.item_name.trim(),
+                payload.brand?.trim() || null,
+                payload.model?.trim() || null,
+                payload.serial_number?.trim() || null,
+                payload.location?.trim() || null,
+                payload.funding_source,
+                payload.budget_year,
+                payload.arkas_account_code?.trim() || null,
+                payload.purchase_document_reference?.trim() || null,
+                payload.acquisition_date || null,
+                payload.price ?? null,
+                payload.condition ?? "BAIK",
+                payload.notes?.trim() || null,
+              ],
+            );
+            assetCodesByRow.set(row.rowNumber, assetCode);
+          });
+        }
+
+        const assetCodes = validRows.map((row) => {
+          const code = assetCodesByRow.get(row.rowNumber);
+          if (!code) throw new Error("INVENTORY_IMPORT_ASSET_CODE_MISSING");
+          return code;
+        });
+        const receipt: InventoryImportReceipt = { created_count: assetCodes.length, asset_codes: assetCodes };
+        writeInventoryImportAudit(db, user, fileSha256, receipt);
+        result.value = { ...receipt, idempotent_replay: false };
+      });
+
+      const response = result.value;
+      if (!response) throw new Error("INVENTORY_IMPORT_RESULT_MISSING");
+      set.status = response.idempotent_replay ? 200 : 201;
+      return response;
+    } catch (error) {
+      if (error instanceof ExcelAdmissionError) {
+        set.status = error.status;
+        return { detail: error.message };
+      }
+      if (error instanceof InventoryImportWorkbookError) {
+        set.status = error.status;
+        return { detail: error.message };
+      }
+      if (String((error as { message?: unknown })?.message ?? error) === "INVENTORY_IMPORT_REPLAY_RECORD_INVALID") {
+        set.status = 409;
+        return { detail: "Riwayat impor tidak dapat diverifikasi. Hubungi administrator sebelum mengirim ulang file ini." };
+      }
+      set.status = 500;
+      return { detail: "Impor inventaris gagal. Tidak ada perubahan yang disimpan." };
+    }
+  }, {
+    parse: "multipart/form-data",
+    body: t.Object({
+      file: t.File({ maxSize: EXCEL_RESOURCE_LIMITS.maxFileBytes }),
+      file_sha256: t.String({ pattern: "^[a-f0-9]{64}$" }),
+    }),
+    response: { 200: InventoryImportCommitResponse, 201: InventoryImportCommitResponse },
+    detail: {
+      operationId: "commitInventoryXlsxImport",
+      tags: ["Inventory"],
+      summary: "Commit a validated Inventory XLSX import",
+      description: "Revalidates the previewed workbook and creates all assets atomically. Requires manage_inventory.",
+    },
+  });
+
   app.get("/api/inventory/export/xlsx", async ({ query, set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "export_inventory" });
     if (!user) return { detail: "Insufficient permissions" };
@@ -1130,6 +1457,10 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     if (query.school_unit_id) {
       conditions.push("(a.school_unit_id = ? OR a.current_unit_id = ?)");
       params.push(Number(query.school_unit_id), Number(query.school_unit_id));
+    }
+    if (query.current_unit_id) {
+      conditions.push("a.current_unit_id = ?");
+      params.push(Number(query.current_unit_id));
     }
     if (query.category) {
       conditions.push("a.category = ?");
@@ -1160,6 +1491,13 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     }
 
     const whereClause = conditions.join(" AND ");
+    const exportCount = db.query(
+      `SELECT COUNT(*) AS count FROM inventory_assets a WHERE ${whereClause}`,
+    ).get(...params) as { count: number };
+    if (exportCount.count > EXCEL_RESOURCE_LIMITS.maxRowsPerSheet - 1) {
+      set.status = 413;
+      return { detail: "Hasil ekspor melebihi kapasitas satu worksheet. Persempit filter sebelum mengunduh." };
+    }
 
     const assetRows = db.query(
       `SELECT a.*, c.display_name AS category_name, f.display_name AS funding_source_name,
@@ -1173,7 +1511,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
        ORDER BY a.asset_code ASC`,
     ).all(...params) as Row[];
 
-    const workbook = createWorkbook();
+    const workbook = createWorkbook({ exportType: "inventory-asset-register", sourceSchemaVersion: "1" });
     const sheet = addWorksheet(workbook, "Buku Inventaris");
 
     const headers = [
@@ -1210,39 +1548,33 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       row.school_unit_name,
       row.current_unit_name,
       row.category_name,
-      row.brand || "-",
-      row.model || "-",
-      row.serial_number || "-",
-      row.location || "-",
+      row.brand || null,
+      row.model || null,
+      row.serial_number || null,
+      row.location || null,
       row.funding_source_name,
       row.budget_year,
-      row.arkas_account_code || "-",
-      row.purchase_document_reference || "-",
-      row.acquisition_date || "-",
-      row.price != null ? row.price : "-",
+      row.arkas_account_code || null,
+      row.purchase_document_reference || null,
+      workbookDateValue(row.acquisition_date, true),
+      row.price != null ? Number(row.price) : null,
       row.condition,
       row.status,
-      row.retired_at || "-",
-      row.retired_reason || "-",
-      row.notes || "-",
+      workbookDateValue(row.retired_at),
+      row.retired_reason || null,
+      row.notes || null,
     ]);
 
     appendRows(sheet, rowsData);
-    autoSizeColumns(sheet);
-
-    audit(
-      db,
-      user,
-      "EXPORT_INVENTORY_XLSX",
-      "ALL",
-      ["export_xlsx"],
-      { count: assetRows.length },
-      "export_inventory",
-      "LOW",
-    );
+    sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(assetRows.length + 1, 1), column: headers.length } };
+    sheet.getColumn(12).numFmt = "0";
+    sheet.getColumn(15).numFmt = "yyyy-mm-dd";
+    sheet.getColumn(16).numFmt = "#,##0";
+    sheet.getColumn(19).numFmt = "yyyy-mm-dd hh:mm";
+    autoSizeColumns(sheet, 10, 36);
 
     try {
-      return await createAdmittedXlsxResponse(async () => {
+      const response = await createAdmittedXlsxResponse(async () => {
         const bytes = await writeXlsxWorkbook(workbook);
         const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
         const filename = safeExportFilename(`inventaris-aset-${dateStr}`, "xlsx");
@@ -1256,13 +1588,30 @@ export function inventoryRoutes(app: any, context: AuthContext) {
           },
         };
       }, ctx.request?.signal);
+      audit(
+        db,
+        user,
+        "EXPORT_INVENTORY_XLSX",
+        "ALL",
+        ["export_xlsx"],
+        {
+          count: assetRows.length,
+          filters: Object.fromEntries(
+            ["school_unit_id", "current_unit_id", "category", "funding_source", "condition", "status", "budget_year", "search"]
+              .flatMap((key) => query[key] ? [[key, query[key]]] : []),
+          ),
+        },
+        "export_inventory",
+        "LOW",
+      );
+      return response;
     } catch (err: any) {
       if (err instanceof ExcelAdmissionError) {
         set.status = err.status;
         return { detail: err.message };
       }
       set.status = 500;
-      return { detail: `Failed to generate Excel export: ${err.message}` };
+      return { detail: "Failed to generate Excel export." };
     }
   }, { query: AssetQuery });
 
