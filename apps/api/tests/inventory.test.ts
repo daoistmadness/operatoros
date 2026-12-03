@@ -1360,7 +1360,10 @@ describe("Inventory & Asset Labels V1", () => {
       expect(new Set(codes).size).toBe(4);
       expect([single.school_unit_id, ...batch.items.map((item) => item.school_unit_id)]).toEqual([101, 101, 101]);
       expect(database.client.query("SELECT asset_code,school_unit_id FROM inventory_assets ORDER BY asset_code").all()).toHaveLength(4);
-      expect(database.client.query("SELECT school_unit_id FROM inventory_assets WHERE asset_code = ?").get(imported.asset_codes[0])).toEqual({ school_unit_id: 102 });
+      expect(imported.asset_codes).toHaveLength(1);
+      const importedAssetCode = imported.asset_codes[0];
+      if (importedAssetCode === undefined) throw new Error("XLSX registration did not return an asset code");
+      expect(database.client.query("SELECT school_unit_id FROM inventory_assets WHERE asset_code = ?").get(importedAssetCode)).toEqual({ school_unit_id: 102 });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });
