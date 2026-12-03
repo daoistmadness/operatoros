@@ -833,7 +833,24 @@ PY
     return 1
   fi
 
-  if [[ ! -f "$data_dir/operatoros.sqlite" || -L "$data_dir/operatoros.sqlite" ]]; then
+  local database_file="$data_dir/operatoros.sqlite"
+  local database_kind=""
+  if [[ -L "$database_file" ]]; then
+    database_kind="symlink"
+  elif [[ -f "$database_file" ]]; then
+    database_kind="regular"
+  else
+    database_kind="$(sudo -n python3 - "$database_file" <<'PY'
+import os, stat, sys
+try:
+    mode = os.lstat(sys.argv[1]).st_mode
+except OSError:
+    raise SystemExit(1)
+print("regular" if stat.S_ISREG(mode) else "other")
+PY
+    )" || database_kind=""
+  fi
+  if [[ "$database_kind" != "regular" ]]; then
     printf 'Error: Forward recovery requires the existing regular operational database.\n' >&2
     return 1
   fi
