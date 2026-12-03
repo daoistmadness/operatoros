@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Add BOSP REGULER and BOSP KINERJA to Inventory funding masters without reclassifying historical BOS assets.
+- Add BOSP REGULER and BOSP KINERJA to Inventory funding masters without reclassifying historical BOS assets ([#464](https://github.com/daoistmadness/operatoros/pull/464)).
 
 - Render complete Inventory label content with measured wrapping and preflight fit diagnostics across all four print presets ([#463](https://github.com/daoistmadness/operatoros/pull/463)).
 
