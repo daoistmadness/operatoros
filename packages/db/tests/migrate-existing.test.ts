@@ -397,7 +397,7 @@ describe("Bun S4.6 through S5.4 migrations", () => {
     try {
       expect(schemaFingerprint(migrated.client)).toBe(schemaFingerprint(fresh.client));
       expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261027_s54" });
-      expect(migrated.client.query("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name LIKE 'inventory_%'").get()).toEqual({ count: 4 });
+      expect(migrated.client.query("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name LIKE 'inventory_%'").get()).toEqual({ count: 6 });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
     } finally { migrated.close(); fresh.close(); }
   }), 20000);

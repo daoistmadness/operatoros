@@ -21,6 +21,7 @@ export const SCHEMA_MIGRATIONS = [
   "20261125_s55",
   "20261126_s56",
   "20261127_s57",
+  "20261203_s58",
 ] as const;
 
 export const S47_SCHEMA_FINGERPRINT =
@@ -65,7 +66,9 @@ export const S55_SCHEMA_FINGERPRINT =
 
 export const S56_SCHEMA_FINGERPRINT = "5782b7247e1cf60d6b4b83b86cf8bb8fd193b3675e736270cd74b8c5992798dc";
 
-export const CURRENT_SCHEMA_FINGERPRINT = "c3be114da9dde6586e6a59c23e89266f32a311612b3830949c020df02f7a812b";
+export const S57_SCHEMA_FINGERPRINT = "c3be114da9dde6586e6a59c23e89266f32a311612b3830949c020df02f7a812b";
+
+export const CURRENT_SCHEMA_FINGERPRINT = "3b4bd1a58778c3c8682ea287696eff0ae88db2a9eca23f07a33b899c26c1ce0c";
 
 export const REQUIRED_TRIGGERS = [
   "trg_academic_roster_batch_session_type",
@@ -150,6 +153,7 @@ export const REQUIRED_TRIGGERS = [
   "trg_inventory_assets_category_active_update",
   "trg_inventory_assets_funding_active_insert",
   "trg_inventory_assets_funding_active_update",
+  "trg_inventory_prefix_sequences_no_delete",
 ] as const;
 
 export const PROTECTED_DATABASE_BASENAME = "attendance.db";

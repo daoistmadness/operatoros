@@ -93,37 +93,66 @@ function workbookDateValue(value: unknown, dateOnly = false): Date | string | nu
 
 function allocateSequences(
   client: SqliteClient,
-  unitId: number,
+  unitName: string,
   category: string,
   count: number,
 ): number[] {
+  const prefix = deriveSchoolUnitPrefix(unitName);
+  const codePrefix = `${prefix}-${category}-`;
+  const existingRow = client
+    .query(
+      `SELECT COALESCE(MAX(CAST(substr(asset_code, ?) AS INTEGER)), 0) AS max_seq
+       FROM inventory_assets
+       WHERE category = ?
+         AND asset_code LIKE ? || '%'
+         AND length(substr(asset_code, ?)) > 0
+         AND substr(asset_code, ?) NOT GLOB '*[^0-9]*'`,
+    )
+    .get(
+      codePrefix.length + 1,
+      category,
+      codePrefix,
+      codePrefix.length + 1,
+      codePrefix.length + 1,
+    ) as { max_seq: number } | null;
+
+  const assetHighWaterMark = existingRow ? Number(existingRow.max_seq) : 0;
   const row = client
     .query(
-      "SELECT last_sequence FROM inventory_asset_sequences WHERE school_unit_id = ? AND category = ?",
+      `INSERT INTO inventory_prefix_sequences (prefix, category, last_sequence)
+       VALUES (?, ?, ? + ?)
+       ON CONFLICT(prefix, category) DO UPDATE SET
+         last_sequence = MAX(inventory_prefix_sequences.last_sequence, excluded.last_sequence - ?) + ?,
+         updated_at = CURRENT_TIMESTAMP
+       RETURNING last_sequence`,
     )
-    .get(unitId, category) as { last_sequence: number } | null;
+    .get(prefix, category, assetHighWaterMark, count, count, count) as { last_sequence: number };
 
-  const current = row ? Number(row.last_sequence) : 0;
-  const start = current + 1;
-  const end = current + count;
-
-  if (!row) {
-    client.run(
-      "INSERT INTO inventory_asset_sequences (school_unit_id, category, last_sequence) VALUES (?, ?, ?)",
-      [unitId, category, end],
-    );
-  } else {
-    client.run(
-      "UPDATE inventory_asset_sequences SET last_sequence = ? WHERE school_unit_id = ? AND category = ?",
-      [end, unitId, category],
-    );
-  }
-
+  const end = Number(row.last_sequence);
+  const start = end - count + 1;
   const result: number[] = [];
   for (let s = start; s <= end; s++) {
     result.push(s);
   }
   return result;
+}
+
+class InventoryIdempotencyConflictError extends Error {
+  constructor() {
+    super("Idempotency-Key was already used with a different payload");
+  }
+}
+
+function readIdempotencyKey(request?: Request): { key: string | null; invalid: boolean } {
+  const raw = request?.headers?.get("idempotency-key");
+  if (raw == null) return { key: null, invalid: false };
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 128) return { key: null, invalid: true };
+  return { key: trimmed, invalid: false };
+}
+
+function canonicalPayloadHash(payload: unknown): string {
+  return createHash("sha256").update(JSON.stringify(payload)).digest("hex");
 }
 
 function audit(
@@ -137,26 +166,40 @@ function audit(
   riskLevel: "LOW" | "MEDIUM" | "HIGH" = "MEDIUM",
   entityType: string = "INVENTORY_ASSET",
 ) {
+  db.run(
+    `INSERT INTO operations_audit_events
+      (event_id, actor_id, actor_role, capability, entity_type, entity_reference, operation, risk_level, source, success, changed_fields, metadata, schema_version)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'API', 1, ?, ?, '1')`,
+    [
+      randomUUID(),
+      user.username,
+      user.role,
+      capability,
+      entityType,
+      reference,
+      operation,
+      riskLevel,
+      JSON.stringify(changedFields),
+      JSON.stringify(metadata),
+    ],
+  );
+}
+
+function auditTelemetry(
+  db: SqliteClient,
+  user: CurrentUser,
+  operation: string,
+  reference: string,
+  changedFields: string[],
+  metadata: Record<string, any>,
+  capability: string,
+  riskLevel: "LOW" | "MEDIUM" | "HIGH" = "LOW",
+  entityType: string = "INVENTORY_ASSET",
+) {
   try {
-    db.run(
-      `INSERT INTO operations_audit_events
-        (event_id, actor_id, actor_role, capability, entity_type, entity_reference, operation, risk_level, source, success, changed_fields, metadata, schema_version)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'API', 1, ?, ?, '1')`,
-      [
-        randomUUID(),
-        user.username,
-        user.role,
-        capability,
-        entityType,
-        reference,
-        operation,
-        riskLevel,
-        JSON.stringify(changedFields),
-        JSON.stringify(metadata),
-      ],
-    );
+    audit(db, user, operation, reference, changedFields, metadata, capability, riskLevel, entityType);
   } catch (err) {
-    console.error("[INVENTORY_AUDIT_ERROR]", err);
+    console.error("[INVENTORY_TELEMETRY_ERROR]", err);
   }
 }
 
@@ -172,7 +215,7 @@ function isUniqueConstraintError(error: unknown): boolean {
 
 function masterRows(db: SqliteClient, table: "inventory_asset_categories" | "inventory_funding_sources") {
   const referenceSql = table === "inventory_asset_categories"
-    ? "EXISTS (SELECT 1 FROM inventory_assets a WHERE a.category = m.code) OR EXISTS (SELECT 1 FROM inventory_asset_sequences s WHERE s.category = m.code)"
+    ? "EXISTS (SELECT 1 FROM inventory_assets a WHERE a.category = m.code) OR EXISTS (SELECT 1 FROM inventory_asset_sequences s WHERE s.category = m.code) OR EXISTS (SELECT 1 FROM inventory_prefix_sequences ps WHERE ps.category = m.code)"
     : "EXISTS (SELECT 1 FROM inventory_assets a WHERE a.funding_source = m.code)";
   return db.query(
     `SELECT m.code, m.display_name AS name, m.is_active, m.sort_order,
@@ -579,8 +622,9 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       if (!row) { set.status = 404; return; }
       const refs = db.query(
         `SELECT EXISTS (SELECT 1 FROM inventory_assets WHERE category = ?)
-           OR EXISTS (SELECT 1 FROM inventory_asset_sequences WHERE category = ?) AS referenced`,
-      ).get(params.code, params.code) as { referenced: number };
+           OR EXISTS (SELECT 1 FROM inventory_asset_sequences WHERE category = ?)
+           OR EXISTS (SELECT 1 FROM inventory_prefix_sequences WHERE category = ?) AS referenced`,
+      ).get(params.code, params.code, params.code) as { referenced: number };
       if (refs.referenced) { conflict = true; return; }
       audit(db, user, "DELETE_ASSET_CATEGORY", params.code, ["code", "display_name"], { display_name: row.display_name }, "manage_inventory", "LOW", "INVENTORY_ASSET_CATEGORY");
       db.run("DELETE FROM inventory_asset_categories WHERE code = ?", [params.code]);
@@ -811,16 +855,38 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       }
     }
 
+    const idempotency = readIdempotencyKey((ctx as any).request);
+    if (idempotency.invalid) {
+      set.status = 400;
+      return { detail: "Idempotency-Key header must be a non-empty string up to 128 characters" };
+    }
+
     const prefix = deriveSchoolUnitPrefix(unit.name);
     const assetId = `ast_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
 
     let newAsset: AssetDtoType | null = null;
+    const payloadHash = idempotency.key ? canonicalPayloadHash(body) : null;
 
     try {
       inTransaction(db, () => {
+      if (idempotency.key && payloadHash) {
+        const existing = db.query(
+          `SELECT payload_sha256, response_status, response_json
+           FROM inventory_idempotency_keys
+           WHERE actor_id = ? AND operation = 'CREATE_ASSET' AND idempotency_key = ?`,
+        ).get(user.username, idempotency.key) as { payload_sha256: string; response_status: number; response_json: string } | null;
+        if (existing) {
+          if (existing.payload_sha256 !== payloadHash) {
+            throw new InventoryIdempotencyConflictError();
+          }
+          set.status = existing.response_status;
+          newAsset = JSON.parse(existing.response_json) as AssetDtoType;
+          return;
+        }
+      }
       requireActiveMaster(db, "inventory_asset_categories", body.category);
       requireActiveMaster(db, "inventory_funding_sources", body.funding_source);
-      const [seq] = allocateSequences(db, unit.id, body.category, 1);
+      const [seq] = allocateSequences(db, unit.name, body.category, 1);
       const assetCode = `${prefix}-${body.category}-${String(seq).padStart(4, "0")}`;
 
       db.run(
@@ -870,8 +936,20 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       ).get(assetId) as Row;
 
       newAsset = mapRowToAssetDto(inserted);
+      if (idempotency.key && payloadHash) {
+        db.run(
+          `INSERT INTO inventory_idempotency_keys
+            (actor_id, operation, idempotency_key, payload_sha256, response_status, response_json)
+           VALUES (?, 'CREATE_ASSET', ?, ?, 201, ?)`,
+          [user.username, idempotency.key, payloadHash, JSON.stringify(newAsset)],
+        );
+      }
       });
     } catch (error) {
+      if (error instanceof InventoryIdempotencyConflictError) {
+        set.status = 409;
+        return { detail: error.message };
+      }
       if (inactiveMasterError(error)) {
         set.status = 400;
         return { detail: "Inactive categories or funding sources cannot be assigned to new assets" };
@@ -908,15 +986,38 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       }
     }
 
+    const idempotency = readIdempotencyKey((ctx as any).request);
+    if (idempotency.invalid) {
+      set.status = 400;
+      return { detail: "Idempotency-Key header must be a non-empty string up to 128 characters" };
+    }
+
     const quantity = Math.min(Math.max(body.quantity, 1), 100);
     const prefix = deriveSchoolUnitPrefix(unit.name);
-    const createdItems: AssetDtoType[] = [];
+    let createdItems: AssetDtoType[] = [];
+    const payloadHash = idempotency.key ? canonicalPayloadHash(body) : null;
 
     try {
       inTransaction(db, () => {
+      if (idempotency.key && payloadHash) {
+        const existing = db.query(
+          `SELECT payload_sha256, response_status, response_json
+           FROM inventory_idempotency_keys
+           WHERE actor_id = ? AND operation = 'CREATE_ASSET_BATCH' AND idempotency_key = ?`,
+        ).get(user.username, idempotency.key) as { payload_sha256: string; response_status: number; response_json: string } | null;
+        if (existing) {
+          if (existing.payload_sha256 !== payloadHash) {
+            throw new InventoryIdempotencyConflictError();
+          }
+          set.status = existing.response_status;
+          const replay = JSON.parse(existing.response_json) as { items: AssetDtoType[]; created_count: number };
+          createdItems = replay.items;
+          return;
+        }
+      }
       const categoryName = requireActiveMaster(db, "inventory_asset_categories", body.category);
       const fundingSourceName = requireActiveMaster(db, "inventory_funding_sources", body.funding_source);
-      const sequences = allocateSequences(db, unit.id, body.category, quantity);
+      const sequences = allocateSequences(db, unit.name, body.category, quantity);
 
       for (let i = 0; i < quantity; i++) {
         const seq = sequences[i]!;
@@ -994,8 +1095,25 @@ export function inventoryRoutes(app: any, context: AuthContext) {
           end_code: createdItems[createdItems.length - 1]?.asset_code,
         },
       );
+      if (idempotency.key && payloadHash) {
+        db.run(
+          `INSERT INTO inventory_idempotency_keys
+            (actor_id, operation, idempotency_key, payload_sha256, response_status, response_json)
+           VALUES (?, 'CREATE_ASSET_BATCH', ?, ?, 201, ?)`,
+          [
+            user.username,
+            idempotency.key,
+            payloadHash,
+            JSON.stringify({ items: createdItems, created_count: createdItems.length }),
+          ],
+        );
+      }
       });
     } catch (error) {
+      if (error instanceof InventoryIdempotencyConflictError) {
+        set.status = 409;
+        return { detail: error.message };
+      }
       if (inactiveMasterError(error)) {
         set.status = 400;
         return { detail: "Inactive categories or funding sources cannot be assigned to new assets" };
@@ -1366,7 +1484,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
           if (!unit || unit.status !== "ACTIVE") {
             throw new InventoryImportWorkbookError(422, "Unit perolehan tidak lagi aktif. Pratinjau workbook kembali.");
           }
-          const sequences = allocateSequences(db, unit.id, firstPayload.category, group.length);
+          const sequences = allocateSequences(db, unit.name, firstPayload.category, group.length);
           const prefix = deriveSchoolUnitPrefix(unit.name);
           group.forEach((row, index) => {
             const payload = row.payload;
@@ -1588,7 +1706,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
           },
         };
       }, ctx.request?.signal);
-      audit(
+      auditTelemetry(
         db,
         user,
         "EXPORT_INVENTORY_XLSX",
@@ -1785,7 +1903,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
         cuttingGuides: body.cutting_guides,
       });
 
-      audit(
+      auditTelemetry(
         db,
         user,
         "PRINT_LABELS_PDF",

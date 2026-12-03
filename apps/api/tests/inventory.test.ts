@@ -23,8 +23,8 @@ import { createAccountFixture } from "./fixtures/accounts";
 
 const secret = "synthetic-inventory-cookie-secret-1234567890";
 
-function request(method: string, path: string, cookie?: string, body?: any): Request {
-  const headers = new Headers();
+function request(method: string, path: string, cookie?: string, body?: any, extraHeaders?: Record<string, string>): Request {
+  const headers = new Headers(extraHeaders);
   if (cookie) headers.set("cookie", cookie);
   headers.set("origin", "http://local");
   if (body) headers.set("content-type", "application/json");
@@ -918,6 +918,7 @@ describe("Inventory & Asset Labels V1", () => {
       expect(failed.status).toBe(500);
       expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 0 });
       expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_asset_sequences").get()).toEqual({ count: 0 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_prefix_sequences").get()).toEqual({ count: 0 });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });
@@ -1251,6 +1252,175 @@ describe("Inventory & Asset Labels V1", () => {
       // Staff cannot export
       const exportRes = await app.handle(request("GET", "/api/inventory/export/xlsx", staffCookie));
       expect(exportRes.status).toBe(403);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("allocates collision-free codes across multiple school units sharing the same derived prefix", async () => {
+    const { root, database, app } = setup();
+    try {
+      database.client.run("INSERT INTO school_units (id, name, status) VALUES (101, 'SD Alpha', 'ACTIVE'), (102, 'SD Beta', 'ACTIVE')");
+      const cookie = await login(app, "admin");
+
+      const firstRes = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 101,
+        category: "IT",
+        item_name: "Laptop SD Alpha",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(firstRes.status).toBe(201);
+      const first = await firstRes.json() as { asset_code: string; school_unit_id: number };
+      expect(first.asset_code).toBe("SD-IT-0001");
+      expect(first.school_unit_id).toBe(101);
+
+      const secondRes = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 102,
+        category: "IT",
+        item_name: "Laptop SD Beta",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(secondRes.status).toBe(201);
+      const second = await secondRes.json() as { asset_code: string; school_unit_id: number };
+      expect(second.asset_code).toBe("SD-IT-0002");
+      expect(second.school_unit_id).toBe(102);
+
+      const batchRes = await app.handle(request("POST", "/api/inventory/assets/batch", cookie, {
+        school_unit_id: 101,
+        category: "IT",
+        item_name: "Tablet SD Alpha",
+        quantity: 2,
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(batchRes.status).toBe(201);
+      const batch = await batchRes.json() as { items: Array<{ asset_code: string }> };
+      expect(batch.items.map((item) => item.asset_code)).toEqual(["SD-IT-0003", "SD-IT-0004"]);
+
+      const importFile = await createInventoryImportFile([[
+        102, null, "IT", "Projector SD Beta", null, null, null, null, "BOS", 2026, null, null, null, 5000000, "BAIK", null,
+      ]]);
+      const previewRes = await app.handle(uploadRequest("/api/inventory/import/preview", cookie, importFile));
+      const preview = await previewRes.json() as { file_sha256: string };
+      const commitRes = await app.handle(uploadRequest("/api/inventory/import/commit", cookie, importFile, { file_sha256: preview.file_sha256 }));
+      expect(commitRes.status).toBe(201);
+      const commit = await commitRes.json() as { asset_codes: string[] };
+      expect(commit.asset_codes).toEqual(["SD-IT-0005"]);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves historical sequence high-water marks when allocating new codes", async () => {
+    const { root, database, app } = setup();
+    try {
+      database.client.run("INSERT INTO school_units (id, name, status) VALUES (101, 'SD Alpha', 'ACTIVE'), (102, 'SD Beta', 'ACTIVE')");
+      database.client.run("INSERT INTO inventory_prefix_sequences (prefix, category, last_sequence) VALUES ('SD', 'IT', 7)");
+      const cookie = await login(app, "admin");
+
+      const res = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 102,
+        category: "IT",
+        item_name: "Printer SD Beta",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(res.status).toBe(201);
+      const created = await res.json() as { asset_code: string };
+      expect(created.asset_code).toBe("SD-IT-0008");
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rolls back asset and sequence mutations when mandatory audit persistence fails", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const baselineRes = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Existing Asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(baselineRes.status).toBe(201);
+      const baseline = await baselineRes.json() as { id: string; item_name: string };
+
+      database.client.run(`CREATE TRIGGER fail_mandatory_inventory_audit
+        BEFORE INSERT ON operations_audit_events
+        WHEN NEW.operation IN ('CREATE_ASSET', 'UPDATE_ASSET')
+        BEGIN SELECT RAISE(ABORT, 'synthetic mandatory audit failure'); END`);
+
+      const createFail = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Should Roll Back",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(createFail.status).toBe(500);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 1 });
+      expect(database.client.query("SELECT last_sequence FROM inventory_prefix_sequences WHERE prefix = 'SD' AND category = 'IT'").get()).toEqual({ last_sequence: 1 });
+
+      const updateFail = await app.handle(request("PUT", `/api/inventory/assets/${baseline.id}`, cookie, {
+        item_name: "Mutated Name",
+      }));
+      expect(updateFail.status).toBe(500);
+      expect(database.client.query("SELECT item_name FROM inventory_assets WHERE id = ?").get(baseline.id)).toEqual({ item_name: "Existing Asset" });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("replays idempotent single and batch registrations and rejects payload mismatches", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const singlePayload = {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Idempotent Laptop",
+        funding_source: "BOS",
+        budget_year: 2026,
+      };
+      const first = await app.handle(request("POST", "/api/inventory/assets", cookie, singlePayload, { "Idempotency-Key": "single-key-1" }));
+      expect(first.status).toBe(201);
+      const firstBody = await first.json() as { id: string; asset_code: string };
+
+      const replay = await app.handle(request("POST", "/api/inventory/assets", cookie, singlePayload, { "Idempotency-Key": "single-key-1" }));
+      expect(replay.status).toBe(201);
+      expect(await replay.json()).toEqual(firstBody);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 1 });
+
+      const conflict = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        ...singlePayload,
+        item_name: "Different Payload",
+      }, { "Idempotency-Key": "single-key-1" }));
+      expect(conflict.status).toBe(409);
+
+      const batchPayload = {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Idempotent Batch",
+        quantity: 2,
+        funding_source: "BOS",
+        budget_year: 2026,
+      };
+      const batchFirst = await app.handle(request("POST", "/api/inventory/assets/batch", cookie, batchPayload, { "Idempotency-Key": "batch-key-1" }));
+      expect(batchFirst.status).toBe(201);
+      const batchBody = await batchFirst.json() as { created_count: number; items: Array<{ id: string }> };
+
+      const batchReplay = await app.handle(request("POST", "/api/inventory/assets/batch", cookie, batchPayload, { "Idempotency-Key": "batch-key-1" }));
+      expect(batchReplay.status).toBe(201);
+      expect(await batchReplay.json()).toEqual(batchBody);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 3 });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });
