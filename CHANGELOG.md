@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Update vulnerable Alpine runtime packages in the application image while retaining the pinned Bun base.
+
 - Add audited XLSX import with template, row-level preview, all-or-nothing confirmation, server-generated asset codes, and fully filtered inventory exports.
 
 - Load Inventory school-unit options through Inventory authorization and prevent registration with an inactive or unavailable unit.
