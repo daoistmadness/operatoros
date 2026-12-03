@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "cbbd8ed8e14e233e6cf724189e804c7b9e124411ed9c4983874acec2000cd5cd",
+      "fingerprint": "c1fb320bcc30cb587220074e680ab6935d4395c818e22e6a7b88a94bc07fd3d3",
       "snapshot": {
-        "CHANGELOG.md": "df5ea34fbe45177097c105481a1c721df8f2a491266da26218d9a00d2754c129"
+        "CHANGELOG.md": "102587de127ae20843c48eb59b174e444c199d869b86a2eaf7939188bfaf82c7"
       },
-      "head": "d9c90cf38e5fd3aa4817915e40e8886f020e135f",
+      "head": "ae2a8e332d8e8d5b45ffc5536e374326c98af007",
       "outcome": "no-change",
-      "reason": "Reviewed the Alpine runtime package pins and Unreleased changelog. This change does not alter library or API contracts, and existing agent-skill guidance remains accurate.",
+      "reason": "Caddy runtime and qualification changes; no library/API contracts or agent-skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at d9c90cf38e5fd3aa4817915e40e8886f020e135f"
+        "Changed: CHANGELOG.md at ae2a8e332d8e8d5b45ffc5536e374326c98af007"
       ]
     },
     "source:COMMANDS.md": {
@@ -9854,15 +9854,15 @@
       ]
     },
     "source:docs/runbooks/release-bundles.md": {
-      "fingerprint": "92ef54956a86a1f806f20b4fd9453a47bc2c4b4f3f7c3984a38ad2471dcd3595",
+      "fingerprint": "7f30336e3f12d7dde2ba59a54ff56d0769b91d21dafddd87256adc1ff7fe8f82",
       "snapshot": {
-        "docs/runbooks/release-bundles.md": "9447890b5dd003ce39bd9a0ed5df5dd2e3c01146b21e18836ee6a526a46ce8ba"
+        "docs/runbooks/release-bundles.md": "9eddc4be095522ea6c18ea3199c56aaa3a0f93e25c3ed8a176e01fbc9659769e"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
       "evidence": [
-        "Changed: docs/runbooks/release-bundles.md at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: docs/runbooks/release-bundles.md at 7c9b4934902d7da0446145fbb4383bf7653f697f"
       ]
     },
     "source:scripts/release-bundle.py": {
@@ -10744,15 +10744,15 @@
       ]
     },
     "source:docs/decisions/docker-compose-deployment.md": {
-      "fingerprint": "3b019d7ff314a3a45a87e3b7d00b779cfae710d7775f66c201856249f80331dd",
+      "fingerprint": "e3fd0b25b2a2f3bb4bc49067c0f4b259ec0e974136b314f7f32d65ee95103cd6",
       "snapshot": {
-        "docs/decisions/docker-compose-deployment.md": "e54d8504bbfcc734146130c506626dd0497c65c388d4e15de4bc36f433860102"
+        "docs/decisions/docker-compose-deployment.md": "fbf7f07156a8dd90c085ba5f201f265e3e437fcd132a58c3baf89c91d865db56"
       },
-      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
+      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
       "outcome": "no-change",
-      "reason": "Reviewed SIMP-03 changes to the Docker Compose and superseded Podman decision records; they correct dated status and point to existing canonical evidence without changing skill or planning guidance.",
+      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
       "evidence": [
-        "Changed: docs/decisions/docker-compose-deployment.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
+        "Changed: docs/decisions/docker-compose-deployment.md at 7c9b4934902d7da0446145fbb4383bf7653f697f"
       ]
     },
     "source:scripts/check-backup-dir.ts": {
@@ -10769,15 +10769,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "5347b30eda96d2f7a69c17426d633a4741f2042d2665bc4a311352593257a1fa",
+      "fingerprint": "8a1b9ee1fe94a703c96a1cd562091cd9af8afceec81dc4b7b6c1d99cecf69c21",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "c9ac72022d6b011a0a40a27389bb7dedf888305760cccf2ccb15fd8573af0a56"
+        "scripts/docker-candidate-qualification.py": "6a01c9c0744ec735bc8daea9743ca19836303e9777805de030aa693a92bc6f44"
       },
-      "head": "c67276eb4ee0df259de354805db804689e6a70c0",
+      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
       "outcome": "no-change",
-      "reason": "This change updates Docker candidate cleanup and its Python regression test; it does not alter agent skill guidance.",
+      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at c67276eb4ee0df259de354805db804689e6a70c0"
+        "Changed: scripts/docker-candidate-qualification.py at 7c9b4934902d7da0446145fbb4383bf7653f697f"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10794,15 +10794,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "1e16a8bcf2271763e51e74b737e5da6abb09855f8ad1e40a95a5c3c092681916",
+      "fingerprint": "3c095ac74f4a4e0565cba7cb68d495b36f128a0624ff85c3176dd8e9c11fc7fe",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "c2f8693c357e7e9175de309bdd8670f9a35080870ad33c06bcc6e80c25c3df71"
+        "scripts/tests/test_docker_candidate_qualification.py": "2cfdb7caca3385f7938c25be62ab3292de578e6063bb38b9187afb0ccf436959"
       },
-      "head": "c67276eb4ee0df259de354805db804689e6a70c0",
+      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
       "outcome": "no-change",
-      "reason": "This change updates Docker candidate cleanup and its Python regression test; it does not alter agent skill guidance.",
+      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at c67276eb4ee0df259de354805db804689e6a70c0"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 7c9b4934902d7da0446145fbb4383bf7653f697f"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
@@ -13103,6 +13103,18 @@
       "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
       "evidence": [
         "Changed: apps/api/src/domains/inventory-xlsx.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
+      ]
+    },
+    "source:deploy/docker/Containerfile.caddy": {
+      "fingerprint": "a824b909fe45b52f9bfdd44b73c386d98e665649d9ec6299aca71498cba5c8ac",
+      "snapshot": {
+        "deploy/docker/Containerfile.caddy": "a9b3874564bab37336d1412c2c571044fc3e12fb9cd84abd75bb93d8de1a5192"
+      },
+      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
+      "outcome": "no-change",
+      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
+      "evidence": [
+        "Changed: deploy/docker/Containerfile.caddy at 7c9b4934902d7da0446145fbb4383bf7653f697f"
       ]
     }
   }

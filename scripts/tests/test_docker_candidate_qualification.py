@@ -17,6 +17,41 @@ spec.loader.exec_module(qualification)
 
 
 class DockerCandidatePathTests(unittest.TestCase):
+    def test_caddy_candidate_build_uses_pinned_base_and_fixed_alpine_packages(self):
+        image = "localhost/operatoros-caddy:candidate"
+        source = "a" * 40
+        self.assertEqual(
+            qualification.caddy_build_command(image, source),
+            [
+                "docker",
+                "build",
+                "--pull",
+                "--platform=linux/amd64",
+                "--build-arg",
+                f"CADDY_SOURCE_IMAGE={qualification.CADDY_SOURCE_IMAGE}",
+                "--build-arg",
+                f"VCS_REF={source}",
+                "--file",
+                "deploy/docker/Containerfile.caddy",
+                "--tag",
+                image,
+                ".",
+            ],
+        )
+
+        containerfile = (ROOT / "deploy/docker/Containerfile.caddy").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("FROM ${CADDY_SOURCE_IMAGE}", containerfile)
+        for package in (
+            "busybox=1.37.0-r32",
+            "busybox-binsh=1.37.0-r32",
+            "ssl_client=1.37.0-r32",
+            "libcrypto3=3.5.10-r0",
+            "libssl3=3.5.10-r0",
+        ):
+            self.assertIn(package, containerfile)
+
     def test_compose_commands_enable_local_profile_by_default(self):
         command = qualification.compose_command(
             "synthetic-project", Path("compose.env"), Path("compose.override.yml"), "config", "--quiet"

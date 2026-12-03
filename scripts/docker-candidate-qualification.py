@@ -93,6 +93,24 @@ def run_logged(args: list[str], log_path: Path, *, cwd: Path, timeout: int = 180
         raise QualificationFailure("build_failed")
 
 
+def caddy_build_command(image: str, source: str) -> list[str]:
+    return [
+        "docker",
+        "build",
+        "--pull",
+        "--platform=linux/amd64",
+        "--build-arg",
+        f"CADDY_SOURCE_IMAGE={CADDY_SOURCE_IMAGE}",
+        "--build-arg",
+        f"VCS_REF={source}",
+        "--file",
+        "deploy/docker/Containerfile.caddy",
+        "--tag",
+        image,
+        ".",
+    ]
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as source:
@@ -919,10 +937,18 @@ def qualify(args: argparse.Namespace) -> int:
         stage = "caddy_image_pull"
         run(["docker", "pull", "--platform=linux/amd64", CADDY_SOURCE_IMAGE], timeout=300)
         caddy_source_id = image_id(CADDY_SOURCE_IMAGE)
-        run(["docker", "tag", CADDY_SOURCE_IMAGE, args.caddy_image])
+        report["stages"]["caddy_image_pull"] = "PASS"
+
+        stage = "caddy_image_build"
+        run_logged(
+            caddy_build_command(args.caddy_image, source),
+            private_root / "caddy-build.log",
+            cwd=candidate_context,
+        )
         caddy_id = image_id(args.caddy_image)
-        if caddy_id != caddy_source_id:
+        if caddy_id == caddy_source_id:
             raise QualificationFailure("caddy_image_identity_mismatch")
+        report["stages"]["caddy_image_build"] = "PASS"
 
         stage = "rollback_api_build"
         run_logged(
