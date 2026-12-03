@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Render complete Inventory label content with measured wrapping and preflight fit diagnostics across all four print presets.
+- Render complete Inventory label content with measured wrapping and preflight fit diagnostics across all four print presets ([#463](https://github.com/daoistmadness/operatoros/pull/463)).
 
 - Bound Inventory registration retry receipts and add schema-preserving forward recovery for Docker candidate qualification ([#462](https://github.com/daoistmadness/operatoros/pull/462)).
 
