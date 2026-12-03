@@ -17,6 +17,13 @@ spec.loader.exec_module(qualification)
 
 
 class DockerCandidatePathTests(unittest.TestCase):
+    def test_application_image_requires_the_current_inventory_migration_source(self):
+        with patch.object(qualification, "run") as command:
+            qualification.verify_application_image("localhost/operatoros-api:synthetic")
+
+        contract = command.call_args.args[0][-1]
+        self.assertIn("test -f /app/packages/db/src/s58-migration.sql", contract)
+
     def test_caddy_candidate_build_uses_pinned_base_and_fixed_alpine_packages(self):
         image = "localhost/operatoros-caddy:candidate"
         source = "a" * 40

@@ -29,21 +29,34 @@ GROUP BY prefix, a.category
 ON CONFLICT(prefix, category) DO UPDATE SET
   last_sequence = MAX(inventory_prefix_sequences.last_sequence, excluded.last_sequence);
 
+WITH RECURSIVE legacy_prefixes(school_unit_id, category, last_sequence, normalized_name, position, cleaned_prefix) AS (
+  SELECT s.school_unit_id, s.category, s.last_sequence, upper(trim(u.name)), 1, ''
+  FROM inventory_asset_sequences s
+  JOIN school_units u ON u.id = s.school_unit_id
+  UNION ALL
+  SELECT school_unit_id, category, last_sequence, normalized_name, position + 1,
+    cleaned_prefix || CASE
+      WHEN substr(normalized_name, position, 1) GLOB '[A-Z0-9]' THEN substr(normalized_name, position, 1)
+      ELSE ''
+    END
+  FROM legacy_prefixes
+  WHERE position <= length(normalized_name) AND length(cleaned_prefix) < 4
+)
 INSERT INTO inventory_prefix_sequences (prefix, category, last_sequence)
 SELECT
   CASE
-    WHEN upper(trim(u.name)) LIKE '%SD%' THEN 'SD'
-    WHEN upper(trim(u.name)) LIKE '%SMP%' THEN 'SMP'
-    WHEN upper(trim(u.name)) LIKE '%SMA%' THEN 'SMA'
-    WHEN upper(trim(u.name)) LIKE '%SMK%' THEN 'SMK'
-    WHEN upper(trim(u.name)) LIKE '%TK%' THEN 'TK'
-    ELSE 'ASET'
+    WHEN normalized_name LIKE '%SD%' THEN 'SD'
+    WHEN normalized_name LIKE '%SMP%' THEN 'SMP'
+    WHEN normalized_name LIKE '%SMA%' THEN 'SMA'
+    WHEN normalized_name LIKE '%SMK%' THEN 'SMK'
+    WHEN normalized_name LIKE '%TK%' THEN 'TK'
+    ELSE COALESCE(NULLIF(cleaned_prefix, ''), 'ASET')
   END AS prefix,
-  s.category,
-  MAX(s.last_sequence) AS last_sequence
-FROM inventory_asset_sequences s
-JOIN school_units u ON u.id = s.school_unit_id
-GROUP BY prefix, s.category
+  category,
+  MAX(last_sequence) AS last_sequence
+FROM legacy_prefixes
+WHERE position > length(normalized_name) OR length(cleaned_prefix) >= 4
+GROUP BY prefix, category
 ON CONFLICT(prefix, category) DO UPDATE SET
   last_sequence = MAX(inventory_prefix_sequences.last_sequence, excluded.last_sequence);
 

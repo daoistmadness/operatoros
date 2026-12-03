@@ -184,6 +184,7 @@ test -f /app/apps/api/src/import/excel-reader.worker.ts
 test -f /app/apps/api/src/backup-cli.ts
 test -f /app/apps/api/src/cli/admin-recovery.ts
 test -f /app/packages/db/src/s57-migration.sql
+test -f /app/packages/db/src/s58-migration.sql
 test -f /app/packages/sheetjs-fork/xlsx.js
 test -f /app/openapi/operatoros.openapi.json
 test -f /app/apps/web/build/client/_shell.html

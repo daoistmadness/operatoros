@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createFreshDatabase, CURRENT_SCHEMA_VERSION, openDatabase, schemaFingerprint, validateMigrationSource } from "../src";
 import { legacySchemaFingerprint } from "../src/legacy-fingerprint";
-import { S46_SOURCE_VARIANTS, S47_SCHEMA_FINGERPRINT, S48_SCHEMA_FINGERPRINT, S49_SCHEMA_FINGERPRINT, S50_SCHEMA_FINGERPRINT, S51_SCHEMA_FINGERPRINT, S52_SCHEMA_FINGERPRINT, S53_SCHEMA_FINGERPRINT, S54_SCHEMA_FINGERPRINT, S55_SCHEMA_FINGERPRINT } from "../src/manifest";
+import { S46_SOURCE_VARIANTS, S47_SCHEMA_FINGERPRINT, S48_SCHEMA_FINGERPRINT, S49_SCHEMA_FINGERPRINT, S50_SCHEMA_FINGERPRINT, S51_SCHEMA_FINGERPRINT, S52_SCHEMA_FINGERPRINT, S53_SCHEMA_FINGERPRINT, S54_SCHEMA_FINGERPRINT, S55_SCHEMA_FINGERPRINT, S56_SCHEMA_FINGERPRINT, S57_SCHEMA_FINGERPRINT } from "../src/manifest";
 import { migrateExistingDatabase } from "../src/migrate-existing";
 import { openSqliteConnection, type SqliteClient } from "../src/sqlite-client";
 
@@ -17,6 +17,9 @@ const s51Sql = readFileSync(new URL("../src/s51-migration.sql", import.meta.url)
 const s52Sql = readFileSync(new URL("../src/s52-migration.sql", import.meta.url), "utf8");
 const s53Sql = readFileSync(new URL("../src/s53-migration.sql", import.meta.url), "utf8");
 const s54Sql = readFileSync(new URL("../src/s54-migration.sql", import.meta.url), "utf8");
+const s55Sql = readFileSync(new URL("../src/s55-migration.sql", import.meta.url), "utf8");
+const s56Sql = readFileSync(new URL("../src/s56-migration.sql", import.meta.url), "utf8");
+const s57Sql = readFileSync(new URL("../src/s57-migration.sql", import.meta.url), "utf8");
 const variantB = await Bun.file(new URL("./fixtures/s46-variant-b.json", import.meta.url)).json() as { targetObjects: string[]; fingerprint: string };
 
 function withDatabases(run: (root: string, source: string, fresh: string) => void): void {
@@ -63,7 +66,7 @@ function academicScope(db: SqliteClient): void {
   db.run("INSERT INTO academic_classes (id,academic_year_id,grade_id,class_name) VALUES (1,1,1,'1A')");
 }
 
-describe("Bun S4.6 through S5.4 migrations", () => {
+describe("Bun supported-schema migration compatibility", () => {
   it("migrates Variant B without changing its matching target objects", () => withDatabases((_, path, freshPath) => {
     const db = source(path, "B");
     academicScope(db);
@@ -401,6 +404,55 @@ describe("Bun S4.6 through S5.4 migrations", () => {
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
     } finally { migrated.close(); fresh.close(); }
   }), 20000);
+
+  it("preserves legacy sequence high-water under the runtime prefix and recovers from a failed S5.8 migration", () => withDatabases((_, path) => {
+    const db = openSqliteConnection(path).client;
+    db.exec("PRAGMA foreign_keys=ON");
+    db.exec(s47Sql);
+    db.exec(s48Sql);
+    db.exec(s49Sql);
+    db.exec(s50Sql);
+    db.exec(s51Sql);
+    db.exec(s52Sql);
+    db.exec(s53Sql);
+    db.exec(s54Sql);
+    db.exec(s55Sql);
+    expect(schemaFingerprint(db)).toBe(S55_SCHEMA_FINGERPRINT);
+    db.run("INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES ('20261125_s55','20261027_s54',?,'{}','SYNTHETIC_FIXTURE','2026-11-25T00:00:00Z')", [S55_SCHEMA_FINGERPRINT]);
+    db.run("INSERT INTO school_units (id,name,status) VALUES (901,'North Valley Academy','ACTIVE')");
+    db.run("INSERT INTO inventory_assets (id,asset_code,school_unit_id,category,item_name,funding_source,budget_year) VALUES ('legacy-north-asset','NORT-IT-0008',901,'IT','Legacy North asset','BOS',2026)");
+    db.run("INSERT INTO inventory_asset_sequences (school_unit_id,category,last_sequence) VALUES (901,'IT',42.5)");
+    db.exec(s56Sql);
+    db.run("INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES ('20261126_s56','20261125_s55',?,'{}','SYNTHETIC_FIXTURE','2026-11-26T00:00:00Z')", [S56_SCHEMA_FINGERPRINT]);
+    db.exec(s57Sql);
+    db.run("INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES ('20261127_s57','20261126_s56',?,'{}','SYNTHETIC_FIXTURE','2026-11-27T00:00:00Z')", [S57_SCHEMA_FINGERPRINT]);
+    expect(schemaFingerprint(db)).toBe(S57_SCHEMA_FINGERPRINT);
+    db.close();
+
+    const beforeFailedMigration = readFileSync(path);
+    expect(() => migrateExistingDatabase(path)).toThrow("CHECK constraint failed: typeof(last_sequence)");
+    expect(readFileSync(path)).toEqual(beforeFailedMigration);
+    const retry = openSqliteConnection(path).client;
+    try {
+      expect(retry.query("SELECT version FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: "20261127_s57" });
+      expect(retry.query("SELECT name FROM sqlite_master WHERE type='table' AND name='inventory_prefix_sequences'").get()).toBeNull();
+      expect(retry.query("PRAGMA integrity_check").get()).toEqual({ integrity_check: "ok" });
+      retry.run("UPDATE inventory_asset_sequences SET last_sequence=42 WHERE school_unit_id=901 AND category='IT'");
+    } finally { retry.close(); }
+
+    expect(migrateExistingDatabase(path)).toBe("MIGRATED");
+    const migrated = openDatabase(path);
+    try {
+      expect(migrated.client.query("SELECT prefix,category,last_sequence FROM inventory_prefix_sequences WHERE category='IT'").all()).toEqual([
+        { prefix: "NORT", category: "IT", last_sequence: 42 },
+      ]);
+      expect(migrated.client.query("SELECT id,asset_code,school_unit_id FROM inventory_assets WHERE id='legacy-north-asset'").get()).toEqual({
+        id: "legacy-north-asset", asset_code: "NORT-IT-0008", school_unit_id: 901,
+      });
+      expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
+      expect(migrateExistingDatabase(path)).toBe("NOOP");
+    } finally { migrated.close(); }
+  }));
 
   it("transforms synthetic attendance, preserves identities, and matches fresh structure", () => withDatabases((_, path, freshPath) => {
     const db = source(path);
