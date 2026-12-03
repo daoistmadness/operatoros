@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Preserve historical inventory sequences in the runtime prefix namespace and replay keyed registrations consistently after school-unit state changes.
+- Preserve historical inventory sequences in the runtime prefix namespace and replay keyed registrations consistently after school-unit state changes. (#461)
 
 - Update vulnerable Alpine runtime packages in the API image while retaining the pinned Bun base. (#459)
 
