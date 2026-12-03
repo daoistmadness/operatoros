@@ -15,6 +15,19 @@ spec.loader.exec_module(recovery)
 
 
 class DockerCandidateRecoveryTests(unittest.TestCase):
+    def test_recovery_command_error_reports_only_bounded_canonical_error_lines(self):
+        stderr = (
+            "debug output containing no useful detail\n"
+            "Error: first recover error\n"
+            + "Error: "
+            + "x" * 700
+        )
+
+        detail = recovery.recovery_command_error(stderr)
+
+        self.assertEqual(detail, ("Error: " + "x" * 700)[:500])
+        self.assertIsNone(recovery.recovery_command_error("unclassified failure details"))
+
     def test_inventory_fixture_records_preexisting_identity_and_post_migration_transaction(self):
         with tempfile.TemporaryDirectory(prefix="operatoros-recovery-fixture-") as temporary:
             data_dir = Path(temporary) / "data"

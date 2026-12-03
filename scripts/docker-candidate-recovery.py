@@ -121,6 +121,12 @@ print(json.dumps(result, sort_keys=True))
     return json.loads(completed.stdout)
 
 
+def recovery_command_error(stderr: str) -> str | None:
+    """Keep a bounded canonical deployment error in the sanitized rehearsal report."""
+    errors = [" ".join(line.split()) for line in stderr.splitlines() if line.strip().startswith("Error:")]
+    return errors[-1][:500] if errors else None
+
+
 def write_release_fixture(
     deploy_dir: Path,
     source: str,
@@ -279,6 +285,9 @@ def qualify(archive: Path, source: str, report: dict[str, Any], workspace: Path)
     report["recovery_command_exit_code"] = completed.returncode
     if completed.returncode != 0:
         report["failure"] = "canonical forward recovery command failed"
+        detail = recovery_command_error(completed.stderr)
+        if detail is not None:
+            report["recovery_command_error"] = detail
         report["recovery_exit_code"] = completed.returncode
         return
     report["stages"]["canonical_forward_recovery"] = "PASS"

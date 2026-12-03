@@ -13142,27 +13142,27 @@
       ]
     },
     "source:scripts/docker-candidate-recovery.py": {
-      "fingerprint": "4fe230b1bacf746d9eb9e949fffb7ef54fa557ea8e376b3dc7a630f2739f14bc",
+      "fingerprint": "4456539cbc4a0500f6752bf5cd6805cb6c6d0aea8efa636be593f81196f77a83",
       "snapshot": {
-        "scripts/docker-candidate-recovery.py": "9e4d716123f75bed02207e74b952ff240461c7a52d5f5ff94601ae4d17f5ba2a"
+        "scripts/docker-candidate-recovery.py": "d7c94d9bbe9529704e42539b3773a93fb3182eb6b19b4a2ad033afb919d0b41d"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "b189cde1727f80a3c3f61c81ccbc2ef04ec431ca",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Added bounded canonical deployment-error evidence to the synthetic candidate recovery report and its regression test; this updates no Elysia skill guidance or planning artifact.",
       "evidence": [
-        "Changed: scripts/docker-candidate-recovery.py at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: scripts/docker-candidate-recovery.py at b189cde1727f80a3c3f61c81ccbc2ef04ec431ca"
       ]
     },
     "source:scripts/tests/test_docker_candidate_recovery.py": {
-      "fingerprint": "3a22004f0a15a134305c78b84b4a5e204116a6f3621e90f6c11138fa93e3199b",
+      "fingerprint": "0f9206e9e02f6ecb633d27c972283109fc93f7290c8ded64e93c47253f8bb293",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_recovery.py": "0dd66d2b67aaf1f410f069b3465936fdfa3739e2c728a15104b7be24103a90b5"
+        "scripts/tests/test_docker_candidate_recovery.py": "bb1173aa2e76e930b6ef4204bf936f5775c09c9a4f63b198164e9df032a58c14"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "b189cde1727f80a3c3f61c81ccbc2ef04ec431ca",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Added bounded canonical deployment-error evidence to the synthetic candidate recovery report and its regression test; this updates no Elysia skill guidance or planning artifact.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_recovery.py at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: scripts/tests/test_docker_candidate_recovery.py at b189cde1727f80a3c3f61c81ccbc2ef04ec431ca"
       ]
     }
   }
