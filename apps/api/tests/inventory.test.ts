@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { inflateSync } from "node:zlib";
 import { PDFDocument } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { openDatabase } from "@operatoros/db";
@@ -63,6 +64,22 @@ async function createInventoryImportFile(rows: unknown[][], filename = "inventor
   for (const row of rows) appendRow(sheet, row);
   const bytes = await writeXlsxWorkbook(workbook);
   return new File([Buffer.from(bytes)], filename, { type: XLSX_MIME_TYPE });
+}
+
+async function extractPdfText(pdfBytes: Uint8Array): Promise<string> {
+  const document = await PDFDocument.load(pdfBytes);
+  const text: string[] = [];
+  for (const page of document.getPages()) {
+    const contents = page.node.Contents() as any;
+    for (let index = 0; index < contents.size(); index++) {
+      const stream = document.context.lookup(contents.lookup(index)) as any;
+      const source = inflateSync(stream.getContents()).toString("latin1");
+      for (const [, encoded] of source.matchAll(/<([0-9A-F]+)>\s*Tj/g)) {
+        text.push(new TextDecoder("windows-1252").decode(Buffer.from(encoded!, "hex")));
+      }
+    }
+  }
+  return text.join("\n");
 }
 
 function uploadRequest(
@@ -1002,6 +1019,35 @@ describe("Inventory & Asset Labels V1", () => {
       // Landscape 841.68 x 720.00 pt
       expect(Math.round(page107.getWidth())).toBe(842);
       expect(Math.round(page107.getHeight())).toBe(720);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("reproduces the asset-name truncation through registration and the PDF endpoint", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const itemName = "Laptop Laboratorium Fisika Kelas Delapan";
+      const createdResponse = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: itemName,
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(createdResponse.status).toBe(201);
+      const asset = await createdResponse.json() as { id: string; item_name: string };
+      expect(asset.item_name).toBe(itemName);
+
+      const pdfResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [asset.id],
+        template_id: "103",
+      }));
+      expect(pdfResponse.status).toBe(200);
+      const renderedText = await extractPdfText(new Uint8Array(await pdfResponse.arrayBuffer()));
+      expect(renderedText).toContain(itemName);
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });
