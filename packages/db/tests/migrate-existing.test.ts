@@ -426,6 +426,9 @@ describe("Bun supported-schema migration compatibility", () => {
     db.run("INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES ('20261126_s56','20261125_s55',?,'{}','SYNTHETIC_FIXTURE','2026-11-26T00:00:00Z')", [S56_SCHEMA_FINGERPRINT]);
     db.exec(s57Sql);
     db.run("INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES ('20261127_s57','20261126_s56',?,'{}','SYNTHETIC_FIXTURE','2026-11-27T00:00:00Z')", [S57_SCHEMA_FINGERPRINT]);
+    db.run(`INSERT INTO operations_audit_events
+      (event_id, actor_id, actor_role, capability, entity_type, entity_reference, operation, risk_level, source, success, metadata, schema_version)
+      VALUES ('s57-audit-preserved', 'migration-fixture', 'admin', 'manage_inventory', 'INVENTORY_ASSET', 'legacy-north-asset', 'CREATE_ASSET', 'LOW', 'API', 1, '{"asset_code":"NORT-IT-0008"}', '1')`);
     expect(schemaFingerprint(db)).toBe(S57_SCHEMA_FINGERPRINT);
     db.close();
 
@@ -448,6 +451,13 @@ describe("Bun supported-schema migration compatibility", () => {
       ]);
       expect(migrated.client.query("SELECT id,asset_code,school_unit_id FROM inventory_assets WHERE id='legacy-north-asset'").get()).toEqual({
         id: "legacy-north-asset", asset_code: "NORT-IT-0008", school_unit_id: 901,
+      });
+      expect(migrated.client.query("SELECT event_id,actor_id,entity_reference,operation,metadata FROM operations_audit_events WHERE event_id='s57-audit-preserved'").get()).toEqual({
+        event_id: "s57-audit-preserved",
+        actor_id: "migration-fixture",
+        entity_reference: "legacy-north-asset",
+        operation: "CREATE_ASSET",
+        metadata: '{"asset_code":"NORT-IT-0008"}',
       });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
       expect(migrateExistingDatabase(path)).toBe("NOOP");

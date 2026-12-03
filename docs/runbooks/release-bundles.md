@@ -53,12 +53,18 @@ candidate Caddy image from the digest-pinned Caddy 2.11.9-alpine base with fixed
 Alpine BusyBox and OpenSSL packages. It starts the repository Compose template
 with a synthetic database and random secrets. It checks
 health/readiness, SPA deep routes, Accept/Vary negotiation, static asset
-caching, hidden-file denial, and application image rollback to the previous
-main revision. Read-only SQLite status checks verify schema, integrity,
-quick-check, and foreign keys before and after both application images. It then scans the exact application and Caddy
-Docker-save images with the pinned Trivy image and stores both scan and
-CycloneDX reports in the candidate archive. Report identities and hashes are
-recorded in its manifest. A fresh GitHub-hosted job verifies the archive,
+caching, and read-only schema compatibility for the previous application
+image. An incompatible image must report `DATABASE_MIGRATION_REQUIRED`; it is
+never started against the newer schema. Read-only SQLite status checks verify
+schema, integrity, quick-check, and foreign keys before candidate recovery. It
+then scans the exact application and Caddy Docker-save images with the pinned
+Trivy image and stores both scan and CycloneDX reports in the candidate
+archive. Report identities and hashes are recorded in its manifest. The same
+runner then invokes the canonical forward-recovery command with that verified
+archive against an isolated synthetic database, checks API and Caddy readiness,
+confirms preserved inventory codes, sequence high-water, audit rows, and a
+post-migration transaction, and verifies temporary-resource cleanup. A fresh
+GitHub-hosted job verifies the archive,
 imports those images, and runs the archived Compose files with another synthetic
 database. It checks the image config digests from the imported Docker archive,
 Bun/SQLite runtime, health/readiness, SPA and security routes, database
@@ -191,6 +197,14 @@ files and image references, including the SPA that is part of that application
 image. Verify readiness and the browser flow. Do not restore or replace the
 SQLite database as part of an image rollback. Database recovery is a separate
 authorized operation.
+
+If a committed schema migration leaves the service in maintenance mode, use
+`scripts/docker-deploy.sh recover <candidate-archive.tar> <source-sha>` with a
+verified candidate whose application validates the exact migrated database.
+This operator-triggered forward recovery preserves database transactions; it
+does not run a migration or restore a pre-migration backup. The maintenance lock
+remains until health and readiness succeed. An incompatible older release
+continues to be rejected by the rollback path.
 
 The signed Node bundle from run `43408580871` covers source
 `fe05ad2ca6c115616ec97bfc5a3ad36cf55a2e98` only. The current Bun Docker

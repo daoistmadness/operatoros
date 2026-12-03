@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PDFDocument } from "pdf-lib";
+import { createHash } from "node:crypto";
 import { openDatabase } from "@operatoros/db";
 import {
   addWorksheet,
@@ -1566,6 +1567,157 @@ describe("Inventory & Asset Labels V1", () => {
         { actor_id: "golden-admin" },
         { actor_id: "golden-other-admin" },
       ]);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("canonicalizes retry payloads and expires inventory receipts after the documented retry window", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const payload = {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Canonical Retry",
+        funding_source: "BOS",
+        budget_year: 2026,
+      };
+      const first = await app.handle(request("POST", "/api/inventory/assets", cookie, payload, { "Idempotency-Key": "canonical-key" }));
+      expect(first.status).toBe(201);
+      const firstBody = await first.json();
+
+      const reorderedPayload = {
+        budget_year: 2026,
+        funding_source: "BOS",
+        item_name: "Canonical Retry",
+        category: "IT",
+        school_unit_id: 1,
+      };
+      const reorderedRetry = await app.handle(request("POST", "/api/inventory/assets", cookie, reorderedPayload, { "Idempotency-Key": "canonical-key" }));
+      expect(reorderedRetry.status).toBe(201);
+      expect(await reorderedRetry.json()).toEqual(firstBody);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 1 });
+
+      database.client.run("UPDATE inventory_idempotency_keys SET created_at = '2000-01-01 00:00:00' WHERE idempotency_key = 'canonical-key'");
+      const afterExpiry = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        ...payload,
+        item_name: "Registration After Retry Window",
+      }, { "Idempotency-Key": "canonical-key" }));
+      expect(afterExpiry.status).toBe(201);
+      expect(await afterExpiry.json()).toMatchObject({ item_name: "Registration After Retry Window", asset_code: "SD-IT-0002" });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 2 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_idempotency_keys").get()).toEqual({ count: 1 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("replays active receipts written with the previous JSON.stringify payload hash", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const payload = {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Legacy Receipt Replay",
+        funding_source: "BOS",
+        budget_year: 2026,
+      };
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, payload));
+      expect(created.status).toBe(201);
+      const createdBody = await created.json();
+      const legacyHash = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
+      database.client.run(
+        `INSERT INTO inventory_idempotency_keys
+          (actor_id, operation, idempotency_key, payload_sha256, response_status, response_json)
+         VALUES ('golden-admin', 'CREATE_ASSET', 'legacy-payload-hash', ?, 201, ?)`,
+        [legacyHash, JSON.stringify(createdBody)],
+      );
+
+      const replay = await app.handle(request("POST", "/api/inventory/assets", cookie, payload, {
+        "Idempotency-Key": "legacy-payload-hash",
+      }));
+      expect(replay.status).toBe(201);
+      expect(await replay.json()).toEqual(createdBody);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 1 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("purges expired registration receipts when the API starts", async () => {
+    const { root, database, app } = setup();
+    try {
+      database.client.run(
+        `INSERT INTO inventory_idempotency_keys
+          (actor_id, operation, idempotency_key, payload_sha256, response_status, response_json, created_at)
+         VALUES ('synthetic-admin', 'CREATE_ASSET', 'startup-expired-key', ?, 201, '{}', '2000-01-01 00:00:00')`,
+        ["0".repeat(64)],
+      );
+
+      app.listen({ hostname: "127.0.0.1", port: 0 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_idempotency_keys").get()).toEqual({ count: 0 });
+    } finally {
+      await app.stop();
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rolls back keyed registrations whose persisted receipt would exceed its bounded size", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const response = await app.handle(request("POST", "/api/inventory/assets/batch", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Oversized receipt ".padEnd(800, "x"),
+        quantity: 100,
+        funding_source: "BOS",
+        budget_year: 2026,
+      }, { "Idempotency-Key": "oversized-batch-key" }));
+      expect(response.status).toBe(413);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 0 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM operations_audit_events WHERE operation = 'BATCH_CREATE_ASSET'").get()).toEqual({ count: 0 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_idempotency_keys").get()).toEqual({ count: 0 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_prefix_sequences").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("bounds active idempotency receipts and rolls back keyed registrations at capacity", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const insertReceipt = database.client.query(
+        `INSERT INTO inventory_idempotency_keys
+          (actor_id, operation, idempotency_key, payload_sha256, response_status, response_json)
+         VALUES (?, 'CREATE_ASSET', ?, ?, 201, '{}')`,
+      );
+      for (let index = 0; index < 512; index++) {
+        insertReceipt.run("synthetic-admin", `capacity-${index}`, "0".repeat(64));
+      }
+
+      const response = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Receipt capacity fixture",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }, { "Idempotency-Key": "capacity-blocked-key" }));
+
+      expect(response.status).toBe(503);
+      expect(await response.json()).toMatchObject({ detail: "Idempotency receipt capacity is full; retry after existing receipts expire" });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_assets").get()).toEqual({ count: 0 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM operations_audit_events WHERE operation = 'CREATE_ASSET'").get()).toEqual({ count: 0 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_idempotency_keys").get()).toEqual({ count: 512 });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_prefix_sequences").get()).toEqual({ count: 0 });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });

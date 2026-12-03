@@ -143,6 +143,24 @@ class InventoryIdempotencyConflictError extends Error {
   }
 }
 
+class InventoryIdempotencyResponseTooLargeError extends Error {
+  constructor() {
+    super("Idempotency-Key response exceeds the 64 KiB receipt limit");
+  }
+}
+
+class InventoryIdempotencyCapacityError extends Error {
+  constructor() {
+    super("Idempotency receipt capacity is full; retry after existing receipts expire");
+  }
+}
+
+const INVENTORY_IDEMPOTENCY_RETENTION_HOURS = 24;
+const INVENTORY_IDEMPOTENCY_RETENTION_MODIFIER = `-${INVENTORY_IDEMPOTENCY_RETENTION_HOURS} hours`;
+const MAX_INVENTORY_IDEMPOTENCY_RESPONSE_BYTES = 64 * 1024;
+const MAX_ACTIVE_INVENTORY_IDEMPOTENCY_RECEIPTS = 512;
+const INVENTORY_IDEMPOTENCY_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+
 function readIdempotencyKey(request?: Request): { key: string | null; invalid: boolean } {
   const raw = request?.headers?.get("idempotency-key");
   if (raw == null) return { key: null, invalid: false };
@@ -151,8 +169,54 @@ function readIdempotencyKey(request?: Request): { key: string | null; invalid: b
   return { key: trimmed, invalid: false };
 }
 
+function canonicalizePayload(payload: unknown): unknown {
+  if (Array.isArray(payload)) return payload.map(canonicalizePayload);
+  if (payload !== null && typeof payload === "object") {
+    return Object.fromEntries(
+      Object.keys(payload)
+        .sort()
+        .map((key) => [key, canonicalizePayload((payload as Record<string, unknown>)[key])]),
+    );
+  }
+  return payload;
+}
+
 function canonicalPayloadHash(payload: unknown): string {
-  return createHash("sha256").update(JSON.stringify(payload)).digest("hex");
+  const serialized = JSON.stringify(canonicalizePayload(payload));
+  if (serialized === undefined) throw new Error("Validated idempotency payload is not JSON serializable");
+  return createHash("sha256").update(serialized).digest("hex");
+}
+
+function legacyPayloadHash(payload: unknown): string {
+  const serialized = JSON.stringify(payload);
+  if (serialized === undefined) throw new Error("Validated idempotency payload is not JSON serializable");
+  return createHash("sha256").update(serialized).digest("hex");
+}
+
+function serializeIdempotencyResponse(response: unknown): string {
+  const serialized = JSON.stringify(response);
+  if (serialized === undefined || new TextEncoder().encode(serialized).byteLength > MAX_INVENTORY_IDEMPOTENCY_RESPONSE_BYTES) {
+    throw new InventoryIdempotencyResponseTooLargeError();
+  }
+  return serialized;
+}
+
+function purgeExpiredIdempotencyResults(db: SqliteClient): void {
+  db.run(
+    "DELETE FROM inventory_idempotency_keys WHERE created_at <= datetime('now', ?)",
+    [INVENTORY_IDEMPOTENCY_RETENTION_MODIFIER],
+  );
+}
+
+function assertIdempotencyCapacity(db: SqliteClient): void {
+  purgeExpiredIdempotencyResults(db);
+  const row = db.query(
+    `SELECT COUNT(*) AS count FROM inventory_idempotency_keys
+     WHERE created_at > datetime('now', ?)`,
+  ).get(INVENTORY_IDEMPOTENCY_RETENTION_MODIFIER) as { count: number };
+  if (Number(row.count) >= MAX_ACTIVE_INVENTORY_IDEMPOTENCY_RECEIPTS) {
+    throw new InventoryIdempotencyCapacityError();
+  }
 }
 
 function findIdempotencyResult({
@@ -161,20 +225,26 @@ function findIdempotencyResult({
   operation,
   key,
   payloadHash,
+  legacyHash,
 }: {
   db: SqliteClient;
   actorId: string;
   operation: string;
   key: string;
   payloadHash: string;
+  legacyHash: string;
 }): { status: number; response: unknown } | null {
+  purgeExpiredIdempotencyResults(db);
   const existing = db.query(
     `SELECT payload_sha256, response_status, response_json
      FROM inventory_idempotency_keys
-     WHERE actor_id = ? AND operation = ? AND idempotency_key = ?`,
-  ).get(actorId, operation, key) as { payload_sha256: string; response_status: number; response_json: string } | null;
+     WHERE actor_id = ? AND operation = ? AND idempotency_key = ?
+       AND created_at > datetime('now', ?)`,
+  ).get(actorId, operation, key, INVENTORY_IDEMPOTENCY_RETENTION_MODIFIER) as { payload_sha256: string; response_status: number; response_json: string } | null;
   if (!existing) return null;
-  if (existing.payload_sha256 !== payloadHash) throw new InventoryIdempotencyConflictError();
+  if (existing.payload_sha256 !== payloadHash && existing.payload_sha256 !== legacyHash) {
+    throw new InventoryIdempotencyConflictError();
+  }
   const response: unknown = JSON.parse(existing.response_json);
   return { status: existing.response_status, response };
 }
@@ -377,6 +447,22 @@ function mapRowToAssetDto(row: Row): AssetDtoType {
 }
 
 export function inventoryRoutes(app: any, context: AuthContext) {
+  const db = context.database.client;
+  let idempotencyCleanupTimer: ReturnType<typeof setInterval> | undefined;
+  app.onStart(() => {
+    try { purgeExpiredIdempotencyResults(db); }
+    catch { console.error("INVENTORY_IDEMPOTENCY_RETENTION_CLEANUP_FAILED"); }
+    idempotencyCleanupTimer = setInterval(() => {
+      try { purgeExpiredIdempotencyResults(db); }
+      catch { console.error("INVENTORY_IDEMPOTENCY_RETENTION_CLEANUP_FAILED"); }
+    }, INVENTORY_IDEMPOTENCY_CLEANUP_INTERVAL_MS);
+    idempotencyCleanupTimer.unref?.();
+  });
+  app.onStop(() => {
+    if (idempotencyCleanupTimer) clearInterval(idempotencyCleanupTimer);
+    idempotencyCleanupTimer = undefined;
+  });
+
   app.get("/api/inventory/school-units", ({ set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
     if (!user) return { detail: "Authentication required" };
@@ -865,9 +951,10 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       return { detail: "Idempotency-Key header must be a non-empty string up to 128 characters" };
     }
     const payloadHash = idempotency.key ? canonicalPayloadHash(body) : null;
-    if (idempotency.key && payloadHash) {
+    const legacyHash = idempotency.key ? legacyPayloadHash(body) : null;
+    if (idempotency.key && payloadHash && legacyHash) {
       try {
-        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET", key: idempotency.key, payloadHash });
+        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET", key: idempotency.key, payloadHash, legacyHash });
         if (replay) {
           set.status = replay.status;
           return replay.response as AssetDtoType;
@@ -908,13 +995,14 @@ export function inventoryRoutes(app: any, context: AuthContext) {
 
     try {
       inTransaction(db, () => {
-      if (idempotency.key && payloadHash) {
-        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET", key: idempotency.key, payloadHash });
+      if (idempotency.key && payloadHash && legacyHash) {
+        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET", key: idempotency.key, payloadHash, legacyHash });
         if (replay) {
           set.status = replay.status;
           newAsset = replay.response as AssetDtoType;
           return;
         }
+        assertIdempotencyCapacity(db);
       }
       requireActiveMaster(db, "inventory_asset_categories", body.category);
       requireActiveMaster(db, "inventory_funding_sources", body.funding_source);
@@ -969,17 +1057,26 @@ export function inventoryRoutes(app: any, context: AuthContext) {
 
       newAsset = mapRowToAssetDto(inserted);
       if (idempotency.key && payloadHash) {
+        const responseJson = serializeIdempotencyResponse(newAsset);
         db.run(
           `INSERT INTO inventory_idempotency_keys
             (actor_id, operation, idempotency_key, payload_sha256, response_status, response_json)
            VALUES (?, 'CREATE_ASSET', ?, ?, 201, ?)`,
-          [user.username, idempotency.key, payloadHash, JSON.stringify(newAsset)],
+          [user.username, idempotency.key, payloadHash, responseJson],
         );
       }
       });
     } catch (error) {
       if (error instanceof InventoryIdempotencyConflictError) {
         set.status = 409;
+        return { detail: error.message };
+      }
+      if (error instanceof InventoryIdempotencyResponseTooLargeError) {
+        set.status = 413;
+        return { detail: error.message };
+      }
+      if (error instanceof InventoryIdempotencyCapacityError) {
+        set.status = 503;
         return { detail: error.message };
       }
       if (inactiveMasterError(error)) {
@@ -1004,9 +1101,10 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       return { detail: "Idempotency-Key header must be a non-empty string up to 128 characters" };
     }
     const payloadHash = idempotency.key ? canonicalPayloadHash(body) : null;
-    if (idempotency.key && payloadHash) {
+    const legacyHash = idempotency.key ? legacyPayloadHash(body) : null;
+    if (idempotency.key && payloadHash && legacyHash) {
       try {
-        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET_BATCH", key: idempotency.key, payloadHash });
+        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET_BATCH", key: idempotency.key, payloadHash, legacyHash });
         if (replay) {
           set.status = replay.status;
           return replay.response as { items: AssetDtoType[]; created_count: number };
@@ -1046,13 +1144,14 @@ export function inventoryRoutes(app: any, context: AuthContext) {
 
     try {
       inTransaction(db, () => {
-      if (idempotency.key && payloadHash) {
-        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET_BATCH", key: idempotency.key, payloadHash });
+      if (idempotency.key && payloadHash && legacyHash) {
+        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET_BATCH", key: idempotency.key, payloadHash, legacyHash });
         if (replay) {
           set.status = replay.status;
           createdItems = (replay.response as { items: AssetDtoType[]; created_count: number }).items;
           return;
         }
+        assertIdempotencyCapacity(db);
       }
       const categoryName = requireActiveMaster(db, "inventory_asset_categories", body.category);
       const fundingSourceName = requireActiveMaster(db, "inventory_funding_sources", body.funding_source);
@@ -1135,6 +1234,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
         },
       );
       if (idempotency.key && payloadHash) {
+        const responseJson = serializeIdempotencyResponse({ items: createdItems, created_count: createdItems.length });
         db.run(
           `INSERT INTO inventory_idempotency_keys
             (actor_id, operation, idempotency_key, payload_sha256, response_status, response_json)
@@ -1143,7 +1243,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
             user.username,
             idempotency.key,
             payloadHash,
-            JSON.stringify({ items: createdItems, created_count: createdItems.length }),
+            responseJson,
           ],
         );
       }
@@ -1151,6 +1251,14 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     } catch (error) {
       if (error instanceof InventoryIdempotencyConflictError) {
         set.status = 409;
+        return { detail: error.message };
+      }
+      if (error instanceof InventoryIdempotencyResponseTooLargeError) {
+        set.status = 413;
+        return { detail: error.message };
+      }
+      if (error instanceof InventoryIdempotencyCapacityError) {
+        set.status = 503;
         return { detail: error.message };
       }
       if (inactiveMasterError(error)) {

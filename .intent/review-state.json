@@ -3,10 +3,10 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "8eef42aadc60a9aed25f5f73a69ccb87946e972e1619155430688491b4db8bce",
+      "fingerprint": "4bd32447b5fd17fe6e05c8cfe432322cc1bdea52487c6ccf9610c3f9a2f6f790",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
-        ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
+        ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "313ec67a243563a781fa90f973f88dc712b35b3bd84d8a1e11f87ba108e2b769",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "46defef8c2bd6a9d71836141cdeecbf880849d4a",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Updated only the vulnerable minimatch overrides and transitive ws lock resolution, with the related G13 changelog entry; no Elysia skill guidance or planning records changed.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: bun.lock, package.json at 46defef8c2bd6a9d71836141cdeecbf880849d4a"
+        "Changed: .github/workflows/ci.yml at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "e948fea7428238960b7783c5a7bba46118d21abd69267d0127dfe943deef1ce7",
+      "fingerprint": "fc2a1d68393f6a551847453aa63d7360f2a380113092c87e0b57875eb3c5e43d",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
-        ".github/workflows/ci.yml": "1e47dd674cea054b110478999579fd4056e20b67ba3541f620eeb6d1cece4afe",
+        ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "46defef8c2bd6a9d71836141cdeecbf880849d4a",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Updated only the vulnerable minimatch overrides and transitive ws lock resolution, with the related G13 changelog entry; no Elysia skill guidance or planning records changed.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: bun.lock, package.json at 46defef8c2bd6a9d71836141cdeecbf880849d4a"
+        "Changed: .github/workflows/ci.yml at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -484,15 +484,15 @@
       ]
     },
     "source:apps/web/src/generated/openapi/schema.ts": {
-      "fingerprint": "e347553354f863e2fa419f8badb0933993f88aba29694cd975f2c26e9cadc108",
+      "fingerprint": "056456f46b6a35817786728b2d027c578d494d44e0204754cd2fd8eeaa1ca5e3",
       "snapshot": {
-        "apps/web/src/generated/openapi/schema.ts": "f7a8ce8b213c0be993d5a756b696a31dbee651d2f125398fb18a434b77948d8a"
+        "apps/web/src/generated/openapi/schema.ts": "47b77a5b8d05c5da9061f1f8d57b94471bfa96429bee3d30c5a75213ed4c5e1b"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: apps/web/src/generated/openapi/schema.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: apps/web/src/generated/openapi/schema.ts at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:apps/web/src/pages/BackupManagement.test.tsx": {
@@ -508,15 +508,15 @@
       ]
     },
     "source:openapi/operatoros.openapi.json": {
-      "fingerprint": "7e384088ca20ecd6f41c47fc0a5f6ad95ef57c71b677176574562f19b4ebc672",
+      "fingerprint": "6f723c8d05333e345ab8e53c06dafe3ed8f114760bc7e7091579deb891b375d9",
       "snapshot": {
-        "openapi/operatoros.openapi.json": "7cb9c8e37de9bba8e8153973cd50ae12e786d8e2cabe9ca38a0c691546431eb7"
+        "openapi/operatoros.openapi.json": "edf52fc89b272e9ebed022a442d8886711071825ea48ad370d85f62b22a20b6d"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: openapi/operatoros.openapi.json at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: openapi/operatoros.openapi.json at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:apps/api/tests/backup-cli-migration.test.ts": {
@@ -1712,15 +1712,15 @@
       ]
     },
     "source:docs/README.md": {
-      "fingerprint": "d6b80f941e0856b632714647bc895605aec28879e4544163dfee519097d8a11e",
+      "fingerprint": "80ca22c09e67d7eb47c85f73970193568d4fa615f99f6efe46e4d54898bac1d9",
       "snapshot": {
-        "docs/README.md": "83b3300f092f308baff91ce8caa93210b259d8e2593b84c5034dbc88ebd0aaf4"
+        "docs/README.md": "772512464cd0adf5af897af036c9fcda3d20f2d324d98239b15a235ff1eda7d8"
       },
-      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "SIMP-03 refined the index, checklist wording, and dated stability summary; reviewed changes preserve existing skills and evidence, with no skill guidance or planning artifact update required.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: docs/README.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
+        "Changed: docs/README.md at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:docs/development/tailscale.md": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "b7a78a6e25d8c56a760bc943481d9906b1b2ffeba0864716dacbb7b9c5f1d501",
+      "fingerprint": "add70bca19e9b2cd7d43bbbf7eee7bcfda2179d287c284319f179e41940ef1c5",
       "snapshot": {
-        "CHANGELOG.md": "d84f3ae6c28318454368b2d9b1843b4683f8a934d13e09dd9b5c1ca0dfe6fe52"
+        "CHANGELOG.md": "ff40ca327142724791d4034b346ddf8e368891cc009ee2cd1d0fa863b5ef9571"
       },
-      "head": "cf76f19e23adcc605d21e1fbc3564621c11b93ed",
+      "head": "17ee82ced3c28ba120eb540da52fa3bddf44e1f8",
       "outcome": "no-change",
-      "reason": "Added the assigned PR number to the existing Unreleased Inventory bullet; this documentation-only update introduces no new library or agent-skill guidance.",
+      "reason": "Added the assigned PR link to the existing changelog summary only; no skill guidance or planning artifact changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at cf76f19e23adcc605d21e1fbc3564621c11b93ed"
+        "Changed: CHANGELOG.md at 17ee82ced3c28ba120eb540da52fa3bddf44e1f8"
       ]
     },
     "source:COMMANDS.md": {
@@ -4743,15 +4743,15 @@
       ]
     },
     "source:docs/runbooks/database-operations.md": {
-      "fingerprint": "a896de1e93565ee3bd4e223122550b04ec448e0621e85b21215fe16ef7ac7f61",
+      "fingerprint": "91ae911bcd990fa414d250f3a8184d933c3f8242a6a4862d6ee4392e993d9225",
       "snapshot": {
-        "docs/runbooks/database-operations.md": "af71ee0457f45557cbcf39be3b35fd29723bb15f291461bd00dc36f2f270c475"
+        "docs/runbooks/database-operations.md": "4dd9b64cdb1451f143f6c3eaebdb86addcb2341ace21c1dc463e4b6a2e44b801"
       },
-      "head": "6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Five configuration explanations and the example comments describe unchanged runtime, ingress and recovery behavior. Elysia skill and planning scope are unchanged.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: docs/runbooks/database-operations.md at 6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec"
+        "Changed: docs/runbooks/database-operations.md at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:docs/runbooks/log-rotation.md": {
@@ -5182,15 +5182,15 @@
       ]
     },
     "source:apps/api/tests/openapi-contract.test.ts": {
-      "fingerprint": "47ed4af34b5b9927448065466c11fc9d6d8643afb3a0543e10f3c6bf5078bd56",
+      "fingerprint": "ac801856309a7c33ef8dc669dfb25b90b2e5500e916fe427381b382a5a182657",
       "snapshot": {
-        "apps/api/tests/openapi-contract.test.ts": "c85318b5e9690d545898dabd9b692f6f9f65af8123a1e1809c468129c3d96048"
+        "apps/api/tests/openapi-contract.test.ts": "8ddb44b365d1762833f4a9076b9c13ff4dad97183999aac9219de11c61c4c2ce"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: apps/api/tests/openapi-contract.test.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: apps/api/tests/openapi-contract.test.ts at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:apps/api/tests/staff-management.test.ts": {
@@ -5364,15 +5364,15 @@
       ]
     },
     "source:packages/db/tests/migrate-existing.test.ts": {
-      "fingerprint": "53bb603059a69f5c698d6ae3935b992bf8a39d8deb4df12ccb4de7a89926d5a0",
+      "fingerprint": "6b4769f0bacdf521e96afa85f1b2342fb621c0c7531a025b5f0fc35a3fb1153a",
       "snapshot": {
-        "packages/db/tests/migrate-existing.test.ts": "7a22b0e386396661df6408cf506f77d452a42b85f8ea186cd9636b506948c4ed"
+        "packages/db/tests/migrate-existing.test.ts": "c04c555a9bf7c3955e5b793ddf09e4f6517578246c8d02b2aa0243ef49477779"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: packages/db/tests/migrate-existing.test.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: packages/db/tests/migrate-existing.test.ts at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:apps/api/src/domains/staff-monthly-activities.ts": {
@@ -9854,15 +9854,15 @@
       ]
     },
     "source:docs/runbooks/release-bundles.md": {
-      "fingerprint": "7f30336e3f12d7dde2ba59a54ff56d0769b91d21dafddd87256adc1ff7fe8f82",
+      "fingerprint": "0f9e58db54dbce2fbb211a7378b27b4f0acd0bc8e750263df57d21082b23344f",
       "snapshot": {
-        "docs/runbooks/release-bundles.md": "9eddc4be095522ea6c18ea3199c56aaa3a0f93e25c3ed8a176e01fbc9659769e"
+        "docs/runbooks/release-bundles.md": "6da31ec71d683c40533e999185e4c98463b099f5c666fd124bf2f9709bba4703"
       },
-      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: docs/runbooks/release-bundles.md at 7c9b4934902d7da0446145fbb4383bf7653f697f"
+        "Changed: docs/runbooks/release-bundles.md at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:scripts/release-bundle.py": {
@@ -10769,15 +10769,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "d906e704632fb9ab66c670259537a24e3a95d14751baf6c07dff29d58b4a3269",
+      "fingerprint": "c3a86b49616a8a68d81ab41f0b849516a8f82e34d82016e1ad8828795e13c09d",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "e22147f9df5811edc85f98bb6d8b61fe8b28d6295b777500cd2b14b7ae9cbe3f"
+        "scripts/docker-candidate-qualification.py": "b6afb44342da4cf1b449194d847725ebbd44004ffdd89f533c4c34aa9c51d376"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: scripts/docker-candidate-qualification.py at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10794,15 +10794,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "9d823066cf1cf187b55f08fbc9809b2f9ecb477166e236587c90e27786b8c35c",
+      "fingerprint": "0ef71b9ed8013d37eb69cb9987aebd3bba22ed0f3daacf91b984d2911aa89ada",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "337a7ba4645220f6ac6840cf18ba9ad7e6ab4641c33f4c4f126d191f685ace5c"
+        "scripts/tests/test_docker_candidate_qualification.py": "d9e1dee32d856d5a1ab223599d6e7377a6d5c35be997357f2a08179235942005"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
@@ -11294,15 +11294,15 @@
       ]
     },
     "source:scripts/docker-deploy.sh": {
-      "fingerprint": "87d74fa46c5be8e91edcf6be34a8a8a91707e3c797149c2242fbebd6acdb07a5",
+      "fingerprint": "0d3a6a3e3c000c2cdac2ddcdf3d583f8252c49b81ca4064a7b9a3493fd752f5f",
       "snapshot": {
-        "scripts/docker-deploy.sh": "1189227c463f0556bb68ab997f93951052b2369362df0206815d1b888849cd56"
+        "scripts/docker-deploy.sh": "3c8d980db3a86352e5a74703153d608a4e3854ec8a152dd06b88a656387cb9be"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "cb6199efb70f6dea70587e1039855b605376f0f7",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Deployment shell logic and its Python regression do not use or change Elysia guidance; the installed Elysia v2 skill is not applicable to these files.",
       "evidence": [
-        "Changed: scripts/docker-deploy.sh at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
+        "Changed: scripts/docker-deploy.sh at cb6199efb70f6dea70587e1039855b605376f0f7"
       ]
     },
     "source:scripts/podman-dev.sh": {
@@ -11342,15 +11342,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "6d9abfc43b6985106b1ed0077932704fa11a693759a3e1cbf9538b540701b84e",
+      "fingerprint": "2a69d843183c9e8dc85de73e9469933fb1ec299b45cb45f66489679a14fbab12",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "73f4332b441b55b22a8dae1332e63f14b8dedad26e455d2de5365e23378b2fd7"
+        "scripts/tests/test_docker_deploy.py": "efdb26bd8d9877876e02f2ee217274b825b84362f78c2334968f481820df576e"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "cb6199efb70f6dea70587e1039855b605376f0f7",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Deployment shell logic and its Python regression do not use or change Elysia guidance; the installed Elysia v2 skill is not applicable to these files.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: scripts/tests/test_docker_deploy.py at cb6199efb70f6dea70587e1039855b605376f0f7"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {
@@ -11390,27 +11390,27 @@
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "8589094fc4371c12698996ec48a1f9ad1ed7290047de4da921621ac49d403f13",
+      "fingerprint": "f26c839b73f953b9da6606178a43cd8efc043d07d6e5370eb078c1351c0d6cab",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "41675088ffb80c2da1450e053df6d2524849e8c91dc1902ef0e9b777aa25d5a8"
+        "apps/api/src/domains/inventory.ts": "eb6c33090e19831f0f94078d281003044c51f5dd1f48a961f1517156a8e073b5"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: apps/api/src/domains/inventory.ts at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "b83fc64c0f20c7ee32605ed42b66dd713eda7f1042aa38d26ff8d503db20d40d",
+      "fingerprint": "f41e8de34bfded1a226b41056a31b40d3e33300c853454ded678adc08cbeacea",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "53b61a565460ee2feec95e053df1de8cd859fa5f52385c9c1bc76623e75d6ba9"
+        "apps/api/tests/inventory.test.ts": "53ae098110cee41cb55efe39549e3d39cd1543a240cb525aa461eec80cc1288a"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: apps/api/tests/inventory.test.ts at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
@@ -13127,6 +13127,42 @@
       "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
         "Changed: packages/db/src/s58-migration.sql at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+      ]
+    },
+    "source:docs/reference/inventory-registration.md": {
+      "fingerprint": "8dfcc03aab961a74eab72215048e323588718db843d4682283e92416b29b50e2",
+      "snapshot": {
+        "docs/reference/inventory-registration.md": "127eed19408692fc775195a113753a142a99e9806fe267641403d426e25310f1"
+      },
+      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "outcome": "no-change",
+      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "evidence": [
+        "Changed: docs/reference/inventory-registration.md at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+      ]
+    },
+    "source:scripts/docker-candidate-recovery.py": {
+      "fingerprint": "4456539cbc4a0500f6752bf5cd6805cb6c6d0aea8efa636be593f81196f77a83",
+      "snapshot": {
+        "scripts/docker-candidate-recovery.py": "d7c94d9bbe9529704e42539b3773a93fb3182eb6b19b4a2ad033afb919d0b41d"
+      },
+      "head": "b189cde1727f80a3c3f61c81ccbc2ef04ec431ca",
+      "outcome": "no-change",
+      "reason": "Added bounded canonical deployment-error evidence to the synthetic candidate recovery report and its regression test; this updates no Elysia skill guidance or planning artifact.",
+      "evidence": [
+        "Changed: scripts/docker-candidate-recovery.py at b189cde1727f80a3c3f61c81ccbc2ef04ec431ca"
+      ]
+    },
+    "source:scripts/tests/test_docker_candidate_recovery.py": {
+      "fingerprint": "0f9206e9e02f6ecb633d27c972283109fc93f7290c8ded64e93c47253f8bb293",
+      "snapshot": {
+        "scripts/tests/test_docker_candidate_recovery.py": "bb1173aa2e76e930b6ef4204bf936f5775c09c9a4f63b198164e9df032a58c14"
+      },
+      "head": "b189cde1727f80a3c3f61c81ccbc2ef04ec431ca",
+      "outcome": "no-change",
+      "reason": "Added bounded canonical deployment-error evidence to the synthetic candidate recovery report and its regression test; this updates no Elysia skill guidance or planning artifact.",
+      "evidence": [
+        "Changed: scripts/tests/test_docker_candidate_recovery.py at b189cde1727f80a3c3f61c81ccbc2ef04ec431ca"
       ]
     }
   }

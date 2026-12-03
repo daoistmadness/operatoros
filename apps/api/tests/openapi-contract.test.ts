@@ -88,6 +88,7 @@ describe("full OpenAPI contract", () => {
             name?: string;
             in?: string;
             required?: boolean;
+            description?: string;
             schema?: { type?: string; minLength?: number; maxLength?: number };
           }>;
         };
@@ -97,6 +98,9 @@ describe("full OpenAPI contract", () => {
           required: false,
           schema: { type: "string", minLength: 1, maxLength: 128 },
         });
+        expect(idempotencyHeader?.description).toContain("replays the original response for 24 hours");
+        expect(idempotencyHeader?.description).toContain("64 KiB");
+        expect(idempotencyHeader?.description).toContain("normal cap is 512 active receipts per database");
       }
       expect(Object.keys(candidateOperations)).toHaveLength(463);
       expect(Object.keys(operations(reference))).toHaveLength(464);

@@ -119,6 +119,62 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def root_sha256_file(path: Path) -> str:
+    completed = subprocess.run(
+        ["sudo", "-n", "sha256sum", "--", str(path)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    if completed.returncode != 0:
+        raise QualificationFailure("synthetic_database_hash_failed")
+    digest = completed.stdout.split(maxsplit=1)[0]
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise QualificationFailure("synthetic_database_hash_invalid")
+    return digest
+
+
+def validate_rollback_image_database(
+    image: str,
+    api_env: Path,
+    data_dir: Path,
+    expected_schema: str,
+) -> dict[str, str]:
+    docker_args = [
+        "docker", "run", "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
+        "--security-opt", "no-new-privileges", "--user", "1000:1000", "--env-file", str(api_env),
+        "-e", "OPERATOROS_DATA_DIR=/var/lib/operatoros/data",
+        "-v", f"{data_dir}:/var/lib/operatoros/data:ro",
+        "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,mode=1777,size=64m",
+        "--entrypoint", "bun", image,
+    ]
+    schema = run([
+        *docker_args,
+        "packages/db/src/schema-version-cli.ts", "--format", "current",
+    ])
+    database_validation = subprocess.run(
+        [
+            *docker_args,
+            "packages/db/src/db-cli.ts", "validate", "--data-dir", "/var/lib/operatoros/data",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    output = f"{database_validation.stdout}\n{database_validation.stderr}"
+    if schema == expected_schema:
+        if database_validation.returncode != 0 or "VALID " + expected_schema not in output:
+            raise QualificationFailure("compatible_rollback_image_validation_failed")
+        disposition = "COMPATIBLE"
+    else:
+        if database_validation.returncode == 0 or "DATABASE_MIGRATION_REQUIRED" not in output:
+            raise QualificationFailure("incompatible_rollback_image_not_rejected")
+        disposition = "REJECTED_INCOMPATIBLE"
+    return {"schema": schema, "disposition": disposition}
+
+
 def ensure_ci_root(output: Path) -> tuple[Path, Path]:
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise QualificationFailure("github_runner_required")
@@ -1102,35 +1158,32 @@ def qualify(args: argparse.Namespace) -> int:
         run(["docker", "exec", cloudflared_container, "bun", "-e", "const response = await fetch('http://operatoros-api:8090/health'); if (!response.ok) process.exit(1);"])
         report["stages"]["cloudflared_profile_startup_and_private_origin"] = "PASS"
 
-        stage = "rollback_image_selection"
-        write_private_file(
-            env_file,
-            compose_environment(
-                api_image=args.rollback_image,
-                caddy_image=args.caddy_image,
-                api_env=api_env,
-                data_dir=data_dir,
-                deploy_dir=deploy_dir,
-                caddyfile=ROOT / "deploy/docker/Caddyfile",
-                api_port=api_port,
-                http_port=http_port,
-            ),
+        stage = "rollback_fixture_teardown"
+        down = subprocess.run(
+            compose_down_command(project, env_file, override),
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
         )
-        stage = "rollback_compose_up"
-        run(compose_command(project, env_file, override, "up", "--detach", "--no-deps", "operatoros-api"), timeout=180)
-        stage = "rollback_api_readiness"
-        wait_ready(f"http://127.0.0.1:{http_port}/ready")
-        stage = "rollback_route_verification"
-        verify_rollback_routes(http_port)
-        stage = "rollback_container_identity"
-        rolled_back_id = run(["docker", "inspect", "--format", "{{.Image}}", api_container])
-        if rolled_back_id != rollback_id:
-            raise QualificationFailure("rollback_container_image_mismatch")
-        stage = "rollback_synthetic_database_verification"
-        report["synthetic_database"]["rollback"] = synthetic_database_status(
-            data_dir, expected_schema, as_root=True
+        if down.returncode != 0 or not project_resources(
+            project, (api_container, caddy_container, cloudflared_container)
+        ):
+            raise QualificationFailure("candidate_compose_teardown_failed_before_rollback_check")
+
+        stage = "rollback_compatibility_validation"
+        database_before_rollback_check = root_sha256_file(data_dir / "operatoros.sqlite")
+        rollback_disposition = validate_rollback_image_database(
+            args.rollback_image, api_env, data_dir, expected_schema
         )
-        report["stages"]["synthetic_image_rollback"] = "PASS"
+        database_after_rollback_check = root_sha256_file(data_dir / "operatoros.sqlite")
+        if database_after_rollback_check != database_before_rollback_check:
+            raise QualificationFailure("rollback_compatibility_check_mutated_database")
+        report["rollback_fixture"] = {
+            **rollback_disposition,
+            "database_unchanged": True,
+        }
+        report["stages"]["rollback_compatibility_validation"] = "PASS"
 
         report["events"].append({"stage": "compose_rehearsal", "status": "PASS"})
     except (QualificationFailure, OSError, subprocess.TimeoutExpired, tarfile.TarError, json.JSONDecodeError) as error:
@@ -1139,8 +1192,6 @@ def qualify(args: argparse.Namespace) -> int:
         if stage in {
             "compose_up",
             "candidate_api_readiness",
-            "rollback_compose_up",
-            "rollback_api_readiness",
         } and api_container:
             report["compose_diagnostics"] = {
                 "api": container_diagnostics(api_container),

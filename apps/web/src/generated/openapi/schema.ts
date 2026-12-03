@@ -25132,7 +25132,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Optional idempotency key, scoped to the authenticated actor and operation. The same key and request replay the original response; a different request returns 409. Authorization is checked on every request. */
+                /** @description Optional idempotency key, scoped to the authenticated actor and operation. The same canonical validated request replays the original response for 24 hours; a different request returns 409. Expired keys may be reused. A receipt created before canonical hashing replays for the rest of its 24-hour window only when the validated request preserves its original object-key order. The normal cap is 512 active receipts per database, and each new response is limited to 64 KiB; legacy receipts may temporarily exceed the cap until their original retry windows expire. New keyed registrations return 503 when the cap is full. Authorization is checked on every request. */
                 "Idempotency-Key"?: string;
             };
             path?: never;
@@ -25286,7 +25286,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Optional idempotency key, scoped to the authenticated actor and operation. The same key and request replay the original response; a different request returns 409. Authorization is checked on every request. */
+                /** @description Optional idempotency key, scoped to the authenticated actor and operation. The same canonical validated request replays the original response for 24 hours; a different request returns 409. Expired keys may be reused. A receipt created before canonical hashing replays for the rest of its 24-hour window only when the validated request preserves its original object-key order. The normal cap is 512 active receipts per database, and each new response is limited to 64 KiB; legacy receipts may temporarily exceed the cap until their original retry windows expire. New keyed registrations return 503 when the cap is full. Authorization is checked on every request. */
                 "Idempotency-Key"?: string;
             };
             path?: never;

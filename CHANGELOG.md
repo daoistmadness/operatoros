@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Bound Inventory registration retry receipts and add schema-preserving forward recovery for Docker candidate qualification ([#462](https://github.com/daoistmadness/operatoros/pull/462)).
+
 - Preserve historical inventory sequences in the runtime prefix namespace and replay keyed registrations consistently after school-unit state changes. (#461)
 
 - Update vulnerable Alpine runtime packages in the API image while retaining the pinned Bun base. (#459)
