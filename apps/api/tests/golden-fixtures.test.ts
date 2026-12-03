@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CURRENT_SCHEMA_VERSION, openDatabase } from "@operatoros/db";
+import { CURRENT_SCHEMA_VERSION, openDatabase, S58_SCHEMA_VERSION } from "@operatoros/db";
 import { createGoldenFixture } from "./fixtures/golden";
 
 const roots: string[] = [];
@@ -11,7 +11,10 @@ test.each(["academic", "reports", "academic-with-defaults", "reports-with-defaul
   const root = mkdtempSync(join(tmpdir(), "operatoros-golden-fixture-")); roots.push(root);
   const path = join(root, "operatoros.sqlite"); createGoldenFixture(path, kind); const handle = openDatabase(path, { readonly: true });
   try {
-    expect(handle.client.query("SELECT version FROM operatoros_schema_migrations").all()).toEqual([{ version: CURRENT_SCHEMA_VERSION }]);
+    expect(handle.client.query("SELECT version FROM operatoros_schema_migrations ORDER BY version").all()).toEqual([
+      { version: S58_SCHEMA_VERSION },
+      { version: CURRENT_SCHEMA_VERSION },
+    ].sort((left, right) => left.version.localeCompare(right.version)));
     expect(handle.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
     const users = handle.client.query("SELECT username,password_hash,role,is_active FROM users ORDER BY id").all() as { username: string; password_hash: string; role: string; is_active: number }[];
     expect(users.map(({ username, role, is_active }) => ({ username, role, is_active }))).toEqual([{ username: "golden-admin", role: "admin", is_active: 1 }, { username: "golden-staff", role: "staff", is_active: 1 }, { username: "golden-inactive", role: "staff", is_active: 0 }]);

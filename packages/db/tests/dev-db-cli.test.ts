@@ -26,7 +26,10 @@ function fixture() {
     createFreshDatabase(path);
     if (version !== CURRENT_SCHEMA_VERSION) {
       const client = openSqliteConnection(path).client;
-      try { client.run("UPDATE operatoros_schema_migrations SET version=?, schema_fingerprint='synthetic-older-schema'", [version]); }
+      try {
+        client.run("DELETE FROM operatoros_schema_migrations WHERE version <> ?", [CURRENT_SCHEMA_VERSION]);
+        client.run("UPDATE operatoros_schema_migrations SET version=?, schema_fingerprint='synthetic-older-schema' WHERE version = ?", [version, CURRENT_SCHEMA_VERSION]);
+      }
       finally { client.close(); }
     }
   };
