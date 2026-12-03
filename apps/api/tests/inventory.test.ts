@@ -408,6 +408,102 @@ describe("Inventory & Asset Labels V1", () => {
     }
   });
 
+  it("supports BOSP sources across asset workflows, XLSX, and every label preset", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const masters = await (await app.handle(request("GET", "/api/inventory/master-data", cookie))).json() as any;
+      expect(masters.funding_sources).toContainEqual(expect.objectContaining({ code: "BOSP_REGULER", name: "BOSP REGULER", is_active: true }));
+      expect(masters.funding_sources).toContainEqual(expect.objectContaining({ code: "BOSP_KINERJA", name: "BOSP KINERJA", is_active: true }));
+
+      const regularResponse = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic BOSP reguler asset",
+        funding_source: "BOSP_REGULER",
+        budget_year: 2026,
+      }));
+      expect(regularResponse.status).toBe(201);
+      const regular = await regularResponse.json() as { id: string; asset_code: string; funding_source_name: string };
+      expect(regular.funding_source_name).toBe("BOSP REGULER");
+
+      const kinerjaResponse = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic BOSP kinerja asset",
+        funding_source: "BOSP_KINERJA",
+        budget_year: 2026,
+      }));
+      expect(kinerjaResponse.status).toBe(201);
+      const kinerja = await kinerjaResponse.json() as { id: string; asset_code: string; funding_source_name: string };
+      expect(kinerja.funding_source_name).toBe("BOSP KINERJA");
+
+      const editResponse = await app.handle(request("PUT", `/api/inventory/assets/${kinerja.id}`, cookie, { funding_source: "BOSP_REGULER" }));
+      expect(editResponse.status).toBe(200);
+      expect(await editResponse.json()).toMatchObject({ funding_source: "BOSP_REGULER", funding_source_name: "BOSP REGULER" });
+      const restoreResponse = await app.handle(request("PUT", `/api/inventory/assets/${kinerja.id}`, cookie, { funding_source: "BOSP_KINERJA" }));
+      expect(restoreResponse.status).toBe(200);
+      expect(await restoreResponse.json()).toMatchObject({ funding_source: "BOSP_KINERJA", funding_source_name: "BOSP KINERJA" });
+
+      for (const [code, id] of [["BOSP_REGULER", regular.id], ["BOSP_KINERJA", kinerja.id]] as const) {
+        const filtered = await app.handle(request("GET", `/api/inventory/assets?funding_source=${code}`, cookie));
+        expect(filtered.status).toBe(200);
+        expect((await filtered.json() as any).items.map((item: any) => item.id)).toEqual([id]);
+      }
+      const summary = await (await app.handle(request("GET", "/api/inventory/summary", cookie))).json() as any;
+      expect(summary.by_funding).toContainEqual({ funding_source: "BOSP_REGULER", funding_source_name: "BOSP REGULER", count: 1 });
+      expect(summary.by_funding).toContainEqual({ funding_source: "BOSP_KINERJA", funding_source_name: "BOSP KINERJA", count: 1 });
+
+      const importTemplate = await app.handle(request("GET", "/api/inventory/import/template.xlsx", cookie));
+      const referenceWorkbook = await loadXlsxWorkbook(await importTemplate.arrayBuffer());
+      const fundingCodes = referenceWorkbook.getWorksheet("Referensi")!;
+      const referenceCodes = [3, 4, 5, 6, 7, 8, 9, 10].map((row) => fundingCodes.getCell(row, 12).value);
+      expect(referenceCodes).toContain("BOSP_REGULER");
+      expect(referenceCodes).toContain("BOSP_KINERJA");
+
+      const importFile = await createInventoryImportFile([[
+        1, null, "IT", "Synthetic XLSX BOSP kinerja asset", null, null, null, null, "BOSP_KINERJA", 2026,
+        null, null, null, 1250000, "BAIK", null,
+      ]]);
+      const previewResponse = await app.handle(uploadRequest("/api/inventory/import/preview", cookie, importFile));
+      expect(previewResponse.status).toBe(200);
+      const preview = await previewResponse.json() as { file_sha256: string; valid_rows: number; invalid_rows: number; can_commit: boolean };
+      expect(preview).toMatchObject({ valid_rows: 1, invalid_rows: 0, can_commit: true });
+      const commitResponse = await app.handle(uploadRequest("/api/inventory/import/commit", cookie, importFile, { file_sha256: preview.file_sha256 }));
+      expect(commitResponse.status).toBe(201);
+      expect(await commitResponse.json()).toMatchObject({ created_count: 1, idempotent_replay: false });
+      expect(database.client.query("SELECT funding_source,budget_year,price FROM inventory_assets WHERE item_name='Synthetic XLSX BOSP kinerja asset'").get()).toEqual({
+        funding_source: "BOSP_KINERJA",
+        budget_year: 2026,
+        price: 1250000,
+      });
+
+      const exportResponse = await app.handle(request("GET", "/api/inventory/export/xlsx", cookie));
+      expect(exportResponse.status).toBe(200);
+      const exported = await loadXlsxWorkbook(new Uint8Array(await exportResponse.arrayBuffer()));
+      const inventorySheet = exported.getWorksheet("Buku Inventaris")!;
+      const fundingNames = Array.from({ length: inventorySheet.rowCount - 1 }, (_, index) => inventorySheet.getRow(index + 2).getCell(11).value);
+      expect(fundingNames).toContain("BOSP REGULER");
+      expect(fundingNames.filter((name) => name === "BOSP KINERJA")).toHaveLength(2);
+
+      for (const template_id of ["103", "107", "a4-standard", "a4-compact"]) {
+        const labelRequest = { asset_ids: [regular.id, kinerja.id], template_id, monochrome: true };
+        const preflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, labelRequest));
+        expect(preflight.status).toBe(200);
+        expect(await preflight.json()).toMatchObject({ fits: true, diagnostics: [] });
+        const pdfResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, labelRequest));
+        expect(pdfResponse.status).toBe(200);
+        const text = await extractPdfText(new Uint8Array(await pdfResponse.arrayBuffer()));
+        expect(text).toContain("BOSP REGULER");
+        expect(text).toContain("BOSP KINERJA");
+        expect(text).toContain("2026");
+      }
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 20_000);
+
   it("registers single asset with sequential code and logs audit", async () => {
     const { root, database, app } = setup();
     try {

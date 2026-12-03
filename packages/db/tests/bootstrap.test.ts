@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFreshDatabase, CURRENT_SCHEMA_VERSION, openDatabase } from "../src";
+import { createFreshDatabase, CURRENT_SCHEMA_VERSION, S58_SCHEMA_VERSION, openDatabase } from "../src";
 import { openSqliteConnection } from "../src/sqlite-client";
 
 describe("SQLite S5.5 fresh bootstrap", () => {
@@ -14,7 +14,13 @@ describe("SQLite S5.5 fresh bootstrap", () => {
       const handle = openDatabase(path);
       const db = handle.client;
       try {
-        expect(db.query("SELECT version FROM operatoros_schema_migrations").get()).toEqual({ version: CURRENT_SCHEMA_VERSION });
+        expect(db.query("SELECT version FROM operatoros_schema_migrations WHERE version = ?").get(CURRENT_SCHEMA_VERSION)).toEqual({ version: CURRENT_SCHEMA_VERSION });
+        expect(db.query("SELECT version,predecessor FROM operatoros_schema_migrations WHERE version = ?").get(S58_SCHEMA_VERSION)).toEqual({ version: S58_SCHEMA_VERSION, predecessor: null });
+        expect(db.query("SELECT code,display_name FROM inventory_funding_sources WHERE code IN ('BOSP_REGULER','BOSP_KINERJA') ORDER BY code").all()).toEqual([
+          { code: "BOSP_KINERJA", display_name: "BOSP KINERJA" },
+          { code: "BOSP_REGULER", display_name: "BOSP REGULER" },
+        ]);
+        expect(db.query("SELECT COUNT(*) AS count FROM inventory_funding_sources WHERE normalized_name IN ('bosp reguler','bosp kinerja')").get()).toEqual({ count: 2 });
         expect((db.query("PRAGMA table_info(staff_job_title_mappings)").all() as Array<{ name: string }>).map((column) => column.name)).toContain("is_teaching_role");
         expect(db.query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('school_units','staff_school_unit_assignment_versions') ORDER BY name").all()).toEqual([
           { name: "school_units" }, { name: "staff_school_unit_assignment_versions" },

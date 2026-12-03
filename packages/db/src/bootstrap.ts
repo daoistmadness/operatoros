@@ -1,7 +1,7 @@
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 import { assertDatabasePath, schemaFingerprint, validateDatabase } from "./connection";
-import { CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION } from "./manifest";
+import { CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION } from "./manifest";
 import { openSqliteConnection, type SqliteClient } from "./sqlite-client";
 
 const schemaSql = readFileSync(new URL("./s47-schema.sql", import.meta.url), "utf8");
@@ -16,6 +16,7 @@ const inventorySql = readFileSync(new URL("./s55-migration.sql", import.meta.url
 const staffPtkSql = readFileSync(new URL("./s56-migration.sql", import.meta.url), "utf8");
 const inventoryMasterDataSql = readFileSync(new URL("./s57-migration.sql", import.meta.url), "utf8");
 const inventoryFoundationSql = readFileSync(new URL("./s58-migration.sql", import.meta.url), "utf8");
+const inventoryFundingSourcesSql = readFileSync(new URL("./s59-migration.sql", import.meta.url), "utf8");
 
 export function installS56StaffPtkSchema(client: SqliteClient): void {
   client.exec(staffPtkSql);
@@ -27,6 +28,19 @@ export function installS57InventoryMasterDataSchema(client: SqliteClient): void 
 
 export function installS58InventoryFoundationSchema(client: SqliteClient): void {
   client.exec(inventoryFoundationSql);
+}
+
+export function installS59InventoryFundingSources(client: SqliteClient): void {
+  for (const [code, normalizedName] of [
+    ["BOSP_REGULER", "bosp reguler"],
+    ["BOSP_KINERJA", "bosp kinerja"],
+  ] as const) {
+    const conflictingSource = client.query(
+      "SELECT code FROM inventory_funding_sources WHERE normalized_name = ? AND code <> ?",
+    ).get(normalizedName, code) as { code: string } | undefined;
+    if (conflictingSource) throw new Error("MIGRATION_FUNDING_SOURCE_CONFLICT");
+  }
+  client.exec(inventoryFundingSourcesSql);
 }
 
 const triggerStart = schemaSql.indexOf("CREATE TRIGGER ");
@@ -107,7 +121,14 @@ export function createFreshDatabase(path: string): void {
         "INSERT INTO operatoros_schema_migrations " +
         "(version, predecessor, schema_fingerprint, protected_fingerprints, approved_by, applied_at) " +
         "VALUES (?, NULL, ?, '{}', 'TS_FRESH_BOOTSTRAP', ?)",
-        [CURRENT_SCHEMA_VERSION, CURRENT_SCHEMA_FINGERPRINT, new Date().toISOString()],
+        [S58_SCHEMA_VERSION, S58_SCHEMA_FINGERPRINT, new Date().toISOString()],
+      );
+      installS59InventoryFundingSources(client!);
+      client!.run(
+        "INSERT INTO operatoros_schema_migrations " +
+        "(version, predecessor, schema_fingerprint, protected_fingerprints, approved_by, applied_at) " +
+        "VALUES (?, ?, ?, '{}', 'TS_FRESH_BOOTSTRAP', ?)",
+        [CURRENT_SCHEMA_VERSION, S58_SCHEMA_VERSION, CURRENT_SCHEMA_FINGERPRINT, new Date().toISOString()],
       );
       validateDatabase(client!);
     }).immediate();

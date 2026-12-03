@@ -118,6 +118,8 @@ describe("inventory master-data migration from S5.6", () => {
         { code: "KOMITE", display_name: "Komite Sekolah" },
         { code: "HIBAH", display_name: "Hibah / Donasi" },
         { code: "LAINNYA", display_name: "Lainnya" },
+        { code: "BOSP_REGULER", display_name: "BOSP REGULER" },
+        { code: "BOSP_KINERJA", display_name: "BOSP KINERJA" },
       ]);
       expect(db.query("PRAGMA integrity_check").get()).toEqual({ integrity_check: "ok" });
       expect(db.query("PRAGMA foreign_key_check").all()).toEqual([]);

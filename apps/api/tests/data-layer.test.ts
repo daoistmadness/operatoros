@@ -8,7 +8,7 @@ import { join } from "node:path";
 function sha256FileSync(path: string): string {
   return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
-import { createFreshDatabase, CURRENT_SCHEMA_VERSION, inTransaction, openDatabase, REQUIRED_TABLES, validateDatabase } from "@operatoros/db";
+import { createFreshDatabase, CURRENT_SCHEMA_VERSION, inTransaction, openDatabase, REQUIRED_TABLES, S58_SCHEMA_VERSION, validateDatabase } from "@operatoros/db";
 
 
 const repoRoot = new URL("../../../", import.meta.url).pathname.replace(/\/$/, "");
@@ -81,10 +81,11 @@ describe("S5.7 data layer", () => {
       client.close();
       const probe = openTestDatabase(path, { readonly: true }).client;
       const before = (probe.query("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name).sort().join(",");
-      const ledgerBefore = (probe.query("SELECT version FROM operatoros_schema_migrations ORDER BY applied_at").all() as { version: string }[]).map((r) => r.version).join(",");
+      const ledgerBefore = (probe.query("SELECT version FROM operatoros_schema_migrations ORDER BY version").all() as { version: string }[]).map((r) => r.version);
       probe.close();
       expect(before.split(",").length).toBe(REQUIRED_TABLES.length - 13);
-      expect(ledgerBefore).toBe(CURRENT_SCHEMA_VERSION);
+      expect(ledgerBefore).toContain(S58_SCHEMA_VERSION);
+      expect(ledgerBefore).toContain(CURRENT_SCHEMA_VERSION);
       let error: unknown;
       try {
         openDatabase(path);

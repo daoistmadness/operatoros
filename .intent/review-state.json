@@ -1650,15 +1650,15 @@
       ]
     },
     "source:apps/api/tests/data-layer.test.ts": {
-      "fingerprint": "62d838480703fe10a1338f2a2cf8ba4f353af94abec26f680c3100f0ef046182",
+      "fingerprint": "3087de0ba8d19811f41f22c8449c9ab038303fc3a85e4d215742037843becfa9",
       "snapshot": {
-        "apps/api/tests/data-layer.test.ts": "dba6c70cde27e62187ce8697cc1fd5c7459105df55646eb66373223d48dee627"
+        "apps/api/tests/data-layer.test.ts": "e594740bce09678530e3399e90eb5ff7ae9f14f6033dd67603b1a5e8b8c92b0c"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: apps/api/tests/data-layer.test.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: apps/api/tests/data-layer.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:docs/architecture/INGESTION_DEPENDENCY_STRATEGY.md": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "a978378796cdd827a5cac647dfe712a91a2ef4e27022b5814f6a5b4e631723f4",
+      "fingerprint": "19774753eab18a59693b059abc4b4b0a8f1df947a59c23cb48b225aa40557e98",
       "snapshot": {
-        "CHANGELOG.md": "abffc7aaef015573f7826f09b07c01fa113c35d8e8be5f92fb424c9a282cab00"
+        "CHANGELOG.md": "9b0ad049b3f07f951216fc1cff35a7c3682b4507f849217f139c4accdd9ffe7a"
       },
-      "head": "27fe9a913f98a07f177e8d6d57496a8b9e3d0436",
+      "head": "f3c8e06816702ef5b5eb2ed0bf283e93f2c4341a",
       "outcome": "no-change",
-      "reason": "The PR-number link only annotates the existing user-facing Inventory label change; it does not alter installed library guidance or agent skills.",
+      "reason": "The assigned PR link only annotates the Inventory funding changelog entry; it does not affect installed skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 27fe9a913f98a07f177e8d6d57496a8b9e3d0436"
+        "Changed: CHANGELOG.md at f3c8e06816702ef5b5eb2ed0bf283e93f2c4341a"
       ]
     },
     "source:COMMANDS.md": {
@@ -5268,51 +5268,51 @@
       ]
     },
     "source:packages/db/src/bootstrap.ts": {
-      "fingerprint": "2577d98285489be5153db176a1f3f8741623b094c08fd339d6b6bca4577c6ed1",
+      "fingerprint": "d7886e8a6a802929c65f9dbb744342b3b14e1bf5fcacfa925872310b03e25105",
       "snapshot": {
-        "packages/db/src/bootstrap.ts": "971338bc21681e2357cf260f126c302200d610eccc954aab56767063be026055"
+        "packages/db/src/bootstrap.ts": "ccbb0db29cfb53c12d9a2bb3a1ae1e84ad4341cdc11b04a208007543bf96ca92"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/bootstrap.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: packages/db/src/bootstrap.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/src/index.ts": {
-      "fingerprint": "efaa0bf837cb65488ddb10a15f06c236c2f14dd76a2527f03119ea0921ffc44e",
+      "fingerprint": "ee1a9470e124d284dcce9da4b8fe692a333d96d4aba4c1255662e0a77ced66e0",
       "snapshot": {
-        "packages/db/src/index.ts": "0fafa5f5e0cfe8495c3f5784af0586c625466a6a397c35de70adb26cf2fd6017"
+        "packages/db/src/index.ts": "a998569719296331ef63de6dc989432fe4ab964eb49e2b1a08761e4a1c031b42"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/index.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: packages/db/src/index.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/src/manifest.ts": {
-      "fingerprint": "abd704958c995e67481eddaf458a269120c1f9fd1f891c8bf9739eff2a6e572b",
+      "fingerprint": "6541be19a177585655c7b3ef0a947e5f45d17785661b9f36090b05f028ea902b",
       "snapshot": {
-        "packages/db/src/manifest.ts": "af80587e92e5fe297222edbf03d2bec639839cd73871fa2f0369733fe28fb4c9"
+        "packages/db/src/manifest.ts": "5e8d4925feccb79033510a64c28fc11984b7721c388740d218a2aeeaaf2ebdaf"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/manifest.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: packages/db/src/manifest.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/src/migrate-existing.ts": {
-      "fingerprint": "04e2947ab1384b0050be845d427371749248f6e95cdbafbda9a4caededdac613",
+      "fingerprint": "841d4aff9e3157c2acc465bc60ac84795d8cbc095a4431d89eac0a640af577bd",
       "snapshot": {
-        "packages/db/src/migrate-existing.ts": "97281288c3b940cb0214ea5d84e785a35b95f499da0db96d2aee62524eeb4dda"
+        "packages/db/src/migrate-existing.ts": "3f977840372e7ea7fff69012bd7cfe279da79156c2f26609f9125f1cb9dd395f"
       },
-      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/migrate-existing.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
+        "Changed: packages/db/src/migrate-existing.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/src/s49-migration.sql": {
@@ -5340,15 +5340,15 @@
       ]
     },
     "source:packages/db/tests/bootstrap.test.ts": {
-      "fingerprint": "109f969c6b6b664c4625c9168d0da8ccebc4c94230466c88adc27f401364c331",
+      "fingerprint": "017072ab03a1325ef9a1a40288f9180be47e8ea10152a7d21db4f54f1d86b9f4",
       "snapshot": {
-        "packages/db/tests/bootstrap.test.ts": "9a1c3b81e1fc789bfdab23380f1b7b534f97e6be0523e03bcd31f06ebf0626b4"
+        "packages/db/tests/bootstrap.test.ts": "745f88282ef4ff3e5abc1e45916c50ee49f67100cc85520d202aab40f8c0b857"
       },
-      "head": "2abce0702f1109064495e60673de567771e44338",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Add inventory asset register and precision label printing v1",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/tests/bootstrap.test.ts at 2abce0702f1109064495e60673de567771e44338"
+        "Changed: packages/db/tests/bootstrap.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/tests/db.test.ts": {
@@ -5364,15 +5364,15 @@
       ]
     },
     "source:packages/db/tests/migrate-existing.test.ts": {
-      "fingerprint": "6b4769f0bacdf521e96afa85f1b2342fb621c0c7531a025b5f0fc35a3fb1153a",
+      "fingerprint": "5f6dbaaae458464911bcbf778b11200fb0f815583b03f03de677d1d6498d25d2",
       "snapshot": {
-        "packages/db/tests/migrate-existing.test.ts": "c04c555a9bf7c3955e5b793ddf09e4f6517578246c8d02b2aa0243ef49477779"
+        "packages/db/tests/migrate-existing.test.ts": "23921b8b76f975ecd44fa282439c8b77c91e6fbd598440e14b472cdba1d4979f"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/tests/migrate-existing.test.ts at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: packages/db/tests/migrate-existing.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:apps/api/src/domains/staff-monthly-activities.ts": {
@@ -10549,27 +10549,27 @@
       ]
     },
     "source:packages/db/tests/dev-db-cli.test.ts": {
-      "fingerprint": "80dde8bebc4fa2afe8f634e79bb28786293cd86b65bee347b58436881633c9ce",
+      "fingerprint": "4a8314c7b4e1a9b4b6d04b9e332ab3f6985b15fdc65e7c9e1ff6ccec8942ec36",
       "snapshot": {
-        "packages/db/tests/dev-db-cli.test.ts": "de0e0f28d0b0bd394e13f4a12a2912bf18f931f44f3ad781af607d6b30c7fe52"
+        "packages/db/tests/dev-db-cli.test.ts": "1c3ead0b400f3efbfbe34b8f137ab83a4c0ff27fe11e45363595edcb0366c5a5"
       },
-      "head": "4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/tests/dev-db-cli.test.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
+        "Changed: packages/db/tests/dev-db-cli.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/tests/protected-snapshot-cli.test.ts": {
-      "fingerprint": "39aa85dd46b1a35233de0e1ded8d9e982db453df06778154fbb501033d2b31d3",
+      "fingerprint": "5c06ff4f2061981be881f1584aa50a784ee022a4e61fc106136360e5c956145f",
       "snapshot": {
-        "packages/db/tests/protected-snapshot-cli.test.ts": "800106f45b5516521593f94ed2a8d1482ecaa08f7d04856d1d2ad294f2ac17d3"
+        "packages/db/tests/protected-snapshot-cli.test.ts": "181e3e187b516cbdd816721fe371726463e468547c1df39aefa5dc858ba40d31"
       },
-      "head": "4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/tests/protected-snapshot-cli.test.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
+        "Changed: packages/db/tests/protected-snapshot-cli.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/tests/sqlite-client.test.ts": {
@@ -11402,15 +11402,15 @@
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "6429a3208e9739e1890fa2477393f099a861e889c851cd86923c171aa481d07f",
+      "fingerprint": "d91f1e5c0e75a594ba31cde0f8b8074c61409554e9457f62be5688d0c33980c5",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "a774639807050bf9d5a9439807f9c1a7fdbe141a1adadc20eecede0deff5cecf"
+        "apps/api/tests/inventory.test.ts": "ad92789e1436dddb298e85fd11d4b073b2e18f5b463f770bc880ff08c76c7774"
       },
-      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
+        "Changed: apps/api/tests/inventory.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
@@ -11426,15 +11426,15 @@
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.test.tsx": {
-      "fingerprint": "b26ff858144826aa2a8b9e8cf620cd78ce2165ceceaa9e2f4ef40484ccb04c88",
+      "fingerprint": "3db60b0b3ae447ac4da02e0da26243928546121086c073cb72dfce8418ebec0f",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.test.tsx": "d496ba29537d972ae559299e789249137a8306ce34797d26bd966b6f38b5a243"
+        "apps/web/src/pages/InventoryManagement.test.tsx": "e36d68141431b9f057906e441cab4788f74cf10ec6af11a698c73d7ba9fb9e48"
       },
-      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at 5226d3015b6f1486eda52534bbcb35ef502ce033"
+        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.tsx": {
@@ -11606,15 +11606,15 @@
       ]
     },
     "source:packages/db/tests/inventory-master-data-migration.test.ts": {
-      "fingerprint": "a547cfcb208bc1791fe9eb87d7195bf9eb7102831f2aba8f83f028d012644ab0",
+      "fingerprint": "a281c7c922e1bed730c55092091575deee3561837a3c1b9b453477a1550892b4",
       "snapshot": {
-        "packages/db/tests/inventory-master-data-migration.test.ts": "42881e38c40f5c7c5ea53b3142f279e1838fa01c996e41655be70f129be2fcdf"
+        "packages/db/tests/inventory-master-data-migration.test.ts": "9e6b1a8c160118072998afed743642b9f27e2aaab32da89e2c5d2d842abc3c5f"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/tests/inventory-master-data-migration.test.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: packages/db/tests/inventory-master-data-migration.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:apps/web/src/components/navigation/DomainSubNav.tsx": {
@@ -13163,6 +13163,42 @@
       "reason": "Added bounded canonical deployment-error evidence to the synthetic candidate recovery report and its regression test; this updates no Elysia skill guidance or planning artifact.",
       "evidence": [
         "Changed: scripts/tests/test_docker_candidate_recovery.py at b189cde1727f80a3c3f61c81ccbc2ef04ec431ca"
+      ]
+    },
+    "source:apps/api/tests/golden-fixtures.test.ts": {
+      "fingerprint": "4ddcfe8f948bc90ce514ee8640c1679f856f5813ec964813444a46e9329b43d4",
+      "snapshot": {
+        "apps/api/tests/golden-fixtures.test.ts": "c0a8b63cb0b355264b4c16334cc65dd51a295aa8ed207e158d67476f863c204e"
+      },
+      "head": "e778e876785a384a86516ef3918d40039f951275",
+      "outcome": "no-change",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
+      "evidence": [
+        "Changed: apps/api/tests/golden-fixtures.test.ts at e778e876785a384a86516ef3918d40039f951275"
+      ]
+    },
+    "source:packages/db/src/s59-migration.sql": {
+      "fingerprint": "eb804137d62c1cdcd9f8ecbe6ab258ddafc003b21424015a2c1c68e11db74c85",
+      "snapshot": {
+        "packages/db/src/s59-migration.sql": "22ff412c5f8e0cc9dcbe9c2d647de0a9e68009353a4154eda7f4acc5ff29cc92"
+      },
+      "head": "e778e876785a384a86516ef3918d40039f951275",
+      "outcome": "no-change",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
+      "evidence": [
+        "Changed: packages/db/src/s59-migration.sql at e778e876785a384a86516ef3918d40039f951275"
+      ]
+    },
+    "source:packages/db/tests/inventory-funding-classification.test.ts": {
+      "fingerprint": "926394a5437cda7fbdd301feff1f08ebbecea8b075131bfbdb797eeb07a6f714",
+      "snapshot": {
+        "packages/db/tests/inventory-funding-classification.test.ts": "d74f02bcfef14177477c68a1e9f8f758ece6058e767758daee83f7652aa6b7a5"
+      },
+      "head": "e778e876785a384a86516ef3918d40039f951275",
+      "outcome": "no-change",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
+      "evidence": [
+        "Changed: packages/db/tests/inventory-funding-classification.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     }
   }

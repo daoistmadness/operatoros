@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { existsSync, readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFreshDatabase, CURRENT_SCHEMA_VERSION, openDatabase, schemaFingerprint, validateMigrationSource } from "../src";
+import { createFreshDatabase, CURRENT_SCHEMA_VERSION, openDatabase, S58_SCHEMA_VERSION, schemaFingerprint, validateMigrationSource } from "../src";
 import { legacySchemaFingerprint } from "../src/legacy-fingerprint";
 import { S46_SOURCE_VARIANTS, S47_SCHEMA_FINGERPRINT, S48_SCHEMA_FINGERPRINT, S49_SCHEMA_FINGERPRINT, S50_SCHEMA_FINGERPRINT, S51_SCHEMA_FINGERPRINT, S52_SCHEMA_FINGERPRINT, S53_SCHEMA_FINGERPRINT, S54_SCHEMA_FINGERPRINT, S55_SCHEMA_FINGERPRINT, S56_SCHEMA_FINGERPRINT, S57_SCHEMA_FINGERPRINT } from "../src/manifest";
 import { migrateExistingDatabase } from "../src/migrate-existing";
@@ -84,8 +84,8 @@ describe("Bun supported-schema migration compatibility", () => {
     const fresh = openDatabase(freshPath, { readonly: true });
     try {
       expect(schemaFingerprint(migrated.client)).toBe(schemaFingerprint(fresh.client));
-      const metadata = migrated.client.query("SELECT version, protected_fingerprints FROM operatoros_schema_migrations WHERE version = ?").get(CURRENT_SCHEMA_VERSION) as { version: string; protected_fingerprints: string };
-      expect(metadata.version).toBe(CURRENT_SCHEMA_VERSION);
+      const metadata = migrated.client.query("SELECT version, protected_fingerprints FROM operatoros_schema_migrations WHERE version = ?").get(S58_SCHEMA_VERSION) as { version: string; protected_fingerprints: string };
+      expect(metadata.version).toBe(S58_SCHEMA_VERSION);
       expect(JSON.parse(metadata.protected_fingerprints)).toMatchObject({ source_variant: "S4_6_VARIANT_B" });
       expect(migrated.client.query("SELECT id, full_name FROM staff_members WHERE id='synthetic-staff-1'").get()).toEqual({ id: "synthetic-staff-1", full_name: "Synthetic Staff" });
       expect(migrated.client.query("SELECT id, name FROM students WHERE id=11").get()).toEqual({ id: 11, name: "Same Name" });
@@ -136,7 +136,7 @@ describe("Bun supported-schema migration compatibility", () => {
       expect(schemaFingerprint(migrated.client)).not.toBe(S47_SCHEMA_FINGERPRINT);
       expect(migrated.client.query("SELECT id,source_staff_id,full_name FROM staff_members WHERE id='synthetic-s48-staff'").get()).toEqual({ id: "synthetic-s48-staff", source_staff_id: "S-48", full_name: "Synthetic Employee" });
       expect(migrated.client.query("SELECT normalized_value FROM staff_identifiers WHERE staff_member_id='synthetic-s48-staff' AND identifier_type='NIP'").get()).toEqual({ normalized_value: "123456789012345678" });
-      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20260929_s47" });
+      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261203_s58" });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
       validateMigrationSource(migrated.client);
     } finally { migrated.close(); }
@@ -204,7 +204,7 @@ describe("Bun supported-schema migration compatibility", () => {
       expect(schemaFingerprint(migrated.client)).toBe(schemaFingerprint(fresh.client));
       expect(migrated.client.query("SELECT id,source_staff_id,full_name FROM staff_members WHERE id='synthetic-s48-staff'").get()).toEqual({ id: "synthetic-s48-staff", source_staff_id: "S-48", full_name: "Synthetic Employee" });
       expect(migrated.client.query("SELECT effective_date,employment_status,created_by FROM staff_employment_history WHERE staff_member_id='synthetic-s48-staff'").get()).toEqual({ effective_date: "2026-01-01", employment_status: "ACTIVE", created_by: "synthetic-admin" });
-      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261002_s48" });
+      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261203_s58" });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
       expect(migrated.client.query("PRAGMA integrity_check").get()).toEqual({ integrity_check: "ok" });
       validateMigrationSource(migrated.client);
@@ -245,7 +245,7 @@ describe("Bun supported-schema migration compatibility", () => {
         id: assignmentId, effective_to: "2026-06-30", closed_reason: "Synthetic transfer",
       });
       expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({
-        version: CURRENT_SCHEMA_VERSION, predecessor: "20261027_s49",
+        version: CURRENT_SCHEMA_VERSION, predecessor: "20261203_s58",
       });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
       validateMigrationSource(migrated.client);
@@ -275,7 +275,7 @@ describe("Bun supported-schema migration compatibility", () => {
     try {
       expect(schemaFingerprint(migrated.client)).toBe(schemaFingerprint(fresh.client));
       expect(migrated.client.query("SELECT id,reporting_year FROM upp_monthly_reports WHERE id=1").get()).toEqual({ id: 1, reporting_year: 2026 });
-      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261027_s51" });
+      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261203_s58" });
       expect(migrated.client.query("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND (name LIKE 'student_identity_%' OR name LIKE 'student_dapodik_%' OR name = 'student_iom_documents')").get()).toEqual({ count: 5 });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
     } finally { migrated.close(); fresh.close(); }
@@ -314,7 +314,7 @@ describe("Bun supported-schema migration compatibility", () => {
       expect(migrated.client.query("SELECT kk FROM student_masters WHERE id='synthetic-student-s52'").get()).toEqual({ kk: "SYNTHETIC-KK-0001" });
       expect(() => migrated.client.run("UPDATE student_identity_verifications SET verification_status='VERIFIED' WHERE student_master_id='synthetic-student-s52'")).toThrow("STUDENT_IDENTITY_VERIFICATION_INVALID_TRANSITION");
       expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({
-        version: CURRENT_SCHEMA_VERSION, predecessor: "20261027_s52",
+        version: CURRENT_SCHEMA_VERSION, predecessor: "20261203_s58",
       });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
     } finally { migrated.close(); fresh.close(); }
@@ -346,7 +346,7 @@ describe("Bun supported-schema migration compatibility", () => {
       expect(migrated.client.query("SELECT kk FROM student_masters WHERE id='synthetic-student-s53'").get()).toEqual({ kk: "SYNTHETIC-KK-0003" });
       expect(migrated.client.query("SELECT identifier_type,verification_status FROM student_identity_verifications WHERE student_master_id='synthetic-student-s53'").get()).toEqual({ identifier_type: "KK", verification_status: "IDENTIFIER_ENTERED" });
       expect(migrated.client.query("SELECT to_status,changed_by FROM student_identity_verification_history WHERE student_master_id='synthetic-student-s53'").get()).toEqual({ to_status: "IDENTIFIER_ENTERED", changed_by: "synthetic-admin" });
-      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261027_s53" });
+      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261203_s58" });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
     } finally { migrated.close(); fresh.close(); }
   }));
@@ -371,7 +371,7 @@ describe("Bun supported-schema migration compatibility", () => {
     try {
       expect(schemaFingerprint(migrated.client)).toBe(schemaFingerprint(fresh.client));
       expect(migrated.client.query("SELECT id,full_name FROM staff_members WHERE id='synthetic-s50-staff'").get()).toEqual({ id: "synthetic-s50-staff", full_name: "Synthetic Staff" });
-      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261027_s50" });
+      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261203_s58" });
       expect(migrated.client.query("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name LIKE 'upp_%'").get()).toEqual({ count: 4 });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
     } finally { migrated.close(); fresh.close(); }
@@ -399,7 +399,7 @@ describe("Bun supported-schema migration compatibility", () => {
     const fresh = openDatabase(freshPath, { readonly: true });
     try {
       expect(schemaFingerprint(migrated.client)).toBe(schemaFingerprint(fresh.client));
-      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261027_s54" });
+      expect(migrated.client.query("SELECT version,predecessor FROM operatoros_schema_migrations ORDER BY rowid DESC LIMIT 1").get()).toEqual({ version: CURRENT_SCHEMA_VERSION, predecessor: "20261203_s58" });
       expect(migrated.client.query("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name LIKE 'inventory_%'").get()).toEqual({ count: 6 });
       expect(migrated.client.query("PRAGMA foreign_key_check").all()).toEqual([]);
     } finally { migrated.close(); fresh.close(); }

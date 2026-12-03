@@ -116,7 +116,9 @@ const mockMasterData = {
   funding_sources: [
     { code: "BOS", name: "BOS (ARKAS)", is_active: true, sort_order: 0, can_delete: false },
     { code: "YAYASAN", name: "Yayasan", is_active: true, sort_order: 1, can_delete: false },
-    { code: "CUSTOM_0123456789ABCDEF0123456789ABCDEF", name: "Dana Sponsor Lokal", is_active: true, sort_order: 2, can_delete: true },
+    { code: "BOSP_REGULER", name: "BOSP REGULER", is_active: true, sort_order: 2, can_delete: false },
+    { code: "BOSP_KINERJA", name: "BOSP KINERJA", is_active: true, sort_order: 3, can_delete: false },
+    { code: "CUSTOM_0123456789ABCDEF0123456789ABCDEF", name: "Dana Sponsor Lokal", is_active: true, sort_order: 4, can_delete: true },
   ],
 };
 
@@ -313,10 +315,13 @@ describe("InventoryManagement Page", () => {
 
     expect(document.body.textContent).toContain("Tambah Aset Baru");
     const unit = document.querySelector<HTMLSelectElement>("#reg-unit")!;
+    const funding = document.querySelector<HTMLSelectElement>("#reg-fund")!;
     expect(unit.value).toBe("");
     expect(unit.required).toBe(true);
     expect(unit.options[0]?.textContent).toBe("Pilih unit sekolah");
     expect(unit.validity.valueMissing).toBe(true);
+    expect(Array.from(funding.options).map((option) => option.textContent)).toContain("BOSP REGULER");
+    expect(Array.from(funding.options).map((option) => option.textContent)).toContain("BOSP KINERJA");
     for (const id of ["reg-unit", "reg-cat", "reg-fund", "reg-year", "reg-price"]) {
       expect(document.querySelector(`label[for="${id}"]`)?.closest(".min-h-6")).not.toBeNull();
     }
