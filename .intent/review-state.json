@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "3eb35ae9c0aae1c3a7833e08319512709e0c13d8b68b9ce07c955aa8cb7f32f1",
+      "fingerprint": "c1fb320bcc30cb587220074e680ab6935d4395c818e22e6a7b88a94bc07fd3d3",
       "snapshot": {
-        "CHANGELOG.md": "3cae5a187b627d91815bb109e22a8722df4d87122074b8ae75f97b0d6b609c92"
+        "CHANGELOG.md": "102587de127ae20843c48eb59b174e444c199d869b86a2eaf7939188bfaf82c7"
       },
-      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
+      "head": "ae2a8e332d8e8d5b45ffc5536e374326c98af007",
       "outcome": "no-change",
-      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
+      "reason": "Caddy runtime and qualification changes; no library/API contracts or agent-skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 7c9b4934902d7da0446145fbb4383bf7653f697f"
+        "Changed: CHANGELOG.md at ae2a8e332d8e8d5b45ffc5536e374326c98af007"
       ]
     },
     "source:COMMANDS.md": {
