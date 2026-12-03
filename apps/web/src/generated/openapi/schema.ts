@@ -10216,6 +10216,68 @@ export interface components {
         ReorderFundingSourcesResponse: {
             funding_sources: components["schemas"]["InventoryMasterEntry"][];
         };
+        LabelFitDiagnostic: {
+            asset_id: string;
+            asset_code: string;
+            /** @enum {string} */
+            field: "school_unit_name" | "asset_code" | "item_name" | "brand" | "location" | "funding_source";
+            /** @enum {string} */
+            template_id: "103" | "107" | "a4-standard" | "a4-compact";
+            template_name: string;
+            /** @enum {string} */
+            code: "TEXT_DOES_NOT_FIT" | "UNSUPPORTED_GLYPH";
+            message: string;
+            /** @enum {string} */
+            recommended_template_id?: "103" | "107" | "a4-standard" | "a4-compact";
+        };
+        LabelPrintPreflightResponse: {
+            template: {
+                /** @enum {string} */
+                id: "103" | "107" | "a4-standard" | "a4-compact";
+                name: string;
+                /** @enum {string} */
+                family: "manufacturer" | "standard_paper";
+                columns: number;
+                rows: number;
+                slots_per_page: number;
+                page_width_mm: number;
+                page_height_mm: number;
+                /** @enum {string} */
+                orientation: "portrait" | "landscape";
+                label_width_mm: number;
+                label_height_mm: number;
+                supports_cutting_guides: boolean;
+                /** @enum {string} */
+                verification_status: "verified_pdf_provisional_physical" | "verified_standard_paper" | "calibrated";
+            };
+            total_assets: number;
+            starting_index: number;
+            total_pages: number;
+            fits: boolean;
+            diagnostics: components["schemas"]["LabelFitDiagnostic"][];
+            items: {
+                page_number: number;
+                slot_index: number;
+                asset_code: string;
+                item_name: string;
+                school_unit_name: string;
+            }[];
+            pages: {
+                page_number: number;
+                start_slot: number;
+                labels_on_page: number;
+                labels: {
+                    slot_index: number;
+                    asset_code: string;
+                    item_name: string;
+                    school_unit_name: string;
+                }[];
+            }[];
+        };
+        LabelPrintContentFitError: {
+            detail: string;
+            diagnostics: components["schemas"]["LabelFitDiagnostic"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -25428,33 +25490,46 @@ export interface operations {
                 "application/json": {
                     asset_ids: string[];
                     /** @enum {string} */
-                    template_id: "103" | "107";
+                    template_id: "103" | "107" | "a4-standard" | "a4-compact";
                     starting_index?: number;
                     offset_x_mm?: number;
                     offset_y_mm?: number;
                     monochrome?: boolean;
+                    cutting_guides?: boolean;
                 };
                 "application/x-www-form-urlencoded": {
                     asset_ids: string[];
                     /** @enum {string} */
-                    template_id: "103" | "107";
+                    template_id: "103" | "107" | "a4-standard" | "a4-compact";
                     starting_index?: number;
                     offset_x_mm?: number;
                     offset_y_mm?: number;
                     monochrome?: boolean;
+                    cutting_guides?: boolean;
                 };
                 "multipart/form-data": {
                     asset_ids: string[];
                     /** @enum {string} */
-                    template_id: "103" | "107";
+                    template_id: "103" | "107" | "a4-standard" | "a4-compact";
                     starting_index?: number;
                     offset_x_mm?: number;
                     offset_y_mm?: number;
                     monochrome?: boolean;
+                    cutting_guides?: boolean;
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description Label fit preflight and page allocation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintPreflightResponse"];
+                };
+            };
+        };
     };
     postApiInventoryLabelsPdf: {
         parameters: {
@@ -25468,33 +25543,55 @@ export interface operations {
                 "application/json": {
                     asset_ids: string[];
                     /** @enum {string} */
-                    template_id: "103" | "107";
+                    template_id: "103" | "107" | "a4-standard" | "a4-compact";
                     starting_index?: number;
                     offset_x_mm?: number;
                     offset_y_mm?: number;
                     monochrome?: boolean;
+                    cutting_guides?: boolean;
                 };
                 "application/x-www-form-urlencoded": {
                     asset_ids: string[];
                     /** @enum {string} */
-                    template_id: "103" | "107";
+                    template_id: "103" | "107" | "a4-standard" | "a4-compact";
                     starting_index?: number;
                     offset_x_mm?: number;
                     offset_y_mm?: number;
                     monochrome?: boolean;
+                    cutting_guides?: boolean;
                 };
                 "multipart/form-data": {
                     asset_ids: string[];
                     /** @enum {string} */
-                    template_id: "103" | "107";
+                    template_id: "103" | "107" | "a4-standard" | "a4-compact";
                     starting_index?: number;
                     offset_x_mm?: number;
                     offset_y_mm?: number;
                     monochrome?: boolean;
+                    cutting_guides?: boolean;
                 };
             };
         };
-        responses: never;
+        responses: {
+            /** @description Generated label PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Mandatory label content does not fit */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintContentFitError"];
+                };
+            };
+        };
     };
     "postApiInventoryLabelsCalibration-pdf": {
         parameters: {

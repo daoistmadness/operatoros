@@ -13,6 +13,7 @@ import type {
   UpdateInventoryMasterEntryRequestDto,
   ReorderInventoryMasterEntriesRequestDto,
   LabelCalibrationRequestDto,
+  LabelPrintPreflightResponseDto,
   LabelPrintRequestDto,
   ResolvedLabelTemplate,
   RetireAssetRequestDto,
@@ -144,8 +145,8 @@ export async function fetchLabelTemplates(): Promise<{ items: ResolvedLabelTempl
   })).data;
 }
 
-export async function previewLabels(body: LabelPrintRequestDto): Promise<any> {
-  return (await apiRequest<any>({
+export async function previewLabels(body: LabelPrintRequestDto): Promise<LabelPrintPreflightResponseDto> {
+  return (await apiRequest<LabelPrintPreflightResponseDto>({
     path: "/api/inventory/labels/preview",
     method: "POST",
     body,

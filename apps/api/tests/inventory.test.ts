@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { inflateSync } from "node:zlib";
+import { deflateSync, inflateSync } from "node:zlib";
 import { PDFDocument } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { openDatabase } from "@operatoros/db";
@@ -19,7 +19,7 @@ import {
   getRegisteredLabelTemplates,
   resolveLabelTemplate,
 } from "@operatoros/contracts/inventory";
-import { generateAssetLabelsPdf } from "../src/domains/inventory-labels";
+import { generateAssetLabelsPdf, LabelContentFitError, preflightAssetLabels, type LabelAssetItem } from "../src/domains/inventory-labels";
 import { createApp } from "../src/app";
 import { createAccountFixture } from "./fixtures/accounts";
 import { testPasswordHash } from "./fixtures/password-hash";
@@ -79,8 +79,67 @@ async function extractPdfText(pdfBytes: Uint8Array): Promise<string> {
       }
     }
   }
-  return text.join("\n");
+  return text.join(" ").replace(/\s+/gu, " ").trim();
 }
+
+const LABEL_ASSET_FIXTURE: LabelAssetItem = {
+  id: "ast_label_fixture",
+  asset_code: "SD-IT-0099",
+  item_name: "Laptop Laboratorium Fisika Kelas Delapan",
+  school_unit_name: "SD Edelweiss",
+  category: "IT",
+  brand: "ASUS",
+  location: "Laboratorium Fisika",
+  funding_source: "BOS (ARKAS)",
+  budget_year: 2026,
+  condition: "BAIK",
+};
+
+function syntheticLogoPng(width: number, height: number): Uint8Array {
+  const checksum = (bytes: Uint8Array) => {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (name: string, data: Uint8Array) => {
+    const type = Buffer.from(name);
+    const result = Buffer.alloc(12 + data.length);
+    result.writeUInt32BE(data.length, 0);
+    type.copy(result, 4);
+    Buffer.from(data).copy(result, 8);
+    result.writeUInt32BE(checksum(result.subarray(4, 8 + data.length)), 8 + data.length);
+    return result;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 6;
+  const rows = Buffer.alloc(height * (1 + width * 4));
+  for (let y = 0; y < height; y++) {
+    const row = y * (1 + width * 4);
+    rows[row] = 0;
+    for (let x = 0; x < width; x++) {
+      const border = x < 2 || y < 2 || x >= width - 2 || y >= height - 2;
+      const stripe = y >= Math.floor(height / 2) - 1 && y <= Math.floor(height / 2) + 1;
+      const color = stripe ? [190, 145, 22, 255] : border ? [31, 54, 112, 255] : [255, 255, 255, 255];
+      const pixel = row + 1 + x * 4;
+      rows.set(color, pixel);
+    }
+  }
+  return new Uint8Array(Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(rows)),
+    chunk("IEND", new Uint8Array()),
+  ]));
+}
+
+const SYNTHETIC_LOGO_WIDE_PNG = syntheticLogoPng(64, 24);
+const SYNTHETIC_LOGO_TALL_PNG = syntheticLogoPng(24, 48);
 
 function uploadRequest(
   path: string,
@@ -1041,13 +1100,179 @@ describe("Inventory & Asset Labels V1", () => {
       const asset = await createdResponse.json() as { id: string; item_name: string };
       expect(asset.item_name).toBe(itemName);
 
-      const pdfResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
-        asset_ids: [asset.id],
+      const preflightResponse = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: [asset.id, asset.id],
         template_id: "103",
+        starting_index: 2,
+        offset_x_mm: 1.5,
+        offset_y_mm: -0.5,
+      }));
+      expect(preflightResponse.status).toBe(200);
+      const preflight = await preflightResponse.json() as any;
+      expect(preflight.fits).toBe(true);
+      expect(preflight.diagnostics).toEqual([]);
+      expect(preflight.total_assets).toBe(2);
+      expect(preflight.items.map((item: any) => item.asset_code)).toEqual(["SD-IT-0001", "SD-IT-0001"]);
+
+      const pdfResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [asset.id, asset.id],
+        template_id: "103",
+        starting_index: 2,
+        offset_x_mm: 1.5,
+        offset_y_mm: -0.5,
       }));
       expect(pdfResponse.status).toBe(200);
       const renderedText = await extractPdfText(new Uint8Array(await pdfResponse.arrayBuffer()));
       expect(renderedText).toContain(itemName);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("measures complete content for all four presets with optional logo, mono, calibration, and partial sheets", async () => {
+    const templateIds = ["103", "107", "a4-standard", "a4-compact"];
+    for (const templateId of templateIds) {
+      const template = getLabelTemplate(templateId)!;
+      const options = {
+        templateId,
+        startingIndex: Math.min(2, template.slotsPerPage - 1),
+        offsetXmm: template.defaultOffsetXMm + 0.25,
+        offsetYmm: template.defaultOffsetYMm - 0.25,
+        monochrome: true,
+        cuttingGuides: true,
+      };
+      const result = await preflightAssetLabels([LABEL_ASSET_FIXTURE], options);
+      expect(result.fits, `${templateId}: ${JSON.stringify(result.diagnostics)}`).toBe(true);
+      expect(result.pages[0]?.startSlot).toBe(options.startingIndex);
+      expect(result.layouts).toHaveLength(1);
+      const layout = result.layouts[0]!;
+      expect(layout.slot.index).toBe(options.startingIndex);
+      expect(layout.labelBounds.x).toBeCloseTo((layout.slot.xMm + options.offsetXmm) * (72 / 25.4), 5);
+      expect(layout.labelBounds.y).toBeCloseTo(
+        (template.pageHeightMm - layout.slot.yTopMm - layout.slot.heightMm + options.offsetYmm) * (72 / 25.4),
+        5,
+      );
+      expect(layout.textRuns.map((run) => run.text).join(" ")).toContain(LABEL_ASSET_FIXTURE.asset_code);
+      expect(layout.textRuns.map((run) => run.text).join(" ")).toContain(LABEL_ASSET_FIXTURE.item_name);
+      expect(layout.textRuns.map((run) => run.text).join(" ")).toContain("BOS (ARKAS)");
+      expect(layout.textRuns.map((run) => run.text).join(" ")).toContain("2026");
+      if (template.contentPreset === "standard") {
+        expect(layout.textRuns.map((run) => run.text).join(" ")).toContain("ASUS");
+      }
+      expect(layout.textRuns.every((run) => run.color.red === run.color.green && run.color.green === run.color.blue)).toBe(true);
+      for (const run of layout.textRuns) {
+        expect(run.x).toBeGreaterThanOrEqual(layout.contentBounds.x - 0.01);
+        expect(run.y).toBeGreaterThanOrEqual(layout.contentBounds.y - 0.01);
+        expect(run.x + run.width).toBeLessThanOrEqual(layout.contentBounds.x + layout.contentBounds.width + 0.01);
+        expect(run.y + run.height).toBeLessThanOrEqual(layout.contentBounds.y + layout.contentBounds.height + 0.01);
+      }
+
+      const pdf = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], options);
+      const pdfDocument = await PDFDocument.load(pdf);
+      expect(pdfDocument.getPageCount()).toBe(1);
+      expect(pdfDocument.getPage(0)!.getWidth()).toBeCloseTo(template.pageWidthMm * (72 / 25.4), 5);
+      expect(pdfDocument.getPage(0)!.getHeight()).toBeCloseTo(template.pageHeightMm * (72 / 25.4), 5);
+      const rendered = await extractPdfText(pdf);
+      expect(rendered).toContain(LABEL_ASSET_FIXTURE.item_name);
+      expect(rendered).toContain(LABEL_ASSET_FIXTURE.asset_code);
+      expect(rendered).toContain("BOS (ARKAS)");
+
+      const logoFixtures = [SYNTHETIC_LOGO_WIDE_PNG, SYNTHETIC_LOGO_TALL_PNG];
+      for (const logoBytes of logoFixtures) {
+        const logoResult = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+          ...options,
+          monochrome: false,
+          logo: { format: "png", bytes: logoBytes },
+        });
+        expect(logoResult.fits, `${templateId} with logo: ${JSON.stringify(logoResult.diagnostics)}`).toBe(true);
+        const logoLayout = logoResult.layouts[0]!;
+        expect(logoLayout.logo).not.toBeNull();
+        expect(logoLayout.logo!.bounds.x + logoLayout.logo!.bounds.width).toBeLessThanOrEqual(
+          logoLayout.textRuns.find((run) => run.field === "school_unit_name")!.x,
+        );
+      }
+      const logoPdf = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], {
+        ...options,
+        monochrome: false,
+        logo: { format: "png", bytes: SYNTHETIC_LOGO_WIDE_PNG },
+      });
+      expect(await extractPdfText(logoPdf)).toContain(LABEL_ASSET_FIXTURE.item_name);
+    }
+  });
+
+  it("blocks unfit and unsupported mandatory text with actionable preset diagnostics", async () => {
+    const unfit = await preflightAssetLabels([{
+      ...LABEL_ASSET_FIXTURE,
+      item_name: "Nama Aset Sangat Panjang ".repeat(120),
+    }], { templateId: "107" });
+    expect(unfit.fits).toBe(false);
+    expect(unfit.diagnostics).toContainEqual(expect.objectContaining({
+      asset_id: LABEL_ASSET_FIXTURE.id,
+      asset_code: LABEL_ASSET_FIXTURE.asset_code,
+      field: "item_name",
+      template_id: "107",
+      code: "TEXT_DOES_NOT_FIT",
+      recommended_template_id: "103",
+    }));
+    await expect(generateAssetLabelsPdf([{
+      ...LABEL_ASSET_FIXTURE,
+      item_name: "Nama Aset Sangat Panjang ".repeat(120),
+    }], { templateId: "107" })).rejects.toBeInstanceOf(LabelContentFitError);
+
+    const unsupported = await preflightAssetLabels([{
+      ...LABEL_ASSET_FIXTURE,
+      item_name: "Laptop Laboratorium 🧪",
+    }], { templateId: "103" });
+    expect(unsupported.fits).toBe(false);
+    expect(unsupported.diagnostics).toContainEqual(expect.objectContaining({
+      field: "item_name",
+      template_id: "103",
+      code: "UNSUPPORTED_GLYPH",
+    }));
+  });
+
+  it("returns fit diagnostics for every selected asset and rejects the final PDF request", async () => {
+    const { root, app, database } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const itemName = "Nama Aset Laboratorium Yang Sangat Panjang ".repeat(40);
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: itemName,
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string };
+
+      const preview = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: [asset.id],
+        template_id: "107",
+      }));
+      expect(preview.status).toBe(200);
+      const preflight = await preview.json() as any;
+      expect(preflight.total_assets).toBe(1);
+      expect(preflight.items).toHaveLength(1);
+      expect(preflight.fits).toBe(false);
+      expect(preflight.diagnostics).toContainEqual(expect.objectContaining({
+        asset_code: "SD-IT-0001",
+        field: "item_name",
+        template_id: "107",
+      }));
+
+      const pdf = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [asset.id],
+        template_id: "107",
+      }));
+      expect(pdf.status).toBe(422);
+      const error = await pdf.json() as any;
+      expect(error.diagnostics).toContainEqual(expect.objectContaining({
+        asset_code: "SD-IT-0001",
+        field: "item_name",
+        template_name: expect.stringContaining("Labelindo No. 107"),
+      }));
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });
