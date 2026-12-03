@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "7b29b8fd13fcf334e6cf640af2f680df611109d3b6dca38a78e33d58287975b1",
+      "fingerprint": "add70bca19e9b2cd7d43bbbf7eee7bcfda2179d287c284319f179e41940ef1c5",
       "snapshot": {
-        "CHANGELOG.md": "7b7279a5a390181c254f7d02fc044616135df6802a100e434d0ba141779f1fc6"
+        "CHANGELOG.md": "ff40ca327142724791d4034b346ddf8e368891cc009ee2cd1d0fa863b5ef9571"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "17ee82ced3c28ba120eb540da52fa3bddf44e1f8",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Added the assigned PR link to the existing changelog summary only; no skill guidance or planning artifact changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: CHANGELOG.md at 17ee82ced3c28ba120eb540da52fa3bddf44e1f8"
       ]
     },
     "source:COMMANDS.md": {
