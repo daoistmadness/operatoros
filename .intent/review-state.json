@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "54d8bcd055d754053c34e7998f907c3e7b8ef760b4c4fa378aee11479d1d8aab",
+      "fingerprint": "a978378796cdd827a5cac647dfe712a91a2ef4e27022b5814f6a5b4e631723f4",
       "snapshot": {
-        "CHANGELOG.md": "a445d27290a7b69387e7526aaa98e6cb54c01b5c7257362f9783bbc3150f15d2"
+        "CHANGELOG.md": "abffc7aaef015573f7826f09b07c01fa113c35d8e8be5f92fb424c9a282cab00"
       },
-      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
+      "head": "27fe9a913f98a07f177e8d6d57496a8b9e3d0436",
       "outcome": "no-change",
-      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
+      "reason": "The PR-number link only annotates the existing user-facing Inventory label change; it does not alter installed library guidance or agent skills.",
       "evidence": [
-        "Changed: CHANGELOG.md at 5226d3015b6f1486eda52534bbcb35ef502ce033"
+        "Changed: CHANGELOG.md at 27fe9a913f98a07f177e8d6d57496a8b9e3d0436"
       ]
     },
     "source:COMMANDS.md": {
