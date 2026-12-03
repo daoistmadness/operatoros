@@ -484,15 +484,15 @@
       ]
     },
     "source:apps/web/src/generated/openapi/schema.ts": {
-      "fingerprint": "056456f46b6a35817786728b2d027c578d494d44e0204754cd2fd8eeaa1ca5e3",
+      "fingerprint": "b9184338ced01c81a665650698b1d725fba95f528edf9d8869c42a4cce3c9c03",
       "snapshot": {
-        "apps/web/src/generated/openapi/schema.ts": "47b77a5b8d05c5da9061f1f8d57b94471bfa96429bee3d30c5a75213ed4c5e1b"
+        "apps/web/src/generated/openapi/schema.ts": "9195fe0cab5aa698ed88b5cbd31d0f9633a6d4ff25b019a9f9d3fb1c17cc8b6b"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: apps/web/src/generated/openapi/schema.ts at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: apps/web/src/generated/openapi/schema.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/web/src/pages/BackupManagement.test.tsx": {
@@ -508,15 +508,15 @@
       ]
     },
     "source:openapi/operatoros.openapi.json": {
-      "fingerprint": "6f723c8d05333e345ab8e53c06dafe3ed8f114760bc7e7091579deb891b375d9",
+      "fingerprint": "a547e134d91f70e9cda9014be2e02ec90a0e4877d0f5c5b855295dd92759834c",
       "snapshot": {
-        "openapi/operatoros.openapi.json": "edf52fc89b272e9ebed022a442d8886711071825ea48ad370d85f62b22a20b6d"
+        "openapi/operatoros.openapi.json": "989a26f6e32ef32bc77c6769cd2489f3473fe3c4323eb8e8f859ef4e53943822"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: openapi/operatoros.openapi.json at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: openapi/operatoros.openapi.json at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/api/tests/backup-cli-migration.test.ts": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "add70bca19e9b2cd7d43bbbf7eee7bcfda2179d287c284319f179e41940ef1c5",
+      "fingerprint": "a978378796cdd827a5cac647dfe712a91a2ef4e27022b5814f6a5b4e631723f4",
       "snapshot": {
-        "CHANGELOG.md": "ff40ca327142724791d4034b346ddf8e368891cc009ee2cd1d0fa863b5ef9571"
+        "CHANGELOG.md": "abffc7aaef015573f7826f09b07c01fa113c35d8e8be5f92fb424c9a282cab00"
       },
-      "head": "17ee82ced3c28ba120eb540da52fa3bddf44e1f8",
+      "head": "27fe9a913f98a07f177e8d6d57496a8b9e3d0436",
       "outcome": "no-change",
-      "reason": "Added the assigned PR link to the existing changelog summary only; no skill guidance or planning artifact changed.",
+      "reason": "The PR-number link only annotates the existing user-facing Inventory label change; it does not alter installed library guidance or agent skills.",
       "evidence": [
-        "Changed: CHANGELOG.md at 17ee82ced3c28ba120eb540da52fa3bddf44e1f8"
+        "Changed: CHANGELOG.md at 27fe9a913f98a07f177e8d6d57496a8b9e3d0436"
       ]
     },
     "source:COMMANDS.md": {
@@ -11378,75 +11378,75 @@
       ]
     },
     "source:apps/api/src/domains/inventory-labels.ts": {
-      "fingerprint": "6d2e1a521b1b1a2cf4684d02580a382b203e065bde6c8f7eb07c9037cb2d0d8f",
+      "fingerprint": "72ee0a0ed2970335e2e70842944303252b9b2c1b38c1f6f471d55470ea81012f",
       "snapshot": {
-        "apps/api/src/domains/inventory-labels.ts": "1958e601d63fd58722883d7f0633aceb2fdcf9e90d319b310198868bbdb3dd2b"
+        "apps/api/src/domains/inventory-labels.ts": "658ba38a6dd95bdb4e9177d79ccb36e3c11d34a95be8bdc207f1bf5bf827874f"
       },
-      "head": "0a817ad556353c777314da99f39a7613e37afe4a",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "Extensible label printing standards, official Labelindo geometry, A4 presets, and calibration PDF",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory-labels.ts at 0a817ad556353c777314da99f39a7613e37afe4a"
+        "Changed: apps/api/src/domains/inventory-labels.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "f26c839b73f953b9da6606178a43cd8efc043d07d6e5370eb078c1351c0d6cab",
+      "fingerprint": "204cd7b492b9ce25cfff26d8ebea3aea432f26dd8387fb7321be5a9ceeaa4b29",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "eb6c33090e19831f0f94078d281003044c51f5dd1f48a961f1517156a8e073b5"
+        "apps/api/src/domains/inventory.ts": "47ae2c3ebbbe9e41ca84986de308bd0fe5de4d7690dc8613a458f81aa2d9efd8"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: apps/api/src/domains/inventory.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "f41e8de34bfded1a226b41056a31b40d3e33300c853454ded678adc08cbeacea",
+      "fingerprint": "6429a3208e9739e1890fa2477393f099a861e889c851cd86923c171aa481d07f",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "53ae098110cee41cb55efe39549e3d39cd1543a240cb525aa461eec80cc1288a"
+        "apps/api/tests/inventory.test.ts": "a774639807050bf9d5a9439807f9c1a7fdbe141a1adadc20eecede0deff5cecf"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: apps/api/tests/inventory.test.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
-      "fingerprint": "33b3cc7a13b1489789425671d093c65a432ad4bda31212a41ef927ef1dc7682c",
+      "fingerprint": "52f7bcac553a640e2a17534f8e1f4fd2be3a1edf3942209096fb41cb1a3a9bf8",
       "snapshot": {
-        "apps/web/src/api/inventory.ts": "818c135fe60da436ecebb7a9a71a200b93c6f87571809173f4b91c96c4902e09"
+        "apps/web/src/api/inventory.ts": "85ae0c071b5093d55a6131c5f7d817ec6bbe9f30cd07ddb6ce9c2afdf1e0c5cd"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: apps/web/src/api/inventory.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: apps/web/src/api/inventory.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.test.tsx": {
-      "fingerprint": "e14444b27f82259510b45c0fafa501b64dd3217ffb112689e3a745fa78718957",
+      "fingerprint": "b26ff858144826aa2a8b9e8cf620cd78ce2165ceceaa9e2f4ef40484ccb04c88",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.test.tsx": "0970342819525903386ef9932fb08627a096b8e27a4fde5c61e64b405ca072e6"
+        "apps/web/src/pages/InventoryManagement.test.tsx": "d496ba29537d972ae559299e789249137a8306ce34797d26bd966b6f38b5a243"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.tsx": {
-      "fingerprint": "97b79e790c7c5762eef8f014b41de03fe5579555ffe57aaf9326179ed9c07120",
+      "fingerprint": "682d92ca6cfe7e185d186ef8e6921b3c8c586e3fe010c99b51dc8bce1843676c",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.tsx": "4195b2be61c51fcfe74ee6def317a13e3a9da50e99c9a1fe4efe213f43620878"
+        "apps/web/src/pages/InventoryManagement.tsx": "42b283bef6f45cf7f6e903229226480e48a9946df4e5ace3e0d85920f6f1ebfb"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.tsx at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: apps/web/src/pages/InventoryManagement.tsx at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/web/src/routes/_authenticated/inventory.tsx": {
@@ -11462,15 +11462,15 @@
       ]
     },
     "source:packages/contracts/src/inventory.ts": {
-      "fingerprint": "0d80435d8de719ac103c9af6dc4d920575132c43eee895da9ebf91b39b071ce3",
+      "fingerprint": "0a36e067f8dd3a2b642b85ab19a9833ec63ae6c3f60bc9e2675f85fdd14dacc2",
       "snapshot": {
-        "packages/contracts/src/inventory.ts": "210bbb0125f536966bca28391aa7e564fa99e2ecb354aee2ff4acfe04bd86392"
+        "packages/contracts/src/inventory.ts": "711a6f69a5a1d21c0ec4c438e6ec55ef145b1749fd1d5bbe1eea7370012d25d2"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: packages/contracts/src/inventory.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: packages/contracts/src/inventory.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:packages/db/src/s55-migration.sql": {

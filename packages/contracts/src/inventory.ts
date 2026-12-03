@@ -255,13 +255,91 @@ export type LabelTemplateIdDto = Static<typeof LabelTemplateId>;
 export const LabelPrintRequest = Type.Object({
   asset_ids: Type.Array(Type.String(), { minItems: 1, maxItems: 300 }),
   template_id: LabelTemplateId,
-  starting_index: Type.Optional(Type.Integer({ minimum: 0, maximum: 500 })),
+  starting_index: Type.Optional(Type.Integer({ minimum: 0, maximum: 38 })),
   offset_x_mm: Type.Optional(Type.Number({ minimum: -25, maximum: 25 })),
   offset_y_mm: Type.Optional(Type.Number({ minimum: -25, maximum: 25 })),
   monochrome: Type.Optional(Type.Boolean()),
   cutting_guides: Type.Optional(Type.Boolean()),
 });
 export type LabelPrintRequestDto = Static<typeof LabelPrintRequest>;
+
+export const LabelFitField = Type.Union([
+  Type.Literal("school_unit_name"),
+  Type.Literal("asset_code"),
+  Type.Literal("item_name"),
+  Type.Literal("brand"),
+  Type.Literal("location"),
+  Type.Literal("funding_source"),
+]);
+export type LabelFitFieldDto = Static<typeof LabelFitField>;
+
+export const LabelFitDiagnostic = Type.Object({
+  asset_id: Type.String(),
+  asset_code: Type.String(),
+  field: LabelFitField,
+  template_id: LabelTemplateId,
+  template_name: Type.String(),
+  code: Type.Union([Type.Literal("TEXT_DOES_NOT_FIT"), Type.Literal("UNSUPPORTED_GLYPH")]),
+  message: Type.String(),
+  recommended_template_id: Type.Optional(LabelTemplateId),
+});
+export type LabelFitDiagnosticDto = Static<typeof LabelFitDiagnostic>;
+
+const LabelPreviewTemplate = Type.Object({
+  id: LabelTemplateId,
+  name: Type.String(),
+  family: Type.Union([Type.Literal("manufacturer"), Type.Literal("standard_paper")]),
+  columns: Type.Integer({ minimum: 1 }),
+  rows: Type.Integer({ minimum: 1 }),
+  slots_per_page: Type.Integer({ minimum: 1 }),
+  page_width_mm: Type.Number({ exclusiveMinimum: 0 }),
+  page_height_mm: Type.Number({ exclusiveMinimum: 0 }),
+  orientation: Type.Union([Type.Literal("portrait"), Type.Literal("landscape")]),
+  label_width_mm: Type.Number({ exclusiveMinimum: 0 }),
+  label_height_mm: Type.Number({ exclusiveMinimum: 0 }),
+  supports_cutting_guides: Type.Boolean(),
+  verification_status: Type.Union([
+    Type.Literal("verified_pdf_provisional_physical"),
+    Type.Literal("verified_standard_paper"),
+    Type.Literal("calibrated"),
+  ]),
+});
+
+const LabelPreviewPlacement = Type.Object({
+  page_number: Type.Integer({ minimum: 1 }),
+  slot_index: Type.Integer({ minimum: 0 }),
+  asset_code: Type.String(),
+  item_name: Type.String(),
+  school_unit_name: Type.String(),
+});
+
+export const LabelPrintPreflightResponse = Type.Object({
+  template: LabelPreviewTemplate,
+  total_assets: Type.Integer({ minimum: 0 }),
+  starting_index: Type.Integer({ minimum: 0 }),
+  total_pages: Type.Integer({ minimum: 1 }),
+  fits: Type.Boolean(),
+  diagnostics: Type.Array(LabelFitDiagnostic),
+  items: Type.Array(LabelPreviewPlacement),
+  pages: Type.Array(Type.Object({
+    page_number: Type.Integer({ minimum: 1 }),
+    start_slot: Type.Integer({ minimum: 0 }),
+    labels_on_page: Type.Integer({ minimum: 0 }),
+    labels: Type.Array(Type.Object({
+      slot_index: Type.Integer({ minimum: 0 }),
+      asset_code: Type.String(),
+      item_name: Type.String(),
+      school_unit_name: Type.String(),
+    })),
+  })),
+});
+export type LabelPrintPreflightResponseDto = Static<typeof LabelPrintPreflightResponse>;
+
+export const LabelPrintContentFitError = Type.Object({
+  detail: Type.String(),
+  diagnostics: Type.Array(LabelFitDiagnostic),
+});
+export type LabelPrintContentFitErrorDto = Static<typeof LabelPrintContentFitError>;
 
 export const LabelCalibrationRequest = Type.Object({
   template_id: LabelTemplateId,

@@ -26,6 +26,7 @@ import {
   type ResolvedLabelTemplate,
   type InventoryMasterEntryDto,
   type InventorySchoolUnitDto,
+  type LabelFitDiagnosticDto,
 } from "@operatoros/contracts/inventory";
 import { AppLink } from "../components/AppLink";
 import { PageHeader } from "../components/common/page-header";
@@ -38,7 +39,7 @@ import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { queryKeys } from "../lib/query/queryKeys";
-import { getPageApiError } from "../lib/api/errors";
+import { getPageApiError, isApiError } from "../lib/api/errors";
 import {
   fetchAssets,
   fetchInventorySchoolUnits,
@@ -51,6 +52,7 @@ import {
   downloadInventoryImportTemplate,
   previewInventoryImport,
   commitInventoryImport,
+  previewLabels,
   downloadLabelsPdf,
   downloadCalibrationPdf,
 } from "../api/inventory";
@@ -1923,8 +1925,10 @@ function LabelPrintModal({
   );
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [fitDiagnostics, setFitDiagnostics] = useState<LabelFitDiagnosticDto[]>([]);
 
   const handleSelectTemplate = (nextTemplate: ResolvedLabelTemplate) => {
+    setFitDiagnostics([]);
     setTemplateId(nextTemplate.id);
     if (startingIndex >= nextTemplate.slotsPerPage) {
       setStartingIndex(0);
@@ -1962,8 +1966,9 @@ function LabelPrintModal({
   const handleGeneratePdf = async (mode: "preview" | "download") => {
     setIsGenerating(true);
     setErrorMsg("");
+    setFitDiagnostics([]);
     try {
-      const blob = await downloadLabelsPdf({
+      const requestBody = {
         asset_ids: selectedIds,
         template_id: activeTemplate.id,
         starting_index: startingIndex,
@@ -1971,7 +1976,15 @@ function LabelPrintModal({
         offset_y_mm: offsetY,
         monochrome,
         cutting_guides: activeTemplate.supportsCuttingGuides ? cuttingGuides : false,
-      });
+      };
+      const preflight = await previewLabels(requestBody);
+      if (!preflight.fits) {
+        setFitDiagnostics(preflight.diagnostics);
+        setErrorMsg("Perbaiki isi label yang belum muat sebelum membuat PDF.");
+        return;
+      }
+
+      const blob = await downloadLabelsPdf(requestBody);
 
       const url = URL.createObjectURL(blob);
       if (mode === "download") {
@@ -1985,6 +1998,14 @@ function LabelPrintModal({
         window.open(url, "_blank");
       }
     } catch (err) {
+      if (isApiError(err) && err.data && typeof err.data === "object" && "diagnostics" in err.data) {
+        const diagnostics = (err.data as { diagnostics?: unknown }).diagnostics;
+        if (Array.isArray(diagnostics)) {
+          setFitDiagnostics(diagnostics.filter((item): item is LabelFitDiagnosticDto =>
+            Boolean(item && typeof item === "object" && typeof (item as { message?: unknown }).message === "string"),
+          ));
+        }
+      }
       setErrorMsg(getPageApiError(err, "Gagal membuat dokumen PDF label."));
     } finally {
       setIsGenerating(false);
@@ -2055,6 +2076,13 @@ function LabelPrintModal({
           {errorMsg && (
             <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
           )}
+          {fitDiagnostics.length > 0 && (
+            <ul className="max-h-40 list-disc space-y-1 overflow-y-auto rounded-md border border-destructive/30 p-3 pl-8 text-xs text-destructive" aria-label="Label content fit diagnostics">
+              {fitDiagnostics.map((diagnostic, index) => (
+                <li key={`${diagnostic.asset_id}-${diagnostic.field}-${index}`}>{diagnostic.message}</li>
+              ))}
+            </ul>
+          )}
 
           {/* Grouped Template Selection */}
           <div className="space-y-3">
@@ -2122,7 +2150,7 @@ function LabelPrintModal({
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => setStartingIndex(idx)}
+                    onClick={() => { setFitDiagnostics([]); setStartingIndex(idx); }}
                     className={`flex h-9 flex-col items-center justify-center rounded border text-xs font-mono font-medium transition-all ${
                       isSelectedStart
                         ? "border-primary bg-primary text-primary-foreground shadow-sm ring-2 ring-primary ring-offset-1"
@@ -2179,7 +2207,7 @@ function LabelPrintModal({
                   min={-25}
                   max={25}
                   value={offsetX}
-                  onChange={(e) => setOffsetX(parseFloat(e.target.value) || 0)}
+                  onChange={(e) => { setFitDiagnostics([]); setOffsetX(parseFloat(e.target.value) || 0); }}
                   className="h-8 text-xs font-mono"
                   placeholder="0.0"
                 />
@@ -2193,7 +2221,7 @@ function LabelPrintModal({
                   min={-25}
                   max={25}
                   value={offsetY}
-                  onChange={(e) => setOffsetY(parseFloat(e.target.value) || 0)}
+                  onChange={(e) => { setFitDiagnostics([]); setOffsetY(parseFloat(e.target.value) || 0); }}
                   className="h-8 text-xs font-mono"
                   placeholder="0.0"
                 />
@@ -2206,7 +2234,7 @@ function LabelPrintModal({
                   id="mono-chk"
                   type="checkbox"
                   checked={monochrome}
-                  onChange={(e) => setMonochrome(e.target.checked)}
+                  onChange={(e) => { setFitDiagnostics([]); setMonochrome(e.target.checked); }}
                   className="rounded border-gray-300"
                 />
                 Mode Hemat Tinta (Monokrom)
@@ -2218,7 +2246,7 @@ function LabelPrintModal({
                     id="cut-guides-chk"
                     type="checkbox"
                     checked={cuttingGuides}
-                    onChange={(e) => setCuttingGuides(e.target.checked)}
+                    onChange={(e) => { setFitDiagnostics([]); setCuttingGuides(e.target.checked); }}
                     className="rounded border-gray-300"
                   />
                   Tampilkan Garis Bantu Potong

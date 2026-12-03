@@ -205,6 +205,7 @@ describe("InventoryManagement Page", () => {
       by_unit: [{ unit_id: 1, unit_name: "SD Edelweiss", count: 2 }],
     });
     mockedTestFunction(api.fetchInventorySchoolUnits).mockResolvedValue(mockSchoolUnits);
+    mockedTestFunction(api.previewLabels).mockResolvedValue({ fits: true, diagnostics: [] } as any);
   });
 
   afterEach(async () => {
@@ -690,5 +691,49 @@ describe("InventoryManagement Page", () => {
 
     expect(document.body.textContent).toContain("Kapasitas: 24/lembar");
     expect(document.body.textContent).toContain("Tampilkan Garis Bantu Potong");
+  });
+
+  it("shows preflight fit diagnostics and does not request a PDF for unfit content", async () => {
+    mockedTestFunction(api.previewLabels).mockResolvedValueOnce({
+      fits: false,
+      diagnostics: [{
+        asset_id: "ast_1",
+        asset_code: "SD-IT-0001",
+        field: "item_name",
+        template_id: "107",
+        template_name: "Labelindo No. 107",
+        code: "TEXT_DOES_NOT_FIT",
+        message: "Nama aset SD-IT-0001 tidak muat pada Labelindo No. 107. Gunakan Labelindo No. 103.",
+        recommended_template_id: "103",
+      }],
+    } as any);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <AuthContext.Provider value={mockAuthValue}>
+            <InventoryManagement />
+          </AuthContext.Provider>
+        </QueryClientProvider>,
+      );
+    });
+    await flush();
+
+    await act(async () => {
+      Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Cetak Label"))?.click();
+    });
+    await flush();
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Cetak Dokumen PDF"))?.click();
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("Perbaiki isi label yang belum muat");
+    expect(document.body.textContent).toContain("SD-IT-0001");
+    expect(document.body.textContent).toContain("Gunakan Labelindo No. 103");
+    expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
   });
 });

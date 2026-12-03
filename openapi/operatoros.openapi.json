@@ -37818,21 +37818,30 @@
                     "type": "string",
                     "enum": [
                       "103",
-                      "107"
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
                     ]
                   },
                   "starting_index": {
                     "minimum": 0,
-                    "maximum": 29,
+                    "maximum": 38,
                     "type": "integer"
                   },
                   "offset_x_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "offset_y_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
                     "type": "boolean"
                   }
                 }
@@ -37858,21 +37867,30 @@
                     "type": "string",
                     "enum": [
                       "103",
-                      "107"
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
                     ]
                   },
                   "starting_index": {
                     "minimum": 0,
-                    "maximum": 29,
+                    "maximum": 38,
                     "type": "integer"
                   },
                   "offset_x_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "offset_y_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
                     "type": "boolean"
                   }
                 }
@@ -37898,21 +37916,30 @@
                     "type": "string",
                     "enum": [
                       "103",
-                      "107"
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
                     ]
                   },
                   "starting_index": {
                     "minimum": 0,
-                    "maximum": 29,
+                    "maximum": 38,
                     "type": "integer"
                   },
                   "offset_x_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "offset_y_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
                     "type": "boolean"
                   }
                 }
@@ -37920,7 +37947,19 @@
             }
           }
         },
-        "operationId": "postApiInventoryLabelsPreview"
+        "operationId": "postApiInventoryLabelsPreview",
+        "responses": {
+          "200": {
+            "description": "Label fit preflight and page allocation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintPreflightResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/inventory/labels/pdf": {
@@ -37948,21 +37987,30 @@
                     "type": "string",
                     "enum": [
                       "103",
-                      "107"
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
                     ]
                   },
                   "starting_index": {
                     "minimum": 0,
-                    "maximum": 29,
+                    "maximum": 38,
                     "type": "integer"
                   },
                   "offset_x_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "offset_y_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
                     "type": "boolean"
                   }
                 }
@@ -37988,21 +38036,30 @@
                     "type": "string",
                     "enum": [
                       "103",
-                      "107"
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
                     ]
                   },
                   "starting_index": {
                     "minimum": 0,
-                    "maximum": 29,
+                    "maximum": 38,
                     "type": "integer"
                   },
                   "offset_x_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "offset_y_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
                     "type": "boolean"
                   }
                 }
@@ -38028,21 +38085,30 @@
                     "type": "string",
                     "enum": [
                       "103",
-                      "107"
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
                     ]
                   },
                   "starting_index": {
                     "minimum": 0,
-                    "maximum": 29,
+                    "maximum": 38,
                     "type": "integer"
                   },
                   "offset_x_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "offset_y_mm": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
                   },
                   "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
                     "type": "boolean"
                   }
                 }
@@ -38050,7 +38116,30 @@
             }
           }
         },
-        "operationId": "postApiInventoryLabelsPdf"
+        "operationId": "postApiInventoryLabelsPdf",
+        "responses": {
+          "200": {
+            "description": "Generated label PDF",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Mandatory label content does not fit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintContentFitError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/inventory/labels/calibration-pdf": {
@@ -54076,6 +54165,292 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/InventoryMasterEntry"
+            }
+          }
+        }
+      },
+      "LabelFitDiagnostic": {
+        "type": "object",
+        "required": [
+          "asset_id",
+          "asset_code",
+          "field",
+          "template_id",
+          "template_name",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "asset_code": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "school_unit_name",
+              "asset_code",
+              "item_name",
+              "brand",
+              "location",
+              "funding_source"
+            ]
+          },
+          "template_id": {
+            "type": "string",
+            "enum": [
+              "103",
+              "107",
+              "a4-standard",
+              "a4-compact"
+            ]
+          },
+          "template_name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "TEXT_DOES_NOT_FIT",
+              "UNSUPPORTED_GLYPH"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "recommended_template_id": {
+            "type": "string",
+            "enum": [
+              "103",
+              "107",
+              "a4-standard",
+              "a4-compact"
+            ]
+          }
+        }
+      },
+      "LabelPrintPreflightResponse": {
+        "type": "object",
+        "required": [
+          "template",
+          "total_assets",
+          "starting_index",
+          "total_pages",
+          "fits",
+          "diagnostics",
+          "items",
+          "pages"
+        ],
+        "properties": {
+          "template": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "family",
+              "columns",
+              "rows",
+              "slots_per_page",
+              "page_width_mm",
+              "page_height_mm",
+              "orientation",
+              "label_width_mm",
+              "label_height_mm",
+              "supports_cutting_guides",
+              "verification_status"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "103",
+                  "107",
+                  "a4-standard",
+                  "a4-compact"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "manufacturer",
+                  "standard_paper"
+                ]
+              },
+              "columns": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "slots_per_page": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "page_width_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "page_height_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "orientation": {
+                "type": "string",
+                "enum": [
+                  "portrait",
+                  "landscape"
+                ]
+              },
+              "label_width_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "label_height_mm": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "supports_cutting_guides": {
+                "type": "boolean"
+              },
+              "verification_status": {
+                "type": "string",
+                "enum": [
+                  "verified_pdf_provisional_physical",
+                  "verified_standard_paper",
+                  "calibrated"
+                ]
+              }
+            }
+          },
+          "total_assets": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "starting_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_pages": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fits": {
+            "type": "boolean"
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabelFitDiagnostic"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "page_number",
+                "slot_index",
+                "asset_code",
+                "item_name",
+                "school_unit_name"
+              ],
+              "properties": {
+                "page_number": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "slot_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "asset_code": {
+                  "type": "string"
+                },
+                "item_name": {
+                  "type": "string"
+                },
+                "school_unit_name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "page_number",
+                "start_slot",
+                "labels_on_page",
+                "labels"
+              ],
+              "properties": {
+                "page_number": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "start_slot": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labels_on_page": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "slot_index",
+                      "asset_code",
+                      "item_name",
+                      "school_unit_name"
+                    ],
+                    "properties": {
+                      "slot_index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "asset_code": {
+                        "type": "string"
+                      },
+                      "item_name": {
+                        "type": "string"
+                      },
+                      "school_unit_name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "LabelPrintContentFitError": {
+        "type": "object",
+        "required": [
+          "detail",
+          "diagnostics"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabelFitDiagnostic"
             }
           }
         }

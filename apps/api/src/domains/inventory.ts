@@ -9,6 +9,7 @@ import {
   UpdateAssetRequest,
   RetireAssetRequest,
   LabelPrintRequest,
+  LabelPrintPreflightResponse,
   LabelCalibrationRequest,
   InventoryMasterDataResponse,
   CreateAssetCategoryRequest,
@@ -20,7 +21,6 @@ import {
   InventoryImportCommitResponse,
   getLabelTemplate,
   getRegisteredLabelTemplates,
-  paginateLabelItems,
   validateCalibrationOffsets,
   type AssetDtoType,
   type AssetCategoryDto,
@@ -34,6 +34,8 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   generateAssetLabelsPdf,
   generateCalibrationPdf,
+  preflightAssetLabels,
+  LabelContentFitError,
   type LabelAssetItem,
 } from "./inventory-labels";
 import {
@@ -60,6 +62,34 @@ import {
 
 type Row = Record<string, any>;
 type Context = any;
+
+function loadLabelAssets(db: SqliteClient, assetIds: readonly string[]): LabelAssetItem[] {
+  const placeholders = assetIds.map(() => "?").join(", ");
+  const rows = db.query(
+    `SELECT a.id, a.asset_code, a.item_name, c.display_name AS category, a.brand, a.location, f.display_name AS funding_source, a.budget_year, a.condition, u.name AS school_unit_name
+     FROM inventory_assets a
+     JOIN school_units u ON u.id = a.school_unit_id
+     JOIN inventory_asset_categories c ON c.code = a.category
+     JOIN inventory_funding_sources f ON f.code = a.funding_source
+     WHERE a.id IN (${placeholders})`,
+  ).all(...assetIds) as Row[];
+  const assetMap = new Map(rows.map((row) => [String(row.id), row]));
+  return assetIds.flatMap((id) => {
+    const row = assetMap.get(id);
+    return row ? [{
+      id: String(row.id),
+      asset_code: String(row.asset_code),
+      item_name: String(row.item_name),
+      school_unit_name: String(row.school_unit_name),
+      category: String(row.category),
+      brand: row.brand ? String(row.brand) : null,
+      location: row.location ? String(row.location) : null,
+      funding_source: String(row.funding_source),
+      budget_year: Number(row.budget_year),
+      condition: String(row.condition),
+    }] : [];
+  });
+}
 
 function inTransaction<T>(db: SqliteClient, fn: () => T): T {
   db.run("BEGIN IMMEDIATE");
@@ -1889,7 +1919,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     };
   });
 
-  app.post("/api/inventory/labels/preview", ({ body, set, ...ctx }: Context) => {
+  app.post("/api/inventory/labels/preview", async ({ body, set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
     if (!user) return { detail: "Authentication required" };
 
@@ -1919,21 +1949,17 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     }
 
     const db = context.database.client;
-    const placeholders = body.asset_ids.map(() => "?").join(", ");
-    const rows = db.query(
-      `SELECT a.id, a.asset_code, a.item_name, c.display_name AS category, a.brand, a.location, f.display_name AS funding_source, a.budget_year, a.condition, u.name AS school_unit_name
-       FROM inventory_assets a
-       JOIN school_units u ON u.id = a.school_unit_id
-       JOIN inventory_asset_categories c ON c.code = a.category
-       JOIN inventory_funding_sources f ON f.code = a.funding_source
-       WHERE a.id IN (${placeholders})`,
-    ).all(...body.asset_ids) as Row[];
+    const assets = loadLabelAssets(db, body.asset_ids);
 
-    // Preserve order of requested ids
-    const assetMap = new Map(rows.map((r) => [r.id, r]));
-    const assets = body.asset_ids.map((id: string) => assetMap.get(id)).filter(Boolean) as Row[];
-
-    const pages = paginateLabelItems(template, assets, startingIndex);
+    const preflight = await preflightAssetLabels(assets, {
+      templateId: template.id,
+      startingIndex,
+      offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
+      offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
+      monochrome: body.monochrome ?? false,
+      cuttingGuides: body.cutting_guides,
+    });
+    const pages = preflight.pages;
     const items = pages.flatMap((page) =>
       page.slots.map(({ slot, item: asset }) => ({
         page_number: page.pageNumber,
@@ -1963,6 +1989,8 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       total_assets: assets.length,
       starting_index: startingIndex,
       total_pages: pages.length,
+      fits: preflight.fits,
+      diagnostics: preflight.diagnostics,
       items,
       pages: pages.map((page) => ({
         page_number: page.pageNumber,
@@ -1976,7 +2004,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
         })),
       })),
     };
-  }, { body: LabelPrintRequest });
+  }, { body: LabelPrintRequest, response: { 200: LabelPrintPreflightResponse } });
 
   app.post("/api/inventory/labels/pdf", async ({ body, set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
@@ -2008,32 +2036,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     }
 
     const db = context.database.client;
-    const placeholders = body.asset_ids.map(() => "?").join(", ");
-    const rows = db.query(
-      `SELECT a.id, a.asset_code, a.item_name, c.display_name AS category, a.brand, a.location, f.display_name AS funding_source, a.budget_year, a.condition, u.name AS school_unit_name
-       FROM inventory_assets a
-       JOIN school_units u ON u.id = a.school_unit_id
-       JOIN inventory_asset_categories c ON c.code = a.category
-       JOIN inventory_funding_sources f ON f.code = a.funding_source
-       WHERE a.id IN (${placeholders})`,
-    ).all(...body.asset_ids) as Row[];
-
-    const assetMap = new Map(rows.map((r) => [r.id, r]));
-    const assets: LabelAssetItem[] = body.asset_ids
-      .map((id: string) => assetMap.get(id))
-      .filter((r: any): r is Row => Boolean(r))
-      .map((r: Row) => ({
-        id: String(r.id),
-        asset_code: String(r.asset_code),
-        item_name: String(r.item_name),
-        school_unit_name: String(r.school_unit_name),
-        category: String(r.category),
-        brand: r.brand ? String(r.brand) : null,
-        location: r.location ? String(r.location) : null,
-        funding_source: String(r.funding_source),
-        budget_year: Number(r.budget_year),
-        condition: String(r.condition),
-      }));
+    const assets = loadLabelAssets(db, body.asset_ids);
 
     if (assets.length === 0) {
       set.status = 400;
@@ -2075,6 +2078,10 @@ export function inventoryRoutes(app: any, context: AuthContext) {
         },
       });
     } catch (err: any) {
+      if (err instanceof LabelContentFitError) {
+        set.status = 422;
+        return { detail: err.message, diagnostics: err.diagnostics };
+      }
       set.status = 500;
       return { detail: `Failed to generate PDF labels: ${err.message}` };
     }
