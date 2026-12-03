@@ -36221,6 +36221,19 @@
         "operationId": "getApiInventoryAssets"
       },
       "post": {
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional idempotency key, scoped to the authenticated actor and operation. The same key and request replay the original response; a different request returns 409. Authorization is checked on every request.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -37119,6 +37132,19 @@
     },
     "/api/inventory/assets/batch": {
       "post": {
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional idempotency key, scoped to the authenticated actor and operation. The same key and request replay the original response; a different request returns 409. Authorization is checked on every request.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {

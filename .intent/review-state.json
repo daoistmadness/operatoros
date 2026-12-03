@@ -484,15 +484,15 @@
       ]
     },
     "source:apps/web/src/generated/openapi/schema.ts": {
-      "fingerprint": "3a3764bfccaddb7b242dde6d0ca86c3014c6326b5307dadf6a0c708e92f8218c",
+      "fingerprint": "e347553354f863e2fa419f8badb0933993f88aba29694cd975f2c26e9cadc108",
       "snapshot": {
-        "apps/web/src/generated/openapi/schema.ts": "fc548cddbbbe16ce6a35c4d7c0b188a20ed88609af40ac18806101cc03887180"
+        "apps/web/src/generated/openapi/schema.ts": "f7a8ce8b213c0be993d5a756b696a31dbee651d2f125398fb18a434b77948d8a"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: apps/web/src/generated/openapi/schema.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: apps/web/src/generated/openapi/schema.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:apps/web/src/pages/BackupManagement.test.tsx": {
@@ -508,15 +508,15 @@
       ]
     },
     "source:openapi/operatoros.openapi.json": {
-      "fingerprint": "8e01b46a440ab82e123b0756663ed6561fd96813689e4c9049e81a952768c566",
+      "fingerprint": "7e384088ca20ecd6f41c47fc0a5f6ad95ef57c71b677176574562f19b4ebc672",
       "snapshot": {
-        "openapi/operatoros.openapi.json": "01db00ed32259f8f2b3181c012ddd76450163021c76a585c2a6a920b56227147"
+        "openapi/operatoros.openapi.json": "7cb9c8e37de9bba8e8153973cd50ae12e786d8e2cabe9ca38a0c691546431eb7"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: openapi/operatoros.openapi.json at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: openapi/operatoros.openapi.json at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:apps/api/tests/backup-cli-migration.test.ts": {
@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "c1fb320bcc30cb587220074e680ab6935d4395c818e22e6a7b88a94bc07fd3d3",
+      "fingerprint": "b7a78a6e25d8c56a760bc943481d9906b1b2ffeba0864716dacbb7b9c5f1d501",
       "snapshot": {
-        "CHANGELOG.md": "102587de127ae20843c48eb59b174e444c199d869b86a2eaf7939188bfaf82c7"
+        "CHANGELOG.md": "d84f3ae6c28318454368b2d9b1843b4683f8a934d13e09dd9b5c1ca0dfe6fe52"
       },
-      "head": "ae2a8e332d8e8d5b45ffc5536e374326c98af007",
+      "head": "cf76f19e23adcc605d21e1fbc3564621c11b93ed",
       "outcome": "no-change",
-      "reason": "Caddy runtime and qualification changes; no library/API contracts or agent-skill guidance changed.",
+      "reason": "Added the assigned PR number to the existing Unreleased Inventory bullet; this documentation-only update introduces no new library or agent-skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at ae2a8e332d8e8d5b45ffc5536e374326c98af007"
+        "Changed: CHANGELOG.md at cf76f19e23adcc605d21e1fbc3564621c11b93ed"
       ]
     },
     "source:COMMANDS.md": {
@@ -5182,15 +5182,15 @@
       ]
     },
     "source:apps/api/tests/openapi-contract.test.ts": {
-      "fingerprint": "962cd53e2bf87a8185ff8f975644ac747354420780bccbfcbf90a3ac49f4fae4",
+      "fingerprint": "47ed4af34b5b9927448065466c11fc9d6d8643afb3a0543e10f3c6bf5078bd56",
       "snapshot": {
-        "apps/api/tests/openapi-contract.test.ts": "603d2a28f98332b8cd00f991af9b5316ee0775d5160cf28d2d0832bf520baa36"
+        "apps/api/tests/openapi-contract.test.ts": "c85318b5e9690d545898dabd9b692f6f9f65af8123a1e1809c468129c3d96048"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: apps/api/tests/openapi-contract.test.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: apps/api/tests/openapi-contract.test.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:apps/api/tests/staff-management.test.ts": {
@@ -5268,15 +5268,15 @@
       ]
     },
     "source:packages/db/src/bootstrap.ts": {
-      "fingerprint": "7d351948b61a622920f6b9910de4a0b1320495ecda36e6496cf57a5031644ca6",
+      "fingerprint": "2577d98285489be5153db176a1f3f8741623b094c08fd339d6b6bca4577c6ed1",
       "snapshot": {
-        "packages/db/src/bootstrap.ts": "106d2edc2763df7d20d1f43ecffab15548eb2bb3b8c3acd33ce791bf53bfad6e"
+        "packages/db/src/bootstrap.ts": "971338bc21681e2357cf260f126c302200d610eccc954aab56767063be026055"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: packages/db/src/bootstrap.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: packages/db/src/bootstrap.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:packages/db/src/index.ts": {
@@ -5292,27 +5292,27 @@
       ]
     },
     "source:packages/db/src/manifest.ts": {
-      "fingerprint": "132d0acccb7506ef19ed70ec932b7800071a88ce463d59ba7639ec74051684a6",
+      "fingerprint": "abd704958c995e67481eddaf458a269120c1f9fd1f891c8bf9739eff2a6e572b",
       "snapshot": {
-        "packages/db/src/manifest.ts": "fc664536ccc57a963e13bfc569d889597b4e85bcdb29ca1381d3df050821b496"
+        "packages/db/src/manifest.ts": "af80587e92e5fe297222edbf03d2bec639839cd73871fa2f0369733fe28fb4c9"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: packages/db/src/manifest.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: packages/db/src/manifest.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:packages/db/src/migrate-existing.ts": {
-      "fingerprint": "63ec12937effd8219d31698459d5fc83a28ec674387eb4fd5d375846e0c69e3b",
+      "fingerprint": "04e2947ab1384b0050be845d427371749248f6e95cdbafbda9a4caededdac613",
       "snapshot": {
-        "packages/db/src/migrate-existing.ts": "4886a928b93fa14f4917aeb0943001f46fff11a80da89efff912edc777f768d2"
+        "packages/db/src/migrate-existing.ts": "97281288c3b940cb0214ea5d84e785a35b95f499da0db96d2aee62524eeb4dda"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: packages/db/src/migrate-existing.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: packages/db/src/migrate-existing.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:packages/db/src/s49-migration.sql": {
@@ -5328,15 +5328,15 @@
       ]
     },
     "source:packages/db/src/schema.ts": {
-      "fingerprint": "4211268ffa9c9b2cb32c138b03cb635200703bc12492c76984b20bcd6125849a",
+      "fingerprint": "ea75294f15fed7d31658ac51b349fb155bfed2fada5bc23d14841aa3a29a2ab0",
       "snapshot": {
-        "packages/db/src/schema.ts": "5d6255dfb85f941fd9537dc57563d944599c7134f4eaf9630065a44addda4e15"
+        "packages/db/src/schema.ts": "4cef0fa875b8e494514eaf63fad9a4a1bec4d4c681c0da56ba2de801592d1fc4"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: packages/db/src/schema.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: packages/db/src/schema.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:packages/db/tests/bootstrap.test.ts": {
@@ -5352,27 +5352,27 @@
       ]
     },
     "source:packages/db/tests/db.test.ts": {
-      "fingerprint": "a7b6c2fc0a3c53e5ca72d309030d02618510b18f9e2af01035bceba520374c0c",
+      "fingerprint": "767df1bfabf899373c36f6c3f72c41e70f9a96c0a2452516746202c5f5f92e71",
       "snapshot": {
-        "packages/db/tests/db.test.ts": "1f6418a37b08996bd9dcaf7c2e1b9018a09c3da97dbce013d57c8de06826be5a"
+        "packages/db/tests/db.test.ts": "d9842e0627a5e582212272d82252b78c1a6263c85c2f5cdec03d921545323f0a"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: packages/db/tests/db.test.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: packages/db/tests/db.test.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:packages/db/tests/migrate-existing.test.ts": {
-      "fingerprint": "125451072483de83eed2cc0e5ef385b8fe70ea488518a82006b8e307134da9c9",
+      "fingerprint": "53bb603059a69f5c698d6ae3935b992bf8a39d8deb4df12ccb4de7a89926d5a0",
       "snapshot": {
-        "packages/db/tests/migrate-existing.test.ts": "3a19eb55b71ddc38b6f008d999e5e1156e10ae791bf5eb39be03fb72e273bd3b"
+        "packages/db/tests/migrate-existing.test.ts": "7a22b0e386396661df6408cf506f77d452a42b85f8ea186cd9636b506948c4ed"
       },
-      "head": "8931d763f357ab7f180dc7aeecf8d750c4caeb85",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "Reviewed the 25 feature paths at HEAD 8931d763f357ab7f180dc7aeecf8d750c4caeb85 against protected main 83e05560a3f112a2a3e4ed7439d4b672d0f8686e, including the Elysia inventory routes, S5.7 migration and data-preservation tests, contracts/OpenAPI, and React inventory forms. The API follows existing OperatorOS Elysia v1.4.29 patterns; the registered Elysia skill explicitly directs v1 tasks to local sources, and this feature adds no reusable framework guidance. The feature-specific DB, contracts, and UI changes do not justify new skill/domain coverage because the existing domain map and skill spec intentionally assess only the Elysia backend and disclose broader areas as unassessed. Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; all three remain accurate with prior scope, decisions, and remaining work preserved. Recorded implementation evidence: mise run check:full passed before the final targeted E2E and formatting-only edits; OPERATOROS_E2E_GREP='@inventory-master-data|@data-reset' make e2e-smoke passed (8 backend and 3 Chromium tests); mise run test:fast passed (228 repository tests, DB 10 tests/126 expectations); focused inventory API (13), UI Vitest (6), API and web typechecks, api:check, architecture/hk, Markdown checks, and git diff --check passed.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: packages/db/tests/migrate-existing.test.ts at 8931d763f357ab7f180dc7aeecf8d750c4caeb85"
+        "Changed: packages/db/tests/migrate-existing.test.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:apps/api/src/domains/staff-monthly-activities.ts": {
@@ -10769,15 +10769,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "8a1b9ee1fe94a703c96a1cd562091cd9af8afceec81dc4b7b6c1d99cecf69c21",
+      "fingerprint": "d906e704632fb9ab66c670259537a24e3a95d14751baf6c07dff29d58b4a3269",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "6a01c9c0744ec735bc8daea9743ca19836303e9777805de030aa693a92bc6f44"
+        "scripts/docker-candidate-qualification.py": "e22147f9df5811edc85f98bb6d8b61fe8b28d6295b777500cd2b14b7ae9cbe3f"
       },
-      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 7c9b4934902d7da0446145fbb4383bf7653f697f"
+        "Changed: scripts/docker-candidate-qualification.py at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10794,15 +10794,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "3c095ac74f4a4e0565cba7cb68d495b36f128a0624ff85c3176dd8e9c11fc7fe",
+      "fingerprint": "9d823066cf1cf187b55f08fbc9809b2f9ecb477166e236587c90e27786b8c35c",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "2cfdb7caca3385f7938c25be62ab3292de578e6063bb38b9187afb0ccf436959"
+        "scripts/tests/test_docker_candidate_qualification.py": "337a7ba4645220f6ac6840cf18ba9ad7e6ab4641c33f4c4f126d191f685ace5c"
       },
-      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 7c9b4934902d7da0446145fbb4383bf7653f697f"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
@@ -11390,27 +11390,27 @@
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "afa35e90151e4bf71cf3b9d016ed64656803cb2aef46626c14951c8b02142e58",
+      "fingerprint": "8589094fc4371c12698996ec48a1f9ad1ed7290047de4da921621ac49d403f13",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "01cd3b896081044ca243758a6445d91745f816acccce29275097284a384a6240"
+        "apps/api/src/domains/inventory.ts": "41675088ffb80c2da1450e053df6d2524849e8c91dc1902ef0e9b777aa25d5a8"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: apps/api/src/domains/inventory.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "e8d9e5c9ec85b97b0aab1eb0f497a8353fe10a66c50925533b39b199f12830c1",
+      "fingerprint": "b83fc64c0f20c7ee32605ed42b66dd713eda7f1042aa38d26ff8d503db20d40d",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "e7c1be5e8231e54165d048e557161c0cecdbdfbcd30ffc60b674a71388cb7d44"
+        "apps/api/tests/inventory.test.ts": "53b61a565460ee2feec95e053df1de8cd859fa5f52385c9c1bc76623e75d6ba9"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: apps/api/tests/inventory.test.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
@@ -13115,6 +13115,18 @@
       "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
       "evidence": [
         "Changed: deploy/docker/Containerfile.caddy at 7c9b4934902d7da0446145fbb4383bf7653f697f"
+      ]
+    },
+    "source:packages/db/src/s58-migration.sql": {
+      "fingerprint": "bbd4c5c6623752b16ca1b924db6777ec74276954bc1d908c9bf4be047e94c96e",
+      "snapshot": {
+        "packages/db/src/s58-migration.sql": "9a646fefc3b3bb6d5a433439747bd8fc60c9f4057d41b6f153fa45b3491cb4e1"
+      },
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
+      "outcome": "no-change",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
+      "evidence": [
+        "Changed: packages/db/src/s58-migration.sql at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     }
   }

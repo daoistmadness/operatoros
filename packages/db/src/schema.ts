@@ -1530,6 +1530,33 @@ export const inventory_asset_sequences = sqliteTable("inventory_asset_sequences"
     check("ck_inventory_sequences_last_seq", sql`${table.last_sequence} >= 0`),
 ]);
 
+export const inventory_prefix_sequences = sqliteTable("inventory_prefix_sequences", {
+    "prefix": text().primaryKey(),
+    "category": text().primaryKey().references(() => inventory_asset_categories.code, { onDelete: "restrict" }),
+    "last_sequence": integer().notNull().default(0),
+    "updated_at": text().notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+    check("ck_inventory_prefix_sequences_prefix", sql`length(trim(${table.prefix})) BETWEEN 1 AND 8 AND ${table.prefix} NOT GLOB '*[^A-Z0-9]*'`),
+    check("ck_inventory_prefix_sequences_last_seq", sql`typeof(${table.last_sequence}) = 'integer' AND ${table.last_sequence} >= 0`),
+]);
+
+export const inventory_idempotency_keys = sqliteTable("inventory_idempotency_keys", {
+    "actor_id": text().primaryKey(),
+    "operation": text().primaryKey(),
+    "idempotency_key": text().primaryKey(),
+    "payload_sha256": text().notNull(),
+    "response_status": integer().notNull(),
+    "response_json": text().notNull(),
+    "created_at": text().notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+    check("ck_inventory_idempotency_actor", sql`length(trim(${table.actor_id})) > 0`),
+    check("ck_inventory_idempotency_operation", sql`length(trim(${table.operation})) > 0`),
+    check("ck_inventory_idempotency_key", sql`length(trim(${table.idempotency_key})) BETWEEN 1 AND 128`),
+    check("ck_inventory_idempotency_sha", sql`length(${table.payload_sha256}) = 64 AND ${table.payload_sha256} NOT GLOB '*[^0-9a-f]*'`),
+    check("ck_inventory_idempotency_status", sql`${table.response_status} BETWEEN 200 AND 299`),
+    check("ck_inventory_idempotency_json", sql`json_valid(${table.response_json})`),
+]);
+
 
 export const staff_ptk_administration = sqliteTable("staff_ptk_administration", {
   staff_member_id: text().notNull().primaryKey().references(() => staff_members.id, { onDelete: "restrict" }),
