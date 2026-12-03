@@ -11294,15 +11294,15 @@
       ]
     },
     "source:scripts/docker-deploy.sh": {
-      "fingerprint": "65f7bba84cb3a71bdeb68f3aae1ab4ac460d4654256716275e4ae062f1e8a7b3",
+      "fingerprint": "0d3a6a3e3c000c2cdac2ddcdf3d583f8252c49b81ca4064a7b9a3493fd752f5f",
       "snapshot": {
-        "scripts/docker-deploy.sh": "7920df8e9fdb762ad0c0d4dbdf8e2392f983d2ce7f8bbbf9a968b0d70ce9ebe4"
+        "scripts/docker-deploy.sh": "3c8d980db3a86352e5a74703153d608a4e3854ec8a152dd06b88a656387cb9be"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "cb6199efb70f6dea70587e1039855b605376f0f7",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Deployment shell logic and its Python regression do not use or change Elysia guidance; the installed Elysia v2 skill is not applicable to these files.",
       "evidence": [
-        "Changed: scripts/docker-deploy.sh at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: scripts/docker-deploy.sh at cb6199efb70f6dea70587e1039855b605376f0f7"
       ]
     },
     "source:scripts/podman-dev.sh": {
@@ -11342,15 +11342,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "02b68503ec1863ea9385885115f6e8fb608de742d6e8d0d202105262e052992a",
+      "fingerprint": "2a69d843183c9e8dc85de73e9469933fb1ec299b45cb45f66489679a14fbab12",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "4b2b4af67b5f82477c064922deff58d008e6ff8334b4794775fcb4175cf09d8a"
+        "scripts/tests/test_docker_deploy.py": "efdb26bd8d9877876e02f2ee217274b825b84362f78c2334968f481820df576e"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "cb6199efb70f6dea70587e1039855b605376f0f7",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Deployment shell logic and its Python regression do not use or change Elysia guidance; the installed Elysia v2 skill is not applicable to these files.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: scripts/tests/test_docker_deploy.py at cb6199efb70f6dea70587e1039855b605376f0f7"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {
