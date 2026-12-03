@@ -4,7 +4,9 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Update vulnerable Alpine runtime packages in the application image while retaining the pinned Bun base.
+- Update vulnerable Alpine runtime packages in the API image while retaining the pinned Bun base. (#459)
+
+- Patch the pinned Caddy runtime image with fixed Alpine packages while retaining the Caddy base.
 
 - Add audited XLSX import with template, row-level preview, all-or-nothing confirmation, server-generated asset codes, and fully filtered inventory exports.
 

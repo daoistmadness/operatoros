@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-03
 ---
 
 # CI release bundles
@@ -48,9 +48,10 @@ gh workflow run ci.yml --repo daoistmadness/operatoros \
 ```
 
 The GitHub-hosted runner builds the complete application image from the selected
-clean source archive, checks Bun and embedded `bun:sqlite`, pulls the
-digest-pinned Caddy 2.11.9-alpine image, and starts the repository Compose
-template with a synthetic database and random secrets. It checks
+clean source archive, checks Bun and embedded `bun:sqlite`, then builds the
+candidate Caddy image from the digest-pinned Caddy 2.11.9-alpine base with fixed
+Alpine BusyBox and OpenSSL packages. It starts the repository Compose template
+with a synthetic database and random secrets. It checks
 health/readiness, SPA deep routes, Accept/Vary negotiation, static asset
 caching, hidden-file denial, and application image rollback to the previous
 main revision. Read-only SQLite status checks verify schema, integrity,

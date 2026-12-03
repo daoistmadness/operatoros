@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-03
 ---
 
 # Docker Compose deployment architecture
@@ -78,9 +78,10 @@ of an exact protected-main candidate and separate owner authorization.
 
 Manual Docker-only CI qualification runs on a GitHub-hosted runner after full
 release validation and E2E checks. A feature-ref run builds the API from a clean
-committed source archive, checks Bun and embedded `bun:sqlite`, and pulls the
-pinned Docker Official Image for Caddy 2.11.9-alpine. It starts Compose with a
-synthetic database and distinct random API secrets, checks health/readiness,
+committed source archive, checks Bun and embedded `bun:sqlite`, and builds the
+candidate Caddy image from the pinned Docker Official Image for Caddy
+2.11.9-alpine with fixed Alpine BusyBox and OpenSSL packages. It starts Compose
+with a synthetic database and distinct random API secrets, checks health/readiness,
 SPA routes, missing-asset and dotfile responses, starts the optional Tunnel
 profile with a synthetic connector process, verifies the private origin network
 and absence of host port bindings, then switches to a prior-main API image to

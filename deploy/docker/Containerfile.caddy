@@ -1,0 +1,13 @@
+ARG CADDY_SOURCE_IMAGE
+FROM ${CADDY_SOURCE_IMAGE}
+
+ARG CADDY_SOURCE_IMAGE
+ARG VCS_REF=unknown
+LABEL org.opencontainers.image.title="Caddy reverse proxy" \
+      org.opencontainers.image.source="https://github.com/caddyserver/caddy-docker" \
+      org.opencontainers.image.revision="$VCS_REF" \
+      org.operatoros.caddy.base-reference="$CADDY_SOURCE_IMAGE"
+
+RUN apk add --no-cache \
+    busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
+    libcrypto3=3.5.10-r0 libssl3=3.5.10-r0
