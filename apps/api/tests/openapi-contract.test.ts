@@ -82,6 +82,22 @@ describe("full OpenAPI contract", () => {
         const operation = reference.paths[path]?.get as { parameters?: Array<{ name?: string; in?: string }> };
         expect(operation.parameters).toContainEqual(expect.objectContaining({ name: "school_unit_id", in: "query" }));
       }
+      for (const path of ["/api/inventory/assets", "/api/inventory/assets/batch"]) {
+        const operation = reference.paths[path]?.post as {
+          parameters?: Array<{
+            name?: string;
+            in?: string;
+            required?: boolean;
+            schema?: { type?: string; minLength?: number; maxLength?: number };
+          }>;
+        };
+        const idempotencyHeader = operation.parameters?.find((parameter) => parameter.name === "Idempotency-Key");
+        expect(idempotencyHeader).toMatchObject({
+          in: "header",
+          required: false,
+          schema: { type: "string", minLength: 1, maxLength: 128 },
+        });
+      }
       expect(Object.keys(candidateOperations)).toHaveLength(463);
       expect(Object.keys(operations(reference))).toHaveLength(464);
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.get).toBeDefined();

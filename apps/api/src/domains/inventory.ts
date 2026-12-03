@@ -155,6 +155,30 @@ function canonicalPayloadHash(payload: unknown): string {
   return createHash("sha256").update(JSON.stringify(payload)).digest("hex");
 }
 
+function findIdempotencyResult({
+  db,
+  actorId,
+  operation,
+  key,
+  payloadHash,
+}: {
+  db: SqliteClient;
+  actorId: string;
+  operation: string;
+  key: string;
+  payloadHash: string;
+}): { status: number; response: unknown } | null {
+  const existing = db.query(
+    `SELECT payload_sha256, response_status, response_json
+     FROM inventory_idempotency_keys
+     WHERE actor_id = ? AND operation = ? AND idempotency_key = ?`,
+  ).get(actorId, operation, key) as { payload_sha256: string; response_status: number; response_json: string } | null;
+  if (!existing) return null;
+  if (existing.payload_sha256 !== payloadHash) throw new InventoryIdempotencyConflictError();
+  const response: unknown = JSON.parse(existing.response_json);
+  return { status: existing.response_status, response };
+}
+
 function audit(
   db: SqliteClient,
   user: CurrentUser,
@@ -835,6 +859,28 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     if (!user) return { detail: "Insufficient permissions" };
 
     const db = context.database.client;
+    const idempotency = readIdempotencyKey((ctx as any).request);
+    if (idempotency.invalid) {
+      set.status = 400;
+      return { detail: "Idempotency-Key header must be a non-empty string up to 128 characters" };
+    }
+    const payloadHash = idempotency.key ? canonicalPayloadHash(body) : null;
+    if (idempotency.key && payloadHash) {
+      try {
+        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET", key: idempotency.key, payloadHash });
+        if (replay) {
+          set.status = replay.status;
+          return replay.response as AssetDtoType;
+        }
+      } catch (error) {
+        if (error instanceof InventoryIdempotencyConflictError) {
+          set.status = 409;
+          return { detail: error.message };
+        }
+        throw error;
+      }
+    }
+
     const unit = db.query("SELECT id, name, status FROM school_units WHERE id = ?").get(body.school_unit_id) as Row | null;
     if (!unit || unit.status !== "ACTIVE") {
       set.status = 400;
@@ -855,32 +901,18 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       }
     }
 
-    const idempotency = readIdempotencyKey((ctx as any).request);
-    if (idempotency.invalid) {
-      set.status = 400;
-      return { detail: "Idempotency-Key header must be a non-empty string up to 128 characters" };
-    }
-
     const prefix = deriveSchoolUnitPrefix(unit.name);
     const assetId = `ast_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
 
     let newAsset: AssetDtoType | null = null;
-    const payloadHash = idempotency.key ? canonicalPayloadHash(body) : null;
 
     try {
       inTransaction(db, () => {
       if (idempotency.key && payloadHash) {
-        const existing = db.query(
-          `SELECT payload_sha256, response_status, response_json
-           FROM inventory_idempotency_keys
-           WHERE actor_id = ? AND operation = 'CREATE_ASSET' AND idempotency_key = ?`,
-        ).get(user.username, idempotency.key) as { payload_sha256: string; response_status: number; response_json: string } | null;
-        if (existing) {
-          if (existing.payload_sha256 !== payloadHash) {
-            throw new InventoryIdempotencyConflictError();
-          }
-          set.status = existing.response_status;
-          newAsset = JSON.parse(existing.response_json) as AssetDtoType;
+        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET", key: idempotency.key, payloadHash });
+        if (replay) {
+          set.status = replay.status;
+          newAsset = replay.response as AssetDtoType;
           return;
         }
       }
@@ -966,6 +998,28 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     if (!user) return { detail: "Insufficient permissions" };
 
     const db = context.database.client;
+    const idempotency = readIdempotencyKey((ctx as any).request);
+    if (idempotency.invalid) {
+      set.status = 400;
+      return { detail: "Idempotency-Key header must be a non-empty string up to 128 characters" };
+    }
+    const payloadHash = idempotency.key ? canonicalPayloadHash(body) : null;
+    if (idempotency.key && payloadHash) {
+      try {
+        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET_BATCH", key: idempotency.key, payloadHash });
+        if (replay) {
+          set.status = replay.status;
+          return replay.response as { items: AssetDtoType[]; created_count: number };
+        }
+      } catch (error) {
+        if (error instanceof InventoryIdempotencyConflictError) {
+          set.status = 409;
+          return { detail: error.message };
+        }
+        throw error;
+      }
+    }
+
     const unit = db.query("SELECT id, name, status FROM school_units WHERE id = ?").get(body.school_unit_id) as Row | null;
     if (!unit || unit.status !== "ACTIVE") {
       set.status = 400;
@@ -986,32 +1040,17 @@ export function inventoryRoutes(app: any, context: AuthContext) {
       }
     }
 
-    const idempotency = readIdempotencyKey((ctx as any).request);
-    if (idempotency.invalid) {
-      set.status = 400;
-      return { detail: "Idempotency-Key header must be a non-empty string up to 128 characters" };
-    }
-
     const quantity = Math.min(Math.max(body.quantity, 1), 100);
     const prefix = deriveSchoolUnitPrefix(unit.name);
     let createdItems: AssetDtoType[] = [];
-    const payloadHash = idempotency.key ? canonicalPayloadHash(body) : null;
 
     try {
       inTransaction(db, () => {
       if (idempotency.key && payloadHash) {
-        const existing = db.query(
-          `SELECT payload_sha256, response_status, response_json
-           FROM inventory_idempotency_keys
-           WHERE actor_id = ? AND operation = 'CREATE_ASSET_BATCH' AND idempotency_key = ?`,
-        ).get(user.username, idempotency.key) as { payload_sha256: string; response_status: number; response_json: string } | null;
-        if (existing) {
-          if (existing.payload_sha256 !== payloadHash) {
-            throw new InventoryIdempotencyConflictError();
-          }
-          set.status = existing.response_status;
-          const replay = JSON.parse(existing.response_json) as { items: AssetDtoType[]; created_count: number };
-          createdItems = replay.items;
+        const replay = findIdempotencyResult({ db, actorId: user.username, operation: "CREATE_ASSET_BATCH", key: idempotency.key, payloadHash });
+        if (replay) {
+          set.status = replay.status;
+          createdItems = (replay.response as { items: AssetDtoType[]; created_count: number }).items;
           return;
         }
       }

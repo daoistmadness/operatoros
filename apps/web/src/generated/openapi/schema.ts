@@ -25131,7 +25131,10 @@ export interface operations {
     postApiInventoryAssets: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional idempotency key, scoped to the authenticated actor and operation. The same key and request replay the original response; a different request returns 409. Authorization is checked on every request. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -25282,7 +25285,10 @@ export interface operations {
     postApiInventoryAssetsBatch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional idempotency key, scoped to the authenticated actor and operation. The same key and request replay the original response; a different request returns 409. Authorization is checked on every request. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
