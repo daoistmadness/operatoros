@@ -1064,7 +1064,16 @@ sys.exit(0)
                 OPERATOROS_HTTP_PORT=str(server.server_port),
                 OPERATOROS_API_PORT=str(server.server_port),
             )
-            res = self._run_recover(env)
+            sudo_available = subprocess.run(
+                ["sudo", "-n", "true"], capture_output=True, check=False
+            ).returncode == 0
+            if sudo_available:
+                self.data_dir.chmod(0)
+            try:
+                res = self._run_recover(env)
+            finally:
+                if sudo_available:
+                    self.data_dir.chmod(0o700)
             self.assertEqual(res.returncode, 0, f"STDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}")
             self.assertIn("forward recovery", res.stdout.lower())
             self.assertFalse(lock.exists())
