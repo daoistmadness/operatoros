@@ -65,6 +65,56 @@ class DockerCandidatePathTests(unittest.TestCase):
         )
         self.assertIn(["--profile", "local"], [command[index:index + 2] for index in range(len(command) - 1)])
 
+    def test_rollback_image_is_validated_read_only_instead_of_started_on_candidate_schema(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            api_env = Path(temporary) / "api.env"
+            data_dir = Path(temporary) / "data"
+            api_env.write_text("synthetic\n", encoding="utf-8")
+            data_dir.mkdir()
+            with patch.object(qualification, "run", return_value="20261027_s57") as schema_version, patch.object(
+                qualification.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(
+                    args=[], returncode=1, stdout="", stderr="DATABASE_MIGRATION_REQUIRED: expected 20261027_s57"
+                ),
+            ) as validation:
+                outcome = qualification.validate_rollback_image_database(
+                    "localhost/operatoros-api:previous",
+                    api_env,
+                    data_dir,
+                    "20261203_s58",
+                )
+
+        self.assertEqual(outcome, {"schema": "20261027_s57", "disposition": "REJECTED_INCOMPATIBLE"})
+        command = schema_version.call_args.args[0]
+        self.assertIn("--network", command)
+        self.assertIn("none", command)
+        self.assertIn("--read-only", command)
+        self.assertTrue(any(value.endswith(":/var/lib/operatoros/data:ro") for value in command))
+        self.assertTrue(any("db-cli.ts" in value for value in validation.call_args.args[0]))
+
+    def test_rollback_image_must_validate_when_schema_is_compatible(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            api_env = Path(temporary) / "api.env"
+            data_dir = Path(temporary) / "data"
+            api_env.write_text("synthetic\n", encoding="utf-8")
+            data_dir.mkdir()
+            with patch.object(qualification, "run", return_value="20261203_s58"), patch.object(
+                qualification.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(
+                    args=[], returncode=0, stdout="VALID 20261203_s58", stderr=""
+                ),
+            ):
+                outcome = qualification.validate_rollback_image_database(
+                    "localhost/operatoros-api:previous",
+                    api_env,
+                    data_dir,
+                    "20261203_s58",
+                )
+
+        self.assertEqual(outcome, {"schema": "20261203_s58", "disposition": "COMPATIBLE"})
+
     def test_compose_teardown_enables_every_started_profile(self):
         command = qualification.compose_down_command(
             "synthetic-project", Path("compose.env"), Path("compose.override.yml")
@@ -381,7 +431,7 @@ class DockerCandidatePathTests(unittest.TestCase):
     def test_private_root_cleanup_removes_only_the_runner_owned_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
             runner_temp = Path(temporary)
-            private_root = runner_temp / "operatoros-docker-rehearsal-test"
+            private_root = runner_temp / "operatoros-docker-rehearsal-recovery-test"
             private_root.mkdir(mode=0o710)
             private_root.chmod(0o710)
 

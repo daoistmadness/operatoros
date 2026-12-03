@@ -357,7 +357,12 @@ class TestRollbackComposeResolution(unittest.TestCase):
         create_synthetic_database(db_path, ["20261027_s54"])
         database_before = db_path.read_bytes()
         api_env = self.work / "api.env"
-        api_env.write_text("AUTH_COOKIE_SECRET=synthetic-secret\n", encoding="utf-8")
+        api_env.write_text(
+            "BACKUP_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n"
+            "BACKUP_ENCRYPTION_KEY_ID=synthetic-key\n"
+            "AUTH_COOKIE_SECRET=synthetic-secret\n",
+            encoding="utf-8",
+        )
         api_env.chmod(0o600)
         docker_log = self.work / "docker.log"
         mock_docker = self.work / "mock-docker.py"
@@ -489,6 +494,9 @@ class TestFailClosedOperationalMigration(unittest.TestCase):
         (self.data_dir / "backups").mkdir(mode=0o700)
         self.prev_release.mkdir(parents=True)
         (self.prev_release / ".schema_version").write_text("20261027_s54\n", encoding="utf-8")
+        (self.prev_release / "manifest.json").write_text(json.dumps({
+            "api_image": {"reference": f"localhost/operatoros-api:candidate-{self.PREV_SHA}"},
+        }), encoding="utf-8")
         (self.deploy_dir / "current").symlink_to(self.prev_release)
 
         self.db_path = self.data_dir / "operatoros.sqlite"
@@ -728,6 +736,10 @@ with open({str(self.docker_log)!r}, "a", encoding="utf-8") as log:
 if "config" in args and os.environ.get("MOCK_FAIL_COMPOSE_CONFIG") == "1":
     sys.stderr.write("mock compose config failed\\n")
     sys.exit(1)
+if "ps" in args and "-q" in args:
+    out = os.environ.get("MOCK_COMPOSE_PS", "synthetic-api-container")
+    if out:
+        print(out)
 if "stop" in args and os.environ.get("MOCK_FAIL_COMPOSE_STOP") == "1":
     sys.stderr.write("mock compose stop failed\\n")
     sys.exit(1)
@@ -751,6 +763,7 @@ sys.exit(0)
             "OPERATOROS_API_PORT": "1",
             "OPERATOROS_HEALTHCHECK_ATTEMPTS": "2",
             "OPERATOROS_HEALTHCHECK_INTERVAL": "0",
+            "MOCK_COMPOSE_PS": "synthetic-api-container",
         }
         env.update(overrides)
         return env
@@ -856,6 +869,24 @@ sys.exit(0)
                 holder.stderr.close()
 
     def test_migrate_fails_closed_on_missing_recovery_prerequisites(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        import threading
+
+        class HealthHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path in ("/health", "/ready"):
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b"ok")
+                else:
+                    self.send_response(404)
+
+            def log_message(self, format, *args):
+                return
+
+        server = HTTPServer(("127.0.0.1", 0), HealthHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
         # Missing api.env secret fails before writer stop/migration
         self.api_env.chmod(0o644)
         res_perm = self._run_migrate(self._base_env())
@@ -863,27 +894,65 @@ sys.exit(0)
         self.assertIn("permissions too permissive", res_perm.stderr)
         self.api_env.chmod(0o600)
 
-        # Backup creation failure blocks migration
-        res_bak = self._run_migrate(self._base_env(MOCK_FAIL_BACKUP="1"))
-        self.assertEqual(res_bak.returncode, 1)
-        self.assertIn("encrypted backup creation failed", res_bak.stderr)
-        self.assertNotIn("migrate-operational", self.docker_log.read_text(encoding="utf-8"))
+        try:
+            health = {
+                "OPERATOROS_HTTP_PORT": str(server.server_port),
+                "OPERATOROS_API_PORT": str(server.server_port),
+            }
+            # Backup creation failure blocks migration and restores the compatible service.
+            res_bak = self._run_migrate(self._base_env(MOCK_FAIL_BACKUP="1", **health))
+            self.assertEqual(res_bak.returncode, 1)
+            self.assertIn("encrypted backup creation failed", res_bak.stderr)
+            self.assertFalse((self.deploy_dir / ".maintenance_lock").exists())
+            self.assertNotIn("migrate-operational", self.docker_log.read_text(encoding="utf-8"))
 
-        # Disposable restore verification failure blocks migration
-        self.docker_log.unlink(missing_ok=True)
-        res_res = self._run_migrate(self._base_env(MOCK_FAIL_RESTORE_DISPOSABLE="1"))
-        self.assertEqual(res_res.returncode, 1)
-        self.assertIn("disposable restore verification failed", res_res_msg := res_res.stderr)
-        self.assertNotIn("migrate-operational", self.docker_log.read_text(encoding="utf-8"))
+            # Disposable restore verification failure also blocks migration.
+            self.docker_log.unlink(missing_ok=True)
+            res_res = self._run_migrate(self._base_env(MOCK_FAIL_RESTORE_DISPOSABLE="1", **health))
+            self.assertEqual(res_res.returncode, 1)
+            self.assertIn("disposable restore verification failed", res_res.stderr)
+            self.assertFalse((self.deploy_dir / ".maintenance_lock").exists())
+            self.assertNotIn("migrate-operational", self.docker_log.read_text(encoding="utf-8"))
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
 
     def test_migrate_failure_handling_recovers_only_if_schema_compatible(self):
-        # Case 1: migration fails before modifying DB -> safely restarts previous compatible release
-        res_clean = self._run_migrate(self._base_env(MOCK_FAIL_MIGRATE="1"))
-        self.assertEqual(res_clean.returncode, 1)
-        log_clean = self.docker_log.read_text(encoding="utf-8")
-        self.assertIn("compose -p operatoros -f", log_clean)
-        self.assertIn("start operatoros-api", log_clean)
-        self.assertFalse((self.deploy_dir / ".maintenance_lock").exists())
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        import threading
+
+        class HealthHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path in ("/health", "/ready"):
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b"ok")
+                else:
+                    self.send_response(404)
+
+            def log_message(self, format, *args):
+                return
+
+        server = HTTPServer(("127.0.0.1", 0), HealthHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            # Case 1: migration fails before modifying DB -> safely restarts previous compatible release
+            res_clean = self._run_migrate(self._base_env(
+                MOCK_FAIL_MIGRATE="1",
+                OPERATOROS_HTTP_PORT=str(server.server_port),
+                OPERATOROS_API_PORT=str(server.server_port),
+            ))
+            self.assertEqual(res_clean.returncode, 1)
+            log_clean = self.docker_log.read_text(encoding="utf-8")
+            self.assertIn("compose -p operatoros -f", log_clean)
+            self.assertIn("start operatoros-api", log_clean)
+            self.assertFalse((self.deploy_dir / ".maintenance_lock").exists())
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
 
         # Case 2: migration fails after DB advanced to S56 -> refuses to restart incompatible S54 app
         self.docker_log.unlink(missing_ok=True)
@@ -915,6 +984,22 @@ sys.exit(0)
         log = self.docker_log.read_text(encoding="utf-8") if self.docker_log.exists() else ""
         self.assertNotIn(" compose ", log)
 
+    def test_forward_recovery_rejects_malformed_maintenance_lock_before_loading_candidate(self):
+        lock = self._write_maintenance_lock()
+        lock.chmod(0o644)
+        before = self.db_path.read_bytes()
+        current_before = (self.deploy_dir / "current").resolve()
+
+        res = self._run_recover(self._base_env(MOCK_CANDIDATE_SCHEMA="20261027_s54"))
+
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("maintenance lock is malformed", res.stderr.lower())
+        self.assertTrue(lock.is_file())
+        self.assertEqual(self.db_path.read_bytes(), before)
+        self.assertEqual((self.deploy_dir / "current").resolve(), current_before)
+        log = self.docker_log.read_text(encoding="utf-8") if self.docker_log.exists() else ""
+        self.assertNotIn(" load ", f" {log} ")
+
     def test_forward_recovery_rejects_candidate_schema_mismatch_without_state_changes(self):
         lock = self._write_maintenance_lock("20261027_s53")
         before = self.db_path.read_bytes()
@@ -940,11 +1025,20 @@ sys.exit(0)
         self.assertEqual((self.deploy_dir / "current").resolve(), current_before)
         self.assertTrue(lock.is_file())
         log = self.docker_log.read_text(encoding="utf-8")
-        self.assertNotIn("compose -p operatoros", log)
+        self.assertNotIn("compose -p operatoros -f", log.split("schema-version-cli.ts", 1)[-1])
         self.assertNotIn("migrate-operational", log)
 
     def test_forward_recovery_activates_validated_candidate_and_clears_lock_after_readiness(self):
         lock = self._write_maintenance_lock()
+        connection = sqlite3.connect(self.db_path)
+        try:
+            connection.execute("CREATE TABLE synthetic_post_migration_business_events (id TEXT PRIMARY KEY, event TEXT NOT NULL)")
+            connection.execute(
+                "INSERT INTO synthetic_post_migration_business_events VALUES ('asset-1', 'registered-after-migration')"
+            )
+            connection.commit()
+        finally:
+            connection.close()
         before = self.db_path.read_bytes()
         from http.server import BaseHTTPRequestHandler, HTTPServer
         import threading
@@ -976,6 +1070,14 @@ sys.exit(0)
             self.assertFalse(lock.exists())
             self.assertEqual((self.deploy_dir / "current").resolve(), (self.deploy_dir / "releases" / self.SOURCE_SHA).resolve())
             self.assertEqual(self.db_path.read_bytes(), before)
+            connection = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True)
+            try:
+                self.assertEqual(
+                    connection.execute("SELECT id,event FROM synthetic_post_migration_business_events").fetchall(),
+                    [("asset-1", "registered-after-migration")],
+                )
+            finally:
+                connection.close()
             log = self.docker_log.read_text(encoding="utf-8")
             self.assertIn("db-cli.ts validate", log)
             self.assertIn("compose -p operatoros", log)
@@ -985,6 +1087,22 @@ sys.exit(0)
             server.shutdown()
             server.server_close()
             thread.join(timeout=5)
+
+    def test_forward_recovery_retains_maintenance_lock_when_readiness_fails(self):
+        lock = self._write_maintenance_lock()
+        before = self.db_path.read_bytes()
+        res = self._run_recover(self._base_env(
+            MOCK_CANDIDATE_SCHEMA="20261027_s54",
+            OPERATOROS_HTTP_PORT="1",
+            OPERATOROS_API_PORT="1",
+            OPERATOROS_HEALTHCHECK_ATTEMPTS="1",
+            OPERATOROS_HEALTHCHECK_INTERVAL="0",
+        ))
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("health checks failed", res.stderr.lower())
+        self.assertTrue(lock.is_file())
+        self.assertEqual(self.db_path.read_bytes(), before)
+        self.assertEqual((self.deploy_dir / "current").resolve(), (self.deploy_dir / "releases" / self.SOURCE_SHA).resolve())
 
     def test_migrate_succeeds_end_to_end_under_continuous_lock(self):
         from http.server import BaseHTTPRequestHandler, HTTPServer

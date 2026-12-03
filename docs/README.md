@@ -59,6 +59,7 @@ Dated session logs and the reusable session template are exempt from the index.
 - [First-Run Administrator Threat Model](reference/first-run-admin-threat-model.md).
 - [Migration golden fixtures](reference/golden-fixtures.md) — Deprecated.
 - [Identity and Authentication](reference/identity-authentication.md).
+- [Inventory registration contract](reference/inventory-registration.md).
 - [Legacy S4.3 migration source](reference/legacy-s43-migration-source.md) — Deprecated.
 - [OperatorOS metric and filter contract](reference/metrics.md).
 - [OperatorOS Product Terminology Glossary](reference/product-terminology.md).

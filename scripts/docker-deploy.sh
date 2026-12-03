@@ -10,6 +10,7 @@ Usage:
   scripts/docker-deploy.sh verify <candidate-archive.tar> <source-sha>
   scripts/docker-deploy.sh migrate <candidate-archive.tar> <source-sha> <target-schema> [deploy-dir]
   scripts/docker-deploy.sh deploy <candidate-archive.tar> <source-sha> [deploy-dir]
+  scripts/docker-deploy.sh recover <candidate-archive.tar> <source-sha> [deploy-dir]
   scripts/docker-deploy.sh rollback [deploy-dir]
   scripts/docker-deploy.sh status [deploy-dir]
 
@@ -274,10 +275,19 @@ stop_and_exclude_writers() {
   local compose_file="$1"
   local data_dir="$2"
 
-  printf 'Stopping operatoros-api writer via Compose (%s)...\n' "$compose_file"
-  if ! run_compose -p operatoros -f "$compose_file" stop operatoros-api; then
-    printf 'Error: Failed to stop operatoros-api via Compose (%s)\n' "$compose_file" >&2
+  local api_containers
+  if ! api_containers="$(run_compose -p operatoros -f "$compose_file" ps -q operatoros-api)"; then
+    printf 'Error: Could not inspect operatoros-api through Compose (%s)\n' "$compose_file" >&2
     return 1
+  fi
+  if [[ -n "$api_containers" ]]; then
+    printf 'Stopping operatoros-api writer via Compose (%s)...\n' "$compose_file"
+    if ! run_compose -p operatoros -f "$compose_file" stop operatoros-api; then
+      printf 'Error: Failed to stop operatoros-api via Compose (%s)\n' "$compose_file" >&2
+      return 1
+    fi
+  else
+    printf 'No operatoros-api container exists; verifying that no other database writer is running.\n' >&2
   fi
 
   # Prevent Docker daemon auto-restart of operatoros-api during maintenance
@@ -583,12 +593,27 @@ recover_from_failed_migration() {
   fi
 
   if [[ -n "$prev_release" && -d "$prev_release" && -f "$ROOT_DIR/scripts/verify-rollback-schema.py" ]]; then
-    if python3 "$ROOT_DIR/scripts/verify-rollback-schema.py" "$data_dir" "$prev_release" "$deploy_dir" >/dev/null 2>&1; then
-      printf 'Database remains compatible with active release %s; restoring service.\n' "$prev_release" >&2
+    local api_image=""
+    api_image="$(python3 - "$prev_release/manifest.json" <<'PY'
+import json, pathlib, sys
+try:
+    manifest = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+    print(manifest["api_image"]["reference"])
+except (OSError, KeyError, json.JSONDecodeError, TypeError):
+    raise SystemExit(1)
+PY
+)" || true
+    local api_env_file=""
+    api_env_file="$(resolve_api_env_file "$compose_file" "$deploy_dir")" || true
+    if [[ -n "$api_image" && -n "$api_env_file" ]] && \
+        python3 "$ROOT_DIR/scripts/verify-rollback-schema.py" "$data_dir" "$prev_release" "$deploy_dir" >/dev/null 2>&1 && \
+        run_offline_app_cli "$api_image" "$api_env_file" "$data_dir" ro bun \
+          packages/db/src/db-cli.ts validate --data-dir /var/lib/operatoros/data >/dev/null 2>&1; then
+      printf 'Database schema and fingerprint remain compatible with active release %s; restoring service.\n' "$prev_release" >&2
       if run_docker inspect operatoros-api >/dev/null 2>&1; then
         run_docker update --restart=unless-stopped operatoros-api >/dev/null 2>&1 || true
       fi
-      if run_compose -p operatoros -f "$compose_file" start operatoros-api >/dev/null 2>&1; then
+      if run_compose -p operatoros -f "$compose_file" start operatoros-api >/dev/null 2>&1 && verify_health_endpoints; then
         exit_maintenance_mode "$deploy_dir"
         return 0
       fi
@@ -695,15 +720,140 @@ cmd_migrate() {
     return 1
   fi
 
-  exit_maintenance_mode "$deploy_dir"
-
   if verify_health_endpoints; then
+    exit_maintenance_mode "$deploy_dir"
     printf 'Operational migration and deployment of %s (%s) successful and verified healthy.\n' "$sha" "$target_schema"
     return 0
   else
-    printf 'Error: Healthcheck failed after migrated activation. Refusing automatic rollback to incompatible prior release.\n' >&2
+    printf 'Error: Healthcheck failed after migrated activation. Maintenance lock retained; use the verified forward recovery command after selecting a compatible candidate.\n' >&2
     return 1
   fi
+}
+
+cmd_recover() {
+  local archive="$1"
+  local sha="$2"
+  local deploy_dir="${3:-${OPERATOROS_DEPLOY_DIR:-/mnt/podman-data/operatoros/deploy}}"
+  local data_dir="${OPERATOROS_DATA_DIR:-/mnt/podman-data/operatoros/data}"
+  local maint_file="$deploy_dir/.maintenance_lock"
+
+  acquire_lock "$deploy_dir"
+  if [[ ! -f "$maint_file" || -L "$maint_file" ]]; then
+    printf 'Error: Forward recovery requires the existing regular maintenance lock.\n' >&2
+    return 1
+  fi
+  local locked_schema
+  if ! locked_schema="$(python3 - "$maint_file" <<'PY'
+from datetime import datetime
+from pathlib import Path
+import re, stat, sys
+path = Path(sys.argv[1])
+try:
+    metadata = path.lstat()
+    if not stat.S_ISREG(metadata.st_mode) or stat.S_IMODE(metadata.st_mode) != 0o600:
+        raise ValueError
+    fields = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.partition("=")
+        if not sep or key in fields:
+            raise ValueError
+        fields[key] = value
+    if set(fields) != {"pid", "sha", "target_schema", "started_at"}:
+        raise ValueError
+    if not fields["pid"].isdigit() or int(fields["pid"]) < 1:
+        raise ValueError
+    if not re.fullmatch(r"[0-9a-f]{40}", fields["sha"]):
+        raise ValueError
+    if not re.fullmatch(r"[0-9]{8}_s[0-9]+", fields["target_schema"]):
+        raise ValueError
+    datetime.strptime(fields["started_at"], "%Y-%m-%dT%H:%M:%SZ")
+    print(fields["target_schema"])
+except (OSError, UnicodeError, ValueError):
+    raise SystemExit(1)
+PY
+  )"; then
+    printf 'Error: Existing maintenance lock is malformed or has unsafe ownership or permissions.\n' >&2
+    return 1
+  fi
+
+  local verify_json
+  verify_json="$(cmd_verify "$archive" "$sha")" || return 1
+  local api_image caddy_image
+  api_image="$(python3 -c 'import json, sys; payload = sys.argv[1].split("\n", 1)[1] if sys.argv[1].startswith("Verifying ") else sys.argv[1]; d=json.loads(payload); print(d["manifest"]["api_image"]["reference"])' "$verify_json")"
+  caddy_image="$(python3 -c 'import json, sys; payload = sys.argv[1].split("\n", 1)[1] if sys.argv[1].startswith("Verifying ") else sys.argv[1]; d=json.loads(payload); print(d["manifest"]["caddy_image"]["reference"])' "$verify_json")"
+  if [[ -z "$api_image" || -z "$caddy_image" ]]; then
+    printf 'Error: Could not resolve application images from the verified recovery archive.\n' >&2
+    return 1
+  fi
+
+  local tmp_extract
+  tmp_extract="$(mktemp -d "${TMPDIR:-/tmp}/operatoros-recover-extract-XXXXXX")"
+  chmod 0700 "$tmp_extract"
+  trap 'rm -rf "$tmp_extract"' RETURN
+  local extract_payload="$tmp_extract/payload"
+  python3 "$ROOT_DIR/scripts/docker-candidate-release.py" extract "$archive" "$sha" "$extract_payload" >/dev/null
+  local candidate_compose="$extract_payload/deploy/docker/docker-compose.yml"
+  if [[ ! -f "$candidate_compose" ]]; then
+    printf 'Error: Recovery archive is missing its Compose file. Maintenance lock retained.\n' >&2
+    return 1
+  fi
+  if [[ -f "$extract_payload/docker-images.tar" ]]; then
+    run_docker load -i "$extract_payload/docker-images.tar"
+  else
+    printf 'Error: Recovery archive is missing its Docker image archive. Maintenance lock retained.\n' >&2
+    return 1
+  fi
+
+  local active_compose=""
+  if ! active_compose="$(resolve_compose_file "$deploy_dir" "")"; then
+    printf 'Error: Current Compose configuration is unavailable for forward recovery.\n' >&2
+    return 1
+  fi
+  local old_api_env=""
+  old_api_env="$(resolve_api_env_file "$active_compose" "$deploy_dir")" || true
+  if [[ -z "$old_api_env" ]]; then
+    printf 'Error: Existing API environment file is unavailable for forward recovery.\n' >&2
+    return 1
+  fi
+  export OPERATOROS_API_ENV_FILE="$old_api_env"
+  if ! stop_and_exclude_writers "$active_compose" "$data_dir" || ! verify_writer_quiescence "$data_dir" "$deploy_dir"; then
+    printf 'Error: Could not establish writer quiescence for forward recovery. Maintenance lock retained.\n' >&2
+    return 1
+  fi
+
+  local schema_validation
+  if ! schema_validation="$(run_offline_app_cli "$api_image" "$old_api_env" "$data_dir" ro bun \
+      packages/db/src/schema-version-cli.ts --format current)"; then
+    printf 'Error: Recovery image could not report its supported schema version.\n' >&2
+    return 1
+  fi
+  schema_validation="$(printf '%s' "$schema_validation" | tr -d '\r\n')"
+  if [[ "$locked_schema" != "$schema_validation" ]]; then
+    printf 'Error: Verified recovery image schema does not match the recorded maintenance schema. Maintenance lock retained.\n' >&2
+    return 1
+  fi
+
+  if [[ ! -f "$data_dir/operatoros.sqlite" || -L "$data_dir/operatoros.sqlite" ]]; then
+    printf 'Error: Forward recovery requires the existing regular operational database.\n' >&2
+    return 1
+  fi
+  if ! run_offline_app_cli "$api_image" "$old_api_env" "$data_dir" ro bun \
+      packages/db/src/db-cli.ts validate --data-dir /var/lib/operatoros/data; then
+    printf 'Error: Exact candidate database validation failed; the database and maintenance lock are preserved.\n' >&2
+    return 1
+  fi
+
+  export_compose_env "$candidate_compose" "$deploy_dir" "$data_dir" "$api_image" "$caddy_image" "$old_api_env"
+  validate_compose_config "$candidate_compose"
+  unset OPERATOROS_CADDYFILE
+  activate_release "$archive" "$sha" "$deploy_dir" "$data_dir" "$candidate_compose" "$api_image" "$caddy_image" "$schema_validation"
+  if ! verify_health_endpoints; then
+    printf 'Error: Forward recovery health checks failed. Maintenance lock retained; the database was not restored.\n' >&2
+    return 1
+  fi
+
+  exit_maintenance_mode "$deploy_dir"
+  printf 'Forward recovery activated %s against validated schema %s; no database restore or migration was performed.\n' "$sha" "$schema_validation"
 }
 
 cmd_deploy() {
@@ -829,6 +979,16 @@ PY
       (command -v sudo >/dev/null 2>&1 && sudo -n python3 "$ROOT_DIR/scripts/verify-rollback-schema.py" "$data_dir" "$prev_release" "$deploy_dir")
   fi
 
+  if [[ -f "$data_dir/operatoros.sqlite" ]]; then
+    local api_env_file
+    api_env_file="$(resolve_api_env_file "$compose_file" "$deploy_dir")" || true
+    if [[ -z "$api_env_file" ]] || ! run_offline_app_cli "$api_image" "$api_env_file" "$data_dir" ro bun \
+        packages/db/src/db-cli.ts validate --data-dir /var/lib/operatoros/data; then
+      printf 'Error: Previous application database validation rejected the schema or fingerprint. Rollback rejected before changing release state.\n' >&2
+      return 1
+    fi
+  fi
+
   printf 'Rolling back to previous release: %s\n' "$prev_release"
   ln -sfn "$prev_release" "$current_link"
   export_compose_env "$compose_file" "$deploy_dir" "$data_dir" "$api_image" "$caddy_image"
@@ -863,6 +1023,10 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     deploy)
       [[ $# -ge 3 ]] || usage
       cmd_deploy "$2" "$3" "${4:-}"
+      ;;
+    recover)
+      [[ $# -ge 3 ]] || usage
+      cmd_recover "$2" "$3" "${4:-}"
       ;;
     rollback)
       cmd_rollback "${2:-}"
