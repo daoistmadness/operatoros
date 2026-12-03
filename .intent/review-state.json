@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "5967759414463378e9fede75022f372c23b8b2ffcca0793847086436fd60f720",
+      "fingerprint": "19774753eab18a59693b059abc4b4b0a8f1df947a59c23cb48b225aa40557e98",
       "snapshot": {
-        "CHANGELOG.md": "3acaa01b7c467045638999a89198d2bc37a3efcdee09aa4b9aa16cb1b489d6fe"
+        "CHANGELOG.md": "9b0ad049b3f07f951216fc1cff35a7c3682b4507f849217f139c4accdd9ffe7a"
       },
-      "head": "e778e876785a384a86516ef3918d40039f951275",
+      "head": "f3c8e06816702ef5b5eb2ed0bf283e93f2c4341a",
       "outcome": "no-change",
-      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
+      "reason": "The assigned PR link only annotates the Inventory funding changelog entry; it does not affect installed skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at e778e876785a384a86516ef3918d40039f951275"
+        "Changed: CHANGELOG.md at f3c8e06816702ef5b5eb2ed0bf283e93f2c4341a"
       ]
     },
     "source:COMMANDS.md": {
