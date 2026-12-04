@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "b4111e5780662325047e927f20f961cfc9c2ade7b79a5c7794dd6f38aaf74321",
+      "fingerprint": "a2b21effdce4892c541877b4640e4859be05fcb22de234b6bd9e1453fbfe9cac",
       "snapshot": {
-        "CHANGELOG.md": "59b269b1dd5c392244934029b24a331c0d9c95d1d994e67f4a384e3f2ead2882"
+        "CHANGELOG.md": "e40727d6a41320c708e011a7b0ef2f067b654cc8701cff0d68e11e5406625eee"
       },
-      "head": "84780b4795e760df7a00460eaf254fcf073e2bae",
+      "head": "f4fe998f21d480e77a396c50e52be451c2bd85cd",
       "outcome": "no-change",
-      "reason": "No registered skill owns database schema compatibility or release policy changes; the one listed Elysia v2 skill does not match this app's Elysia 1.4.29 runtime. The required behavior and policy were updated in authoritative database and release docs, with DB regression, full local check, docs, and architecture checks run; no skill guidance or planning artifacts need changes.",
+      "reason": "The Unreleased changelog now includes PR #465 only; it changes no product guidance or skill-owned behavior. Markdown links, organization, and current developer documentation checks pass.",
       "evidence": [
-        "Changed: CHANGELOG.md at 84780b4795e760df7a00460eaf254fcf073e2bae"
+        "Changed: CHANGELOG.md at f4fe998f21d480e77a396c50e52be451c2bd85cd"
       ]
     },
     "source:COMMANDS.md": {
