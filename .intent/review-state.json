@@ -13282,15 +13282,15 @@
       ]
     },
     "source:apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": {
-      "fingerprint": "66534fed3f4e7b40e09b97fb6c43d03fd1dc118de30501fc4197fbcf77a701b1",
+      "fingerprint": "d86f0b49dac1521aa6647d34a37d0888fb99c6874bbe2e65cb193798a04fef09",
       "snapshot": {
-        "apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": "13376f6a159c7de57e397a5117d5cec8e752e545cb6ad8fc06e172ece6263f9e"
+        "apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": "d50653a4e01b8d1356b922b959f84f348cfd704f7882c66f11d28dbf5e499793"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "77667154c0ab254b48c554f644cdc44f4d698164",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "This is a user-facing status wording correction only; it adds no reusable skill guidance or planning-artifact change.",
       "evidence": [
-        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx at 77667154c0ab254b48c554f644cdc44f4d698164"
       ]
     },
     "source:decisions.tsv": {
