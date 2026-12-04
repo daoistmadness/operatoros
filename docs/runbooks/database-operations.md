@@ -60,6 +60,16 @@ Production schema migrations MUST use the canonical artifact-bound deployment wr
 
 ## Rollback and recovery boundaries
 
+Inventory development follows forward-only migrations from the S59 source
+baseline. That baseline is not production acceptance. Downgrade migrations are
+unsupported, and the historical qualification result for source
+`e7eae454b6119b19d74a1add040622fc5edc457b` remains failed. Retirement of
+pre-S59 application rollback targets is intended only after a successful
+production transition and owner acceptance; until then, preserve the currently
+deployed application, database, and recovery obligations. Future supported
+applications must reject unknown or unsupported migration-ledger versions
+before performing application operations.
+
 Application rollback (`scripts/docker-deploy.sh rollback`) uses `scripts/verify-rollback-schema.py` and is permitted only when the live database schema matches or remains compatible with the previous release. Never automatically restore an older production database over committed data, discard committed records, revert schema destructively, delete attachments, or restart an incompatible prior release against a migrated database. Do not put backup locations or live secret/credential values in committed documentation.
 
 If the previous application does not validate the current schema head and

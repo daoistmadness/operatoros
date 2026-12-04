@@ -31,8 +31,12 @@ through S5.6 databases to `CURRENT_SCHEMA_VERSION` from the manifest.
 The protected operational database remains separately
 governed.
 
-Existing current-schema databases are validated at startup. Older databases
-are not upgraded automatically and require the controlled migration path. Tests use
+Existing current-schema databases are validated at startup. Validation rejects
+any migration-ledger version that is unknown to the running application's
+manifest, as well as versions newer than its supported head. Older databases
+are not upgraded automatically and require the controlled migration path. The
+S59 head at protected-main source `e7eae454b6119b19d74a1add040622fc5edc457b`
+is the current development baseline, not a production acceptance. Tests use
 disposable databases; protected operational data is never copied into fixtures.
 See [database operations](../runbooks/database-operations.md) and the
 historical schema-head records retained in Git history.

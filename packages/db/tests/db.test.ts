@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { assertDatabasePath, assertOrdinarySchemaObjects, CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, inTransaction, openDatabase, PROTECTED_DATABASE_BASENAME, REQUIRED_TABLES, SCHEMA_MIGRATIONS, schemaFingerprint, validateDatabase } from "../src/index";
+import { assertDatabasePath, assertOrdinarySchemaObjects, createFreshDatabase, CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, inTransaction, openDatabase, PROTECTED_DATABASE_BASENAME, REQUIRED_TABLES, SCHEMA_MIGRATIONS, schemaFingerprint, validateDatabase } from "../src/index";
 import { installS47Schema, installS48EmployeeSchema, installS49SchoolUnitSchema, installS50StaffMonthlyActivitySchema, installS51UppReportsSchema, installS52StudentAdminSchema, installS53StudentVerificationSchema, installS54BospReminderSchema, installS55InventorySchema, installS56StaffPtkSchema, installS57InventoryMasterDataSchema, installS58InventoryFoundationSchema } from "../src/bootstrap";
 import { REQUIRED_TRIGGERS } from "../src/manifest";
 import * as schema from "../src/schema";
@@ -49,6 +49,44 @@ describe("@operatoros/db existing-schema validation authority", () => {
   it("derives the current schema head from migration order", () => {
     expect(CURRENT_SCHEMA_VERSION).toBe(SCHEMA_MIGRATIONS.at(-1)!);
     expect(SCHEMA_MIGRATIONS).toContain(SCHEMA_MIGRATIONS.at(-1)!);
+  });
+
+  it("rejects unknown migration states before changing the database", () => {
+    const dir = mkdtempSync(join(tmpdir(), "operatoros-unknown-schema-"));
+    const path = join(dir, "operatoros.sqlite");
+    try {
+      createFreshDatabase(path);
+      const writable = openDatabase(path, { validate: false });
+      try {
+        writable.client.run(
+          "INSERT INTO operatoros_schema_migrations " +
+            "(version, predecessor, schema_fingerprint, protected_fingerprints, approved_by, applied_at) " +
+            "VALUES (?, ?, ?, '{}', 'test-unknown-schema', ?)",
+          ["20261204_s60", CURRENT_SCHEMA_VERSION, CURRENT_SCHEMA_FINGERPRINT, "2026-12-04T00:00:00.000Z"],
+        );
+      } finally {
+        writable.close();
+      }
+
+      const databaseBefore = readFileSync(path);
+      const readLedger = () => {
+        const { client } = openSqliteConnection(path, { readonly: true });
+        try {
+          return client
+            .query("SELECT version, predecessor, schema_fingerprint, protected_fingerprints, approved_by, applied_at FROM operatoros_schema_migrations ORDER BY version")
+            .all();
+        } finally {
+          client.close();
+        }
+      };
+      const ledgerBefore = readLedger();
+
+      expect(() => openDatabase(path)).toThrow("DATABASE_MIGRATION_REQUIRED");
+      expect(readFileSync(path)).toEqual(databaseBefore);
+      expect(readLedger()).toEqual(ledgerBefore);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("derives the required-table authority from the canonical schema exports", () => {

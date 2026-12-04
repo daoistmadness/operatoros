@@ -8,6 +8,27 @@ last_reviewed: 2026-12-03
 > [!NOTE]
 > For a Docker candidate, manually dispatch `ci.yml` with `docker_qualification=true`; this is now the default selector. The source candidate includes the SPA in the OperatorOS application image and retains Caddy only as ingress. The prior protected-main run [45779081840](https://github.com/daoistmadness/operatoros/actions/runs/45779081840) is historical evidence for S56 (`5f158ae7f1b14e4f26641ae0f9e8705a04d03ba6`), not evidence for a later source SHA. Legacy `release-bundle.py` and Podman `operatoros-deploy.sh` sections below are retained solely as superseded historical records.
 
+## Development and production qualification gates
+
+Normal feature development and source PRs use the required repository checks:
+source CI, type checks, lint and architecture boundaries, unit and integration
+tests, relevant security checks, and synthetic database migration and
+integrity tests. The manually dispatched Docker candidate and its image scan,
+archive consumer, provenance, protected-main attestation, and recovery
+rehearsal belong to production release preparation. They are not prerequisites
+for isolated feature development or normal source PRs. A feature PR still must
+pass branch protection and all checks required by the repository.
+
+Protected main at `e7eae454b6119b19d74a1add040622fc5edc457b` (S59) is the
+current development baseline, not an accepted production baseline. The manual
+qualification for that SHA remains **failed** at
+`incompatible_rollback_image_not_rejected`
+([run 47165192411](https://github.com/daoistmadness/operatoros/actions/runs/47165192411)).
+Its consumer and attestation jobs were skipped. This historical result is not
+changed by the development policy and remains a production release-preparation
+item. Do not use a development PR or its CI result as production release
+qualification or deployment authorization.
+
 ## Create a candidate
 
 After the exact source is merged and release qualification is separately
