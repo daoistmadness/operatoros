@@ -33871,6 +33871,107 @@
         ]
       }
     },
+    "/api/report-builder/branding/{branding_id}/logo": {
+      "get": {
+        "operationId": "get_branding_logo_api_report_builder_branding__branding_id__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branding_id",
+            "required": true,
+            "schema": { "title": "Branding Id", "type": "integer" }
+          },
+          {
+            "in": "cookie",
+            "name": "astyx_session",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Astyx Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": { "schema": { "type": "string", "format": "binary" } },
+              "image/jpeg": { "schema": { "type": "string", "format": "binary" } }
+            },
+            "description": "School logo preview"
+          },
+          "404": { "description": "No managed school logo is available" }
+        },
+        "summary": "Get Branding Logo",
+        "tags": ["report-builder"]
+      },
+      "post": {
+        "operationId": "post_branding_logo_api_report_builder_branding__branding_id__logo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branding_id",
+            "required": true,
+            "schema": { "title": "Branding Id", "type": "integer" }
+          },
+          {
+            "in": "cookie",
+            "name": "astyx_session",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Astyx Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": { "file": { "type": "string", "format": "binary" } }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": { "content": { "application/json": { "schema": {} } }, "description": "Logo saved" },
+          "400": { "description": "Invalid or unsupported image" },
+          "403": { "description": "Administrator access required" },
+          "413": { "description": "Image exceeds the upload limit" }
+        },
+        "summary": "Upload Branding Logo",
+        "tags": ["report-builder"]
+      },
+      "delete": {
+        "operationId": "delete_branding_logo_api_report_builder_branding__branding_id__logo_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branding_id",
+            "required": true,
+            "schema": { "title": "Branding Id", "type": "integer" }
+          },
+          {
+            "in": "cookie",
+            "name": "astyx_session",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Astyx Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": { "content": { "application/json": { "schema": {} } }, "description": "Logo removed" },
+          "403": { "description": "Administrator access required" },
+          "409": { "description": "No managed school logo is configured" }
+        },
+        "summary": "Delete Branding Logo",
+        "tags": ["report-builder"]
+      }
+    },
     "/api/report-builder/preview": {
       "post": {
         "operationId": "preview_report_api_report_builder_preview_post",

@@ -7,6 +7,8 @@ import { createFreshDatabase, openDatabase } from "@operatoros/db";
 import { createWorkbook, writeXlsxWorkbook } from "@operatoros/excel";
 import { createApp } from "../src/app";
 import { parseBackupEncryptionConfig } from "../src/security/backup-crypto";
+import { parseManagedSchoolLogo } from "../src/domains/report-branding-logo";
+import { storedReportFile } from "../src/domains/upp-report-files";
 import { createAccountFixture } from "./fixtures/accounts";
 
 const secret = "synthetic-upp-cookie-secret-distinct-from-key";
@@ -129,6 +131,25 @@ it("archives one original workbook, preserves history, tracks submission, and re
     const evidenceDownload = await value.app.handle(request("GET", `/api/upp-reports/${first.id}/evidence/${evidenceId}/download`, admin));
     expect(Buffer.from(await evidenceDownload.arrayBuffer())).toEqual(evidenceBytes);
 
+    const brandingResponse = await value.app.handle(request("POST", "/api/report-builder/branding", admin, JSON.stringify({
+      school_name: "Synthetic Backup School",
+      report_header_title: "Synthetic Backup School",
+      report_subtitle: "Synthetic backup integration",
+      primary_color: "#1E3A8A",
+      secondary_color: "#0F172A",
+      accent_color: "#F97316",
+      footer_text: "Synthetic backup fixture",
+      prepared_by: "OperatorOS test",
+      is_default: true,
+    })));
+    expect(brandingResponse.status).toBe(200);
+    const branding = await brandingResponse.json() as { id: number };
+    const logoBytes = readFileSync(join(import.meta.dir, "fixtures", "school-logo.synthetic.png"));
+    const logoForm = new FormData();
+    logoForm.set("file", new File([logoBytes], "school-logo.png", { type: "image/png" }));
+    const logoUpload = await value.app.handle(request("POST", `/api/report-builder/branding/${branding.id}/logo`, admin, logoForm));
+    expect(logoUpload.status, await logoUpload.clone().text()).toBe(200);
+
     const backup = await value.app.handle(request("POST", "/api/admin/backups", admin, undefined));
     expect(backup.status).toBe(200);
     const backupFilename = (await backup.json() as { filename: string }).filename;
@@ -159,8 +180,13 @@ it("archives one original workbook, preserves history, tracks submission, and re
     expect(afterApiRestore.status).toBe(200);
     expect(Buffer.from(await afterApiRestore.arrayBuffer())).toEqual(Buffer.from(replacement));
 
+    const managedLogo = parseManagedSchoolLogo((value.database.client.query("SELECT logo_path FROM report_branding_configs WHERE id=?").get(branding.id) as { logo_path: string }).logo_path)!;
+    const logoPath = storedReportFile(value.root, managedLogo);
+    expect(readFileSync(logoPath)).toEqual(logoBytes);
+
     rmSync(join(value.root, "upp-reports", "sha256", activeHash.slice(0, 2), activeHash));
     rmSync(join(value.root, "upp-reports", "sha256", evidenceHash.slice(0, 2), evidenceHash));
+    rmSync(logoPath);
 
     const target = restoredTarget;
     mkdirSync(target, { mode: 0o700 });
@@ -179,6 +205,9 @@ it("archives one original workbook, preserves history, tracks submission, and re
       expect(Buffer.from(await restoredDownload.arrayBuffer())).toEqual(Buffer.from(replacement));
       const restoredEvidence = await restoredApp.handle(request("GET", `/api/upp-reports/${first.id}/evidence/${evidenceId}/download`, restoredAdmin));
       expect(Buffer.from(await restoredEvidence.arrayBuffer())).toEqual(evidenceBytes);
+      const restoredLogoRef = (restoredDatabase.client.query("SELECT logo_path FROM report_branding_configs WHERE id=?").get(branding.id) as { logo_path: string }).logo_path;
+      const restoredLogo = parseManagedSchoolLogo(restoredLogoRef)!;
+      expect(readFileSync(storedReportFile(target, restoredLogo))).toEqual(logoBytes);
     } finally { restoredDatabase.close(); }
   } finally { value.cleanup(); rmSync(restoredTarget, { recursive: true, force: true }); }
 }, 30000);

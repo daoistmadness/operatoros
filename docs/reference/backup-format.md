@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-10-26
+last_reviewed: 2026-12-04
 ---
 
 # Backup format and ownership
@@ -27,6 +27,15 @@ administrator eligibility before publishing restored data.
 The live database is not encrypted at rest by this envelope. Existing plaintext
 backups are not rewritten automatically. Legacy plaintext restore is refused
 unless the explicit compatibility setting is enabled.
+
+Managed school logos use the existing content-addressed report-file store. The
+database keeps a versioned digest reference in `report_branding_configs.logo_path`;
+backup creation includes the referenced image bytes, and restore verifies and
+installs those bytes before publishing the restored database. Legacy arbitrary
+`logo_path` values remain opaque: they are not interpreted as filesystem paths
+or included as trusted attachments. Logo uploads accept PNG and JPEG content up
+to 2 MiB, with decoded dimensions bounded to 4096 pixels per side and 8
+megapixels. JPEG decoding is additionally capped at 64 MiB of decoder memory.
 
 See [backup and restore](../runbooks/backup-restore.md) for operational
 procedure, [secret rotation](../runbooks/secret-rotation.md) for key changes,
