@@ -119,6 +119,58 @@ describe("school logo validation and persistence", () => {
       expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId)).toEqual(initialReference);
       expect(readFileSync(initialPath)).toEqual(png);
 
+      const legacyBrandResponse = await app.handle(new Request("http://local/api/report-builder/branding", {
+        method: "POST",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({
+          school_name: "Synthetic Legacy Branding", report_header_title: "Synthetic Legacy Branding", report_subtitle: "Synthetic",
+          primary_color: "#1E3A8A", secondary_color: "#0F172A", accent_color: "#F97316", logo_path: "/legacy/logo.png",
+          footer_text: "Synthetic", prepared_by: "Test", is_default: false,
+        }),
+      }));
+      expect(legacyBrandResponse.status).toBe(200);
+      const legacyBrand = await legacyBrandResponse.json() as { id: number };
+      const legacyPatch = await app.handle(new Request(`http://local/api/report-builder/branding/${legacyBrand.id}`, {
+        method: "PATCH",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({ logo_path: "/legacy/replacement.png" }),
+      }));
+      expect(legacyPatch.status).toBe(200);
+      const brandingAudit = database.client.query("SELECT operation, changed_fields, metadata FROM operations_audit_events WHERE entity_type='REPORT_BRANDING' ORDER BY id").all() as Array<{ operation: string; changed_fields: string; metadata: string }>;
+      expect(brandingAudit.map((event) => event.operation)).toEqual(["SCHOOL_LOGO_UPLOAD", "SCHOOL_BRANDING_CREATE", "SCHOOL_BRANDING_UPDATE"]);
+      expect(JSON.parse(brandingAudit[1]!.changed_fields)).toContain("logo_path");
+      expect(JSON.parse(brandingAudit[1]!.metadata)).toMatchObject({ legacy_logo_path_present: true });
+      expect(brandingAudit[1]!.metadata).not.toContain("/legacy/logo.png");
+      expect(JSON.parse(brandingAudit[2]!.changed_fields)).toEqual(["logo_path"]);
+      expect(JSON.parse(brandingAudit[2]!.metadata)).toMatchObject({ legacy_logo_path_changed: true });
+
+      database.client.run(`CREATE TRIGGER fail_school_branding_create_audit BEFORE INSERT ON operations_audit_events
+        WHEN NEW.operation = 'SCHOOL_BRANDING_CREATE' BEGIN SELECT RAISE(FAIL, 'audit injection'); END`);
+      const beforeBrandCount = Number((database.client.query("SELECT COUNT(*) AS count FROM report_branding_configs").get() as { count: number }).count);
+      const failedCreate = await app.handle(new Request("http://local/api/report-builder/branding", {
+        method: "POST",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({
+          school_name: "Must Roll Back", report_header_title: "Must Roll Back", report_subtitle: "Synthetic",
+          primary_color: "#1E3A8A", secondary_color: "#0F172A", accent_color: "#F97316",
+          footer_text: "Synthetic", prepared_by: "Test", is_default: false,
+        }),
+      }));
+      expect(failedCreate.status).toBe(500);
+      expect((database.client.query("SELECT COUNT(*) AS count FROM report_branding_configs").get() as { count: number }).count).toBe(beforeBrandCount);
+      database.client.run("DROP TRIGGER fail_school_branding_create_audit");
+
+      database.client.run(`CREATE TRIGGER fail_school_branding_update_audit BEFORE INSERT ON operations_audit_events
+        WHEN NEW.operation = 'SCHOOL_BRANDING_UPDATE' BEGIN SELECT RAISE(FAIL, 'audit injection'); END`);
+      const failedUpdate = await app.handle(new Request(`http://local/api/report-builder/branding/${legacyBrand.id}`, {
+        method: "PATCH",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({ school_name: "Must Roll Back" }),
+      }));
+      expect(failedUpdate.status).toBe(500);
+      expect(database.client.query("SELECT school_name FROM report_branding_configs WHERE id = ?").get(legacyBrand.id)).toEqual({ school_name: "Synthetic Legacy Branding" });
+      database.client.run("DROP TRIGGER fail_school_branding_update_audit");
+
       const preview = await app.handle(new Request(`http://local/api/report-builder/branding/${brandId}/logo`, { headers: { cookie: adminCookie } }));
       expect(preview.status).toBe(200);
       expect(preview.headers.get("content-type")).toBe("image/png");
@@ -195,7 +247,7 @@ describe("school logo validation and persistence", () => {
       expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(secondId)).toEqual({ logo_path: null });
       expect(existsSync(reportFilePath(dirname(databasePath), currentLogo.sha256))).toBe(false);
       const audit = database.client.query("SELECT operation FROM operations_audit_events WHERE entity_type='REPORT_BRANDING' ORDER BY id").all() as Array<{ operation: string }>;
-      expect(audit.map((event) => event.operation)).toEqual(["SCHOOL_LOGO_UPLOAD", "SCHOOL_LOGO_UPLOAD", "SCHOOL_LOGO_REMOVE", "SCHOOL_LOGO_UPLOAD", "SCHOOL_LOGO_REMOVE"]);
+      expect(audit.map((event) => event.operation)).toEqual(["SCHOOL_LOGO_UPLOAD", "SCHOOL_BRANDING_CREATE", "SCHOOL_BRANDING_UPDATE", "SCHOOL_LOGO_UPLOAD", "SCHOOL_LOGO_REMOVE", "SCHOOL_LOGO_UPLOAD", "SCHOOL_LOGO_REMOVE"]);
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });

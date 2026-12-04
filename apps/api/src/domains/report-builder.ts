@@ -160,13 +160,35 @@ async function pdf(payload: Row): Promise<Uint8Array> {
   write(payload.branding?.report_header_title ?? "Management Analytics Report", 18, true); write(payload.branding?.report_subtitle ?? "Operational report builder output"); write(`Sections: ${payload.resolved_sections.join(", ")}`); write(`Attendance record count: ${payload.summary_payload.attendance_summary?.total_records ?? "Not available"}`); write("Attendance Rate: Not available; canonical Hadir and manual monthly S/I/A have no proven shared denominator."); write(`Warnings: ${payload.warnings.length}`); return new Uint8Array(await document.save());
 }
 
+function auditBrandingMutation(context: AuthContext, actorUser: Row, brandingId: number, operation: string, changedFields: string[], metadata: Row): void {
+  try {
+    context.database.client.run(`INSERT INTO operations_audit_events
+      (event_id,actor_id,actor_role,capability,entity_type,entity_reference,operation,risk_level,source,success,failure_code,changed_fields,metadata,schema_version)
+      VALUES (?,?,?,'manage_report_branding','REPORT_BRANDING',?,?,'MEDIUM','API',1,NULL,?,?,'1')`, [
+      randomUUID(), actorUser.username, actorUser.role, String(brandingId), operation,
+      JSON.stringify(changedFields), JSON.stringify(metadata),
+    ]);
+  } catch {
+    throw Object.assign(new Error("REPORT_BRANDING_AUDIT_PERSISTENCE_FAILED"), { status: 500 });
+  }
+}
+
 function auditSchoolLogo(context: AuthContext, actorUser: Row, brandingId: number, operation: "SCHOOL_LOGO_UPLOAD" | "SCHOOL_LOGO_REMOVE", before: ReturnType<typeof parseManagedSchoolLogo>, after: ReturnType<typeof parseManagedSchoolLogo>): void {
-  context.database.client.run(`INSERT INTO operations_audit_events
-    (event_id,actor_id,actor_role,capability,entity_type,entity_reference,operation,risk_level,source,success,failure_code,changed_fields,metadata,schema_version)
-    VALUES (?,?,?,'manage_report_branding','REPORT_BRANDING',?,?,'MEDIUM','API',1,NULL,?,?,'1')`, [
-    randomUUID(), actorUser.username, actorUser.role, String(brandingId), operation,
-    JSON.stringify(["logo_path"]), JSON.stringify({ previous_sha256: before?.sha256 ?? null, current_sha256: after?.sha256 ?? null, mime_type: after?.mimeType ?? null, size_bytes: after?.sizeBytes ?? null }),
-  ]);
+  auditBrandingMutation(context, actorUser, brandingId, operation, ["logo_path"], {
+    previous_sha256: before?.sha256 ?? null,
+    current_sha256: after?.sha256 ?? null,
+    mime_type: after?.mimeType ?? null,
+    size_bytes: after?.sizeBytes ?? null,
+  });
+}
+
+function changedBrandingFields(previous: Row, next: Row): string[] {
+  const fields = ["school_name", "foundation_name", "report_header_title", "report_subtitle", "primary_color", "secondary_color", "accent_color", "logo_path", "logo_label", "footer_text", "prepared_by", "is_default"];
+  return fields.filter((field) => {
+    const before = field === "is_default" ? booleanValue(previous[field]) : previous[field] ?? null;
+    const after = field === "is_default" ? Boolean(next[field]) : next[field] ?? null;
+    return before !== after;
+  });
 }
 
 export function reportBuilderRoutes(app: any, context: AuthContext, storageDir?: string): any {
@@ -233,8 +255,14 @@ export function reportBuilderRoutes(app: any, context: AuthContext, storageDir?:
         return { previous };
       });
     } catch (error) {
-      try { inTransaction(client, () => removeUnreferencedReportFiles(client, storageDir, [validated])); } catch { /* an unreferenced content-addressed file is safe to leave for later cleanup */ }
+      let cleanupPending = false;
+      try { inTransaction(client, () => removeUnreferencedReportFiles(client, storageDir, [validated])); }
+      catch { cleanupPending = true; }
       if (Number((error as { status?: unknown })?.status) === 404) return fail(ctx.set, 404, "Branding configuration not found.");
+      if (cleanupPending) {
+        ctx.set.status = 500;
+        return { detail: "School logo change failed and storage cleanup could not be verified.", cleanup_pending: true };
+      }
       throw error;
     }
 
@@ -271,8 +299,56 @@ export function reportBuilderRoutes(app: any, context: AuthContext, storageDir?:
     catch { cleanupPending = true; }
     return { status: "success", deleted: 1, cleanup_pending: cleanupPending };
   }, { params: brandingId });
-  app.post("/api/report-builder/branding", (ctx: Context) => { if (!user(context, ctx, { role: "admin" })) return { detail: "Insufficient permissions" }; try { const value = validateBranding({ is_default: false, ...ctx.body }); assertBrandingLogoPathMutation(value.logo_path); const result = inTransaction(context.database.client, () => { if (value.is_default) context.database.client.run("UPDATE report_branding_configs SET is_default = 0 WHERE is_default = 1"); return context.database.client.run("INSERT INTO report_branding_configs (school_name, foundation_name, report_header_title, report_subtitle, primary_color, secondary_color, accent_color, logo_path, logo_label, footer_text, prepared_by, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [value.school_name, value.foundation_name, value.report_header_title, value.report_subtitle, value.primary_color, value.secondary_color, value.accent_color, value.logo_path, value.logo_label, value.footer_text, value.prepared_by, value.is_default ? 1 : 0]); }); return serializeBranding(row(context, "SELECT * FROM report_branding_configs WHERE id = ?", [Number(result.lastInsertRowid)]) as Row); } catch (error) { return fail(ctx.set, Number((error as any)?.status ?? 409), error instanceof Error ? error.message : "The branding configuration could not be saved."); } }, { body: brandingBody });
-  app.patch("/api/report-builder/branding/:branding_id", (ctx: Context) => { if (!user(context, ctx, { role: "admin" })) return { detail: "Insufficient permissions" }; try { const current = row(context, "SELECT * FROM report_branding_configs WHERE id = ?", [ctx.params.branding_id]); if (!current) return fail(ctx.set, 404, "Branding config not found"); const value = validateBranding({ ...serializeBranding(current), ...ctx.body }); assertBrandingLogoPathMutation(value.logo_path, current.logo_path); inTransaction(context.database.client, () => { if (value.is_default) context.database.client.run("UPDATE report_branding_configs SET is_default = 0 WHERE is_default = 1 AND id <> ?", [ctx.params.branding_id]); context.database.client.run("UPDATE report_branding_configs SET school_name = ?, foundation_name = ?, report_header_title = ?, report_subtitle = ?, primary_color = ?, secondary_color = ?, accent_color = ?, logo_path = ?, logo_label = ?, footer_text = ?, prepared_by = ?, is_default = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [value.school_name, value.foundation_name, value.report_header_title, value.report_subtitle, value.primary_color, value.secondary_color, value.accent_color, value.logo_path, value.logo_label, value.footer_text, value.prepared_by, value.is_default ? 1 : 0, ctx.params.branding_id]); }); return serializeBranding(row(context, "SELECT * FROM report_branding_configs WHERE id = ?", [Number(ctx.params.branding_id)]) as Row); } catch (error) { return fail(ctx.set, Number((error as any)?.status ?? 409), error instanceof Error ? error.message : "The branding configuration could not be updated."); } }, { params: brandingId, body: patchBrandingBody });
+  app.post("/api/report-builder/branding", (ctx: Context) => {
+    const actorUser = user(context, ctx, { role: "admin" });
+    if (!actorUser) return { detail: "Insufficient permissions" };
+    try {
+      const value = validateBranding({ is_default: false, ...ctx.body });
+      assertBrandingLogoPathMutation(value.logo_path);
+      const result = inTransaction(context.database.client, () => {
+        const clearedDefaultIds = value.is_default
+          ? rows(context, "SELECT id FROM report_branding_configs WHERE is_default = 1").map((item) => Number(item.id))
+          : [];
+        if (value.is_default) context.database.client.run("UPDATE report_branding_configs SET is_default = 0 WHERE is_default = 1");
+        const inserted = context.database.client.run("INSERT INTO report_branding_configs (school_name, foundation_name, report_header_title, report_subtitle, primary_color, secondary_color, accent_color, logo_path, logo_label, footer_text, prepared_by, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [value.school_name, value.foundation_name, value.report_header_title, value.report_subtitle, value.primary_color, value.secondary_color, value.accent_color, value.logo_path, value.logo_label, value.footer_text, value.prepared_by, value.is_default ? 1 : 0]);
+        auditBrandingMutation(context, actorUser, Number(inserted.lastInsertRowid), "SCHOOL_BRANDING_CREATE", Object.keys(value), {
+          legacy_logo_path_present: typeof value.logo_path === "string" && value.logo_path.length > 0,
+          cleared_default_branding_ids: clearedDefaultIds,
+        });
+        return inserted;
+      });
+      return serializeBranding(row(context, "SELECT * FROM report_branding_configs WHERE id = ?", [Number(result.lastInsertRowid)]) as Row);
+    } catch (error) {
+      return fail(ctx.set, Number((error as { status?: unknown })?.status ?? 409), error instanceof Error ? error.message : "The branding configuration could not be saved.");
+    }
+  }, { body: brandingBody });
+  app.patch("/api/report-builder/branding/:branding_id", (ctx: Context) => {
+    const actorUser = user(context, ctx, { role: "admin" });
+    if (!actorUser) return { detail: "Insufficient permissions" };
+    try {
+      const current = row(context, "SELECT * FROM report_branding_configs WHERE id = ?", [ctx.params.branding_id]);
+      if (!current) return fail(ctx.set, 404, "Branding config not found");
+      const value = validateBranding({ ...serializeBranding(current), ...ctx.body });
+      assertBrandingLogoPathMutation(value.logo_path, current.logo_path);
+      const changedFields = changedBrandingFields(current, value);
+      inTransaction(context.database.client, () => {
+        const clearedDefaultIds = value.is_default
+          ? rows(context, "SELECT id FROM report_branding_configs WHERE is_default = 1 AND id <> ?", [ctx.params.branding_id]).map((item) => Number(item.id))
+          : [];
+        if (value.is_default) context.database.client.run("UPDATE report_branding_configs SET is_default = 0 WHERE is_default = 1 AND id <> ?", [ctx.params.branding_id]);
+        context.database.client.run("UPDATE report_branding_configs SET school_name = ?, foundation_name = ?, report_header_title = ?, report_subtitle = ?, primary_color = ?, secondary_color = ?, accent_color = ?, logo_path = ?, logo_label = ?, footer_text = ?, prepared_by = ?, is_default = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [value.school_name, value.foundation_name, value.report_header_title, value.report_subtitle, value.primary_color, value.secondary_color, value.accent_color, value.logo_path, value.logo_label, value.footer_text, value.prepared_by, value.is_default ? 1 : 0, ctx.params.branding_id]);
+        if (changedFields.length) {
+          auditBrandingMutation(context, actorUser, Number(ctx.params.branding_id), "SCHOOL_BRANDING_UPDATE", changedFields, {
+            legacy_logo_path_changed: changedFields.includes("logo_path") && !String(value.logo_path ?? "").startsWith("operatoros-logo-v1:"),
+            cleared_default_branding_ids: clearedDefaultIds,
+          });
+        }
+      });
+      return serializeBranding(row(context, "SELECT * FROM report_branding_configs WHERE id = ?", [Number(ctx.params.branding_id)]) as Row);
+    } catch (error) {
+      return fail(ctx.set, Number((error as { status?: unknown })?.status ?? 409), error instanceof Error ? error.message : "The branding configuration could not be updated.");
+    }
+  }, { params: brandingId, body: patchBrandingBody });
   app.post("/api/report-builder/preview", (ctx: Context) => { if (!user(context, ctx)) return { detail: "Authentication required" }; try { const value = buildPayload(context, ctx.body); const { summary_payload: _summary, ...preview } = value; return preview; } catch (error) { return fail(ctx.set, Number((error as any)?.status ?? 422), error instanceof Error ? error.message : "The report preview could not be generated. Please review inputs."); } }, { body: builderBody });
   app.post("/api/report-builder/export/excel", async (ctx: Context) => { if (!user(context, ctx)) return { detail: "Authentication required" }; try { return await createAdmittedXlsxResponse(async () => { const value = buildPayload(context, ctx.body); return { bytes: await excel(value), headers: { "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "content-disposition": `attachment; filename="report-builder-${value.selected_template?.name ?? "report"}.xlsx"`, "cache-control": "no-store, no-cache, must-revalidate, private", pragma: "no-cache" } }; }, ctx.request?.signal); } catch (error) { if (error instanceof ExcelAdmissionError) return fail(ctx.set, error.status, error.message); return fail(ctx.set, Number((error as any)?.status ?? 422), error instanceof Error ? error.message : "The Excel report export failed. Please retry."); } }, { body: builderBody });
   app.post("/api/report-builder/export/pdf", async (ctx: Context) => { if (!user(context, ctx)) return { detail: "Authentication required" }; try { const value = buildPayload(context, ctx.body); return new Response(await pdf(value), { headers: { "content-type": "application/pdf", "content-disposition": `attachment; filename="report-builder-${value.selected_template?.name ?? "report"}.pdf"`, "cache-control": "no-store, no-cache, must-revalidate, private", pragma: "no-cache" } }); } catch (error) { return fail(ctx.set, Number((error as any)?.status ?? 422), error instanceof Error ? error.message : "The PDF report export failed. Please retry."); } }, { body: builderBody });
