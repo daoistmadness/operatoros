@@ -69,16 +69,22 @@ describe("institution logo Settings", () => {
   });
 
   it("uploads a selected image through the shared branding record", async () => {
+    const savedBranding = brand("/api/report-builder/branding/7/logo?v=validated");
+    api.fetchReportBranding.mockResolvedValueOnce({ items: [brand()], default: brand(), resolved_default: brand() });
+    api.fetchReportBranding.mockResolvedValue({ items: [savedBranding], default: savedBranding, resolved_default: savedBranding });
     await act(async () => root.render(<InstitutionLogoSettingsCard />));
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     const file = new File([new Uint8Array([1, 2, 3])], "synthetic.png", { type: "image/png" });
     const input = host.querySelector("#institution-logo-file") as HTMLInputElement;
     Object.defineProperty(input, "files", { configurable: true, value: [file] });
     await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
+    expect(host.querySelector("img")).toBeNull();
+    expect(host.textContent).toContain("Preview appears after the image is validated and saved.");
     const upload = Array.from(host.querySelectorAll("button")).find((button) => button.textContent?.includes("Upload or replace"));
     await act(async () => upload?.click());
     expect(api.uploadReportBrandingLogo).toHaveBeenCalledWith(7, file);
     expect(host.textContent).toContain("School logo saved and preview updated.");
+    expect(host.querySelector("img")?.getAttribute("src")).toBe(savedBranding.logo_preview_url);
   });
 
   it("removes only the managed logo and refreshes its preview state", async () => {

@@ -492,15 +492,15 @@
       ]
     },
     "source:apps/web/src/generated/openapi/schema.ts": {
-      "fingerprint": "53b7e52aa347a43991503826686fc21e7105e922ca25f78cbf78d0884e64b98b",
+      "fingerprint": "d9b9132a409c533d3de94ab09bdbd955bb0e2bd123b6c3226b9ca587a0ee175e",
       "snapshot": {
-        "apps/web/src/generated/openapi/schema.ts": "79f3736de1a49b0a2ea36ce4285209366f4ce07b54eab54e3ceff4e4ec819478"
+        "apps/web/src/generated/openapi/schema.ts": "bd7c3bf2b05093dd17178afb6b9222017978504e8937763a04cff1beed59e56d"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "0ba26063417ba60e4311ecffd6d249edd9eb16ae",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "The change keeps API route behavior on Elysia 1.4.29 and only aligns the published label-fit OpenAPI enum and generated TypeScript contract; it adds no reusable agent guidance or skill content, so the registered Elysia v2 skill and planning artifacts need no change.",
       "evidence": [
-        "Changed: apps/web/src/generated/openapi/schema.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: apps/web/src/generated/openapi/schema.ts at 0ba26063417ba60e4311ecffd6d249edd9eb16ae"
       ]
     },
     "source:apps/web/src/pages/BackupManagement.test.tsx": {
@@ -516,15 +516,15 @@
       ]
     },
     "source:openapi/operatoros.openapi.json": {
-      "fingerprint": "e8dda1fc2d862c82f3003dae0572ffb895c104f2dd44725fda2184e2c1f425db",
+      "fingerprint": "2ab2582ded1c155c7701a999b18dc5462282e71962547afd605b909e115a52d3",
       "snapshot": {
-        "openapi/operatoros.openapi.json": "38c7e3ea7a4db90d1f1c1f51782cbe3bceee0886192d1508a99d33929ca38cfc"
+        "openapi/operatoros.openapi.json": "0b37503553e9be4b180b3397610d79f08525ddd2fcbe26586e874d021acddcc4"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "0ba26063417ba60e4311ecffd6d249edd9eb16ae",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "The change keeps API route behavior on Elysia 1.4.29 and only aligns the published label-fit OpenAPI enum and generated TypeScript contract; it adds no reusable agent guidance or skill content, so the registered Elysia v2 skill and planning artifacts need no change.",
       "evidence": [
-        "Changed: openapi/operatoros.openapi.json at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: openapi/operatoros.openapi.json at 0ba26063417ba60e4311ecffd6d249edd9eb16ae"
       ]
     },
     "source:apps/api/tests/backup-cli-migration.test.ts": {
@@ -1658,15 +1658,15 @@
       ]
     },
     "source:apps/api/tests/data-layer.test.ts": {
-      "fingerprint": "ea8dd869ed5d6305b8be35bca520f141a62f69800f64debaad864f685e6907e4",
+      "fingerprint": "3087de0ba8d19811f41f22c8449c9ab038303fc3a85e4d215742037843becfa9",
       "snapshot": {
-        "apps/api/tests/data-layer.test.ts": "5132dcc48ede2959dc9fc80d0a42ca3b3894455b43c605ba6028d4bf54b84059"
+        "apps/api/tests/data-layer.test.ts": "e594740bce09678530e3399e90eb5ff7ae9f14f6033dd67603b1a5e8b8c92b0c"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: apps/api/tests/data-layer.test.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/api/tests/data-layer.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:docs/architecture/INGESTION_DEPENDENCY_STRATEGY.md": {
@@ -1720,15 +1720,15 @@
       ]
     },
     "source:docs/README.md": {
-      "fingerprint": "98ea733f1dcbf4f27305972d46dadd4c71a37c762c6d865f938d9e4d4c966fc0",
+      "fingerprint": "ccba29c09d51bf5b4205168707131af000684a6ceec853a8570f9c129c878ff9",
       "snapshot": {
-        "docs/README.md": "c6d582be4523277dabe65996912badddfb83c8e147f4b2d5cd8e1cb4b41a2af6"
+        "docs/README.md": "c9a9a398805806be80e3b6ee4c0dc594eb38422a4c552adf646b3cd93b13f47c"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "84780b4795e760df7a00460eaf254fcf073e2bae",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "No registered skill owns database schema compatibility or release policy changes; the one listed Elysia v2 skill does not match this app's Elysia 1.4.29 runtime. The required behavior and policy were updated in authoritative database and release docs, with DB regression, full local check, docs, and architecture checks run; no skill guidance or planning artifacts need changes.",
       "evidence": [
-        "Changed: docs/README.md at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: docs/README.md at 84780b4795e760df7a00460eaf254fcf073e2bae"
       ]
     },
     "source:docs/development/tailscale.md": {
@@ -2935,15 +2935,19 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "f4b53352eaab484e4d32c540a6c2db74070156a7ea500b7072fad921117682e9",
+      "fingerprint": "9375d9e542894ef3440a80d0dc80eb922a6e3d2d7969fee558ded28941cdc06c",
       "snapshot": {
-        "CHANGELOG.md": "eb3b6083ed4477b36b73d433ed88c5d8a7a52ea1a99187b28300fc77054b4f61"
+        "CHANGELOG.md": "36666aacd1a1f367363e6f5da8a59bd4bad96b882394191506ea91369c848c5b"
       },
-      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
-      "outcome": "no-change",
-      "reason": "The changelog wording now also preserves the existing generation-history, physical-confirmation, replacement-label, and unresolved-batch notices while documenting the S60 correction; no skill guidance changed.",
+      "head": "7ea6246bd1c75c0523b9136b3471f000adf892b0",
+      "outcome": "out-of-scope",
+      "reason": "CHANGELOG.md records the user-facing scope of PR #467 and changes no registered agent skill, reusable guidance, framework API, or Intent planning decision. No skill update is applicable.",
       "evidence": [
-        "Changed: CHANGELOG.md at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+        "CHANGELOG.md Unreleased bullet reviewed against PR #467 implementation",
+        "bun .github/scripts/check-markdown-links.ts passed",
+        "bun .github/scripts/check-markdown-organization.ts passed",
+        "bun .github/scripts/check-current-developer-docs.ts passed",
+        "mise run test:fast completed successfully; classifier found no uncommitted paths"
       ]
     },
     "source:COMMANDS.md": {
@@ -5188,15 +5192,15 @@
       ]
     },
     "source:apps/api/tests/openapi-contract.test.ts": {
-      "fingerprint": "d0fd43dcd8f6e2c63e48a5a0ac26e1d600ece1a828df7a54e4938e6eea0a7970",
+      "fingerprint": "2214212260892ec2fb97820e6200e7b1eba5f51b8eadb63020f5e59912c78515",
       "snapshot": {
-        "apps/api/tests/openapi-contract.test.ts": "d11330f05a7b5e512d4a975ac76d12447920d5dea7bf0c081662c2978cc5162d"
+        "apps/api/tests/openapi-contract.test.ts": "44b050a02175e8876177dbc2e9326c514534457149ea88eaed74b9aeeb0249fc"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "0ba26063417ba60e4311ecffd6d249edd9eb16ae",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "The change keeps API route behavior on Elysia 1.4.29 and only aligns the published label-fit OpenAPI enum and generated TypeScript contract; it adds no reusable agent guidance or skill content, so the registered Elysia v2 skill and planning artifacts need no change.",
       "evidence": [
-        "Changed: apps/api/tests/openapi-contract.test.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: apps/api/tests/openapi-contract.test.ts at 0ba26063417ba60e4311ecffd6d249edd9eb16ae"
       ]
     },
     "source:apps/api/tests/staff-management.test.ts": {
@@ -5238,15 +5242,15 @@
       ]
     },
     "source:apps/web/src/lib/query/queryKeys.ts": {
-      "fingerprint": "a7bc8b47283caff5e4572243987692129edd2dc3fb2409a962b67ccda2e25ac0",
+      "fingerprint": "ec6ec9e7057be1ca2c05f8119fea255a16ff3eb0128a868690f497974765a0c9",
       "snapshot": {
-        "apps/web/src/lib/query/queryKeys.ts": "1fd18bdce7f459488995c009ddf636147b30c12aed8dd54696e49c94b7a21b14"
+        "apps/web/src/lib/query/queryKeys.ts": "0cd991053f4213f087a703b8fe2b71ac67c5d6e6b9d074efd9db0a59d373b208"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "91b595d759fffb9cc0dcbf701dc06c2ec7af3b89",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "UI modernization and Inventory school-unit lookup changes do not alter Elysia v2 backend library guidance in @operatoros/agent-skills",
       "evidence": [
-        "Changed: apps/web/src/lib/query/queryKeys.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/web/src/lib/query/queryKeys.ts at 91b595d759fffb9cc0dcbf701dc06c2ec7af3b89"
       ]
     },
     "source:packages/contracts/src/staff.ts": {
@@ -5274,51 +5278,51 @@
       ]
     },
     "source:packages/db/src/bootstrap.ts": {
-      "fingerprint": "332a6671092831f1bdc5885bbe3ab9baae0832b87412d9a043f58eff16daa331",
+      "fingerprint": "d7886e8a6a802929c65f9dbb744342b3b14e1bf5fcacfa925872310b03e25105",
       "snapshot": {
-        "packages/db/src/bootstrap.ts": "5a4b28f7501e21f0da57ebf42221a42c33572d2a9bd3f1e30fa4eedd7291e93b"
+        "packages/db/src/bootstrap.ts": "ccbb0db29cfb53c12d9a2bb3a1ae1e84ad4341cdc11b04a208007543bf96ca92"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/bootstrap.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/db/src/bootstrap.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/src/index.ts": {
-      "fingerprint": "17786aff1f8d0bdff2f893e6fc35615ccbbda13645619e8185432a50dc14ace3",
+      "fingerprint": "ee1a9470e124d284dcce9da4b8fe692a333d96d4aba4c1255662e0a77ced66e0",
       "snapshot": {
-        "packages/db/src/index.ts": "63b5b1ebbfcc3a8c02b1e53606386d43cf1d10cbdde4e83d171a990344ec7bf7"
+        "packages/db/src/index.ts": "a998569719296331ef63de6dc989432fe4ab964eb49e2b1a08761e4a1c031b42"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/index.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/db/src/index.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/src/manifest.ts": {
-      "fingerprint": "73d4cfa6b64da43654fad0964384c2389b7a2767ddbaabb2b1ec7d955a7aa6b7",
+      "fingerprint": "6541be19a177585655c7b3ef0a947e5f45d17785661b9f36090b05f028ea902b",
       "snapshot": {
-        "packages/db/src/manifest.ts": "941b2d35c8ccfaba92267e823515af8670360908f436223e77453d2ed5bfc31c"
+        "packages/db/src/manifest.ts": "5e8d4925feccb79033510a64c28fc11984b7721c388740d218a2aeeaaf2ebdaf"
       },
-      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/manifest.ts at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+        "Changed: packages/db/src/manifest.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/src/migrate-existing.ts": {
-      "fingerprint": "63ace18f3bfecf3bc884f4984c295fb233b72935c6c5ab72214511929af3425d",
+      "fingerprint": "841d4aff9e3157c2acc465bc60ac84795d8cbc095a4431d89eac0a640af577bd",
       "snapshot": {
-        "packages/db/src/migrate-existing.ts": "2abcf5595b9fb1814acf3fd9718f572a0d11e4d5c8e0175c19a3be37a9e58677"
+        "packages/db/src/migrate-existing.ts": "3f977840372e7ea7fff69012bd7cfe279da79156c2f26609f9125f1cb9dd395f"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/migrate-existing.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/db/src/migrate-existing.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/src/s49-migration.sql": {
@@ -5334,15 +5338,15 @@
       ]
     },
     "source:packages/db/src/schema.ts": {
-      "fingerprint": "90c5acf28f86da759b00abe66c772d516903e2279e9804241c3361137968748f",
+      "fingerprint": "ea75294f15fed7d31658ac51b349fb155bfed2fada5bc23d14841aa3a29a2ab0",
       "snapshot": {
-        "packages/db/src/schema.ts": "19633d0ee6124ce50a8b563928ca9175405e47420e371242f36d576453e5de66"
+        "packages/db/src/schema.ts": "4cef0fa875b8e494514eaf63fad9a4a1bec4d4c681c0da56ba2de801592d1fc4"
       },
-      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "head": "4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3",
       "outcome": "no-change",
-      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "reason": "Reviewed the changed Inventory API, DB migration, OpenAPI, changelog, and qualification-test files against the installed Intent guidance. The only listed skill targets Elysia v2 while this repository runs Elysia 1.4.29, and this feature/bug-fix batch changes no library or agent-skill guidance.",
       "evidence": [
-        "Changed: packages/db/src/schema.ts at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+        "Changed: packages/db/src/schema.ts at 4e17dbc4c97ba147efd38dc0cbd84cb3c439cdd3"
       ]
     },
     "source:packages/db/tests/bootstrap.test.ts": {
@@ -5358,27 +5362,27 @@
       ]
     },
     "source:packages/db/tests/db.test.ts": {
-      "fingerprint": "4e0bd7a85112b78ee53fdf3361a2b18f233ff1d0461292ab6126e3aeb3233f47",
+      "fingerprint": "bfa84e3a87cc3b067abbca2a53a7b6b066be203be00b51eae26d2c1c2aac6891",
       "snapshot": {
-        "packages/db/tests/db.test.ts": "6e940af7178492afe890def5ded6f6c52a3b4cd54c005d9f91b8bb0fe1c9c5c3"
+        "packages/db/tests/db.test.ts": "c6eb5ce6b65213bc84654b8f7b3485ba501ede035516c3c039dca2269cefbb8d"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "84780b4795e760df7a00460eaf254fcf073e2bae",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "No registered skill owns database schema compatibility or release policy changes; the one listed Elysia v2 skill does not match this app's Elysia 1.4.29 runtime. The required behavior and policy were updated in authoritative database and release docs, with DB regression, full local check, docs, and architecture checks run; no skill guidance or planning artifacts need changes.",
       "evidence": [
-        "Changed: packages/db/tests/db.test.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/db/tests/db.test.ts at 84780b4795e760df7a00460eaf254fcf073e2bae"
       ]
     },
     "source:packages/db/tests/migrate-existing.test.ts": {
-      "fingerprint": "257fe2effa559ef39cea8d31473b8730f69a7ecce31b63a31a212d231d96d829",
+      "fingerprint": "5f6dbaaae458464911bcbf778b11200fb0f815583b03f03de677d1d6498d25d2",
       "snapshot": {
-        "packages/db/tests/migrate-existing.test.ts": "329e7fa42aa328df1f6c8b79ed4840b896899910736380b69256339b47142a7d"
+        "packages/db/tests/migrate-existing.test.ts": "23921b8b76f975ecd44fa282439c8b77c91e6fbd598440e14b472cdba1d4979f"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/tests/migrate-existing.test.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/db/tests/migrate-existing.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:apps/api/src/domains/staff-monthly-activities.ts": {
@@ -11385,75 +11389,84 @@
       ]
     },
     "source:apps/api/src/domains/inventory-labels.ts": {
-      "fingerprint": "753bbe5736c9b9da9e9f9e884233b2852bfc80fe472214799831acf84302067f",
+      "fingerprint": "1a6c6d405a97e0679ddad7870cd246301e4f16a62767879e02e9d54405b7fd9b",
       "snapshot": {
-        "apps/api/src/domains/inventory-labels.ts": "55dadc547dbfec32e10a9fe970b6214b7d7ff3374d03a68bb488018e6fbca6ed"
+        "apps/api/src/domains/inventory-labels.ts": "16a53b75ce70684c6076dafc79f28e6a424fa31831c7b2299190a303cf4b7193"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "Reviewed apps/api/src/domains/inventory-labels.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory-labels.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/api/src/domains/inventory-labels.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "a1099ea4b7a278c15899c7e7497ec648152449310b8429ccf23dfc5453e3926d",
+      "fingerprint": "029720085f0503fb24550e2f5025b61d40176228f07b249092db0dae5eb9765b",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "59a1793553480bef8183b82a1aa8f5e8000d7cb9ad5eb761cc3a448bb8193699"
+        "apps/api/src/domains/inventory.ts": "7e996be1774359af13592e0969bc6ea7507f06888566ab9750284ab9ed155d59"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "Reviewed apps/api/src/domains/inventory.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: apps/api/src/domains/inventory.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "8d17a8d3a7106237cb8a62aa80976fbda6bc8cb797f77c5f1503427dd443505e",
+      "fingerprint": "17f8c145551a164e44de13215824cfcd9a0102b83027cf68c64b7acf32b0c436",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "298b86d59bfbf0d834547f9cdc4f26115d0081dcc076411ece3789d080b78c25"
+        "apps/api/tests/inventory.test.ts": "cdec355da475262c5b5b0633b685788c9abcd90c60263f1bc1f963f18e1967ab"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "Reviewed apps/api/tests/inventory.test.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: apps/api/tests/inventory.test.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
-      "fingerprint": "f25372bb93e582aa17f084501672fed74ba80f31d9806d490a42078e9560e265",
+      "fingerprint": "52f7bcac553a640e2a17534f8e1f4fd2be3a1edf3942209096fb41cb1a3a9bf8",
       "snapshot": {
-        "apps/web/src/api/inventory.ts": "7929d5ff84ac2982ccd6b8d30bc57c991a3a4f1d8c41b62f43a8a73f3c10d051"
+        "apps/web/src/api/inventory.ts": "85ae0c071b5093d55a6131c5f7d817ec6bbe9f30cd07ddb6ce9c2afdf1e0c5cd"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: apps/web/src/api/inventory.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/web/src/api/inventory.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.test.tsx": {
-      "fingerprint": "bd289134afab724851b2821a5e93052f6abf64cc57eb06f3f15e6c01dd996b22",
+      "fingerprint": "3db60b0b3ae447ac4da02e0da26243928546121086c073cb72dfce8418ebec0f",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.test.tsx": "cdee5bfe91b5abe1cc3b084e24cb4f536fd3b711e97c3cd0d68b8fbdde831aff"
+        "apps/web/src/pages/InventoryManagement.test.tsx": "e36d68141431b9f057906e441cab4788f74cf10ec6af11a698c73d7ba9fb9e48"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.tsx": {
-      "fingerprint": "9865e2fba3afe639f2e64e1af432cc43686ba07e27a6b6a1b3f0b31c57ef007e",
+      "fingerprint": "682d92ca6cfe7e185d186ef8e6921b3c8c586e3fe010c99b51dc8bce1843676c",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.tsx": "6bbd12bc00547431c7514998406a2bf2b9e05db73196359e97952405477886aa"
+        "apps/web/src/pages/InventoryManagement.tsx": "42b283bef6f45cf7f6e903229226480e48a9946df4e5ace3e0d85920f6f1ebfb"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.tsx at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: apps/web/src/pages/InventoryManagement.tsx at 5226d3015b6f1486eda52534bbcb35ef502ce033"
       ]
     },
     "source:apps/web/src/routes/_authenticated/inventory.tsx": {
@@ -11469,15 +11482,18 @@
       ]
     },
     "source:packages/contracts/src/inventory.ts": {
-      "fingerprint": "fafb4aa82a070db216bf23b776ad343c4456d5a524a4149cbc3437aef1792fee",
+      "fingerprint": "238ed1879800e53dd41c342ee960c7d0d4ce6068501b3bd0a2d3b1cd1d3214fb",
       "snapshot": {
-        "packages/contracts/src/inventory.ts": "7d379c23d6867a93b55d8bdaa430dd2ebcad3bb26dcef9e10a1af8de3d3c4496"
+        "packages/contracts/src/inventory.ts": "b90b4c563c019661a45742a2260948d6f03de20cd1a9ce72385ba7e242a893a3"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "Reviewed packages/contracts/src/inventory.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: packages/contracts/src/inventory.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: packages/contracts/src/inventory.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:packages/db/src/s55-migration.sql": {
@@ -13173,15 +13189,15 @@
       ]
     },
     "source:apps/api/tests/golden-fixtures.test.ts": {
-      "fingerprint": "e1044250f7f15510512667f70c2a79cc8db526a5032a98135849bc7566d231e3",
+      "fingerprint": "4ddcfe8f948bc90ce514ee8640c1679f856f5813ec964813444a46e9329b43d4",
       "snapshot": {
-        "apps/api/tests/golden-fixtures.test.ts": "9bdd88f68fef1d2991661ae0bd70844516185fcfe988ede56d56524198b22bec"
+        "apps/api/tests/golden-fixtures.test.ts": "c0a8b63cb0b355264b4c16334cc65dd51a295aa8ed207e158d67476f863c204e"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: apps/api/tests/golden-fixtures.test.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/api/tests/golden-fixtures.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:packages/db/src/s59-migration.sql": {
@@ -13197,15 +13213,15 @@
       ]
     },
     "source:packages/db/tests/inventory-funding-classification.test.ts": {
-      "fingerprint": "d5ecdb3af65c4f14ed1510244004c4ee908332da1e8ecae138297ee64fb1736b",
+      "fingerprint": "926394a5437cda7fbdd301feff1f08ebbecea8b075131bfbdb797eeb07a6f714",
       "snapshot": {
-        "packages/db/tests/inventory-funding-classification.test.ts": "32c20c7e8a74ca8380b5a4c63f1d2a862c5ee7754178f272654a00608b3ea555"
+        "packages/db/tests/inventory-funding-classification.test.ts": "d74f02bcfef14177477c68a1e9f8f758ece6058e767758daee83f7652aa6b7a5"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "e778e876785a384a86516ef3918d40039f951275",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/tests/inventory-funding-classification.test.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/db/tests/inventory-funding-classification.test.ts at e778e876785a384a86516ef3918d40039f951275"
       ]
     },
     "source:docs/decisions/inventory-s59-development-baseline.md": {
@@ -13287,27 +13303,27 @@
       ]
     },
     "source:apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx": {
-      "fingerprint": "aecbac2f04ec672a49e6e1bc385b52f83e8ed213d63e9324b70d2be826552269",
+      "fingerprint": "8b6f264ef61dd7ce1caac1c1e21041e0777413892a5beb2854864536eab28240",
       "snapshot": {
-        "apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx": "3faf41dc1a808cfa973c9588a5ee102926fbc06642b017e28fb6ee187eb35b84"
+        "apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx": "d34de442ef07cc5773c4b6ea0534c3a15da0071fc84048a4122690c4c8e296de"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "e583ca18f6556e8cf1c9ea7167465ef552083e61",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "Removed the browser-selected local file from image preview to eliminate the unvalidated file-to-DOM URL flow; the server-validated managed logo preview remains. This UI-only change does not alter the Elysia API skill guidance.",
       "evidence": [
-        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx at e583ca18f6556e8cf1c9ea7167465ef552083e61"
       ]
     },
     "source:apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": {
-      "fingerprint": "d86f0b49dac1521aa6647d34a37d0888fb99c6874bbe2e65cb193798a04fef09",
+      "fingerprint": "a492914b0c72a44a502db23690be8fd59c33267d0db39925f1fa4e38ef660452",
       "snapshot": {
-        "apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": "d50653a4e01b8d1356b922b959f84f348cfd704f7882c66f11d28dbf5e499793"
+        "apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": "3d193e423289c65d3c8f86c21a16c12e67601b6ba61f1d562dd2526ca3dc371d"
       },
-      "head": "77667154c0ab254b48c554f644cdc44f4d698164",
+      "head": "e583ca18f6556e8cf1c9ea7167465ef552083e61",
       "outcome": "no-change",
-      "reason": "This is a user-facing status wording correction only; it adds no reusable skill guidance or planning-artifact change.",
+      "reason": "Removed the browser-selected local file from image preview to eliminate the unvalidated file-to-DOM URL flow; the server-validated managed logo preview remains. This UI-only change does not alter the Elysia API skill guidance.",
       "evidence": [
-        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx at 77667154c0ab254b48c554f644cdc44f4d698164"
+        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx at e583ca18f6556e8cf1c9ea7167465ef552083e61"
       ]
     },
     "source:decisions.tsv": {

@@ -68,6 +68,7 @@ describe("full OpenAPI contract", () => {
       expect(candidate.components?.schemas).toEqual(reference.components?.schemas);
 
       const schemas = reference.components?.schemas as Record<string, any>;
+      expect(schemas.LabelFitDiagnostic.properties.field.enum).toContain("institution_name");
       const canonicalStatuses = ["on-time", "late", "absent", "incomplete", "sakit", "izin", "alfa"];
       expect(schemas.OverrideRequest.properties.override_status.enum).toEqual(canonicalStatuses);
       expect(schemas.OverrideRequest.properties.source.enum).toEqual(["PAPER_BOOK_VERIFICATION"]);

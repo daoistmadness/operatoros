@@ -54598,6 +54598,7 @@
           "field": {
             "type": "string",
             "enum": [
+              "institution_name",
               "school_unit_name",
               "asset_code",
               "item_name",

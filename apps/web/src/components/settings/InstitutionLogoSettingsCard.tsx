@@ -16,7 +16,6 @@ export default function InstitutionLogoSettingsCard() {
   const [branding, setBranding] = useState<ReportBranding | null>(null);
   const [schoolName, setSchoolName] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [localPreview, setLocalPreview] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -41,16 +40,6 @@ export default function InstitutionLogoSettingsCard() {
     });
     return () => { active = false; };
   }, []);
-
-  useEffect(() => {
-    if (!file || typeof URL.createObjectURL !== "function") {
-      setLocalPreview("");
-      return;
-    }
-    const preview = URL.createObjectURL(file);
-    setLocalPreview(preview);
-    return () => URL.revokeObjectURL(preview);
-  }, [file]);
 
   const handleCreateBranding = async () => {
     const name = schoolName.trim();
@@ -140,7 +129,7 @@ export default function InstitutionLogoSettingsCard() {
     }
   };
 
-  const previewUrl = localPreview || branding?.logo_preview_url || "";
+  const previewUrl = branding?.logo_preview_url || "";
 
   return (
     <Card className="min-w-0 p-4">
@@ -177,7 +166,7 @@ export default function InstitutionLogoSettingsCard() {
             <Button type="button" disabled={saving || !file} onClick={handleUpload}><ImageUp aria-hidden="true" className="size-4" />Upload or replace</Button>
             {branding.logo_preview_url ? <Button type="button" variant="outline" disabled={saving} onClick={handleRemove}><Trash2 aria-hidden="true" className="size-4" />Remove logo</Button> : null}
           </div>
-          {file ? <p className="text-xs text-muted-foreground">Selected: {file.name} ({Math.ceil(file.size / 1024)} KiB)</p> : null}
+          {file ? <p className="text-xs text-muted-foreground">Selected: {file.name} ({Math.ceil(file.size / 1024)} KiB). Preview appears after the image is validated and saved.</p> : null}
         </div>
       ) : null}
 

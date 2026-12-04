@@ -10271,7 +10271,7 @@ export interface components {
             asset_id: string;
             asset_code: string;
             /** @enum {string} */
-            field: "school_unit_name" | "asset_code" | "item_name" | "brand" | "location" | "funding_source";
+            field: "institution_name" | "school_unit_name" | "asset_code" | "item_name" | "brand" | "location" | "funding_source";
             /** @enum {string} */
             template_id: "103" | "107" | "a4-standard" | "a4-compact";
             template_name: string;
