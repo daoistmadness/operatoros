@@ -40,6 +40,7 @@ Dated session logs and the reusable session template are exempt from the index.
 
 - [Persistent development database](guides/development-database.md).
 - [Development](guides/development.md).
+- [Inventory label generation history](guides/inventory-label-print-history.md).
 - [Offline install and start](guides/offline-install.md) — Draft.
 - [OperatorOS Real-Case Review Protocol](guides/real-case-review.md).
 - [Tailscale HTTPS development](guides/tailscale-https-development.md).
