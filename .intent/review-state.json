@@ -3,14 +3,14 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "248d7963c294be15d6c7e3170d44882afd56a0e8118d3ed6cbc32f67055f7be4",
+      "fingerprint": "ff180f178115e8320462805042e1013897ce6bc27da78273a9cb678ee418c8fb",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
-        "apps/api/package.json": "01d5c9412c585b9a4a1ea4dbdabb08dc4495d5900757291f4aa6e02820a13aa3",
-        "bun.lock": "11584bb50445420ba6b17a9a9c166aaf9e41eafb2dd0f768851d479deb1bf586",
+        "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
+        "bun.lock": "4ecc85802f1dc2d83db61948f46eecb847dc9b4302a54d6c41ef3532d9f114db",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
@@ -44,15 +44,17 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "This feature keeps the API on Elysia 1.4.29 and changes no Elysia route semantics, middleware, validation conventions, or typed-client guidance; the sole registered skill targets Elysia v2 and explicitly distinguishes v1 usage.",
       "evidence": [
-        "Changed: apps/api/package.json, bun.lock at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "apps/api/package.json pins elysia 1.4.29",
+        "packages/agent-skills/skills/elysiajs/SKILL.md states that it covers Elysia v2 and directs v1 users to v1 documentation",
+        "mise run check:affected passed 14/14 tasks on 22cc8573163abc9d8de86de02a9775631990e3fc"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "3c72295cf54260a7213f89471cf941fdd209774b86315fef7e3154fc0bf81adf",
+      "fingerprint": "c948ba401c3c9567f84e0a0aba2cbf997afb4225c735561b6b829bdd6f88740b",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
@@ -61,8 +63,8 @@
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
-        "apps/api/package.json": "01d5c9412c585b9a4a1ea4dbdabb08dc4495d5900757291f4aa6e02820a13aa3",
-        "bun.lock": "11584bb50445420ba6b17a9a9c166aaf9e41eafb2dd0f768851d479deb1bf586",
+        "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
+        "bun.lock": "4ecc85802f1dc2d83db61948f46eecb847dc9b4302a54d6c41ef3532d9f114db",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
@@ -96,11 +98,14 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "This is a product feature change, not an Intent skill batch. The three planning documents still accurately describe the only registered skill (Elysia v2), its sources, and scope; the feature adds no reusable agent guidance or new skill task.",
       "evidence": [
-        "Changed: apps/api/package.json, bun.lock at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "_artifacts/domain_map.yaml reviewed: one backend/elysiajs skill and no additional domain gap relevant to label rendering",
+        "_artifacts/skill_spec.md reviewed: records only the Elysia skill and preserves remaining work",
+        "_artifacts/skill_tree.yaml reviewed: maps the Elysia skill sources; no changed source alters its guidance",
+        "bunx --no-install --package @tanstack/intent intent list reports only @operatoros/agent-skills#elysiajs"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -193,15 +198,18 @@
       ]
     },
     "source:apps/api/src/app.ts": {
-      "fingerprint": "adc17eb620851f31ed96835bcad00255f6791931442d14f87f42b082a4e6ca17",
+      "fingerprint": "87314f3b0cb9f7c165a7280e8cd12364acedc796f84943e63e7de9ad985270ca",
       "snapshot": {
-        "apps/api/src/app.ts": "9b632f098c64af7a79514030a44d21330951e04fc13acb76e6e224342e42233d"
+        "apps/api/src/app.ts": "8b37b32fc680890ba044beec1e847fc6168b81684b32c99e272d0e2dfeee5bbf"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "Reviewed apps/api/src/app.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/src/app.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/api/src/app.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/api/src/config.ts": {
@@ -5618,15 +5626,18 @@
       ]
     },
     "source:apps/api/src/domains/upp-report-files.ts": {
-      "fingerprint": "da6d18adef99466535fbe4154ee946a061f662d90c158c3bece83a7477c1eccd",
+      "fingerprint": "e27a6f5c947cede19ce1cb4ace3ba73154edc801164d4b91aefe8e05018a6c9a",
       "snapshot": {
-        "apps/api/src/domains/upp-report-files.ts": "fac4df52833b975cf816b7fa02271013c33f67f66a2ad34b8015604b47f95580"
+        "apps/api/src/domains/upp-report-files.ts": "6c132ab092e64cd3308da329a309afe8f2b36c318291c19b05f1a5777f688a72"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "Reviewed apps/api/src/domains/upp-report-files.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/src/domains/upp-report-files.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/api/src/domains/upp-report-files.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/api/src/domains/upp-reports.ts": {
@@ -11374,39 +11385,48 @@
       ]
     },
     "source:apps/api/src/domains/inventory-labels.ts": {
-      "fingerprint": "72ee0a0ed2970335e2e70842944303252b9b2c1b38c1f6f471d55470ea81012f",
+      "fingerprint": "1a6c6d405a97e0679ddad7870cd246301e4f16a62767879e02e9d54405b7fd9b",
       "snapshot": {
-        "apps/api/src/domains/inventory-labels.ts": "658ba38a6dd95bdb4e9177d79ccb36e3c11d34a95be8bdc207f1bf5bf827874f"
+        "apps/api/src/domains/inventory-labels.ts": "16a53b75ce70684c6076dafc79f28e6a424fa31831c7b2299190a303cf4b7193"
       },
-      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
+      "reason": "Reviewed apps/api/src/domains/inventory-labels.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory-labels.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
+        "Changed: apps/api/src/domains/inventory-labels.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "204cd7b492b9ce25cfff26d8ebea3aea432f26dd8387fb7321be5a9ceeaa4b29",
+      "fingerprint": "029720085f0503fb24550e2f5025b61d40176228f07b249092db0dae5eb9765b",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "47ae2c3ebbbe9e41ca84986de308bd0fe5de4d7690dc8613a458f81aa2d9efd8"
+        "apps/api/src/domains/inventory.ts": "7e996be1774359af13592e0969bc6ea7507f06888566ab9750284ab9ed155d59"
       },
-      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
+      "reason": "Reviewed apps/api/src/domains/inventory.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
+        "Changed: apps/api/src/domains/inventory.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "d91f1e5c0e75a594ba31cde0f8b8074c61409554e9457f62be5688d0c33980c5",
+      "fingerprint": "17f8c145551a164e44de13215824cfcd9a0102b83027cf68c64b7acf32b0c436",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "ad92789e1436dddb298e85fd11d4b073b2e18f5b463f770bc880ff08c76c7774"
+        "apps/api/tests/inventory.test.ts": "cdec355da475262c5b5b0633b685788c9abcd90c60263f1bc1f963f18e1967ab"
       },
-      "head": "e778e876785a384a86516ef3918d40039f951275",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
+      "reason": "Reviewed apps/api/tests/inventory.test.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at e778e876785a384a86516ef3918d40039f951275"
+        "Changed: apps/api/tests/inventory.test.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
@@ -11458,15 +11478,18 @@
       ]
     },
     "source:packages/contracts/src/inventory.ts": {
-      "fingerprint": "0a36e067f8dd3a2b642b85ab19a9833ec63ae6c3f60bc9e2675f85fdd14dacc2",
+      "fingerprint": "238ed1879800e53dd41c342ee960c7d0d4ce6068501b3bd0a2d3b1cd1d3214fb",
       "snapshot": {
-        "packages/contracts/src/inventory.ts": "711a6f69a5a1d21c0ec4c438e6ec55ef145b1749fd1d5bbe1eea7370012d25d2"
+        "packages/contracts/src/inventory.ts": "b90b4c563c019661a45742a2260948d6f03de20cd1a9ce72385ba7e242a893a3"
       },
-      "head": "5226d3015b6f1486eda52534bbcb35ef502ce033",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "Inventory label rendering, preview, API contract, and regression coverage use existing pdf-lib, Elysia, and TanStack patterns; they add no library skill or change applicable installed guidance. CHANGELOG is descriptive only.",
+      "reason": "Reviewed packages/contracts/src/inventory.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: packages/contracts/src/inventory.ts at 5226d3015b6f1486eda52534bbcb35ef502ce033"
+        "Changed: packages/contracts/src/inventory.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:packages/db/src/s55-migration.sql": {
@@ -13210,15 +13233,18 @@
       ]
     },
     "source:apps/api/src/domains/report-branding-logo.ts": {
-      "fingerprint": "e46b65ca15d4d6a6e26e62e2d220c50674f0fdf98e0b628129a176c66f7c847b",
+      "fingerprint": "0a73e75bbce39267e0312c0d832a4ecaf8b7fc47b5d41457d0a91f3d05378a5d",
       "snapshot": {
-        "apps/api/src/domains/report-branding-logo.ts": "20a5c6c8ba07361459925e4a1bc4399f4660c4b5c74c84c82d14020499773e88"
+        "apps/api/src/domains/report-branding-logo.ts": "a2bcc57a9727e0de80ced01a36a7c72eae8ce188090c166c368c2bf0299f02e6"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "Reviewed apps/api/src/domains/report-branding-logo.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/src/domains/report-branding-logo.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/api/src/domains/report-branding-logo.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/api/tests/fixtures/school-logo.synthetic.jpg": {
@@ -13246,15 +13272,18 @@
       ]
     },
     "source:apps/api/tests/report-branding-logo.test.ts": {
-      "fingerprint": "6ad428009f5af5da3376afedeeff27d1d8a220383c7e8e8cc64b5537096137a4",
+      "fingerprint": "095b642560e5f890602f07e61e2d202c3ce95d17941a9fc8c3795dc9a04b2b8c",
       "snapshot": {
-        "apps/api/tests/report-branding-logo.test.ts": "4dc50e7738a23c0286820dcf1d98ad9c2552296085a10538ee1e38698de34b30"
+        "apps/api/tests/report-branding-logo.test.ts": "d41a835ebe5dd2248973e64444cd47abd9a62c3813b246a67071fec69270fbcb"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "Reviewed apps/api/tests/report-branding-logo.test.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
       "evidence": [
-        "Changed: apps/api/tests/report-branding-logo.test.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/api/tests/report-branding-logo.test.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
+        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
+        "bun --filter @operatoros/api typecheck passed",
+        "mise run check:affected passed 14/14 tasks"
       ]
     },
     "source:apps/web/src/api/reportBuilder.ts": {
