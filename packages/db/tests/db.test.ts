@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { assertDatabasePath, assertOrdinarySchemaObjects, createFreshDatabase, CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, inTransaction, openDatabase, PROTECTED_DATABASE_BASENAME, REQUIRED_TABLES, SCHEMA_MIGRATIONS, schemaFingerprint, validateDatabase } from "../src/index";
@@ -68,6 +68,7 @@ describe("@operatoros/db existing-schema validation authority", () => {
         writable.close();
       }
 
+      const databaseBefore = readFileSync(path);
       const readLedger = () => {
         const { client } = openSqliteConnection(path, { readonly: true });
         try {
@@ -81,6 +82,7 @@ describe("@operatoros/db existing-schema validation authority", () => {
       const ledgerBefore = readLedger();
 
       expect(() => openDatabase(path)).toThrow("DATABASE_MIGRATION_REQUIRED");
+      expect(readFileSync(path)).toEqual(databaseBefore);
       expect(readLedger()).toEqual(ledgerBefore);
     } finally {
       rmSync(dir, { recursive: true, force: true });
