@@ -36,8 +36,12 @@ import {
   generateCalibrationPdf,
   preflightAssetLabels,
   LabelContentFitError,
+  LabelLogoPreparationError,
+  type LabelBranding,
   type LabelAssetItem,
 } from "./inventory-labels";
+import { parseManagedSchoolLogo, validateSchoolLogo } from "./report-branding-logo";
+import { readStoredReportFile } from "./upp-report-files";
 import {
   createWorkbook,
   addWorksheet,
@@ -66,7 +70,7 @@ type Context = any;
 function loadLabelAssets(db: SqliteClient, assetIds: readonly string[]): LabelAssetItem[] {
   const placeholders = assetIds.map(() => "?").join(", ");
   const rows = db.query(
-    `SELECT a.id, a.asset_code, a.item_name, c.display_name AS category, a.brand, a.location, f.display_name AS funding_source, a.budget_year, a.condition, u.name AS school_unit_name
+    `SELECT a.id, a.asset_code, a.item_name, c.display_name AS category, a.brand, a.location, a.funding_source AS funding_code, f.display_name AS funding_source, a.budget_year, a.condition, u.name AS school_unit_name
      FROM inventory_assets a
      JOIN school_units u ON u.id = a.school_unit_id
      JOIN inventory_asset_categories c ON c.code = a.category
@@ -82,6 +86,7 @@ function loadLabelAssets(db: SqliteClient, assetIds: readonly string[]): LabelAs
       item_name: String(row.item_name),
       school_unit_name: String(row.school_unit_name),
       category: String(row.category),
+      funding_code: String(row.funding_code),
       brand: row.brand ? String(row.brand) : null,
       location: row.location ? String(row.location) : null,
       funding_source: String(row.funding_source),
@@ -89,6 +94,45 @@ function loadLabelAssets(db: SqliteClient, assetIds: readonly string[]): LabelAs
       condition: String(row.condition),
     }] : [];
   });
+}
+
+class LabelBrandingUnavailableError extends Error {
+  constructor() {
+    super("INVENTORY_LABEL_BRANDING_UNAVAILABLE");
+    this.name = "LabelBrandingUnavailableError";
+  }
+}
+
+async function loadInventoryLabelBranding(db: SqliteClient, storageDir?: string): Promise<LabelBranding | undefined> {
+  const configured = db.query(
+    "SELECT school_name, logo_path FROM report_branding_configs ORDER BY is_default DESC, id ASC LIMIT 1",
+  ).get() as { school_name: string; logo_path: string | null } | null;
+  if (!configured) return undefined;
+
+  const branding: LabelBranding = { institutionName: String(configured.school_name ?? "") };
+  let logo: ReturnType<typeof parseManagedSchoolLogo>;
+  try { logo = parseManagedSchoolLogo(configured.logo_path); }
+  catch { throw new LabelBrandingUnavailableError(); }
+  if (logo) {
+    if (!storageDir) throw new LabelBrandingUnavailableError();
+    try {
+      const bytes = readStoredReportFile(storageDir, logo);
+      await validateSchoolLogo(bytes, logo.mimeType);
+      branding.logo = {
+        format: logo.mimeType === "image/png" ? "png" : "jpg",
+        bytes,
+      };
+    } catch {
+      throw new LabelBrandingUnavailableError();
+    }
+  }
+  return branding;
+}
+
+function failUnavailableLabelBranding(set: any, error: unknown) {
+  if (!(error instanceof LabelBrandingUnavailableError) && !(error instanceof LabelLogoPreparationError)) return null;
+  set.status = 503;
+  return { detail: "Configured school branding is unavailable. Check Settings before printing labels." };
 }
 
 function inTransaction<T>(db: SqliteClient, fn: () => T): T {
@@ -476,7 +520,7 @@ function mapRowToAssetDto(row: Row): AssetDtoType {
   };
 }
 
-export function inventoryRoutes(app: any, context: AuthContext) {
+export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir?: string) {
   const db = context.database.client;
   let idempotencyCleanupTimer: ReturnType<typeof setInterval> | undefined;
   app.onStart(() => {
@@ -1951,14 +1995,22 @@ export function inventoryRoutes(app: any, context: AuthContext) {
     const db = context.database.client;
     const assets = loadLabelAssets(db, body.asset_ids);
 
-    const preflight = await preflightAssetLabels(assets, {
-      templateId: template.id,
-      startingIndex,
-      offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
-      offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
-      monochrome: body.monochrome ?? false,
-      cuttingGuides: body.cutting_guides,
-    });
+    let preflight: Awaited<ReturnType<typeof preflightAssetLabels>>;
+    try {
+      preflight = await preflightAssetLabels(assets, {
+        templateId: template.id,
+        startingIndex,
+        offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
+        offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
+        monochrome: body.monochrome ?? false,
+        cuttingGuides: body.cutting_guides,
+        branding: await loadInventoryLabelBranding(db, reportStorageDir),
+      });
+    } catch (error) {
+      const brandingError = failUnavailableLabelBranding(set, error);
+      if (brandingError) return brandingError;
+      throw error;
+    }
     const pages = preflight.pages;
     const items = pages.flatMap((page) =>
       page.slots.map(({ slot, item: asset }) => ({
@@ -2051,6 +2103,7 @@ export function inventoryRoutes(app: any, context: AuthContext) {
         offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
         monochrome: body.monochrome ?? false,
         cuttingGuides: body.cutting_guides,
+        branding: await loadInventoryLabelBranding(db, reportStorageDir),
       });
 
       auditTelemetry(
@@ -2078,6 +2131,8 @@ export function inventoryRoutes(app: any, context: AuthContext) {
         },
       });
     } catch (err: any) {
+      const brandingError = failUnavailableLabelBranding(set, err);
+      if (brandingError) return brandingError;
       if (err instanceof LabelContentFitError) {
         set.status = 422;
         return { detail: err.message, diagnostics: err.diagnostics };

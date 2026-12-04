@@ -186,7 +186,7 @@ export function createApp(_config: Partial<BackendConfig> = {}) {
     dailyAttendanceRoutes(app, context);
     attendanceCalendarRoutes(app, context);
     machineAttendancePreviewRoutes(app, context);
-    inventoryRoutes(app, context);
+    inventoryRoutes(app, context, reportDataDir);
     const safetyConfig = {
       backupDir: _config.backupDir ?? context.config.auditDir,
       destructiveOperationsEnabled: _config.destructiveOperationsEnabled ?? false,
