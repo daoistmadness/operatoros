@@ -1,4 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage } from "pdf-lib";
+import UPNGModule from "@pdf-lib/upng";
+import { decode as decodeJpeg } from "jpeg-js";
+import { deflateSync } from "node:zlib";
 import {
   getLabelTemplate,
   getRegisteredLabelTemplates,
@@ -8,6 +11,12 @@ import {
   type ResolvedLabelTemplate,
 } from "@operatoros/contracts/inventory";
 import type { LabelFitDiagnosticDto, LabelFitFieldDto } from "@operatoros/contracts/inventory";
+import { SCHOOL_LOGO_MAX_PIXELS, validateSchoolLogo } from "./report-branding-logo";
+
+const UPNG = UPNGModule as unknown as {
+  decode(buffer: ArrayBuffer): { width: number; height: number };
+  toRGBA8(image: unknown): ArrayBuffer[];
+};
 
 export const MM_TO_PT = 72 / 25.4; // 2.834645669291339
 
@@ -17,11 +26,17 @@ export interface LabelAssetItem {
   item_name: string;
   school_unit_name: string;
   category: string;
+  funding_code: string;
   brand?: string | null;
   location?: string | null;
   funding_source: string;
   budget_year: number;
   condition: string;
+}
+
+export interface LabelBranding {
+  institutionName?: string;
+  logo?: { format: "png" | "jpg"; bytes: Uint8Array };
 }
 
 export interface LabelPdfOptions {
@@ -32,7 +47,7 @@ export interface LabelPdfOptions {
   offsetYmm?: number;
   monochrome?: boolean;
   cuttingGuides?: boolean;
-  logo?: { format: "png" | "jpg"; bytes: Uint8Array };
+  branding?: LabelBranding;
 }
 
 export interface CalibrationPdfOptions {
@@ -70,6 +85,7 @@ export interface AssetLabelLayout {
   textRuns: LabelTextPlacement[];
   logo: { image: PDFImage; bounds: LabelRect } | null;
   accentY: number;
+  accentColor: ReturnType<typeof rgb>;
 }
 
 export interface LabelPreflightResult {
@@ -85,6 +101,13 @@ export class LabelContentFitError extends Error {
   constructor(readonly diagnostics: LabelFitDiagnosticDto[]) {
     super(diagnostics[0]?.message ?? "Label content does not fit the selected template.");
     this.name = "LabelContentFitError";
+  }
+}
+
+export class LabelLogoPreparationError extends Error {
+  constructor() {
+    super("LABEL_LOGO_PREPARATION_FAILED");
+    this.name = "LabelLogoPreparationError";
   }
 }
 
@@ -260,6 +283,7 @@ function makeFitDiagnostic(
   code: LabelFitDiagnosticDto["code"],
 ): LabelFitDiagnosticDto {
   const fieldNames: Record<LabelFitFieldDto, string> = {
+    institution_name: "Nama institusi",
     school_unit_name: "Identitas unit sekolah",
     asset_code: "Kode aset",
     item_name: "Nama aset",
@@ -337,7 +361,7 @@ function planAssetLayout(args: {
   fonts: { regular: PDFFont; bold: PDFFont };
   logoImage: PDFImage | null;
   options: LabelPdfOptions;
-  colors: { primary: ReturnType<typeof rgb>; dark: ReturnType<typeof rgb>; muted: ReturnType<typeof rgb> };
+  colors: { primary: ReturnType<typeof rgb>; dark: ReturnType<typeof rgb>; muted: ReturnType<typeof rgb>; accent: ReturnType<typeof rgb> };
 }): { layout: AssetLabelLayout; diagnostics: LabelFitDiagnosticDto[] } {
   const { asset, template } = args;
   const style = READABILITY[template.contentPreset];
@@ -386,7 +410,17 @@ function planAssetLayout(args: {
     return result.block;
   };
 
-  const header = choose("school_unit_name", asset.school_unit_name, headerWidth, 2, style.header, args.fonts.bold, args.colors.primary);
+  const institutionName = args.options.branding?.institutionName;
+  const hasInstitutionName = institutionName !== undefined;
+  const headerColumnGap = hasInstitutionName ? style.blockGapPt : 0;
+  const institutionWidth = hasInstitutionName ? (headerWidth - headerColumnGap) * 0.62 : 0;
+  const schoolUnitWidth = hasInstitutionName ? headerWidth - institutionWidth - headerColumnGap : headerWidth;
+  const institution = institutionName !== undefined
+    ? choose("institution_name", institutionName, institutionWidth, 2, style.header, args.fonts.bold, args.colors.primary)
+    : undefined;
+  const schoolUnit = choose("school_unit_name", asset.school_unit_name, schoolUnitWidth, 2, style.header, args.fonts.bold, args.colors.primary);
+  const headerBlocks = [institution, schoolUnit].filter((block): block is TextBlock => Boolean(block));
+  const headerTextHeight = Math.max(0, ...headerBlocks.map((block) => block.height));
   const code = choose("asset_code", asset.asset_code, contentBounds.width, 2, style.code, args.fonts.bold, args.colors.primary);
   const optional: TextBlock[] = [];
   if (template.contentPreset === "standard" && asset.brand) {
@@ -407,10 +441,12 @@ function planAssetLayout(args: {
     args.colors.dark,
   );
 
-  const fixedBlocks = [header, code, ...optional, funding].filter((block): block is TextBlock => Boolean(block));
-  const headerExtraHeight = scaledLogo && header ? Math.max(0, scaledLogo.height - header.height) : 0;
-  const fixedHeight = fixedBlocks.reduce((sum, block) => sum + block.height, 0) + headerExtraHeight;
-  const nameMaxHeight = Math.max(0, contentBounds.height - fixedHeight - fixedBlocks.length * style.blockGapPt);
+  const headerExtraHeight = scaledLogo && headerBlocks.length > 0 ? Math.max(0, scaledLogo.height - headerTextHeight) : 0;
+  const headerHeight = headerTextHeight + headerExtraHeight;
+  const bodyFixedBlocks = [code, ...optional, funding].filter((block): block is TextBlock => Boolean(block));
+  const fixedHeight = headerHeight + bodyFixedBlocks.reduce((sum, block) => sum + block.height, 0);
+  const fixedGapCount = bodyFixedBlocks.length + (headerBlocks.length > 0 ? 1 : 0);
+  const nameMaxHeight = Math.max(0, contentBounds.height - fixedHeight - fixedGapCount * style.blockGapPt);
   const itemName = choose(
     "item_name",
     asset.item_name,
@@ -421,17 +457,11 @@ function planAssetLayout(args: {
     args.colors.dark,
     nameMaxHeight,
   );
-  const blocks = [header, code, itemName, ...optional, funding].filter((block): block is TextBlock => Boolean(block));
+  const bodyBlocks = [code, itemName, ...optional, funding].filter((block): block is TextBlock => Boolean(block));
 
   const textRuns: LabelTextPlacement[] = [];
-  let cursorTop = contentBounds.y + contentBounds.height;
-  let accentY = cursorTop;
-  for (let blockIndex = 0; blockIndex < blocks.length; blockIndex++) {
-    const block = blocks[blockIndex]!;
-    if (blockIndex > 0) cursorTop -= style.blockGapPt;
-    const x = block.field === "school_unit_name" && args.logoImage
-      ? contentBounds.x + logoMaxWidth + logoGap
-      : contentBounds.x;
+  const appendBlock = (block: TextBlock, x: number, startTop: number) => {
+    let cursorTop = startTop;
     for (let lineIndex = 0; lineIndex < block.lines.length; lineIndex++) {
       const text = block.lines[lineIndex]!;
       const ascent = block.font.heightAtSize(block.fontSize);
@@ -453,15 +483,23 @@ function planAssetLayout(args: {
       });
       cursorTop -= block.lineHeight;
     }
-    if (block.field === "school_unit_name") {
-      cursorTop -= headerExtraHeight;
-      accentY = cursorTop - style.blockGapPt / 2;
-    }
+    return cursorTop;
+  };
+  const headerTop = contentBounds.y + contentBounds.height;
+  const logoColumnWidth = args.logoImage ? logoMaxWidth + logoGap : 0;
+  if (institution) appendBlock(institution, contentBounds.x + logoColumnWidth, headerTop);
+  if (schoolUnit) {
+    appendBlock(schoolUnit, contentBounds.x + logoColumnWidth + (institution ? institutionWidth + headerColumnGap : 0), headerTop);
+  }
+  let cursorTop = headerTop - headerHeight;
+  const accentY = cursorTop - style.blockGapPt / 2;
+  for (const block of bodyBlocks) {
+    cursorTop -= style.blockGapPt;
+    cursorTop = appendBlock(block, contentBounds.x, cursorTop);
   }
 
   let logo: AssetLabelLayout["logo"] = null;
-  if (args.logoImage && header && scaledLogo) {
-    const headerHeight = header.height + headerExtraHeight;
+  if (args.logoImage && headerBlocks.length > 0 && scaledLogo) {
     logo = {
       image: args.logoImage,
       bounds: {
@@ -484,6 +522,9 @@ function planAssetLayout(args: {
       textRuns,
       logo,
       accentY,
+      accentColor: asset.funding_code === "BOSP_REGULER"
+        ? args.colors.primary
+        : args.colors.accent,
     },
     diagnostics,
   };
@@ -546,6 +587,95 @@ function validateLayoutPlacements(
   return diagnostics;
 }
 
+function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+}
+
+const PNG_SIGNATURE = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
+const PNG_CRC_TABLE = Uint32Array.from({ length: 256 }, (_, value) => {
+  let crc = value;
+  for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+  return crc >>> 0;
+});
+
+function pngChunk(type: string, data: Uint8Array): Uint8Array {
+  const typeBytes = Uint8Array.from(type, (character) => character.charCodeAt(0));
+  const checksumInput = new Uint8Array(typeBytes.length + data.length);
+  checksumInput.set(typeBytes);
+  checksumInput.set(data, typeBytes.length);
+  let checksum = 0xffffffff;
+  for (const byte of checksumInput) checksum = PNG_CRC_TABLE[(checksum ^ byte) & 0xff]! ^ (checksum >>> 8);
+  checksum = (checksum ^ 0xffffffff) >>> 0;
+
+  const chunk = new Uint8Array(12 + data.length);
+  const view = new DataView(chunk.buffer);
+  view.setUint32(0, data.length);
+  chunk.set(typeBytes, 4);
+  chunk.set(data, 8);
+  view.setUint32(8 + data.length, checksum);
+  return chunk;
+}
+
+function encodeGrayscalePng(gray: Uint8Array, width: number, height: number): Uint8Array {
+  const scanlines = new Uint8Array(height * (width + 1));
+  for (let row = 0; row < height; row++) {
+    const scanlineOffset = row * (width + 1);
+    scanlines[scanlineOffset] = 0;
+    scanlines.set(gray.subarray(row * width, (row + 1) * width), scanlineOffset + 1);
+  }
+
+  const header = new Uint8Array(13);
+  const view = new DataView(header.buffer);
+  view.setUint32(0, width);
+  view.setUint32(4, height);
+  header.set([8, 0, 0, 0, 0], 8);
+  return new Uint8Array(Buffer.concat([
+    Buffer.from(PNG_SIGNATURE),
+    Buffer.from(pngChunk("IHDR", header)),
+    Buffer.from(pngChunk("IDAT", deflateSync(scanlines))),
+    Buffer.from(pngChunk("IEND", new Uint8Array(0))),
+  ]));
+}
+
+async function monochromeLogoPng(logo: NonNullable<LabelBranding["logo"]>): Promise<Uint8Array> {
+  const mimeType = logo.format === "png" ? "image/png" : "image/jpeg";
+  let validated: Awaited<ReturnType<typeof validateSchoolLogo>>;
+  try { validated = await validateSchoolLogo(logo.bytes, mimeType); }
+  catch { throw new LabelLogoPreparationError(); }
+  const { width, height } = validated;
+  const pixelCount = width * height;
+  if (!Number.isSafeInteger(pixelCount) || pixelCount > SCHOOL_LOGO_MAX_PIXELS) throw new LabelLogoPreparationError();
+
+  let rgba: Uint8Array;
+  try {
+    if (logo.format === "png") {
+      const decoded = UPNG.decode(asArrayBuffer(logo.bytes));
+      rgba = new Uint8Array(UPNG.toRGBA8(decoded)[0] ?? new ArrayBuffer(0));
+    } else {
+      rgba = decodeJpeg(logo.bytes, {
+        useTArray: true,
+        tolerantDecoding: false,
+        maxResolutionInMP: SCHOOL_LOGO_MAX_PIXELS / 1_000_000,
+        maxMemoryUsageInMB: 64,
+      }).data;
+    }
+  } catch {
+    throw new LabelLogoPreparationError();
+  }
+  if (rgba.byteLength !== pixelCount * 4) throw new LabelLogoPreparationError();
+
+  const gray = new Uint8Array(pixelCount);
+  for (let pixel = 0; pixel < pixelCount; pixel++) {
+    const offset = pixel * 4;
+    const alpha = rgba[offset + 3]!;
+    const red = (rgba[offset]! * alpha + 255 * (255 - alpha)) / 255;
+    const green = (rgba[offset + 1]! * alpha + 255 * (255 - alpha)) / 255;
+    const blue = (rgba[offset + 2]! * alpha + 255 * (255 - alpha)) / 255;
+    gray[pixel] = Math.round(0.299 * red + 0.587 * green + 0.114 * blue);
+  }
+  return encodeGrayscalePng(gray, width, height);
+}
+
 async function prepareLabelPdf(assets: LabelAssetItem[], options: LabelPdfOptions): Promise<PreparedLabelPdf> {
   const template = resolveTemplateOrThrow(options.templateId, options.templateOverride);
   const offsetXmm = options.offsetXmm ?? template.defaultOffsetXMm;
@@ -564,16 +694,21 @@ async function prepareLabelPdf(assets: LabelAssetItem[], options: LabelPdfOption
     regular: await document.embedFont(StandardFonts.Helvetica),
     bold: await document.embedFont(StandardFonts.HelveticaBold),
   };
-  const logoImage = options.logo
-    ? options.logo.format === "png"
-      ? await document.embedPng(options.logo.bytes)
-      : await document.embedJpg(options.logo.bytes)
-    : null;
   const monochrome = options.monochrome ?? false;
+  const logo = options.branding?.logo;
+  let logoImage: PDFImage | null = null;
+  if (logo) {
+    logoImage = monochrome
+      ? await document.embedPng(await monochromeLogoPng(logo))
+      : logo.format === "png"
+        ? await document.embedPng(logo.bytes)
+        : await document.embedJpg(logo.bytes);
+  }
   const colors = {
     primary: monochrome ? rgb(0, 0, 0) : rgb(0.12, 0.23, 0.54),
     dark: rgb(0.06, 0.09, 0.16),
     muted: rgb(0.35, 0.40, 0.48),
+    accent: monochrome ? rgb(0.25, 0.25, 0.25) : rgb(0.75, 0.56, 0.08),
   };
   if (monochrome) {
     colors.dark = rgb(0, 0, 0);
@@ -640,7 +775,6 @@ export async function generateAssetLabelsPdf(
   if (!prepared.fits) throw new LabelContentFitError(prepared.diagnostics);
 
   const showCuttingGuides = prepared.template.supportsCuttingGuides && prepared.cuttingGuides;
-  const colorAccent = prepared.monochrome ? rgb(0.25, 0.25, 0.25) : rgb(0.75, 0.56, 0.08);
   const colorBorder = prepared.monochrome ? rgb(0.72, 0.72, 0.72) : rgb(0.82, 0.85, 0.90);
   const colorGuide = prepared.monochrome ? rgb(0.35, 0.35, 0.35) : rgb(0.55, 0.60, 0.68);
   const pagesByNumber = new Map<number, ReturnType<typeof prepared.document.addPage>>();
@@ -672,7 +806,7 @@ export async function generateAssetLabelsPdf(
       start: { x: contentBounds.x, y: layout.accentY },
       end: { x: contentBounds.x + contentBounds.width, y: layout.accentY },
       thickness: prepared.template.contentPreset === "standard" ? 0.65 : 0.4,
-      color: colorAccent,
+      color: layout.accentColor,
     });
     if (layout.logo) {
       page.drawImage(layout.logo.image, {

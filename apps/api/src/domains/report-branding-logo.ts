@@ -50,6 +50,55 @@ function pngDimensions(bytes: Uint8Array): { width: number; height: number } {
   return { width: view.getUint32(16), height: view.getUint32(20) };
 }
 
+function validatePngStructure(bytes: Uint8Array, canvasWidth: number, canvasHeight: number): void {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = PNG_SIGNATURE.length;
+  let chunkCount = 0;
+  let foundEnd = false;
+  let declaredFrameCount: number | null = null;
+  let frameControlCount = 0;
+  while (offset + 12 <= bytes.byteLength) {
+    const dataLength = view.getUint32(offset);
+    if (dataLength > bytes.byteLength - offset - 12) throw new SchoolLogoValidationError();
+    const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
+    if ((chunkCount === 0 && (type !== "IHDR" || dataLength !== 13)) ||
+      (chunkCount > 0 && type === "IHDR")) {
+      throw new SchoolLogoValidationError();
+    }
+    chunkCount += 1;
+    if (type === "acTL") {
+      if (declaredFrameCount !== null || dataLength !== 8) throw new SchoolLogoValidationError();
+      declaredFrameCount = view.getUint32(offset + 8);
+      if (declaredFrameCount !== 1) throw new SchoolLogoValidationError();
+    }
+    if (type === "fcTL") {
+      frameControlCount += 1;
+      if (declaredFrameCount !== 1 || frameControlCount > 1 || dataLength !== 26) {
+        throw new SchoolLogoValidationError();
+      }
+      const frameWidth = view.getUint32(offset + 12);
+      const frameHeight = view.getUint32(offset + 16);
+      const frameX = view.getUint32(offset + 20);
+      const frameY = view.getUint32(offset + 24);
+      if (frameWidth < 1 || frameHeight < 1 || frameX > canvasWidth || frameY > canvasHeight ||
+        frameWidth > canvasWidth - frameX || frameHeight > canvasHeight - frameY) {
+        throw new SchoolLogoValidationError();
+      }
+    }
+    if (type === "fdAT" && (declaredFrameCount !== 1 || frameControlCount !== 1)) {
+      throw new SchoolLogoValidationError();
+    }
+    offset += 12 + dataLength;
+    if (type === "IEND") {
+      foundEnd = true;
+      break;
+    }
+  }
+  if (!foundEnd || (declaredFrameCount !== null && frameControlCount !== declaredFrameCount)) {
+    throw new SchoolLogoValidationError();
+  }
+}
+
 function jpegDimensions(bytes: Uint8Array): { width: number; height: number } {
   if (bytes.byteLength < 12 || bytes[0] !== 0xff || bytes[1] !== 0xd8 ||
     bytes[bytes.byteLength - 2] !== 0xff || bytes[bytes.byteLength - 1] !== 0xd9) {
@@ -107,6 +156,7 @@ export async function validateSchoolLogo(
   if (declaredMimeType && declaredMimeType !== mimeType) throw new SchoolLogoValidationError();
 
   const { width, height } = mimeType === "image/png" ? pngDimensions(bytes) : jpegDimensions(bytes);
+  if (mimeType === "image/png") validatePngStructure(bytes, width, height);
   if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 ||
     width > SCHOOL_LOGO_MAX_DIMENSION || height > SCHOOL_LOGO_MAX_DIMENSION ||
     width * height > SCHOOL_LOGO_MAX_PIXELS) {
