@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Add administrator-managed school-logo upload, preview, replacement and removal using existing report storage and backup attachments.
+- Add administrator-managed school-logo upload, preview, replacement and removal using existing report storage and backup attachments (#466).
 
 - Reject unknown or unsupported database migration-ledger states before application use, and document S59 as the development baseline with separate production qualification ([#465](https://github.com/daoistmadness/operatoros/pull/465)).
 
