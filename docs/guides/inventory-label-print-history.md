@@ -21,15 +21,26 @@ allocate asset codes, or change quantities or financial values.
 ## Retention and storage limits
 
 - Keep at most 500 successful PDF generation records. A new successful
-  generation removes the oldest records beyond this limit in the same database
-  transaction. The newest record remains.
+  generation removes the earliest inserted records beyond this limit in the
+  same database transaction. A database sequence keeps this order stable when
+  the system clock moves backwards.
 - Keep generation metadata only. PDF bytes are returned to the requester and
   are not persisted. Store a SHA-256 digest and byte length for audit and
-  duplicate-generation comparison.
+  later integrity comparison.
 - Each request retains at most 300 asset references. The serialized asset
-  manifest is limited to 32 KiB per record. A history response returns at most
-  20 records.
+  manifest is limited to 32 KiB per record. History uses stable cursor pages of
+  at most 20 records, so operators can reach the retained history without
+  unbounded responses.
+- At most two label preflight or PDF render requests run concurrently in one
+  API process. Excess render requests fail immediately with HTTP 429 and a
+  one-second retry hint; they are not queued.
+- Displayed label fields longer than 4,096 Unicode code points are rejected
+  with a field-specific fit diagnostic before full text is loaded for
+  rendering. Embedded NUL characters are rejected as unsupported glyphs; the
+  original stored value remains unchanged.
 - Reject generated PDFs larger than 10 MiB before recording or returning them.
+  Each render is also bounded by the 300-asset and 300-page limits and the
+  existing validated school-logo byte and pixel limits.
 - Keep mandatory `operations_audit_events` records when bounded print-history
   rows are removed. Print-history cleanup must never prune audit evidence.
 

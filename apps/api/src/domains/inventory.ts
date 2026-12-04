@@ -10,6 +10,11 @@ import {
   RetireAssetRequest,
   LabelPrintRequest,
   LabelPrintPreflightResponse,
+  LabelPrintContentFitError,
+  LabelPrintOperationError,
+  InventoryLabelHistoryEntry,
+  InventoryLabelHistoryQuery,
+  InventoryLabelHistoryResponse,
   LabelCalibrationRequest,
   InventoryMasterDataResponse,
   CreateAssetCategoryRequest,
@@ -21,12 +26,15 @@ import {
   InventoryImportCommitResponse,
   getLabelTemplate,
   getRegisteredLabelTemplates,
+  paginateLabelItems,
   validateCalibrationOffsets,
   type AssetDtoType,
   type AssetCategoryDto,
   type FundingSourceDto,
   type AssetConditionDto,
   type AssetStatusDto,
+  type InventoryLabelHistoryEntryDto,
+  type LabelFitDiagnosticDto,
   type InventoryImportCommitResponseDto,
   type InventoryImportPreviewResponseDto,
 } from "@operatoros/contracts/inventory";
@@ -37,6 +45,10 @@ import {
   preflightAssetLabels,
   LabelContentFitError,
   LabelLogoPreparationError,
+  INVENTORY_LABEL_LAYOUT_VERSION,
+  INVENTORY_LABEL_MAX_TEXT_CODE_POINTS,
+  makeLabelTextLimitDiagnostic,
+  makeLabelUnsupportedGlyphDiagnostic,
   type LabelBranding,
   type LabelAssetItem,
 } from "./inventory-labels";
@@ -67,10 +79,162 @@ import {
 type Row = Record<string, any>;
 type Context = any;
 
-function loadLabelAssets(db: SqliteClient, assetIds: readonly string[]): LabelAssetItem[] {
+const INVENTORY_LABEL_HISTORY_LIMIT = 500;
+const INVENTORY_LABEL_HISTORY_RESPONSE_LIMIT = 20;
+const INVENTORY_LABEL_MANIFEST_MAX_BYTES = 32 * 1024;
+const INVENTORY_LABEL_PDF_MAX_BYTES = 10 * 1024 * 1024;
+const INVENTORY_LABEL_RENDER_MAX_ACTIVE = 2;
+let activeInventoryLabelRenders = 0;
+
+function acquireInventoryLabelRender(): (() => void) | null {
+  if (activeInventoryLabelRenders >= INVENTORY_LABEL_RENDER_MAX_ACTIVE) return null;
+  activeInventoryLabelRenders += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    activeInventoryLabelRenders -= 1;
+  };
+}
+
+type InventoryLabelAssetManifestEntry = { id: string; asset_code: string };
+type InventoryLabelGenerationKind =
+  | { generationKind: "ORIGINAL"; replacementOfId: null; replacementReason: null }
+  | { generationKind: "REPLACEMENT"; replacementOfId: string; replacementReason: string };
+
+function parseInventoryLabelManifest(value: string): InventoryLabelAssetManifestEntry[] {
+  const parsed: unknown = JSON.parse(value);
+  if (!Array.isArray(parsed) || parsed.length < 1 || parsed.length > 300 || parsed.some((entry) =>
+    !Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== "string" || typeof entry[1] !== "string")) {
+    throw new Error("INVENTORY_LABEL_HISTORY_CORRUPT");
+  }
+  return parsed.map(([id, asset_code]) => ({ id, asset_code }));
+}
+
+function validateInventoryLabelReplacement(
+  db: SqliteClient,
+  generationId: string,
+  requestedAssetIds: readonly string[],
+  assets: readonly LabelAssetItem[],
+): { status: 404 | 409 | 500; detail: string } | null {
+  if (assets.length !== requestedAssetIds.length) {
+    return { status: 409, detail: "Replacement assets must still exist before labels can be generated." };
+  }
+  const source = db.query(
+    "SELECT asset_manifest_json FROM inventory_label_generations WHERE id = ?",
+  ).get(generationId) as { asset_manifest_json: string } | null;
+  if (!source) return { status: 404, detail: "The source label generation has expired or was not found." };
+  try {
+    const sourceAssetIds = new Set(parseInventoryLabelManifest(source.asset_manifest_json).map(({ id }) => id));
+    if (requestedAssetIds.some((assetId) => !sourceAssetIds.has(assetId))) {
+      return { status: 409, detail: "Replacement labels can only include assets from the selected source generation." };
+    }
+  } catch {
+    return { status: 500, detail: "The source label generation is invalid." };
+  }
+  return null;
+}
+
+function mapInventoryLabelHistory(row: Row): InventoryLabelHistoryEntryDto {
+  return {
+    id: String(row.id),
+    actor_id: String(row.actor_id),
+    actor_role: String(row.actor_role),
+    generated_at: String(row.generated_at),
+    template_id: String(row.template_id),
+    layout_version: String(row.layout_version),
+    generation_kind: String(row.generation_kind) as "ORIGINAL" | "REPLACEMENT",
+    replacement_of_id: row.replacement_of_id == null ? null : String(row.replacement_of_id),
+    replacement_reason: row.replacement_reason == null ? null : String(row.replacement_reason),
+    asset_manifest: parseInventoryLabelManifest(String(row.asset_manifest_json)),
+    starting_index: Number(row.starting_index),
+    page_count: Number(row.page_count),
+    monochrome: Boolean(row.monochrome),
+    cutting_guides: Boolean(row.cutting_guides),
+    offset_x_mm: Number(row.offset_x_mm),
+    offset_y_mm: Number(row.offset_y_mm),
+    output_bytes: Number(row.output_bytes),
+    output_sha256: String(row.output_sha256),
+    physical_print_confirmed_at: row.physical_print_confirmed_at == null ? null : String(row.physical_print_confirmed_at),
+    physical_print_confirmed_by: row.physical_print_confirmed_by == null ? null : String(row.physical_print_confirmed_by),
+  };
+}
+
+function persistInventoryLabelGeneration(db: SqliteClient, user: CurrentUser, record: {
+  id: string;
+  generatedAt: string;
+  templateId: string;
+  assets: LabelAssetItem[];
+  startingIndex: number;
+  pageCount: number;
+  monochrome: boolean;
+  cuttingGuides: boolean;
+  offsetXmm: number;
+  offsetYmm: number;
+  pdfBytes: Uint8Array;
+} & InventoryLabelGenerationKind): string {
+  const manifest = record.assets.map(({ id, asset_code }) => [id, asset_code]);
+  const manifestJson = JSON.stringify(manifest);
+  if (Buffer.byteLength(manifestJson, "utf8") > INVENTORY_LABEL_MANIFEST_MAX_BYTES) {
+    throw new Error("INVENTORY_LABEL_HISTORY_MANIFEST_TOO_LARGE");
+  }
+  if (record.pdfBytes.byteLength > INVENTORY_LABEL_PDF_MAX_BYTES) {
+    throw new Error("INVENTORY_LABEL_PDF_TOO_LARGE");
+  }
+
+  const pdfSha256 = createHash("sha256").update(record.pdfBytes).digest("hex");
+  const manifestSha256 = createHash("sha256").update(manifestJson).digest("hex");
+  db.transaction(() => {
+    db.run(
+      `INSERT INTO inventory_label_generations
+        (id, actor_id, actor_role, generated_at, template_id, layout_version, generation_kind,
+         replacement_of_id, replacement_reason, asset_manifest_json, starting_index, page_count,
+         monochrome, cutting_guides, offset_x_mm, offset_y_mm, output_bytes, output_sha256)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [record.id, user.username, user.role, record.generatedAt, record.templateId, INVENTORY_LABEL_LAYOUT_VERSION,
+        record.generationKind, record.replacementOfId, record.replacementReason, manifestJson,
+        record.startingIndex, record.pageCount, record.monochrome, record.cuttingGuides,
+        record.offsetXmm, record.offsetYmm, record.pdfBytes.byteLength, pdfSha256],
+    );
+    audit(db, user, "GENERATE_INVENTORY_LABEL_PDF", record.id, ["generation"], {
+      generation_id: record.id,
+      generation_kind: record.generationKind,
+      replacement_of_id: record.replacementOfId,
+      replacement_reason: record.replacementReason,
+      asset_codes: record.assets.map(({ asset_code }) => asset_code),
+      asset_manifest_sha256: manifestSha256,
+      template_id: record.templateId,
+      layout_version: INVENTORY_LABEL_LAYOUT_VERSION,
+      page_count: record.pageCount,
+      starting_index: record.startingIndex,
+      monochrome: record.monochrome,
+      cutting_guides: record.cuttingGuides,
+      output_bytes: record.pdfBytes.byteLength,
+      output_sha256: pdfSha256,
+    }, "view_inventory", "LOW", "INVENTORY_LABEL_GENERATION");
+    db.run(
+      `DELETE FROM inventory_label_generations
+       WHERE id IN (
+         SELECT id FROM inventory_label_generations
+         ORDER BY sequence DESC LIMIT -1 OFFSET ?
+       )`,
+      [INVENTORY_LABEL_HISTORY_LIMIT],
+    );
+  }).immediate();
+  return pdfSha256;
+}
+
+function loadLabelAssets(
+  db: SqliteClient,
+  assetIds: readonly string[],
+  template: NonNullable<ReturnType<typeof getLabelTemplate>>,
+): LabelAssetItem[] {
   const placeholders = assetIds.map(() => "?").join(", ");
+  const includeBrand = template.contentPreset === "standard";
   const rows = db.query(
-    `SELECT a.id, a.asset_code, a.item_name, c.display_name AS category, a.brand, a.location, a.funding_source AS funding_code, f.display_name AS funding_source, a.budget_year, a.condition, u.name AS school_unit_name
+    `SELECT a.id, a.asset_code, a.item_name, c.display_name AS category,
+            ${includeBrand ? "a.brand" : "NULL"} AS brand,
+            a.location, a.funding_source AS funding_code, f.display_name AS funding_source, a.budget_year, a.condition, u.name AS school_unit_name
      FROM inventory_assets a
      JOIN school_units u ON u.id = a.school_unit_id
      JOIN inventory_asset_categories c ON c.code = a.category
@@ -94,6 +258,49 @@ function loadLabelAssets(db: SqliteClient, assetIds: readonly string[]): LabelAs
       condition: String(row.condition),
     }] : [];
   });
+}
+
+function labelTextLimitDiagnostics(
+  db: SqliteClient,
+  assetIds: readonly string[],
+  template: NonNullable<ReturnType<typeof getLabelTemplate>>,
+): LabelFitDiagnosticDto[] {
+  const placeholders = assetIds.map(() => "?").join(", ");
+  const includeBrand = template.contentPreset === "standard";
+  const rows = db.query(
+    `SELECT a.id, a.asset_code,
+            length(a.asset_code) AS asset_code_length, instr(a.asset_code, char(0)) > 0 AS asset_code_has_nul,
+            length(a.item_name) AS item_name_length, instr(a.item_name, char(0)) > 0 AS item_name_has_nul,
+            ${includeBrand ? "length(a.brand) AS brand_length, instr(a.brand, char(0)) > 0 AS brand_has_nul," : ""}
+            length(a.location) AS location_length, instr(a.location, char(0)) > 0 AS location_has_nul,
+            length(u.name) AS school_unit_name_length, instr(u.name, char(0)) > 0 AS school_unit_name_has_nul,
+            length(f.display_name) AS funding_source_length, instr(f.display_name, char(0)) > 0 AS funding_source_has_nul
+     FROM inventory_assets a
+     JOIN school_units u ON u.id = a.school_unit_id
+     JOIN inventory_asset_categories c ON c.code = a.category
+     JOIN inventory_funding_sources f ON f.code = a.funding_source
+     WHERE a.id IN (${placeholders})`,
+  ).all(...assetIds) as Row[];
+  const fields: Array<[LabelFitDiagnosticDto["field"], string, string]> = [
+    ["asset_code", "asset_code_length", "asset_code_has_nul"],
+    ["item_name", "item_name_length", "item_name_has_nul"],
+    ...(includeBrand ? [["brand", "brand_length", "brand_has_nul"] as [LabelFitDiagnosticDto["field"], string, string]] : []),
+    ["location", "location_length", "location_has_nul"],
+    ["school_unit_name", "school_unit_name_length", "school_unit_name_has_nul"],
+    ["funding_source", "funding_source_length", "funding_source_has_nul"],
+  ];
+  const diagnostics: LabelFitDiagnosticDto[] = [];
+  for (const row of rows) {
+    for (const [field, lengthKey, nulKey] of fields) {
+      const length = row[lengthKey];
+      if (Number(row[nulKey]) === 1) {
+        diagnostics.push(makeLabelUnsupportedGlyphDiagnostic(String(row.id), String(row.asset_code), template, field));
+      } else if (length !== null && Number(length) > INVENTORY_LABEL_MAX_TEXT_CODE_POINTS) {
+        diagnostics.push(makeLabelTextLimitDiagnostic(String(row.id), String(row.asset_code), template, field));
+      }
+    }
+  }
+  return diagnostics;
 }
 
 class LabelBrandingUnavailableError extends Error {
@@ -1993,9 +2200,27 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
     }
 
     const db = context.database.client;
-    const assets = loadLabelAssets(db, body.asset_ids);
+    const textLimitDiagnostics = labelTextLimitDiagnostics(db, body.asset_ids, template);
+    if (textLimitDiagnostics.length > 0) {
+      set.status = 422;
+      return { detail: "Some label fields exceed the safe rendering limit.", diagnostics: textLimitDiagnostics };
+    }
+    const assets = loadLabelAssets(db, body.asset_ids, template);
+    if (body.replacement) {
+      const replacementError = validateInventoryLabelReplacement(db, body.replacement.generation_id, body.asset_ids, assets);
+      if (replacementError) {
+        set.status = replacementError.status;
+        return { detail: replacementError.detail };
+      }
+    }
 
     let preflight: Awaited<ReturnType<typeof preflightAssetLabels>>;
+    const releaseRender = acquireInventoryLabelRender();
+    if (!releaseRender) {
+      set.status = 429;
+      set.headers["retry-after"] = "1";
+      return { detail: "Label rendering is busy. Retry shortly." };
+    }
     try {
       preflight = await preflightAssetLabels(assets, {
         templateId: template.id,
@@ -2010,6 +2235,8 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       const brandingError = failUnavailableLabelBranding(set, error);
       if (brandingError) return brandingError;
       throw error;
+    } finally {
+      releaseRender();
     }
     const pages = preflight.pages;
     const items = pages.flatMap((page) =>
@@ -2056,7 +2283,73 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
         })),
       })),
     };
-  }, { body: LabelPrintRequest, response: { 200: LabelPrintPreflightResponse } });
+  }, { body: LabelPrintRequest, response: {
+    200: LabelPrintPreflightResponse,
+    422: LabelPrintContentFitError,
+    429: LabelPrintOperationError,
+  } });
+
+  app.get("/api/inventory/labels/history", ({ query, set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
+    if (!user) return { detail: "Authentication required" };
+    const rows = query.cursor
+      ? db.query(
+        `SELECT * FROM inventory_label_generations
+         WHERE sequence < COALESCE((SELECT sequence FROM inventory_label_generations WHERE id = ?), 0)
+         ORDER BY sequence DESC LIMIT ?`,
+      ).all(query.cursor, INVENTORY_LABEL_HISTORY_RESPONSE_LIMIT + 1) as Row[]
+      : db.query(
+        "SELECT * FROM inventory_label_generations ORDER BY sequence DESC LIMIT ?",
+      ).all(INVENTORY_LABEL_HISTORY_RESPONSE_LIMIT + 1) as Row[];
+    const hasMore = rows.length > INVENTORY_LABEL_HISTORY_RESPONSE_LIMIT;
+    const items = rows.slice(0, INVENTORY_LABEL_HISTORY_RESPONSE_LIMIT).map(mapInventoryLabelHistory);
+    return { items, next_cursor: hasMore ? items.at(-1)?.id ?? null : null };
+  }, { query: InventoryLabelHistoryQuery, response: InventoryLabelHistoryResponse });
+
+  app.post("/api/inventory/labels/history/:id/confirm-print", ({ params, set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
+    if (!user) return { detail: "Authentication required" };
+    let confirmed: Row | null = null;
+    try {
+      db.transaction(() => {
+        const current = db.query("SELECT * FROM inventory_label_generations WHERE id = ?").get(params.id) as Row | null;
+        if (!current) return;
+        if (current.physical_print_confirmed_at !== null) {
+          confirmed = current;
+          return;
+        }
+        const confirmedAt = new Date().toISOString();
+        const update = db.run(
+          `UPDATE inventory_label_generations
+           SET physical_print_confirmed_at = ?, physical_print_confirmed_by = ?
+           WHERE id = ? AND physical_print_confirmed_at IS NULL`,
+          [confirmedAt, user.username, params.id],
+        );
+        if (update.changes === 1) {
+          audit(db, user, "CONFIRM_INVENTORY_LABEL_PHYSICAL_PRINT", params.id, ["physical_print_confirmed_at"], {
+            generation_id: params.id,
+            template_id: current.template_id,
+            generation_kind: current.generation_kind,
+            asset_count: parseInventoryLabelManifest(String(current.asset_manifest_json)).length,
+            output_sha256: current.output_sha256,
+            confirmed_at: confirmedAt,
+          }, "view_inventory", "LOW", "INVENTORY_LABEL_GENERATION");
+        }
+        confirmed = db.query("SELECT * FROM inventory_label_generations WHERE id = ?").get(params.id) as Row | null;
+      }).immediate();
+    } catch {
+      set.status = 500;
+      return { detail: "The physical-print confirmation could not be recorded." };
+    }
+    if (!confirmed) {
+      set.status = 404;
+      return { detail: "Label generation was not found or has expired from history." };
+    }
+    return mapInventoryLabelHistory(confirmed);
+  }, {
+    params: t.Object({ id: t.String({ minLength: 1, maxLength: 64 }) }),
+    response: InventoryLabelHistoryEntry,
+  });
 
   app.post("/api/inventory/labels/pdf", async ({ body, set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
@@ -2088,15 +2381,48 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
     }
 
     const db = context.database.client;
-    const assets = loadLabelAssets(db, body.asset_ids);
-
+    const textLimitDiagnostics = labelTextLimitDiagnostics(db, body.asset_ids, template);
+    if (textLimitDiagnostics.length > 0) {
+      set.status = 422;
+      return { detail: "Some label fields exceed the safe rendering limit.", diagnostics: textLimitDiagnostics };
+    }
+    const assets = loadLabelAssets(db, body.asset_ids, template);
     if (assets.length === 0) {
       set.status = 400;
       return { detail: "No valid assets selected for printing" };
     }
 
+    let generation: InventoryLabelGenerationKind = {
+      generationKind: "ORIGINAL",
+      replacementOfId: null,
+      replacementReason: null,
+    };
+    if (body.replacement) {
+      const reason = body.replacement.reason.trim();
+      if (!reason || reason.length > 240) {
+        set.status = 400;
+        return { detail: "A replacement reason of 1 to 240 characters is required." };
+      }
+      const replacementError = validateInventoryLabelReplacement(db, body.replacement.generation_id, body.asset_ids, assets);
+      if (replacementError) {
+        set.status = replacementError.status;
+        return { detail: replacementError.detail };
+      }
+      generation = {
+        generationKind: "REPLACEMENT",
+        replacementOfId: body.replacement.generation_id,
+        replacementReason: reason,
+      };
+    }
+
+    const releaseRender = acquireInventoryLabelRender();
+    if (!releaseRender) {
+      set.status = 429;
+      set.headers["retry-after"] = "1";
+      return { detail: "Label rendering is busy. Retry shortly." };
+    }
     try {
-      const pdfBytes = await generateAssetLabelsPdf(assets, {
+      const options = {
         templateId: body.template_id,
         startingIndex,
         offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
@@ -2104,22 +2430,37 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
         monochrome: body.monochrome ?? false,
         cuttingGuides: body.cutting_guides,
         branding: await loadInventoryLabelBranding(db, reportStorageDir),
-      });
-
-      auditTelemetry(
-        db,
-        user,
-        "PRINT_LABELS_PDF",
-        body.template_id,
-        ["print_labels"],
-        {
-          count: assets.length,
-          template_id: body.template_id,
-          starting_index: startingIndex,
-        },
-        "view_inventory",
-        "LOW",
-      );
+      };
+      const pdfBytes = await generateAssetLabelsPdf(assets, options);
+      if (pdfBytes.byteLength > INVENTORY_LABEL_PDF_MAX_BYTES) {
+        set.status = 413;
+        return { detail: "Generated PDF exceeds the 10 MiB limit. Split the batch and generate fewer labels at a time." };
+      }
+      const generationId = randomUUID();
+      try {
+        persistInventoryLabelGeneration(db, user, {
+          id: generationId,
+          generatedAt: new Date().toISOString(),
+          templateId: body.template_id,
+          ...generation,
+          assets,
+          startingIndex,
+          pageCount: paginateLabelItems(template, assets, startingIndex).length,
+          monochrome: body.monochrome ?? false,
+          cuttingGuides: template.supportsCuttingGuides && (body.cutting_guides ?? template.defaultCuttingGuides),
+          offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
+          offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
+          pdfBytes,
+        });
+      } catch (error) {
+        if (error instanceof Error && error.message === "INVENTORY_LABEL_HISTORY_MANIFEST_TOO_LARGE") {
+          set.status = 413;
+          return { detail: "The selected assets exceed the 32 KiB history manifest limit." };
+        }
+        console.error("[INVENTORY_LABEL_HISTORY_PERSISTENCE_FAILED]");
+        set.status = 500;
+        return { detail: "The generated PDF could not be recorded securely; no PDF was returned." };
+      }
 
       const filename = `label-aset-${body.template_id}-${new Date().toISOString().slice(0, 10)}.pdf`;
 
@@ -2127,7 +2468,8 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
         headers: {
           "content-type": "application/pdf",
           "content-disposition": `inline; filename="${filename}"`,
-          "cache-control": "no-store",
+          "cache-control": "no-store, no-cache, must-revalidate, private",
+          "x-inventory-label-generation-id": generationId,
         },
       });
     } catch (err: any) {
@@ -2139,8 +2481,14 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       }
       set.status = 500;
       return { detail: `Failed to generate PDF labels: ${err.message}` };
+    } finally {
+      releaseRender();
     }
-  }, { body: LabelPrintRequest });
+  }, { body: LabelPrintRequest, response: {
+    413: LabelPrintOperationError,
+    422: LabelPrintContentFitError,
+    429: LabelPrintOperationError,
+  } });
 
   app.post("/api/inventory/labels/calibration-pdf", async ({ body, set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });

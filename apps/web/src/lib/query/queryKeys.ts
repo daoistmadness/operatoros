@@ -42,6 +42,7 @@ export const queryKeys = {
     all: ["inventory"] as const,
     schoolUnits: () => ["inventory", "school-units"] as const,
     masterData: () => ["inventory", "master-data"] as const,
+    labelHistory: () => ["inventory", "label-history"] as const,
     list: (params: Record<string, unknown> = {}) => ["inventory", "list", canonicalizeQueryFilters(params as any)] as const,
     summary: (params: Record<string, unknown> = {}) => ["inventory", "summary", canonicalizeQueryFilters(params as any)] as const,
     detail: (id: string) => ["inventory", "detail", id] as const,

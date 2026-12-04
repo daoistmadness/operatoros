@@ -1557,6 +1557,53 @@ export const inventory_idempotency_keys = sqliteTable("inventory_idempotency_key
     check("ck_inventory_idempotency_json", sql`json_valid(${table.response_json})`),
 ]);
 
+export const inventory_label_generations = sqliteTable("inventory_label_generations", {
+    sequence: integer().primaryKey({ autoIncrement: true }),
+    id: text().notNull().unique(),
+    actor_id: text().notNull(),
+    actor_role: text().notNull(),
+    generated_at: text().notNull(),
+    template_id: text().notNull(),
+    layout_version: text().notNull(),
+    generation_kind: text().notNull(),
+    replacement_of_id: text(),
+    replacement_reason: text(),
+    asset_manifest_json: text().notNull(),
+    starting_index: integer().notNull(),
+    page_count: integer().notNull(),
+    monochrome: integer().notNull(),
+    cutting_guides: integer().notNull(),
+    offset_x_mm: real().notNull(),
+    offset_y_mm: real().notNull(),
+    output_bytes: integer().notNull(),
+    output_sha256: text().notNull(),
+    physical_print_confirmed_at: text(),
+    physical_print_confirmed_by: text(),
+}, (table) => [
+    index("idx_inventory_label_generations_created").on(table.generated_at, table.id),
+    index("idx_inventory_label_generations_actor").on(table.actor_id, table.generated_at),
+    check("ck_inventory_label_generation_actor", sql`length(trim(${table.actor_id})) BETWEEN 1 AND 255`),
+    check("ck_inventory_label_generation_role", sql`length(trim(${table.actor_role})) BETWEEN 1 AND 64`),
+    check("ck_inventory_label_generation_template", sql`length(trim(${table.template_id})) BETWEEN 1 AND 64`),
+    check("ck_inventory_label_generation_layout", sql`length(trim(${table.layout_version})) BETWEEN 1 AND 64`),
+    check("ck_inventory_label_generation_kind", sql`${table.generation_kind} IN ('ORIGINAL', 'REPLACEMENT')`),
+    check("ck_inventory_label_generation_replacement", sql`(
+        (${table.generation_kind} = 'ORIGINAL' AND ${table.replacement_of_id} IS NULL AND ${table.replacement_reason} IS NULL) OR
+        (${table.generation_kind} = 'REPLACEMENT' AND length(trim(${table.replacement_of_id})) BETWEEN 1 AND 64 AND ${table.replacement_reason} IS NOT NULL AND length(trim(${table.replacement_reason})) BETWEEN 1 AND 240)
+    )`),
+    check("ck_inventory_label_generation_manifest", sql`json_valid(${table.asset_manifest_json}) AND json_type(${table.asset_manifest_json}) = 'array' AND json_array_length(${table.asset_manifest_json}) BETWEEN 1 AND 300 AND length(${table.asset_manifest_json}) <= 32768`),
+    check("ck_inventory_label_generation_start", sql`typeof(${table.starting_index}) = 'integer' AND ${table.starting_index} BETWEEN 0 AND 38`),
+    check("ck_inventory_label_generation_pages", sql`typeof(${table.page_count}) = 'integer' AND ${table.page_count} BETWEEN 1 AND 300`),
+    check("ck_inventory_label_generation_flags", sql`${table.monochrome} IN (0, 1) AND ${table.cutting_guides} IN (0, 1)`),
+    check("ck_inventory_label_generation_offsets", sql`${table.offset_x_mm} BETWEEN -25 AND 25 AND ${table.offset_y_mm} BETWEEN -25 AND 25`),
+    check("ck_inventory_label_generation_output", sql`typeof(${table.output_bytes}) = 'integer' AND ${table.output_bytes} BETWEEN 1 AND 10485760`),
+    check("ck_inventory_label_generation_sha", sql`length(${table.output_sha256}) = 64 AND ${table.output_sha256} NOT GLOB '*[^0-9a-f]*'`),
+    check("ck_inventory_label_generation_print_confirmation", sql`(
+        (${table.physical_print_confirmed_at} IS NULL AND ${table.physical_print_confirmed_by} IS NULL) OR
+        (${table.physical_print_confirmed_at} IS NOT NULL AND ${table.physical_print_confirmed_by} IS NOT NULL AND length(trim(${table.physical_print_confirmed_by})) > 0)
+    )`),
+]);
+
 
 export const staff_ptk_administration = sqliteTable("staff_ptk_administration", {
   staff_member_id: text().notNull().primaryKey().references(() => staff_members.id, { onDelete: "restrict" }),

@@ -260,8 +260,47 @@ export const LabelPrintRequest = Type.Object({
   offset_y_mm: Type.Optional(Type.Number({ minimum: -25, maximum: 25 })),
   monochrome: Type.Optional(Type.Boolean()),
   cutting_guides: Type.Optional(Type.Boolean()),
+  replacement: Type.Optional(Type.Object({
+    generation_id: Type.String({ minLength: 1, maxLength: 64 }),
+    reason: Type.String({ minLength: 1, maxLength: 240 }),
+  })),
 });
 export type LabelPrintRequestDto = Static<typeof LabelPrintRequest>;
+
+export const InventoryLabelHistoryEntry = Type.Object({
+  id: Type.String(),
+  actor_id: Type.String(),
+  actor_role: Type.String(),
+  generated_at: Type.String(),
+  template_id: LabelTemplateId,
+  layout_version: Type.String(),
+  generation_kind: Type.Union([Type.Literal("ORIGINAL"), Type.Literal("REPLACEMENT")]),
+  replacement_of_id: Type.Union([Type.String(), Type.Null()]),
+  replacement_reason: Type.Union([Type.String(), Type.Null()]),
+  asset_manifest: Type.Array(Type.Object({ id: Type.String(), asset_code: Type.String() }), { minItems: 1, maxItems: 300 }),
+  starting_index: Type.Integer({ minimum: 0, maximum: 38 }),
+  page_count: Type.Integer({ minimum: 1, maximum: 300 }),
+  monochrome: Type.Boolean(),
+  cutting_guides: Type.Boolean(),
+  offset_x_mm: Type.Number({ minimum: -25, maximum: 25 }),
+  offset_y_mm: Type.Number({ minimum: -25, maximum: 25 }),
+  output_bytes: Type.Integer({ minimum: 1, maximum: 10485760 }),
+  output_sha256: Type.String({ pattern: "^[a-f0-9]{64}$" }),
+  physical_print_confirmed_at: Type.Union([Type.String(), Type.Null()]),
+  physical_print_confirmed_by: Type.Union([Type.String(), Type.Null()]),
+});
+export type InventoryLabelHistoryEntryDto = Static<typeof InventoryLabelHistoryEntry>;
+
+export const InventoryLabelHistoryResponse = Type.Object({
+  items: Type.Array(InventoryLabelHistoryEntry, { maxItems: 20 }),
+  next_cursor: Type.Union([Type.String({ minLength: 1, maxLength: 64 }), Type.Null()]),
+});
+export type InventoryLabelHistoryResponseDto = Static<typeof InventoryLabelHistoryResponse>;
+
+export const InventoryLabelHistoryQuery = Type.Object({
+  cursor: Type.Optional(Type.String({ minLength: 1, maxLength: 64 })),
+});
+export type InventoryLabelHistoryQueryDto = Static<typeof InventoryLabelHistoryQuery>;
 
 export const LabelFitField = Type.Union([
   Type.Literal("institution_name"),
@@ -341,6 +380,9 @@ export const LabelPrintContentFitError = Type.Object({
   diagnostics: Type.Array(LabelFitDiagnostic),
 });
 export type LabelPrintContentFitErrorDto = Static<typeof LabelPrintContentFitError>;
+
+export const LabelPrintOperationError = Type.Object({ detail: Type.String() });
+export type LabelPrintOperationErrorDto = Static<typeof LabelPrintOperationError>;
 
 export const LabelCalibrationRequest = Type.Object({
   template_id: LabelTemplateId,

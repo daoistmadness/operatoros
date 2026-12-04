@@ -33879,14 +33879,24 @@
             "in": "path",
             "name": "branding_id",
             "required": true,
-            "schema": { "title": "Branding Id", "type": "integer" }
+            "schema": {
+              "title": "Branding Id",
+              "type": "integer"
+            }
           },
           {
             "in": "cookie",
             "name": "astyx_session",
             "required": false,
             "schema": {
-              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Astyx Session"
             }
           }
@@ -33894,15 +33904,29 @@
         "responses": {
           "200": {
             "content": {
-              "image/png": { "schema": { "type": "string", "format": "binary" } },
-              "image/jpeg": { "schema": { "type": "string", "format": "binary" } }
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
             },
             "description": "School logo preview"
           },
-          "404": { "description": "No managed school logo is available" }
+          "404": {
+            "description": "No managed school logo is available"
+          }
         },
         "summary": "Get Branding Logo",
-        "tags": ["report-builder"]
+        "tags": [
+          "report-builder"
+        ]
       },
       "post": {
         "operationId": "post_branding_logo_api_report_builder_branding__branding_id__logo_post",
@@ -33911,14 +33935,24 @@
             "in": "path",
             "name": "branding_id",
             "required": true,
-            "schema": { "title": "Branding Id", "type": "integer" }
+            "schema": {
+              "title": "Branding Id",
+              "type": "integer"
+            }
           },
           {
             "in": "cookie",
             "name": "astyx_session",
             "required": false,
             "schema": {
-              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Astyx Session"
             }
           }
@@ -33928,21 +33962,43 @@
             "multipart/form-data": {
               "schema": {
                 "type": "object",
-                "required": ["file"],
-                "properties": { "file": { "type": "string", "format": "binary" } }
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
               }
             }
           },
           "required": true
         },
         "responses": {
-          "200": { "content": { "application/json": { "schema": {} } }, "description": "Logo saved" },
-          "400": { "description": "Invalid or unsupported image" },
-          "403": { "description": "Administrator access required" },
-          "413": { "description": "Image exceeds the upload limit" }
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Logo saved"
+          },
+          "400": {
+            "description": "Invalid or unsupported image"
+          },
+          "403": {
+            "description": "Administrator access required"
+          },
+          "413": {
+            "description": "Image exceeds the upload limit"
+          }
         },
         "summary": "Upload Branding Logo",
-        "tags": ["report-builder"]
+        "tags": [
+          "report-builder"
+        ]
       },
       "delete": {
         "operationId": "delete_branding_logo_api_report_builder_branding__branding_id__logo_delete",
@@ -33951,25 +34007,48 @@
             "in": "path",
             "name": "branding_id",
             "required": true,
-            "schema": { "title": "Branding Id", "type": "integer" }
+            "schema": {
+              "title": "Branding Id",
+              "type": "integer"
+            }
           },
           {
             "in": "cookie",
             "name": "astyx_session",
             "required": false,
             "schema": {
-              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "Astyx Session"
             }
           }
         ],
         "responses": {
-          "200": { "content": { "application/json": { "schema": {} } }, "description": "Logo removed" },
-          "403": { "description": "Administrator access required" },
-          "409": { "description": "No managed school logo is configured" }
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Logo removed"
+          },
+          "403": {
+            "description": "Administrator access required"
+          },
+          "409": {
+            "description": "No managed school logo is configured"
+          }
         },
         "summary": "Delete Branding Logo",
-        "tags": ["report-builder"]
+        "tags": [
+          "report-builder"
+        ]
       }
     },
     "/api/report-builder/preview": {
@@ -37944,6 +38023,25 @@
                   },
                   "cutting_guides": {
                     "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
                   }
                 }
               }
@@ -37993,6 +38091,25 @@
                   },
                   "cutting_guides": {
                     "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
                   }
                 }
               }
@@ -38042,6 +38159,25 @@
                   },
                   "cutting_guides": {
                     "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
                   }
                 }
               }
@@ -38056,6 +38192,34 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LabelPrintPreflightResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Mandatory label content exceeds the safe rendering limit or does not fit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintContentFitError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Label rendering capacity is full; retry after the advertised delay",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
                 }
               }
             }
@@ -38113,6 +38277,25 @@
                   },
                   "cutting_guides": {
                     "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
                   }
                 }
               }
@@ -38162,6 +38345,25 @@
                   },
                   "cutting_guides": {
                     "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
                   }
                 }
               }
@@ -38211,6 +38413,25 @@
                   },
                   "cutting_guides": {
                     "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
                   }
                 }
               }
@@ -38230,12 +38451,40 @@
               }
             }
           },
+          "413": {
+            "description": "Generated PDF or history manifest exceeds its configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Mandatory label content does not fit",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LabelPrintContentFitError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Label rendering capacity is full; retry after the advertised delay",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
                 }
               }
             }
@@ -42301,6 +42550,64 @@
                       "type": "boolean"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/labels/history": {
+      "get": {
+        "operationId": "getApiInventoryLabelsHistory",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retained inventory label generation history page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLabelHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/labels/history/{id}/confirm-print": {
+      "post": {
+        "operationId": "postApiInventoryLabelsHistoryByIdConfirmPrint",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed physical printing for a generated label PDF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLabelHistoryEntry"
                 }
               }
             }
@@ -54553,6 +54860,198 @@
             "items": {
               "$ref": "#/components/schemas/LabelFitDiagnostic"
             }
+          }
+        }
+      },
+      "LabelPrintOperationError": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "InventoryLabelHistoryEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "actor_id",
+          "actor_role",
+          "generated_at",
+          "template_id",
+          "layout_version",
+          "generation_kind",
+          "replacement_of_id",
+          "replacement_reason",
+          "asset_manifest",
+          "starting_index",
+          "page_count",
+          "monochrome",
+          "cutting_guides",
+          "offset_x_mm",
+          "offset_y_mm",
+          "output_bytes",
+          "output_sha256",
+          "physical_print_confirmed_at",
+          "physical_print_confirmed_by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "actor_id": {
+            "type": "string"
+          },
+          "actor_role": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "template_id": {
+            "type": "string",
+            "enum": [
+              "103",
+              "107",
+              "a4-standard",
+              "a4-compact"
+            ]
+          },
+          "layout_version": {
+            "type": "string"
+          },
+          "generation_kind": {
+            "type": "string",
+            "enum": [
+              "ORIGINAL",
+              "REPLACEMENT"
+            ]
+          },
+          "replacement_of_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replacement_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asset_manifest": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 300,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "asset_code"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "asset_code": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "starting_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 38
+          },
+          "page_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "monochrome": {
+            "type": "boolean"
+          },
+          "cutting_guides": {
+            "type": "boolean"
+          },
+          "offset_x_mm": {
+            "type": "number",
+            "minimum": -25,
+            "maximum": 25
+          },
+          "offset_y_mm": {
+            "type": "number",
+            "minimum": -25,
+            "maximum": 25
+          },
+          "output_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          },
+          "output_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "physical_print_confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "physical_print_confirmed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "InventoryLabelHistoryResponse": {
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/InventoryLabelHistoryEntry"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       }
