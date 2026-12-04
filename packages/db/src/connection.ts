@@ -127,8 +127,14 @@ function validateSchema(client: SqliteClient): void {
   if (!currentRow) {
     fail("DATABASE_MIGRATION_REQUIRED", `expected ${CURRENT_SCHEMA_VERSION}`);
   }
-  if (ledgerRows.some((row) => compareSchemaVersions(row.version, CURRENT_SCHEMA_VERSION) === 1)) {
-    fail("DATABASE_MIGRATION_REQUIRED", `database reports a schema newer than ${CURRENT_SCHEMA_VERSION}`);
+  for (const { version } of ledgerRows) {
+    const comparison = compareSchemaVersions(version, CURRENT_SCHEMA_VERSION);
+    if (comparison === undefined) {
+      fail("DATABASE_MIGRATION_REQUIRED", "database contains an unsupported schema migration");
+    }
+    if (comparison === 1) {
+      fail("DATABASE_MIGRATION_REQUIRED", `database reports a schema newer than ${CURRENT_SCHEMA_VERSION}`);
+    }
   }
   if (currentRow.schema_fingerprint !== CURRENT_SCHEMA_FINGERPRINT) {
     fail("DATABASE_CHECKSUM_MISMATCH", "schema fingerprint differs from the accepted current schema");
