@@ -178,7 +178,7 @@ export function createApp(_config: Partial<BackendConfig> = {}) {
     dataPortabilityRoutes(app, context);
     uploadHistoryRoutes(app, context);
     attendanceFollowupRoutes(app, context);
-    reportBuilderRoutes(app, context);
+    reportBuilderRoutes(app, context, reportDataDir);
     uploadConflictRoutes(app, context);
     studentUpdateRoutes(app, context);
     studentOverviewRoutes(app, context);

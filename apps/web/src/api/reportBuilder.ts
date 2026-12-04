@@ -33,6 +33,7 @@ export interface ReportBranding {
   secondary_color: string;
   accent_color: string;
   logo_path: string | null;
+  logo_preview_url?: string | null;
   logo_label: string | null;
   footer_text: string;
   prepared_by: string;
@@ -152,6 +153,35 @@ export async function updateReportBranding(id: number, payload: Partial<Omit<Rep
     body: payload,
   });
 
+  return response.data;
+}
+
+export type ReportBrandingLogoUpload = {
+  status: "success";
+  branding_id: number;
+  mime_type: "image/png" | "image/jpeg";
+  size_bytes: number;
+  sha256: string;
+  logo_preview_url: string;
+  cleanup_pending: boolean;
+};
+
+export async function uploadReportBrandingLogo(id: number, file: File): Promise<ReportBrandingLogoUpload> {
+  const body = new FormData();
+  body.append("file", file);
+  const response = await apiRequest<ReportBrandingLogoUpload>({
+    path: reportBuilderApiPath(`/branding/${id}/logo`),
+    method: "POST",
+    body,
+  });
+  return response.data;
+}
+
+export async function removeReportBrandingLogo(id: number): Promise<{ status: "success"; deleted: 1; cleanup_pending: boolean }> {
+  const response = await apiRequest<{ status: "success"; deleted: 1; cleanup_pending: boolean }>({
+    path: reportBuilderApiPath(`/branding/${id}/logo`),
+    method: "DELETE",
+  });
   return response.data;
 }
 

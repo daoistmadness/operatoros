@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import type { SqliteClient } from "@operatoros/db";
 import { assertOrdinarySchemaObjects } from "@operatoros/db";
 import { syncDirectory, syncFile } from "./durable-files";
+import { parseManagedSchoolLogo } from "./report-branding-logo";
 import type { BackupAttachment, BackupAttachmentSource } from "../security/backup-payload";
 
 const HASH = /^[a-f0-9]{64}$/;
@@ -99,14 +100,25 @@ export function referencedReportFiles(database: SqliteClient): FileMetadata[] {
   if (tableExists(database, "upp_report_submission_evidence")) parts.push("SELECT file_sha256 AS sha256, file_size_bytes AS sizeBytes FROM upp_report_submission_evidence");
   if (tableExists(database, "student_iom_documents")) parts.push("SELECT file_sha256 AS sha256, file_size_bytes AS sizeBytes FROM student_iom_documents");
   if (tableExists(database, "staff_ptk_documents")) parts.push("SELECT file_sha256 AS sha256, file_size_bytes AS sizeBytes FROM staff_ptk_documents");
-  if (!parts.length) return [];
-  const rows = database.query(parts.join(" UNION ")).all() as FileMetadata[];
+  const rows = parts.length ? database.query(parts.join(" UNION ")).all() as FileMetadata[] : [];
   const entries = new Map<string, number>();
   for (const row of rows) {
     if (!HASH.test(row.sha256) || !Number.isSafeInteger(row.sizeBytes) || row.sizeBytes <= 0 || entries.has(row.sha256) && entries.get(row.sha256) !== row.sizeBytes) {
       throw new Error("UPP_REPORT_ATTACHMENT_METADATA_INVALID");
     }
     entries.set(row.sha256, row.sizeBytes);
+  }
+  if (tableExists(database, "report_branding_configs")) {
+    const logos = database.query("SELECT logo_path FROM report_branding_configs WHERE logo_path IS NOT NULL").all() as Array<{ logo_path: string }>;
+    for (const { logo_path } of logos) {
+      let logo: ReturnType<typeof parseManagedSchoolLogo>;
+      try { logo = parseManagedSchoolLogo(logo_path); }
+      catch { throw new Error("UPP_REPORT_ATTACHMENT_METADATA_INVALID"); }
+      if (!logo) continue;
+      const existingSize = entries.get(logo.sha256);
+      if (existingSize !== undefined && existingSize !== logo.sizeBytes) throw new Error("UPP_REPORT_ATTACHMENT_METADATA_INVALID");
+      entries.set(logo.sha256, logo.sizeBytes);
+    }
   }
   return [...entries].map(([sha256, sizeBytes]) => ({ sha256, sizeBytes })).sort((a, b) => a.sha256.localeCompare(b.sha256));
 }

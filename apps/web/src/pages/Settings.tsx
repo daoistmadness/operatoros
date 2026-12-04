@@ -19,6 +19,7 @@ import { Checkbox } from "../components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import InstitutionLogoSettingsCard from "../components/settings/InstitutionLogoSettingsCard";
 
 const RESET_ACTIONS: readonly {
   scope: DataResetScope;
@@ -207,6 +208,8 @@ function Settings() {
             </Link>}
           </div>
         </Card>
+
+        {isAdmin ? <InstitutionLogoSettingsCard /> : null}
 
         <Card className="p-4">
           <div className="mb-4 flex items-center gap-2 border-b border-border pb-3">

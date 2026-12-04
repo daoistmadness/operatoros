@@ -102,8 +102,8 @@ describe("full OpenAPI contract", () => {
         expect(idempotencyHeader?.description).toContain("64 KiB");
         expect(idempotencyHeader?.description).toContain("normal cap is 512 active receipts per database");
       }
-      expect(Object.keys(candidateOperations)).toHaveLength(463);
-      expect(Object.keys(operations(reference))).toHaveLength(464);
+      expect(Object.keys(candidateOperations)).toHaveLength(466);
+      expect(Object.keys(operations(reference))).toHaveLength(467);
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.get).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.put).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk/documents"]?.post).toBeDefined();
@@ -114,6 +114,9 @@ describe("full OpenAPI contract", () => {
       expect(reference.paths["/api/inventory/assets/{id}"]?.get).toBeDefined();
       expect(reference.paths["/api/inventory/assets/{id}"]?.put).toBeDefined();
       expect(reference.paths["/api/inventory/assets/{id}/retire"]?.post).toBeDefined();
+      expect(reference.paths["/api/report-builder/branding/{branding_id}/logo"]?.get).toBeDefined();
+      expect(reference.paths["/api/report-builder/branding/{branding_id}/logo"]?.post).toBeDefined();
+      expect(reference.paths["/api/report-builder/branding/{branding_id}/logo"]?.delete).toBeDefined();
       expect(reference.paths["/api/inventory/summary"]?.get).toBeDefined();
       expect(reference.paths["/api/inventory/export/xlsx"]?.get).toBeDefined();
       const inventoryImportTemplate = reference.paths["/api/inventory/import/template.xlsx"]!.get as any;

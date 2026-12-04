@@ -5799,6 +5799,25 @@ export interface paths {
         patch: operations["patch_branding_api_report_builder_branding__branding_id__patch"];
         trace?: never;
     };
+    "/api/report-builder/branding/{branding_id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Branding Logo */
+        get: operations["get_branding_logo_api_report_builder_branding__branding_id__logo_get"];
+        put?: never;
+        /** Upload Branding Logo */
+        post: operations["post_branding_logo_api_report_builder_branding__branding_id__logo_post"];
+        /** Delete Branding Logo */
+        delete: operations["delete_branding_logo_api_report_builder_branding__branding_id__logo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/report-builder/preview": {
         parameters: {
             query?: never;
@@ -24092,6 +24111,128 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_branding_logo_api_report_builder_branding__branding_id__logo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branding_id: number;
+            };
+            cookie?: {
+                astyx_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description School logo preview */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                };
+            };
+            /** @description No managed school logo is available */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_branding_logo_api_report_builder_branding__branding_id__logo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branding_id: number;
+            };
+            cookie?: {
+                astyx_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Logo saved */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Invalid or unsupported image */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Administrator access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Image exceeds the upload limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_branding_logo_api_report_builder_branding__branding_id__logo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branding_id: number;
+            };
+            cookie?: {
+                astyx_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Logo removed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Administrator access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No managed school logo is configured */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
