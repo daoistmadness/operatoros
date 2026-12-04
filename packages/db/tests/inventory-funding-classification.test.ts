@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFreshDatabase, CURRENT_SCHEMA_VERSION, migrateExistingDatabase, openDatabase, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION, S59_SCHEMA_VERSION, schemaFingerprint } from "../src";
+import { createFreshDatabase, CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, migrateExistingDatabase, openDatabase, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION, S59_SCHEMA_VERSION, S60_SCHEMA_VERSION, schemaFingerprint } from "../src";
 import { installS59InventoryFundingSources } from "../src/bootstrap";
 import { openSqliteConnection } from "../src/sqlite-client";
 
@@ -27,7 +27,8 @@ function withS58Database(run: (path: string) => void): void {
          VALUES ('event_funding_s58_0001','synthetic-admin','admin','manage_inventory','INVENTORY_ASSET','ast_funding_s58_0001','CREATE_ASSET','LOW','API',1,'[\"asset_code\"]','{\"asset_code\":\"SD-IT-0007\"}','1')`,
       );
 
-      // Remove only the S59 additions to recreate the exact supported S58 baseline.
+      db.exec("DROP TABLE inventory_label_generations");
+      db.run("DELETE FROM operatoros_schema_migrations WHERE version = ?", [S60_SCHEMA_VERSION]);
       db.run("DELETE FROM inventory_funding_sources WHERE code IN ('BOSP_REGULER','BOSP_KINERJA')");
       db.run("DELETE FROM operatoros_schema_migrations WHERE version = ?", [S59_SCHEMA_VERSION]);
       expect(schemaFingerprint(db)).toBe(S58_SCHEMA_FINGERPRINT);
@@ -49,15 +50,19 @@ describe("Inventory BOSP funding migration", () => {
     const handle = openDatabase(path);
     const db = handle.client;
     try {
-      expect(db.query("SELECT version,predecessor FROM operatoros_schema_migrations WHERE version = ?").get(CURRENT_SCHEMA_VERSION)).toEqual({
+      expect(db.query("SELECT version,predecessor FROM operatoros_schema_migrations WHERE version = ?").get(S59_SCHEMA_VERSION)).toEqual({
         version: S59_SCHEMA_VERSION,
         predecessor: S58_SCHEMA_VERSION,
+      });
+      expect(db.query("SELECT version,predecessor FROM operatoros_schema_migrations WHERE version = ?").get(CURRENT_SCHEMA_VERSION)).toEqual({
+        version: CURRENT_SCHEMA_VERSION,
+        predecessor: S59_SCHEMA_VERSION,
       });
       expect(db.query("SELECT version,schema_fingerprint FROM operatoros_schema_migrations WHERE version = ?").get(S58_SCHEMA_VERSION)).toEqual({
         version: S58_SCHEMA_VERSION,
         schema_fingerprint: S58_SCHEMA_FINGERPRINT,
       });
-      expect(schemaFingerprint(db)).toBe(S58_SCHEMA_FINGERPRINT);
+      expect(schemaFingerprint(db)).toBe(CURRENT_SCHEMA_FINGERPRINT);
       expect(db.query("SELECT id,asset_code,category,item_name,funding_source,budget_year,price FROM inventory_assets WHERE id='ast_funding_s58_0001'").get()).toEqual({
         id: "ast_funding_s58_0001",
         asset_code: "SD-IT-0007",
@@ -103,6 +108,7 @@ describe("Inventory BOSP funding migration", () => {
       ]);
       expect(handle.query("SELECT version FROM operatoros_schema_migrations WHERE version = ?").get(S59_SCHEMA_VERSION)).toBeNull();
       expect(handle.query("SELECT version FROM operatoros_schema_migrations WHERE version = ?").get(S58_SCHEMA_VERSION)).toEqual({ version: S58_SCHEMA_VERSION });
+      expect(schemaFingerprint(handle)).toBe(S58_SCHEMA_FINGERPRINT);
     } finally {
       handle.close();
     }

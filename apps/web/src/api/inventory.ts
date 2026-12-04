@@ -15,6 +15,7 @@ import type {
   LabelCalibrationRequestDto,
   LabelPrintPreflightResponseDto,
   LabelPrintRequestDto,
+  InventoryLabelHistoryResponseDto,
   ResolvedLabelTemplate,
   RetireAssetRequestDto,
   UpdateAssetRequestDto,
@@ -161,6 +162,15 @@ export async function downloadLabelsPdf(body: LabelPrintRequestDto): Promise<Blo
     responseType: "blob",
     expectedBlobTypes: ["application/pdf"],
   })).data;
+}
+
+export async function fetchInventoryLabelHistory(cursor?: string): Promise<InventoryLabelHistoryResponseDto> {
+  const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : "";
+  return (await apiRequest<InventoryLabelHistoryResponseDto>({ path: `/api/inventory/labels/history${query}` })).data;
+}
+
+export async function confirmInventoryLabelPrint(generationId: string): Promise<void> {
+  await apiRequest({ path: `/api/inventory/labels/history/${encodeURIComponent(generationId)}/confirm-print`, method: "POST" });
 }
 
 export async function downloadCalibrationPdf(body: LabelCalibrationRequestDto): Promise<Blob> {

@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
-import type { AssetListResponseDto, AssetDtoType } from "@operatoros/contracts/inventory";
+import type { AssetListResponseDto, AssetDtoType, InventoryLabelHistoryResponseDto } from "@operatoros/contracts/inventory";
 import * as api from "../api/inventory";
 import { createTestQueryClient } from "../lib/query/queryClient";
 import { queryKeys } from "../lib/query/queryKeys";
@@ -31,6 +31,8 @@ vi.mock("../api/inventory", () => ({
   retireAsset: vi.fn(),
   previewLabels: vi.fn(),
   downloadLabelsPdf: vi.fn(),
+  fetchInventoryLabelHistory: vi.fn(),
+  confirmInventoryLabelPrint: vi.fn(),
   downloadCalibrationPdf: vi.fn(),
   fetchLabelTemplates: vi.fn(),
   downloadInventoryXlsx: vi.fn(),
@@ -208,6 +210,9 @@ describe("InventoryManagement Page", () => {
     });
     mockedTestFunction(api.fetchInventorySchoolUnits).mockResolvedValue(mockSchoolUnits);
     mockedTestFunction(api.previewLabels).mockResolvedValue({ fits: true, diagnostics: [] } as any);
+    mockedTestFunction(api.fetchInventoryLabelHistory).mockResolvedValue({ items: [], next_cursor: null });
+    mockedTestFunction(api.confirmInventoryLabelPrint).mockResolvedValue(undefined);
+    mockedTestFunction(api.downloadLabelsPdf).mockResolvedValue(new Blob(["synthetic pdf"], { type: "application/pdf" }));
   });
 
   afterEach(async () => {
@@ -739,6 +744,134 @@ describe("InventoryManagement Page", () => {
     expect(document.body.textContent).toContain("Perbaiki isi label yang belum muat");
     expect(document.body.textContent).toContain("SD-IT-0001");
     expect(document.body.textContent).toContain("Gunakan Labelindo No. 103");
+    expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
+  });
+
+  it("blocks PDF generation when preflight reports a stale selected asset", async () => {
+    mockedTestFunction(api.previewLabels).mockResolvedValueOnce({
+      fits: false,
+      diagnostics: [],
+      missing_asset_ids: ["deleted-asset-id"],
+    } as any);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await renderInventory(container, root);
+    await openInventoryButton("Cetak Label");
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button"))
+        .find((button) => button.textContent?.includes("Cetak Dokumen PDF"))?.click();
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("Muat ulang daftar aset dan pilih kembali");
+    expect(document.body.textContent).toContain("ID aset deleted-asset-id tidak ditemukan");
+    expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
+  });
+
+  it("separates PDF generation from physical confirmation and submits replacements against existing assets", async () => {
+    const history: InventoryLabelHistoryResponseDto = {
+      items: [{
+        id: "generation-1",
+        actor_id: "admin",
+        actor_role: "admin",
+        generated_at: "2026-12-04T08:00:00.000Z",
+        template_id: "103",
+        layout_version: "institutional-v1",
+        generation_kind: "ORIGINAL",
+        replacement_of_id: null,
+        replacement_reason: null,
+        asset_manifest: [
+          { id: "ast_1", asset_code: "SD-IT-0001" },
+          { id: "ast_1", asset_code: "SD-IT-0001" },
+        ],
+        starting_index: 0,
+        page_count: 1,
+        monochrome: false,
+        cutting_guides: false,
+        offset_x_mm: 0,
+        offset_y_mm: 0,
+        output_bytes: 1200,
+        output_sha256: "a".repeat(64),
+        physical_print_confirmed_at: null,
+        physical_print_confirmed_by: null,
+      }],
+      next_cursor: "older-cursor",
+    };
+    const olderEntry = { ...history.items[0]!, id: "generation-older", actor_id: "older-admin" };
+    mockedTestFunction(api.fetchInventoryLabelHistory).mockImplementation(async (cursor) => cursor
+      ? { items: [olderEntry], next_cursor: null }
+      : history);
+    mockedTestFunction(api.confirmInventoryLabelPrint).mockRejectedValueOnce(new Error("synthetic audit persistence failure"));
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:synthetic-label");
+    vi.spyOn(window, "open").mockImplementation(() => null);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await renderInventory(container, root);
+    await openInventoryButton("Cetak Label");
+
+    expect(document.body.textContent).toContain("Belum dikonfirmasi sebagai cetak fisik");
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Muat riwayat lebih lama"))?.click();
+    });
+    await flush();
+    expect(document.body.textContent).toContain("older-admin");
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Konfirmasi cetak fisik"))?.click();
+    });
+    await flush();
+    expect(mockedTestFunction(api.confirmInventoryLabelPrint).mock.calls[0]?.[0]).toBe("generation-1");
+    expect(document.body.textContent).toContain("Konfirmasi cetak fisik tidak dapat disimpan");
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Konfirmasi cetak fisik"))?.click();
+    });
+    await flush();
+
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).filter((button) => button.textContent?.includes("Buat label pengganti")).at(-1)?.click();
+    });
+    await flush();
+    expect(document.body.textContent).toContain("Label pengganti");
+    const secondReplacementAsset = document.querySelector<HTMLInputElement>("#inventory-label-replacement-asset-1")!;
+    expect(secondReplacementAsset.checked).toBe(true);
+    await act(async () => {
+      secondReplacementAsset.click();
+    });
+    await flush();
+    expect(secondReplacementAsset.checked).toBe(false);
+
+    const reason = document.querySelector<HTMLTextAreaElement>("#inventory-label-replacement-reason")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(reason, "Label rusak saat pemasangan");
+      reason.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await flush();
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Cetak Dokumen PDF"))?.click();
+    });
+    await flush();
+
+    expect(mockedTestFunction(api.previewLabels)).toHaveBeenLastCalledWith(expect.objectContaining({ asset_ids: ["ast_1"] }));
+    expect(mockedTestFunction(api.downloadLabelsPdf)).toHaveBeenLastCalledWith(expect.objectContaining({
+      asset_ids: ["ast_1"],
+      replacement: { generation_id: "generation-older", reason: "Label rusak saat pemasangan" },
+    }));
+  });
+
+  it("keeps label history accessible when no assets match the current filter", async () => {
+    mockedTestFunction(api.fetchAssets).mockResolvedValue({ items: [], total: 0, limit: 50, offset: 0 });
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await renderInventory(container, root);
+    await openInventoryButton("Cetak Label");
+
+    expect(document.body.textContent).toContain("Riwayat PDF label");
+    expect(document.body.textContent).toContain("Belum ada PDF label yang dibuat.");
     expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
   });
 });

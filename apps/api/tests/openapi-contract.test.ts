@@ -103,8 +103,8 @@ describe("full OpenAPI contract", () => {
         expect(idempotencyHeader?.description).toContain("64 KiB");
         expect(idempotencyHeader?.description).toContain("normal cap is 512 active receipts per database");
       }
-      expect(Object.keys(candidateOperations)).toHaveLength(466);
-      expect(Object.keys(operations(reference))).toHaveLength(467);
+      expect(Object.keys(candidateOperations)).toHaveLength(468);
+      expect(Object.keys(operations(reference))).toHaveLength(469);
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.get).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.put).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk/documents"]?.post).toBeDefined();
@@ -120,6 +120,25 @@ describe("full OpenAPI contract", () => {
       expect(reference.paths["/api/report-builder/branding/{branding_id}/logo"]?.delete).toBeDefined();
       expect(reference.paths["/api/inventory/summary"]?.get).toBeDefined();
       expect(reference.paths["/api/inventory/export/xlsx"]?.get).toBeDefined();
+      expect(reference.paths["/api/inventory/labels/history"]?.get).toBeDefined();
+      expect(reference.paths["/api/inventory/labels/history/{id}/confirm-print"]?.post).toBeDefined();
+      const labelPreview = reference.paths["/api/inventory/labels/preview"]!.post as any;
+      const labelPreflightSchema = reference.components!.schemas!.LabelPrintPreflightResponse as any;
+      expect(labelPreflightSchema.required).toContain("missing_asset_ids");
+      expect(labelPreflightSchema.properties.missing_asset_ids.items).toEqual({ type: "string" });
+      expect(labelPreview.responses["429"].headers["Retry-After"].schema).toEqual({ type: "string" });
+      expect(labelPreview.responses["429"].content["application/json"].schema.$ref)
+        .toBe("#/components/schemas/LabelPrintOperationError");
+      const labelPdf = reference.paths["/api/inventory/labels/pdf"]!.post as any;
+      expect(labelPdf.responses["413"].content["application/json"].schema.$ref)
+        .toBe("#/components/schemas/LabelPrintOperationError");
+      expect(labelPdf.responses["422"].content["application/json"].schema.$ref)
+        .toBe("#/components/schemas/LabelPrintPdfError");
+      expect((reference.components!.schemas!.LabelPrintPdfError as any).oneOf).toEqual([
+        { $ref: "#/components/schemas/LabelPrintContentFitError" },
+        { $ref: "#/components/schemas/LabelPrintAssetSelectionError" },
+      ]);
+      expect(labelPdf.responses["429"].headers["Retry-After"].schema).toEqual({ type: "string" });
       const inventoryImportTemplate = reference.paths["/api/inventory/import/template.xlsx"]!.get as any;
       expect(inventoryImportTemplate.responses["200"].content["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"].schema).toEqual({ type: "string", format: "binary" });
       const inventoryImportPreview = reference.paths["/api/inventory/import/preview"]!.post as any;

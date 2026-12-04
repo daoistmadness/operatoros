@@ -19,7 +19,7 @@ import {
   getRegisteredLabelTemplates,
   resolveLabelTemplate,
 } from "@operatoros/contracts/inventory";
-import { generateAssetLabelsPdf, LabelContentFitError, preflightAssetLabels, type LabelAssetItem } from "../src/domains/inventory-labels";
+import { generateAssetLabelsPdf, INVENTORY_LABEL_MAX_TEXT_CODE_POINTS, LabelContentFitError, preflightAssetLabels, type LabelAssetItem } from "../src/domains/inventory-labels";
 import { managedSchoolLogoReference, validateSchoolLogo } from "../src/domains/report-branding-logo";
 import { reportFilePath, storeReportFile } from "../src/domains/upp-report-files";
 import { createApp } from "../src/app";
@@ -1196,6 +1196,371 @@ describe("Inventory & Asset Labels V1", () => {
       // Landscape 841.68 x 720.00 pt
       expect(Math.round(page107.getWidth())).toBe(842);
       expect(Math.round(page107.getHeight())).toBe(720);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("records bounded PDF generations, physical confirmations, and replacement labels atomically", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const createAsset = async (name: string) => {
+        const response = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+          school_unit_id: 1,
+          category: "IT",
+          item_name: name,
+          funding_source: "BOS",
+          budget_year: 2026,
+          price: 1250000,
+        }));
+        expect(response.status).toBe(201);
+        return await response.json() as { id: string; asset_code: string };
+      };
+      const first = await createAsset("Synthetic print history asset");
+      const second = await createAsset("Synthetic unrelated replacement asset");
+      const baseRequest = { asset_ids: [first.id, first.id], template_id: "103" };
+      const assetStateBefore = database.client.query(
+        "SELECT id, asset_code, price, budget_year FROM inventory_assets WHERE id IN (?, ?) ORDER BY id",
+      ).all(first.id, second.id);
+
+      expect((await app.handle(request("GET", "/api/inventory/labels/history"))).status).toBe(401);
+      const missingPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: [first.id, "missing-asset"],
+        template_id: "103",
+      }));
+      expect(missingPreflight.status).toBe(200);
+      expect(await missingPreflight.json()).toMatchObject({
+        total_assets: 1,
+        fits: false,
+        missing_asset_ids: ["missing-asset"],
+      });
+      const emptyPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: ["missing-asset"],
+        template_id: "103",
+      }));
+      expect(emptyPreflight.status).toBe(200);
+      expect(await emptyPreflight.json()).toMatchObject({
+        total_assets: 0,
+        fits: false,
+        missing_asset_ids: ["missing-asset"],
+        items: [],
+        pages: [{ page_number: 1, labels_on_page: 0, labels: [] }],
+      });
+      const emptyPdf = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: ["missing-asset"],
+        template_id: "103",
+      }));
+      expect(emptyPdf.status).toBe(422);
+      expect(await emptyPdf.json()).toMatchObject({ missing_asset_ids: ["missing-asset"] });
+
+      const generated = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, baseRequest));
+      expect(generated.status).toBe(200);
+      expect(generated.headers.get("x-inventory-label-generation-id")).toBeTruthy();
+      const sourceId = generated.headers.get("x-inventory-label-generation-id")!;
+      const generatedBytes = await generated.arrayBuffer();
+      expect(generatedBytes.byteLength).toBeGreaterThan(0);
+      const repeatedRequest = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, baseRequest));
+      expect(repeatedRequest.status).toBe(200);
+      expect(repeatedRequest.headers.get("x-inventory-label-generation-id")).not.toBe(sourceId);
+      const mixedIdsPdf = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: ["missing-asset", first.id],
+        template_id: "103",
+      }));
+      expect(mixedIdsPdf.status).toBe(422);
+      expect(await mixedIdsPdf.json()).toMatchObject({ missing_asset_ids: ["missing-asset"] });
+
+      const historyResponse = await app.handle(request("GET", "/api/inventory/labels/history", cookie));
+      expect(historyResponse.status).toBe(200);
+      const history = await historyResponse.json() as any;
+      expect(history.items).toHaveLength(2);
+      expect(history.items.find((item: any) => item.id === sourceId)).toMatchObject({
+        id: sourceId,
+        generation_kind: "ORIGINAL",
+        asset_manifest: [
+          { id: first.id, asset_code: first.asset_code },
+          { id: first.id, asset_code: first.asset_code },
+        ],
+        physical_print_confirmed_at: null,
+        physical_print_confirmed_by: null,
+        output_bytes: generatedBytes.byteLength,
+      });
+      expect(history.items[0].output_sha256).toMatch(/^[a-f0-9]{64}$/);
+
+      const confirmPath = `/api/inventory/labels/history/${sourceId}/confirm-print`;
+      database.client.run(`CREATE TRIGGER fail_inventory_label_confirmation_audit BEFORE INSERT ON operations_audit_events
+        WHEN NEW.operation = 'CONFIRM_INVENTORY_LABEL_PHYSICAL_PRINT'
+        BEGIN SELECT RAISE(ABORT, 'synthetic confirmation audit failure'); END`);
+      const failedConfirmation = await app.handle(request("POST", confirmPath, cookie));
+      expect(failedConfirmation.status).toBe(500);
+      expect((database.client.query(
+        "SELECT physical_print_confirmed_at, physical_print_confirmed_by FROM inventory_label_generations WHERE id = ?",
+      ).get(sourceId) as any)).toEqual({ physical_print_confirmed_at: null, physical_print_confirmed_by: null });
+      database.client.run("DROP TRIGGER fail_inventory_label_confirmation_audit");
+
+      const [firstConfirmation, concurrentConfirmation] = await Promise.all([
+        app.handle(request("POST", confirmPath, cookie)),
+        app.handle(request("POST", confirmPath, cookie)),
+      ]);
+      expect(firstConfirmation.status).toBe(200);
+      expect(concurrentConfirmation.status).toBe(200);
+      const confirmed = await firstConfirmation.json() as any;
+      expect(await concurrentConfirmation.json()).toMatchObject({
+        physical_print_confirmed_at: confirmed.physical_print_confirmed_at,
+        physical_print_confirmed_by: "golden-admin",
+      });
+      expect(confirmed.physical_print_confirmed_at).toBeTruthy();
+      expect(confirmed.physical_print_confirmed_by).toBe("golden-admin");
+      const confirmationAuditCount = (database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE operation = 'CONFIRM_INVENTORY_LABEL_PHYSICAL_PRINT' AND entity_reference = ?",
+      ).get(sourceId) as { count: number }).count;
+      const repeatedConfirmation = await app.handle(request("POST", confirmPath, cookie));
+      expect(repeatedConfirmation.status).toBe(200);
+      expect(await repeatedConfirmation.json()).toMatchObject({ physical_print_confirmed_at: confirmed.physical_print_confirmed_at });
+      expect((database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE operation = 'CONFIRM_INVENTORY_LABEL_PHYSICAL_PRINT' AND entity_reference = ?",
+      ).get(sourceId) as { count: number }).count).toBe(confirmationAuditCount);
+      expect(confirmationAuditCount).toBe(1);
+
+      const unrelatedReplacement = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [second.id],
+        template_id: "103",
+        replacement: { generation_id: sourceId, reason: "Aset tidak termasuk dalam label sumber" },
+      }));
+      expect(unrelatedReplacement.status).toBe(409);
+
+      const replacement = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [first.id],
+        template_id: "103",
+        replacement: { generation_id: sourceId, reason: "Label rusak saat pemasangan" },
+      }));
+      expect(replacement.status).toBe(200);
+      const replacementId = replacement.headers.get("x-inventory-label-generation-id")!;
+      expect(replacementId).not.toBe(sourceId);
+      const replacementRecord = await (await app.handle(request("GET", "/api/inventory/labels/history", cookie))).json() as any;
+      expect(replacementRecord.items[0]).toMatchObject({
+        id: replacementId,
+        generation_kind: "REPLACEMENT",
+        replacement_of_id: sourceId,
+        replacement_reason: "Label rusak saat pemasangan",
+        asset_manifest: [{ id: first.id, asset_code: first.asset_code }],
+      });
+
+      expect(database.client.query(
+        "SELECT id, asset_code, price, budget_year FROM inventory_assets WHERE id IN (?, ?) ORDER BY id",
+      ).all(first.id, second.id)).toEqual(assetStateBefore);
+      const idsBeforeFailedPersistence = database.client.query("SELECT id FROM inventory_label_generations ORDER BY id").all();
+      database.client.run(`CREATE TRIGGER fail_inventory_label_audit BEFORE INSERT ON operations_audit_events
+        WHEN NEW.operation = 'GENERATE_INVENTORY_LABEL_PDF'
+        BEGIN SELECT RAISE(ABORT, 'synthetic audit failure'); END`);
+      const failed = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [first.id],
+        template_id: "103",
+      }));
+      expect(failed.status).toBe(500);
+      expect(failed.headers.get("content-type")).not.toContain("application/pdf");
+      expect(await failed.json()).toMatchObject({ detail: "The generated PDF could not be recorded securely; no PDF was returned." });
+      database.client.run("DROP TRIGGER fail_inventory_label_audit");
+      expect(database.client.query("SELECT id FROM inventory_label_generations ORDER BY id").all()).toEqual(idsBeforeFailedPersistence);
+      expect(database.client.query(
+        "SELECT id, asset_code, price, budget_year FROM inventory_assets WHERE id IN (?, ?) ORDER BY id",
+      ).all(first.id, second.id)).toEqual(assetStateBefore);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("bounds generation history while retaining mandatory audit evidence", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic bounded history asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const asset = await created.json() as { id: string };
+      const initial = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [asset.id], template_id: "103",
+      }));
+      expect(initial.status).toBe(200);
+      const oldestId = initial.headers.get("x-inventory-label-generation-id")!;
+      database.client.run("UPDATE inventory_label_generations SET generated_at = '2099-01-01T00:00:00.000Z' WHERE id = ?", [oldestId]);
+      for (let index = 0; index < 499; index++) {
+        database.client.run(
+          `INSERT INTO inventory_label_generations
+            (id, actor_id, actor_role, generated_at, template_id, layout_version, generation_kind,
+             asset_manifest_json, starting_index, page_count, monochrome, cutting_guides,
+             offset_x_mm, offset_y_mm, output_bytes, output_sha256)
+           VALUES (?, 'golden-admin', 'admin', ?, '103', 'institutional-v1', 'ORIGINAL',
+             ?, 0, 1, 0, 0, 0, 0, 1, ?)`,
+          [`synthetic-history-${String(index).padStart(3, "0")}`, `2099-01-01T00:00:${String(index % 60).padStart(2, "0")}.${String(index).padStart(3, "0")}Z`, JSON.stringify([[asset.id, "SD-IT-0001"]]), "b".repeat(64)],
+        );
+      }
+      expect((database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get() as { count: number }).count).toBe(500);
+      const auditCountBefore = (database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type = 'INVENTORY_LABEL_GENERATION' AND entity_reference = ?",
+      ).get(oldestId) as { count: number }).count;
+
+      const [next, concurrentRetry, rejected] = await Promise.all([
+        app.handle(request("POST", "/api/inventory/labels/pdf", cookie, { asset_ids: [asset.id], template_id: "103" })),
+        app.handle(request("POST", "/api/inventory/labels/pdf", cookie, { asset_ids: [asset.id], template_id: "103" })),
+        app.handle(request("POST", "/api/inventory/labels/pdf", cookie, { asset_ids: [asset.id], template_id: "103" })),
+      ]);
+      expect(next.status).toBe(200);
+      expect(concurrentRetry.status).toBe(200);
+      expect(rejected.status).toBe(429);
+      expect(rejected.headers.get("retry-after")).toBe("1");
+      expect(next.headers.get("x-inventory-label-generation-id")).not.toBe(concurrentRetry.headers.get("x-inventory-label-generation-id"));
+      expect((database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get() as { count: number }).count).toBe(500);
+      expect(database.client.query("SELECT id FROM inventory_label_generations WHERE id = ?").get(oldestId)).toBeNull();
+      const responseHistory = await app.handle(request("GET", "/api/inventory/labels/history", cookie));
+      const firstPage = await responseHistory.json() as any;
+      expect(firstPage.items).toHaveLength(20);
+      expect(firstPage.next_cursor).toBeTruthy();
+      expect(new Set(firstPage.items.slice(0, 2).map((entry: any) => entry.id))).toEqual(new Set([
+        concurrentRetry.headers.get("x-inventory-label-generation-id"),
+        next.headers.get("x-inventory-label-generation-id"),
+      ]));
+      let cursor = firstPage.next_cursor as string | null;
+      let pagedItems = [...firstPage.items];
+      let pageCount = 1;
+      while (cursor) {
+        const nextPageResponse = await app.handle(request("GET", `/api/inventory/labels/history?cursor=${encodeURIComponent(cursor)}`, cookie));
+        expect(nextPageResponse.status).toBe(200);
+        const nextPage = await nextPageResponse.json() as any;
+        pagedItems.push(...nextPage.items);
+        cursor = nextPage.next_cursor;
+        pageCount += 1;
+      }
+      expect(pageCount).toBe(25);
+      expect(pagedItems).toHaveLength(500);
+      expect(new Set(pagedItems.map((entry: any) => entry.id)).size).toBe(500);
+      expect((database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type = 'INVENTORY_LABEL_GENERATION' AND entity_reference = ?",
+      ).get(oldestId) as { count: number }).count).toBe(auditCountBefore);
+      expect(auditCountBefore).toBe(1);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("records valid administrator usernames up to the authentication limit", async () => {
+    const { root, database, app } = setup();
+    try {
+      const username = "i".repeat(129);
+      const password = "long-actor-pass-1";
+      database.client.run(
+        "INSERT INTO users (username,password_hash,role,is_active) VALUES (?,?,?,1)",
+        [username, testPasswordHash(password), "admin"],
+      );
+      const cookie = await loginAs(app, username, password);
+      const created = await app.handle(request("POST", "/api/inventory/assets", await login(app, "admin"), {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic long actor label asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string };
+      const generated = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [asset.id],
+        template_id: "103",
+      }));
+      expect(generated.status).toBe(200);
+      const history = await (await app.handle(request("GET", "/api/inventory/labels/history", cookie))).json() as any;
+      expect(history.items[0].actor_id).toBe(username);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("returns a field-specific fit diagnostic for text beyond the safe rendering bound", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const itemName = "A".repeat(INVENTORY_LABEL_MAX_TEXT_CODE_POINTS + 1);
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: itemName,
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string; item_name: string };
+      expect(asset.item_name).toBe(itemName);
+
+      const preview = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: [asset.id],
+        template_id: "103",
+      }));
+      expect(preview.status).toBe(422);
+      expect(await preview.json()).toMatchObject({
+        diagnostics: [{ field: "item_name", template_id: "103", code: "TEXT_DOES_NOT_FIT" }],
+      });
+
+      const pdf = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [asset.id],
+        template_id: "103",
+      }));
+      expect(pdf.status).toBe(422);
+      expect(pdf.headers.get("content-type")).not.toContain("application/pdf");
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("checks only displayed fields and rejects embedded NUL before loading label text", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Laptop",
+        brand: "B".repeat(INVENTORY_LABEL_MAX_TEXT_CODE_POINTS + 1),
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string };
+
+      const compact = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: [asset.id],
+        template_id: "107",
+      }));
+      expect(compact.status).toBe(200);
+      expect(await compact.json()).toMatchObject({ fits: true });
+
+      const standard = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: [asset.id],
+        template_id: "103",
+      }));
+      expect(standard.status).toBe(422);
+      expect(await standard.json()).toMatchObject({
+        diagnostics: [{ field: "brand", template_id: "103", code: "TEXT_DOES_NOT_FIT" }],
+      });
+
+      const nulItemName = `NUL guarded${String.fromCharCode(0)}${"x".repeat(100_000)}`;
+      database.client.run("UPDATE inventory_assets SET brand = NULL, item_name = ? WHERE id = ?", [nulItemName, asset.id]);
+      const nulPreview = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: [asset.id],
+        template_id: "103",
+      }));
+      expect(nulPreview.status).toBe(422);
+      expect(await nulPreview.json()).toMatchObject({
+        diagnostics: [{ field: "item_name", template_id: "103", code: "UNSUPPORTED_GLYPH" }],
+      });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });

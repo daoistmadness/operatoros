@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Plus,
   Layers,
@@ -27,6 +27,7 @@ import {
   type InventoryMasterEntryDto,
   type InventorySchoolUnitDto,
   type LabelFitDiagnosticDto,
+  type InventoryLabelHistoryEntryDto,
 } from "@operatoros/contracts/inventory";
 import { AppLink } from "../components/AppLink";
 import { PageHeader } from "../components/common/page-header";
@@ -54,6 +55,8 @@ import {
   commitInventoryImport,
   previewLabels,
   downloadLabelsPdf,
+  fetchInventoryLabelHistory,
+  confirmInventoryLabelPrint,
   downloadCalibrationPdf,
 } from "../api/inventory";
 import { useAuth } from "../context/AuthContext";
@@ -303,7 +306,6 @@ export default function InventoryManagement() {
             <Button
               onClick={() => setIsLabelModalOpen(true)}
               variant="outline"
-              disabled={selectedAssetIds.size === 0 && assets.length === 0}
               className="gap-1.5"
             >
               <Printer className="size-4" />
@@ -1926,6 +1928,29 @@ function LabelPrintModal({
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [fitDiagnostics, setFitDiagnostics] = useState<LabelFitDiagnosticDto[]>([]);
+  const [missingAssetIds, setMissingAssetIds] = useState<string[]>([]);
+  const [replacementTarget, setReplacementTarget] = useState<InventoryLabelHistoryEntryDto | null>(null);
+  const [replacementSelection, setReplacementSelection] = useState<number[]>([]);
+  const [replacementReason, setReplacementReason] = useState("");
+  const queryClient = useQueryClient();
+  const labelHistoryQuery = useInfiniteQuery({
+    queryKey: queryKeys.inventory.labelHistory(),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => fetchInventoryLabelHistory(pageParam),
+    getNextPageParam: (page) => page.next_cursor ?? undefined,
+  });
+  const confirmPrintMutation = useMutation({
+    mutationFn: confirmInventoryLabelPrint,
+    onSuccess: () => {
+      setErrorMsg("");
+      return queryClient.invalidateQueries({ queryKey: queryKeys.inventory.labelHistory() });
+    },
+    onError: () => setErrorMsg("Konfirmasi cetak fisik tidak dapat disimpan. Coba lagi."),
+  });
+  const printAssetIds = replacementTarget
+    ? replacementSelection.map((index) => replacementTarget.asset_manifest[index]!.id)
+    : selectedIds;
+  const labelHistoryItems = labelHistoryQuery.data?.pages.flatMap((page) => page.items) ?? [];
 
   const handleSelectTemplate = (nextTemplate: ResolvedLabelTemplate) => {
     setFitDiagnostics([]);
@@ -1953,8 +1978,8 @@ function LabelPrintModal({
   }, [activeTemplate.id, activeTemplate.supportsCuttingGuides, offsetX, offsetY, monochrome, cuttingGuides]);
 
   const pages = useMemo(
-    () => paginateLabelItems(activeTemplate, selectedIds, startingIndex),
-    [activeTemplate, selectedIds, startingIndex],
+    () => paginateLabelItems(activeTemplate, printAssetIds, startingIndex),
+    [activeTemplate, printAssetIds, startingIndex],
   );
   const totalPages = pages.length;
 
@@ -1964,20 +1989,38 @@ function LabelPrintModal({
   };
 
   const handleGeneratePdf = async (mode: "preview" | "download") => {
+    if (replacementTarget && !replacementReason.trim()) {
+      setErrorMsg("Isi alasan pembuatan label pengganti.");
+      return;
+    }
+    if (replacementTarget && replacementSelection.length === 0) {
+      setErrorMsg("Pilih setidaknya satu aset untuk label pengganti.");
+      return;
+    }
     setIsGenerating(true);
     setErrorMsg("");
     setFitDiagnostics([]);
+    setMissingAssetIds([]);
     try {
       const requestBody = {
-        asset_ids: selectedIds,
+        asset_ids: printAssetIds,
         template_id: activeTemplate.id,
         starting_index: startingIndex,
         offset_x_mm: offsetX,
         offset_y_mm: offsetY,
         monochrome,
         cutting_guides: activeTemplate.supportsCuttingGuides ? cuttingGuides : false,
+        ...(replacementTarget ? {
+          replacement: { generation_id: replacementTarget.id, reason: replacementReason.trim() },
+        } : {}),
       };
       const preflight = await previewLabels(requestBody);
+      const unavailableAssetIds = preflight.missing_asset_ids ?? [];
+      setMissingAssetIds(unavailableAssetIds);
+      if (unavailableAssetIds.length > 0) {
+        setErrorMsg("Sebagian aset yang dipilih sudah tidak tersedia. Muat ulang daftar aset dan pilih kembali sebelum membuat PDF.");
+        return;
+      }
       if (!preflight.fits) {
         setFitDiagnostics(preflight.diagnostics);
         setErrorMsg("Perbaiki isi label yang belum muat sebelum membuat PDF.");
@@ -1985,6 +2028,7 @@ function LabelPrintModal({
       }
 
       const blob = await downloadLabelsPdf(requestBody);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.inventory.labelHistory() });
 
       const url = URL.createObjectURL(blob);
       if (mode === "download") {
@@ -2004,6 +2048,12 @@ function LabelPrintModal({
           setFitDiagnostics(diagnostics.filter((item): item is LabelFitDiagnosticDto =>
             Boolean(item && typeof item === "object" && typeof (item as { message?: unknown }).message === "string"),
           ));
+        }
+      }
+      if (isApiError(err) && err.data && typeof err.data === "object" && "missing_asset_ids" in err.data) {
+        const missingIds = err.data.missing_asset_ids;
+        if (Array.isArray(missingIds)) {
+          setMissingAssetIds(missingIds.filter((id): id is string => typeof id === "string"));
         }
       }
       setErrorMsg(getPageApiError(err, "Gagal membuat dokumen PDF label."));
@@ -2083,6 +2133,17 @@ function LabelPrintModal({
               ))}
             </ul>
           )}
+          {missingAssetIds.length > 0 && (
+            <ul className="max-h-32 list-disc space-y-1 overflow-y-auto rounded-md border border-destructive/30 p-3 pl-8 text-xs text-destructive" aria-label="Unavailable selected assets">
+              {missingAssetIds.map((assetId) => (
+                <li key={assetId}>ID aset {assetId} tidak ditemukan.</li>
+              ))}
+            </ul>
+          )}
+
+          <p className="text-xs text-muted-foreground">
+            Pembuatan PDF dicatat terpisah dari konfirmasi bahwa label telah dicetak secara fisik.
+          </p>
 
           {/* Grouped Template Selection */}
           <div className="space-y-3">
@@ -2117,11 +2178,92 @@ function LabelPrintModal({
             </div>
             <div className="text-[11px] text-muted-foreground">{activeTemplate.verificationNote}</div>
             <div className="flex flex-wrap gap-3 pt-1 text-[11px] font-mono text-foreground">
-              <span>Aset: {selectedIds.length}</span>
+              <span>Aset: {printAssetIds.length}</span>
               <span>Kapasitas: {activeTemplate.slotsPerPage}/lembar</span>
               <span>Halaman: {totalPages}</span>
             </div>
           </div>
+
+          {replacementTarget && (
+            <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-50/50 p-3 dark:bg-amber-950/20">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-medium">Label pengganti · {replacementTarget.asset_manifest.map(({ asset_code }) => asset_code).join(", ")}</p>
+                <Button type="button" variant="ghost" size="sm" onClick={() => { setReplacementTarget(null); setReplacementSelection([]); setReplacementReason(""); }}>
+                  Batal
+                </Button>
+              </div>
+              <Label htmlFor="inventory-label-replacement-reason">Alasan penggantian (wajib)</Label>
+              <Textarea
+                id="inventory-label-replacement-reason"
+                maxLength={240}
+                rows={2}
+                value={replacementReason}
+                onChange={(event) => setReplacementReason(event.target.value)}
+                placeholder="Contoh: label rusak saat pemasangan"
+              />
+              <fieldset className="space-y-1">
+                <legend className="text-xs font-medium">Pilih aset yang perlu dicetak ulang</legend>
+                {replacementTarget.asset_manifest.map((entry, index) => (
+                  <label key={`${index}-${entry.id}`} className="flex items-center gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      id={`inventory-label-replacement-asset-${index}`}
+                      checked={replacementSelection.includes(index)}
+                      onChange={(event) => setReplacementSelection((current) =>
+                        event.target.checked
+                          ? [...current, index].sort((left, right) => left - right)
+                          : current.filter((candidate) => candidate !== index),
+                      )}
+                    />
+                    {entry.asset_code} · label {index + 1}
+                  </label>
+                ))}
+              </fieldset>
+              <p className="text-xs text-muted-foreground">PDF pengganti hanya memuat aset dari riwayat sumber ini.</p>
+            </div>
+          )}
+
+          <section className="space-y-2 rounded-md border p-3" aria-label="Riwayat pembuatan label PDF">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">Riwayat PDF label</h3>
+              <Button type="button" variant="ghost" size="sm" onClick={() => void labelHistoryQuery.refetch()} disabled={labelHistoryQuery.isFetching}>
+                Perbarui
+              </Button>
+            </div>
+            {labelHistoryQuery.isPending ? <p className="text-xs text-muted-foreground">Memuat riwayat…</p> : null}
+            {labelHistoryQuery.isError ? <p role="alert" className="text-xs text-destructive">Riwayat label tidak dapat dimuat.</p> : null}
+            {labelHistoryItems.length === 0 && !labelHistoryQuery.isPending ? <p className="text-xs text-muted-foreground">Belum ada PDF label yang dibuat.</p> : null}
+            <div className="max-h-56 space-y-2 overflow-y-auto">
+              {labelHistoryItems.map((entry) => (
+                <div key={entry.id} className="rounded border bg-muted/20 p-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium">{entry.generation_kind === "REPLACEMENT" ? "PDF label pengganti dibuat" : "PDF label dibuat"} · {entry.template_id} · {entry.asset_manifest.length} label</span>
+                    <span className="text-muted-foreground">{new Date(entry.generated_at).toLocaleString("id-ID")} · {entry.actor_id}</span>
+                  </div>
+                  <p className="mt-1 break-words text-muted-foreground">{entry.asset_manifest.map(({ asset_code }) => asset_code).join(", ")}</p>
+                  {entry.replacement_reason ? <p className="mt-1">Alasan: {entry.replacement_reason}</p> : null}
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <span>{entry.physical_print_confirmed_at ? `Cetak fisik dikonfirmasi oleh ${entry.physical_print_confirmed_by} · ${new Date(entry.physical_print_confirmed_at).toLocaleString("id-ID")}` : "Belum dikonfirmasi sebagai cetak fisik"}</span>
+                    <div className="flex flex-wrap gap-1">
+                      {!entry.physical_print_confirmed_at && (
+                        <Button type="button" size="sm" variant="outline" disabled={confirmPrintMutation.isPending} onClick={() => confirmPrintMutation.mutate(entry.id)}>
+                          Konfirmasi cetak fisik
+                        </Button>
+                      )}
+                      <Button type="button" size="sm" variant="ghost" disabled={isGenerating} onClick={() => { setReplacementTarget(entry); setReplacementSelection(entry.asset_manifest.map((_, index) => index)); setReplacementReason(""); setErrorMsg(""); setFitDiagnostics([]); }}>
+                        Buat label pengganti
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {labelHistoryQuery.hasNextPage && (
+              <Button type="button" size="sm" variant="outline" onClick={() => void labelHistoryQuery.fetchNextPage()} disabled={labelHistoryQuery.isFetchingNextPage}>
+                {labelHistoryQuery.isFetchingNextPage ? "Memuat…" : "Muat riwayat lebih lama"}
+              </Button>
+            )}
+          </section>
 
           {/* Visual Starting Position Picker */}
           <div>
@@ -2144,7 +2286,7 @@ function LabelPrintModal({
                 const idx = slot.index;
                 const isSelectedStart = idx === startingIndex;
                 const isUsedBefore = idx < startingIndex;
-                const isFilledInThisBatch = idx >= startingIndex && idx < startingIndex + selectedIds.length;
+                const isFilledInThisBatch = idx >= startingIndex && idx < startingIndex + printAssetIds.length;
 
                 return (
                   <button
@@ -2262,7 +2404,7 @@ function LabelPrintModal({
 
         <DialogFooter className="flex flex-wrap items-center justify-between gap-2 sm:justify-between">
           <div className="text-xs text-muted-foreground">
-            {selectedIds.length} stiker · {totalPages} halaman
+            {printAssetIds.length} stiker · {totalPages} halaman
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
@@ -2272,14 +2414,14 @@ function LabelPrintModal({
               type="button"
               variant="outline"
               onClick={() => handleGeneratePdf("download")}
-              disabled={isGenerating || selectedIds.length === 0}
+              disabled={isGenerating || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
             >
               Unduh PDF
             </Button>
             <Button
               type="button"
               onClick={() => handleGeneratePdf("preview")}
-              disabled={isGenerating || selectedIds.length === 0}
+              disabled={isGenerating || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
               className="gap-1.5"
             >
               <Printer className="size-4" />

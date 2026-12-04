@@ -75,7 +75,8 @@ describe("S5.7 data layer", () => {
     bootstrapDatabase(path);
     try {
       const client = openTestDatabase(path).client;
-      for (const table of ["staff_members", "staff_education", "staff_identifiers", "staff_contact_details", "staff_import_batches", "staff_import_rows", "staff_import_issues", "staff_job_title_mappings", "staff_jenjang_assignments", "dismissal_policies", "dismissal_policy_audits", "teacher_class_assignments", "teacher_class_assignment_audit"]) {
+      const removedTables = ["staff_members", "staff_education", "staff_identifiers", "staff_contact_details", "staff_import_batches", "staff_import_rows", "staff_import_issues", "staff_job_title_mappings", "staff_jenjang_assignments", "dismissal_policies", "dismissal_policy_audits", "teacher_class_assignments", "teacher_class_assignment_audit"];
+      for (const table of removedTables) {
         client.run(`DROP TABLE IF EXISTS "${table}"`);
       }
       client.close();
@@ -83,7 +84,9 @@ describe("S5.7 data layer", () => {
       const before = (probe.query("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name).sort().join(",");
       const ledgerBefore = (probe.query("SELECT version FROM operatoros_schema_migrations ORDER BY version").all() as { version: string }[]).map((r) => r.version);
       probe.close();
-      expect(before.split(",").length).toBe(REQUIRED_TABLES.length - 13);
+      expect(before.split(",").length).toBe(
+        REQUIRED_TABLES.filter((table) => !removedTables.includes(table)).length + 1,
+      );
       expect(ledgerBefore).toContain(S58_SCHEMA_VERSION);
       expect(ledgerBefore).toContain(CURRENT_SCHEMA_VERSION);
       let error: unknown;

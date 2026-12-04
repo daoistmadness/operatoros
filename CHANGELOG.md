@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Record bounded Inventory label-generation history, physical-print confirmation, and replacement labels; reject batches with unresolved asset IDs and replacement records without a source generation ID (#468).
+
 - Connect configured school branding to measured Inventory labels while preserving complete asset content and all four print presets (#467).
 
 - Add administrator-managed school-logo upload, preview, replacement and removal using existing report storage and backup attachments (#466).

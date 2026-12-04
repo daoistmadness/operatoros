@@ -1,7 +1,7 @@
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 import { assertDatabasePath, schemaFingerprint, validateDatabase } from "./connection";
-import { CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION } from "./manifest";
+import { CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION, S59_SCHEMA_VERSION, S60_SCHEMA_VERSION } from "./manifest";
 import { openSqliteConnection, type SqliteClient } from "./sqlite-client";
 
 const schemaSql = readFileSync(new URL("./s47-schema.sql", import.meta.url), "utf8");
@@ -17,6 +17,7 @@ const staffPtkSql = readFileSync(new URL("./s56-migration.sql", import.meta.url)
 const inventoryMasterDataSql = readFileSync(new URL("./s57-migration.sql", import.meta.url), "utf8");
 const inventoryFoundationSql = readFileSync(new URL("./s58-migration.sql", import.meta.url), "utf8");
 const inventoryFundingSourcesSql = readFileSync(new URL("./s59-migration.sql", import.meta.url), "utf8");
+const inventoryLabelHistorySql = readFileSync(new URL("./s60-migration.sql", import.meta.url), "utf8");
 
 export function installS56StaffPtkSchema(client: SqliteClient): void {
   client.exec(staffPtkSql);
@@ -41,6 +42,10 @@ export function installS59InventoryFundingSources(client: SqliteClient): void {
     if (conflictingSource) throw new Error("MIGRATION_FUNDING_SOURCE_CONFLICT");
   }
   client.exec(inventoryFundingSourcesSql);
+}
+
+export function installS60InventoryLabelHistory(client: SqliteClient): void {
+  client.exec(inventoryLabelHistorySql);
 }
 
 const triggerStart = schemaSql.indexOf("CREATE TRIGGER ");
@@ -116,7 +121,7 @@ export function createFreshDatabase(path: string): void {
       installS56StaffPtkSchema(client!);
       installS57InventoryMasterDataSchema(client!);
       installS58InventoryFoundationSchema(client!);
-      if (schemaFingerprint(client!) !== CURRENT_SCHEMA_FINGERPRINT) throw new Error("BOOTSTRAP_SCHEMA_MISMATCH");
+      if (schemaFingerprint(client!) !== S58_SCHEMA_FINGERPRINT) throw new Error("BOOTSTRAP_SCHEMA_MISMATCH");
       client!.run(
         "INSERT INTO operatoros_schema_migrations " +
         "(version, predecessor, schema_fingerprint, protected_fingerprints, approved_by, applied_at) " +
@@ -128,7 +133,15 @@ export function createFreshDatabase(path: string): void {
         "INSERT INTO operatoros_schema_migrations " +
         "(version, predecessor, schema_fingerprint, protected_fingerprints, approved_by, applied_at) " +
         "VALUES (?, ?, ?, '{}', 'TS_FRESH_BOOTSTRAP', ?)",
-        [CURRENT_SCHEMA_VERSION, S58_SCHEMA_VERSION, CURRENT_SCHEMA_FINGERPRINT, new Date().toISOString()],
+        [S59_SCHEMA_VERSION, S58_SCHEMA_VERSION, S58_SCHEMA_FINGERPRINT, new Date().toISOString()],
+      );
+      installS60InventoryLabelHistory(client!);
+      if (schemaFingerprint(client!) !== CURRENT_SCHEMA_FINGERPRINT) throw new Error("BOOTSTRAP_SCHEMA_MISMATCH");
+      client!.run(
+        "INSERT INTO operatoros_schema_migrations " +
+        "(version, predecessor, schema_fingerprint, protected_fingerprints, approved_by, applied_at) " +
+        "VALUES (?, ?, ?, '{}', 'TS_FRESH_BOOTSTRAP', ?)",
+        [S60_SCHEMA_VERSION, S59_SCHEMA_VERSION, CURRENT_SCHEMA_FINGERPRINT, new Date().toISOString()],
       );
       validateDatabase(client!);
     }).immediate();

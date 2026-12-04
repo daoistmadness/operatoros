@@ -6990,6 +6990,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inventory/labels/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiInventoryLabelsHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventory/labels/history/{id}/confirm-print": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiInventoryLabelsHistoryByIdConfirmPrint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10273,6 +10305,7 @@ export interface components {
             starting_index: number;
             total_pages: number;
             fits: boolean;
+            missing_asset_ids: string[];
             diagnostics: components["schemas"]["LabelFitDiagnostic"][];
             items: {
                 page_number: number;
@@ -10296,6 +10329,45 @@ export interface components {
         LabelPrintContentFitError: {
             detail: string;
             diagnostics: components["schemas"]["LabelFitDiagnostic"][];
+        };
+        LabelPrintAssetSelectionError: {
+            detail: string;
+            missing_asset_ids: string[];
+        };
+        LabelPrintPdfError: components["schemas"]["LabelPrintContentFitError"] | components["schemas"]["LabelPrintAssetSelectionError"];
+        LabelPrintOperationError: {
+            detail: string;
+        };
+        InventoryLabelHistoryEntry: {
+            id: string;
+            actor_id: string;
+            actor_role: string;
+            generated_at: string;
+            /** @enum {string} */
+            template_id: "103" | "107" | "a4-standard" | "a4-compact";
+            layout_version: string;
+            /** @enum {string} */
+            generation_kind: "ORIGINAL" | "REPLACEMENT";
+            replacement_of_id: string | null;
+            replacement_reason: string | null;
+            asset_manifest: {
+                id: string;
+                asset_code: string;
+            }[];
+            starting_index: number;
+            page_count: number;
+            monochrome: boolean;
+            cutting_guides: boolean;
+            offset_x_mm: number;
+            offset_y_mm: number;
+            output_bytes: number;
+            output_sha256: string;
+            physical_print_confirmed_at: string | null;
+            physical_print_confirmed_by: string | null;
+        };
+        InventoryLabelHistoryResponse: {
+            items: components["schemas"]["InventoryLabelHistoryEntry"][];
+            next_cursor: string | null;
         };
     };
     responses: never;
@@ -25637,6 +25709,10 @@ export interface operations {
                     offset_y_mm?: number;
                     monochrome?: boolean;
                     cutting_guides?: boolean;
+                    replacement?: {
+                        generation_id: string;
+                        reason: string;
+                    };
                 };
                 "application/x-www-form-urlencoded": {
                     asset_ids: string[];
@@ -25647,6 +25723,10 @@ export interface operations {
                     offset_y_mm?: number;
                     monochrome?: boolean;
                     cutting_guides?: boolean;
+                    replacement?: {
+                        generation_id: string;
+                        reason: string;
+                    };
                 };
                 "multipart/form-data": {
                     asset_ids: string[];
@@ -25657,6 +25737,10 @@ export interface operations {
                     offset_y_mm?: number;
                     monochrome?: boolean;
                     cutting_guides?: boolean;
+                    replacement?: {
+                        generation_id: string;
+                        reason: string;
+                    };
                 };
             };
         };
@@ -25668,6 +25752,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabelPrintPreflightResponse"];
+                };
+            };
+            /** @description Mandatory label content exceeds the safe rendering limit or does not fit */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintContentFitError"];
+                };
+            };
+            /** @description Label rendering capacity is full; retry after the advertised delay */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before retrying */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
                 };
             };
         };
@@ -25690,6 +25794,10 @@ export interface operations {
                     offset_y_mm?: number;
                     monochrome?: boolean;
                     cutting_guides?: boolean;
+                    replacement?: {
+                        generation_id: string;
+                        reason: string;
+                    };
                 };
                 "application/x-www-form-urlencoded": {
                     asset_ids: string[];
@@ -25700,6 +25808,10 @@ export interface operations {
                     offset_y_mm?: number;
                     monochrome?: boolean;
                     cutting_guides?: boolean;
+                    replacement?: {
+                        generation_id: string;
+                        reason: string;
+                    };
                 };
                 "multipart/form-data": {
                     asset_ids: string[];
@@ -25710,6 +25822,10 @@ export interface operations {
                     offset_y_mm?: number;
                     monochrome?: boolean;
                     cutting_guides?: boolean;
+                    replacement?: {
+                        generation_id: string;
+                        reason: string;
+                    };
                 };
             };
         };
@@ -25723,13 +25839,33 @@ export interface operations {
                     "application/pdf": string;
                 };
             };
+            /** @description Generated PDF or history manifest exceeds its configured size limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
             /** @description Mandatory label content does not fit */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LabelPrintContentFitError"];
+                    "application/json": components["schemas"]["LabelPrintPdfError"];
+                };
+            };
+            /** @description Label rendering capacity is full; retry after the advertised delay */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before retrying */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
                 };
             };
         };
@@ -27500,6 +27636,50 @@ export interface operations {
                         asset_codes: string[];
                         idempotent_replay: boolean;
                     };
+                };
+            };
+        };
+    };
+    getApiInventoryLabelsHistory: {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Retained inventory label generation history page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryLabelHistoryResponse"];
+                };
+            };
+        };
+    };
+    postApiInventoryLabelsHistoryByIdConfirmPrint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Confirmed physical printing for a generated label PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryLabelHistoryEntry"];
                 };
             };
         };

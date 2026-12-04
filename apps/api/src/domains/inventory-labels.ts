@@ -19,6 +19,8 @@ const UPNG = UPNGModule as unknown as {
 };
 
 export const MM_TO_PT = 72 / 25.4; // 2.834645669291339
+export const INVENTORY_LABEL_LAYOUT_VERSION = "institutional-v1";
+export const INVENTORY_LABEL_MAX_TEXT_CODE_POINTS = 4096;
 
 export interface LabelAssetItem {
   id: string;
@@ -277,10 +279,11 @@ function recommendedTemplate(template: ResolvedLabelTemplate): ResolvedLabelTemp
 }
 
 function makeFitDiagnostic(
-  asset: LabelAssetItem,
+  asset: Pick<LabelAssetItem, "id" | "asset_code">,
   template: ResolvedLabelTemplate,
   field: LabelFitFieldDto,
   code: LabelFitDiagnosticDto["code"],
+  textLimitExceeded = false,
 ): LabelFitDiagnosticDto {
   const fieldNames: Record<LabelFitFieldDto, string> = {
     institution_name: "Nama institusi",
@@ -291,8 +294,10 @@ function makeFitDiagnostic(
     location: "Lokasi",
     funding_source: "Sumber dana dan tahun anggaran",
   };
-  const recommended = recommendedTemplate(template);
-  const message = code === "UNSUPPORTED_GLYPH"
+  const recommended = textLimitExceeded ? undefined : recommendedTemplate(template);
+  const message = textLimitExceeded
+    ? `${fieldNames[field]} aset ${asset.asset_code} melebihi batas rendering aman ${INVENTORY_LABEL_MAX_TEXT_CODE_POINTS} karakter pada ${template.name}. Perpendek nilai ini sebelum mencetak.`
+    : code === "UNSUPPORTED_GLYPH"
     ? `${fieldNames[field]} aset ${asset.asset_code} berisi karakter yang tidak didukung font label.`
     : `${fieldNames[field]} aset ${asset.asset_code} tidak muat pada ${template.name}.${recommended ? ` Gunakan ${recommended.name}.` : ""}`;
   return {
@@ -305,6 +310,33 @@ function makeFitDiagnostic(
     message,
     ...(recommended ? { recommended_template_id: recommended.id } : {}),
   };
+}
+
+export function makeLabelTextLimitDiagnostic(
+  assetId: string,
+  assetCode: string,
+  template: ResolvedLabelTemplate,
+  field: LabelFitFieldDto,
+): LabelFitDiagnosticDto {
+  return makeFitDiagnostic({ id: assetId, asset_code: assetCode }, template, field, "TEXT_DOES_NOT_FIT", true);
+}
+
+export function makeLabelUnsupportedGlyphDiagnostic(
+  assetId: string,
+  assetCode: string,
+  template: ResolvedLabelTemplate,
+  field: LabelFitFieldDto,
+): LabelFitDiagnosticDto {
+  return makeFitDiagnostic({ id: assetId, asset_code: assetCode }, template, field, "UNSUPPORTED_GLYPH");
+}
+
+function exceedsLabelTextLimit(value: string): boolean {
+  let count = 0;
+  for (const _character of value) {
+    count += 1;
+    if (count > INVENTORY_LABEL_MAX_TEXT_CODE_POINTS) return true;
+  }
+  return false;
 }
 
 function chooseTextBlock(args: {
@@ -321,6 +353,9 @@ function chooseTextBlock(args: {
   color: ReturnType<typeof rgb>;
   lineGapPt: number;
 }): { block?: TextBlock; diagnostic?: LabelFitDiagnosticDto } {
+  if (exceedsLabelTextLimit(args.text)) {
+    return { diagnostic: makeFitDiagnostic(args.asset, args.template, args.field, "TEXT_DOES_NOT_FIT", true) };
+  }
   const value = args.text.trim();
   if (!value) return { diagnostic: makeFitDiagnostic(args.asset, args.template, args.field, "TEXT_DOES_NOT_FIT") };
   try {
