@@ -1231,7 +1231,11 @@ describe("Inventory & Asset Labels V1", () => {
         template_id: "103",
       }));
       expect(missingPreflight.status).toBe(200);
-      expect(await missingPreflight.json()).toMatchObject({ total_assets: 1, fits: true });
+      expect(await missingPreflight.json()).toMatchObject({
+        total_assets: 1,
+        fits: false,
+        missing_asset_ids: ["missing-asset"],
+      });
       const emptyPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
         asset_ids: ["missing-asset"],
         template_id: "103",
@@ -1239,6 +1243,8 @@ describe("Inventory & Asset Labels V1", () => {
       expect(emptyPreflight.status).toBe(200);
       expect(await emptyPreflight.json()).toMatchObject({
         total_assets: 0,
+        fits: false,
+        missing_asset_ids: ["missing-asset"],
         items: [],
         pages: [{ page_number: 1, labels_on_page: 0, labels: [] }],
       });
@@ -1246,7 +1252,8 @@ describe("Inventory & Asset Labels V1", () => {
         asset_ids: ["missing-asset"],
         template_id: "103",
       }));
-      expect(emptyPdf.status).toBe(400);
+      expect(emptyPdf.status).toBe(422);
+      expect(await emptyPdf.json()).toMatchObject({ missing_asset_ids: ["missing-asset"] });
 
       const generated = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, baseRequest));
       expect(generated.status).toBe(200);
@@ -1261,16 +1268,13 @@ describe("Inventory & Asset Labels V1", () => {
         asset_ids: ["missing-asset", first.id],
         template_id: "103",
       }));
-      expect(mixedIdsPdf.status).toBe(200);
-      const mixedIdsPdfId = mixedIdsPdf.headers.get("x-inventory-label-generation-id")!;
+      expect(mixedIdsPdf.status).toBe(422);
+      expect(await mixedIdsPdf.json()).toMatchObject({ missing_asset_ids: ["missing-asset"] });
 
       const historyResponse = await app.handle(request("GET", "/api/inventory/labels/history", cookie));
       expect(historyResponse.status).toBe(200);
       const history = await historyResponse.json() as any;
-      expect(history.items).toHaveLength(3);
-      expect(history.items.find((item: any) => item.id === mixedIdsPdfId).asset_manifest).toEqual([
-        { id: first.id, asset_code: first.asset_code },
-      ]);
+      expect(history.items).toHaveLength(2);
       expect(history.items.find((item: any) => item.id === sourceId)).toMatchObject({
         id: sourceId,
         generation_kind: "ORIGINAL",

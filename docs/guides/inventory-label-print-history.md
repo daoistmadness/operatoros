@@ -18,6 +18,12 @@ still exists. A non-empty replacement reason is required. This workflow only
 reads inventory assets and generates labels; it does not register assets,
 allocate asset codes, or change quantities or financial values.
 
+Preflight keeps `total_assets` as the count of resolved rows, including repeated
+IDs, and reports unresolved IDs in `missing_asset_ids` with `fits: false`.
+The UI blocks PDF generation and asks the operator to refresh the selection.
+The PDF endpoint resolves IDs again and returns HTTP 422 with the unresolved
+IDs if the request is incomplete; it never creates a partial label batch.
+
 ## Retention and storage limits
 
 - Keep at most 500 successful PDF generation records. A new successful
@@ -46,7 +52,8 @@ allocate asset codes, or change quantities or financial values.
 
 ## Failure and retry behavior
 
-- A failed preflight or PDF render creates no generation record.
+- A failed preflight or PDF render creates no generation record. Requests with
+  unresolved asset IDs are unfit in preflight and rejected by the PDF endpoint.
 - Generation metadata and its required audit event commit atomically. If either
   insert fails, the transaction rolls back and the PDF is not returned.
 - Each successful generation request creates a distinct generation record,

@@ -747,6 +747,29 @@ describe("InventoryManagement Page", () => {
     expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
   });
 
+  it("blocks PDF generation when preflight reports a stale selected asset", async () => {
+    mockedTestFunction(api.previewLabels).mockResolvedValueOnce({
+      fits: false,
+      diagnostics: [],
+      missing_asset_ids: ["deleted-asset-id"],
+    } as any);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await renderInventory(container, root);
+    await openInventoryButton("Cetak Label");
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button"))
+        .find((button) => button.textContent?.includes("Cetak Dokumen PDF"))?.click();
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("Muat ulang daftar aset dan pilih kembali");
+    expect(document.body.textContent).toContain("ID aset deleted-asset-id tidak ditemukan");
+    expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
+  });
+
   it("separates PDF generation from physical confirmation and submits replacements against existing assets", async () => {
     const history: InventoryLabelHistoryResponseDto = {
       items: [{

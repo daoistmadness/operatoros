@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Record bounded Inventory label-generation history and distinguish PDF creation, physical-print confirmation, and replacement labels (#468).
+- Record bounded Inventory label-generation history, physical-print confirmation, replacement labels, and reject partial batches with unresolved asset IDs (#468).
 
 - Connect configured school branding to measured Inventory labels while preserving complete asset content and all four print presets (#467).
 

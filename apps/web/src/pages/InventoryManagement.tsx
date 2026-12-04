@@ -1928,6 +1928,7 @@ function LabelPrintModal({
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [fitDiagnostics, setFitDiagnostics] = useState<LabelFitDiagnosticDto[]>([]);
+  const [missingAssetIds, setMissingAssetIds] = useState<string[]>([]);
   const [replacementTarget, setReplacementTarget] = useState<InventoryLabelHistoryEntryDto | null>(null);
   const [replacementSelection, setReplacementSelection] = useState<number[]>([]);
   const [replacementReason, setReplacementReason] = useState("");
@@ -1999,6 +2000,7 @@ function LabelPrintModal({
     setIsGenerating(true);
     setErrorMsg("");
     setFitDiagnostics([]);
+    setMissingAssetIds([]);
     try {
       const requestBody = {
         asset_ids: printAssetIds,
@@ -2013,6 +2015,12 @@ function LabelPrintModal({
         } : {}),
       };
       const preflight = await previewLabels(requestBody);
+      const unavailableAssetIds = preflight.missing_asset_ids ?? [];
+      setMissingAssetIds(unavailableAssetIds);
+      if (unavailableAssetIds.length > 0) {
+        setErrorMsg("Sebagian aset yang dipilih sudah tidak tersedia. Muat ulang daftar aset dan pilih kembali sebelum membuat PDF.");
+        return;
+      }
       if (!preflight.fits) {
         setFitDiagnostics(preflight.diagnostics);
         setErrorMsg("Perbaiki isi label yang belum muat sebelum membuat PDF.");
@@ -2040,6 +2048,12 @@ function LabelPrintModal({
           setFitDiagnostics(diagnostics.filter((item): item is LabelFitDiagnosticDto =>
             Boolean(item && typeof item === "object" && typeof (item as { message?: unknown }).message === "string"),
           ));
+        }
+      }
+      if (isApiError(err) && err.data && typeof err.data === "object" && "missing_asset_ids" in err.data) {
+        const missingIds = err.data.missing_asset_ids;
+        if (Array.isArray(missingIds)) {
+          setMissingAssetIds(missingIds.filter((id): id is string => typeof id === "string"));
         }
       }
       setErrorMsg(getPageApiError(err, "Gagal membuat dokumen PDF label."));
@@ -2116,6 +2130,13 @@ function LabelPrintModal({
             <ul className="max-h-40 list-disc space-y-1 overflow-y-auto rounded-md border border-destructive/30 p-3 pl-8 text-xs text-destructive" aria-label="Label content fit diagnostics">
               {fitDiagnostics.map((diagnostic, index) => (
                 <li key={`${diagnostic.asset_id}-${diagnostic.field}-${index}`}>{diagnostic.message}</li>
+              ))}
+            </ul>
+          )}
+          {missingAssetIds.length > 0 && (
+            <ul className="max-h-32 list-disc space-y-1 overflow-y-auto rounded-md border border-destructive/30 p-3 pl-8 text-xs text-destructive" aria-label="Unavailable selected assets">
+              {missingAssetIds.map((assetId) => (
+                <li key={assetId}>ID aset {assetId} tidak ditemukan.</li>
               ))}
             </ul>
           )}

@@ -10305,6 +10305,7 @@ export interface components {
             starting_index: number;
             total_pages: number;
             fits: boolean;
+            missing_asset_ids: string[];
             diagnostics: components["schemas"]["LabelFitDiagnostic"][];
             items: {
                 page_number: number;
@@ -10329,6 +10330,11 @@ export interface components {
             detail: string;
             diagnostics: components["schemas"]["LabelFitDiagnostic"][];
         };
+        LabelPrintAssetSelectionError: {
+            detail: string;
+            missing_asset_ids: string[];
+        };
+        LabelPrintPdfError: components["schemas"]["LabelPrintContentFitError"] | components["schemas"]["LabelPrintAssetSelectionError"];
         LabelPrintOperationError: {
             detail: string;
         };
@@ -25848,7 +25854,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LabelPrintContentFitError"];
+                    "application/json": components["schemas"]["LabelPrintPdfError"];
                 };
             };
             /** @description Label rendering capacity is full; retry after the advertised delay */

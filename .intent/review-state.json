@@ -492,15 +492,15 @@
       ]
     },
     "source:apps/web/src/generated/openapi/schema.ts": {
-      "fingerprint": "9462173e99ff909ab3f924679da1c1afc26065a538913ac07d72e021f1f527bb",
+      "fingerprint": "53b7e52aa347a43991503826686fc21e7105e922ca25f78cbf78d0884e64b98b",
       "snapshot": {
-        "apps/web/src/generated/openapi/schema.ts": "bad3aa5d56509ad7e97fafcfacb4c706a38f20b8bb999e9be153a22e73c8a319"
+        "apps/web/src/generated/openapi/schema.ts": "79f3736de1a49b0a2ea36ce4285209366f4ce07b54eab54e3ceff4e4ec819478"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: apps/web/src/generated/openapi/schema.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/web/src/generated/openapi/schema.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:apps/web/src/pages/BackupManagement.test.tsx": {
@@ -516,15 +516,15 @@
       ]
     },
     "source:openapi/operatoros.openapi.json": {
-      "fingerprint": "7db939d2f45d2257cad92d310a5037a6cdc29bec199bd3ddfc17365627ac61f8",
+      "fingerprint": "e8dda1fc2d862c82f3003dae0572ffb895c104f2dd44725fda2184e2c1f425db",
       "snapshot": {
-        "openapi/operatoros.openapi.json": "0e5168ffdd4726907302e9ce9622a781756a8409722038cbef49ddda99586a29"
+        "openapi/operatoros.openapi.json": "38c7e3ea7a4db90d1f1c1f51782cbe3bceee0886192d1508a99d33929ca38cfc"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: openapi/operatoros.openapi.json at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: openapi/operatoros.openapi.json at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:apps/api/tests/backup-cli-migration.test.ts": {
@@ -2935,15 +2935,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "97807866110bf1fe6c93ae6e5690cf01b97aee82cdfd54b449e60500e3b04513",
+      "fingerprint": "b30f4d13694318906b13dd01a46e8752f83341886f5cdacf59f8de2242a5ecb2",
       "snapshot": {
-        "CHANGELOG.md": "6d5f3535f308cb6de22ab75255b76d3429dbbad78348498120285d144c39d1e8"
+        "CHANGELOG.md": "0e5eb8d9c6b2b7cffc5c024f00e9e7bee4dcefadc2696e04d6d0a45f5647caef"
       },
-      "head": "7c1f981e61244aef433b07d8ee61060993b1fe6a",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "PR #468 changelog reference added; this documentation-only update does not require skill guidance changes.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: CHANGELOG.md at 7c1f981e61244aef433b07d8ee61060993b1fe6a"
+        "Changed: CHANGELOG.md at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:COMMANDS.md": {
@@ -5188,15 +5188,15 @@
       ]
     },
     "source:apps/api/tests/openapi-contract.test.ts": {
-      "fingerprint": "fff8399301047c1cdd42c8a5433f9b59f0e678a2a9064f5fe2d3b127e1a90710",
+      "fingerprint": "d0fd43dcd8f6e2c63e48a5a0ac26e1d600ece1a828df7a54e4938e6eea0a7970",
       "snapshot": {
-        "apps/api/tests/openapi-contract.test.ts": "0d47711a31f31dd3e7217d30f1522586cfd071cebd5a6db5ce4180f0a7489244"
+        "apps/api/tests/openapi-contract.test.ts": "d11330f05a7b5e512d4a975ac76d12447920d5dea7bf0c081662c2978cc5162d"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: apps/api/tests/openapi-contract.test.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/api/tests/openapi-contract.test.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:apps/api/tests/staff-management.test.ts": {
@@ -11397,27 +11397,27 @@
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "3d6545d2426b72afb6d2ed728403c148b7a5cea5e83545f8065fd75805f59046",
+      "fingerprint": "a1099ea4b7a278c15899c7e7497ec648152449310b8429ccf23dfc5453e3926d",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "0140ec996e937c24157ee5433a2892fa169d322206dbaf38e2da849e05fe9336"
+        "apps/api/src/domains/inventory.ts": "59a1793553480bef8183b82a1aa8f5e8000d7cb9ad5eb761cc3a448bb8193699"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/api/src/domains/inventory.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "917a6441a7265199c059eadfef9f93f061e2baa8ad5b48c0bc7f5b9853057080",
+      "fingerprint": "8d17a8d3a7106237cb8a62aa80976fbda6bc8cb797f77c5f1503427dd443505e",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "383436b671604060b4b4c5c86b3dbb6efbb008d4cf82df8c099a81148ca6449e"
+        "apps/api/tests/inventory.test.ts": "298b86d59bfbf0d834547f9cdc4f26115d0081dcc076411ece3789d080b78c25"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/api/tests/inventory.test.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
@@ -11433,27 +11433,27 @@
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.test.tsx": {
-      "fingerprint": "d10803b82652867a2f8c35cec5126418d24098fd4e014064b0042c1db5b08e97",
+      "fingerprint": "bd289134afab724851b2821a5e93052f6abf64cc57eb06f3f15e6c01dd996b22",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.test.tsx": "8cfff68495c074edeb2e7912b40057f94e5b3349d0d985a213a1e2d133e23951"
+        "apps/web/src/pages/InventoryManagement.test.tsx": "cdee5bfe91b5abe1cc3b084e24cb4f536fd3b711e97c3cd0d68b8fbdde831aff"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.tsx": {
-      "fingerprint": "1f8bfb90f30c27afd32a7af21ed7d883203f142ac335201fad8f07be1586c886",
+      "fingerprint": "9865e2fba3afe639f2e64e1af432cc43686ba07e27a6b6a1b3f0b31c57ef007e",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.tsx": "35f1d13b326f8a4be73bf821424e790c9463024355d3b9dd0d7e61607d7ecfef"
+        "apps/web/src/pages/InventoryManagement.tsx": "6bbd12bc00547431c7514998406a2bf2b9e05db73196359e97952405477886aa"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.tsx at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: apps/web/src/pages/InventoryManagement.tsx at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:apps/web/src/routes/_authenticated/inventory.tsx": {
@@ -11469,15 +11469,15 @@
       ]
     },
     "source:packages/contracts/src/inventory.ts": {
-      "fingerprint": "9d310dda3804db7f7b2d62d5472d7eb92ec286b06c1be3511a267afcce09ffa7",
+      "fingerprint": "fafb4aa82a070db216bf23b776ad343c4456d5a524a4149cbc3437aef1792fee",
       "snapshot": {
-        "packages/contracts/src/inventory.ts": "e79ed32630cf246f3832389a550049c7309bc3e44cff64a476a601c40c2fb02f"
+        "packages/contracts/src/inventory.ts": "7d379c23d6867a93b55d8bdaa430dd2ebcad3bb26dcef9e10a1af8de3d3c4496"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: packages/contracts/src/inventory.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/contracts/src/inventory.ts at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:packages/db/src/s55-migration.sql": {
@@ -13323,15 +13323,15 @@
       ]
     },
     "source:docs/guides/inventory-label-print-history.md": {
-      "fingerprint": "af29e67341684d0c5a8ad3f4d683f9862bb2421263ba0cef1c5a03f4e5f6b39c",
+      "fingerprint": "87d40505d37a82ecf02afa62d18e3ae3b59696c58fba0787a6b00d1fb26a4c16",
       "snapshot": {
-        "docs/guides/inventory-label-print-history.md": "74bb57a1418963c8175ada110da7a38737f9908d763ea4bd9ad440ca0c844cd8"
+        "docs/guides/inventory-label-print-history.md": "f91251d63c9614949d0f465ae442b4c34b6941c6ae5fb3fe18d2513acadd40ed"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
       "evidence": [
-        "Changed: docs/guides/inventory-label-print-history.md at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: docs/guides/inventory-label-print-history.md at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
       ]
     },
     "source:e2e/smoke/web/inventory-label-history.spec.ts": {

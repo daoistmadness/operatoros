@@ -359,6 +359,7 @@ export const LabelPrintPreflightResponse = Type.Object({
   starting_index: Type.Integer({ minimum: 0 }),
   total_pages: Type.Integer({ minimum: 1 }),
   fits: Type.Boolean(),
+  missing_asset_ids: Type.Array(Type.String()),
   diagnostics: Type.Array(LabelFitDiagnostic),
   items: Type.Array(LabelPreviewPlacement),
   pages: Type.Array(Type.Object({
@@ -380,6 +381,14 @@ export const LabelPrintContentFitError = Type.Object({
   diagnostics: Type.Array(LabelFitDiagnostic),
 });
 export type LabelPrintContentFitErrorDto = Static<typeof LabelPrintContentFitError>;
+
+export const LabelPrintAssetSelectionError = Type.Object({
+  detail: Type.String(),
+  missing_asset_ids: Type.Array(Type.String()),
+});
+export type LabelPrintAssetSelectionErrorDto = Static<typeof LabelPrintAssetSelectionError>;
+
+export const LabelPrintPdfError = Type.Union([LabelPrintContentFitError, LabelPrintAssetSelectionError]);
 
 export const LabelPrintOperationError = Type.Object({ detail: Type.String() });
 export type LabelPrintOperationErrorDto = Static<typeof LabelPrintOperationError>;

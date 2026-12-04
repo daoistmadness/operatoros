@@ -11,6 +11,7 @@ import {
   LabelPrintRequest,
   LabelPrintPreflightResponse,
   LabelPrintContentFitError,
+  LabelPrintPdfError,
   LabelPrintOperationError,
   InventoryLabelHistoryEntry,
   InventoryLabelHistoryQuery,
@@ -224,11 +225,16 @@ function persistInventoryLabelGeneration(db: SqliteClient, user: CurrentUser, re
   return pdfSha256;
 }
 
+type LoadedLabelAssets = {
+  assets: LabelAssetItem[];
+  missingAssetIds: string[];
+};
+
 function loadLabelAssets(
   db: SqliteClient,
   assetIds: readonly string[],
   template: NonNullable<ReturnType<typeof getLabelTemplate>>,
-): LabelAssetItem[] {
+): LoadedLabelAssets {
   const placeholders = assetIds.map(() => "?").join(", ");
   const includeBrand = template.contentPreset === "standard";
   const rows = db.query(
@@ -242,7 +248,7 @@ function loadLabelAssets(
      WHERE a.id IN (${placeholders})`,
   ).all(...assetIds) as Row[];
   const assetMap = new Map(rows.map((row) => [String(row.id), row]));
-  return assetIds.flatMap((id) => {
+  const assets = assetIds.flatMap((id) => {
     const row = assetMap.get(id);
     return row ? [{
       id: String(row.id),
@@ -258,6 +264,8 @@ function loadLabelAssets(
       condition: String(row.condition),
     }] : [];
   });
+  const missingAssetIds = [...new Set(assetIds.filter((id) => !assetMap.has(id)))];
+  return { assets, missingAssetIds };
 }
 
 function labelTextLimitDiagnostics(
@@ -2205,8 +2213,8 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       set.status = 422;
       return { detail: "Some label fields exceed the safe rendering limit.", diagnostics: textLimitDiagnostics };
     }
-    const assets = loadLabelAssets(db, body.asset_ids, template);
-    if (body.replacement) {
+    const { assets, missingAssetIds } = loadLabelAssets(db, body.asset_ids, template);
+    if (body.replacement && missingAssetIds.length === 0) {
       const replacementError = validateInventoryLabelReplacement(db, body.replacement.generation_id, body.asset_ids, assets);
       if (replacementError) {
         set.status = replacementError.status;
@@ -2268,7 +2276,8 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       total_assets: assets.length,
       starting_index: startingIndex,
       total_pages: pages.length,
-      fits: preflight.fits,
+      fits: preflight.fits && missingAssetIds.length === 0,
+      missing_asset_ids: missingAssetIds,
       diagnostics: preflight.diagnostics,
       items,
       pages: pages.map((page) => ({
@@ -2386,7 +2395,14 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       set.status = 422;
       return { detail: "Some label fields exceed the safe rendering limit.", diagnostics: textLimitDiagnostics };
     }
-    const assets = loadLabelAssets(db, body.asset_ids, template);
+    const { assets, missingAssetIds } = loadLabelAssets(db, body.asset_ids, template);
+    if (missingAssetIds.length > 0) {
+      set.status = 422;
+      return {
+        detail: "Some selected assets no longer exist. Refresh the inventory selection before generating labels.",
+        missing_asset_ids: missingAssetIds,
+      };
+    }
     if (assets.length === 0) {
       set.status = 400;
       return { detail: "No valid assets selected for printing" };
@@ -2486,7 +2502,7 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
     }
   }, { body: LabelPrintRequest, response: {
     413: LabelPrintOperationError,
-    422: LabelPrintContentFitError,
+    422: LabelPrintPdfError,
     429: LabelPrintOperationError,
   } });
 
