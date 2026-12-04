@@ -6,7 +6,9 @@ import {
   downloadReportBuilderPdf,
   fetchReportTemplates,
   previewReportBuilder,
+  removeReportBrandingLogo,
   reportBuilderApiPath,
+  uploadReportBrandingLogo,
   updateReportBranding,
 } from "./reportBuilder";
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
@@ -37,6 +39,17 @@ describe("report builder API wrappers", () => {
 
   it("builds the canonical API path", () => {
     expect(reportBuilderApiPath("/templates")).toBe("/api/report-builder/templates");
+  });
+
+  it("uses multipart upload and the canonical logo removal endpoint", async () => {
+    const file = new File([new Uint8Array([1, 2, 3])], "synthetic.png", { type: "image/png" });
+    await uploadReportBrandingLogo(7, file);
+    await removeReportBrandingLogo(7);
+
+    const uploadCall = mockedTestFunction(apiRequest).mock.calls.find(([request]) => request.path === "/api/report-builder/branding/7/logo" && request.method === "POST");
+    expect(uploadCall?.[0].body).toBeInstanceOf(FormData);
+    expect(uploadCall?.[0].headers).toBeUndefined();
+    expect(apiRequest).toHaveBeenCalledWith(expect.objectContaining({ path: "/api/report-builder/branding/7/logo", method: "DELETE" }));
   });
 
   it("requests report templates and preview payloads through the builder endpoint", async () => {

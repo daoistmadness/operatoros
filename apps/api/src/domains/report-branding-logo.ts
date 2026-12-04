@@ -1,0 +1,142 @@
+import { createHash } from "node:crypto";
+import { decode as decodeJpeg } from "jpeg-js";
+import { PDFDocument } from "pdf-lib";
+import { DEFAULT_REPORT_BRANDING_LOGO_MAX_FILE_SIZE_BYTES } from "../config";
+
+export const SCHOOL_LOGO_MAX_BYTES = DEFAULT_REPORT_BRANDING_LOGO_MAX_FILE_SIZE_BYTES;
+export const SCHOOL_LOGO_MAX_DIMENSION = 4096;
+export const SCHOOL_LOGO_MAX_PIXELS = 8_000_000;
+
+export type SchoolLogoMimeType = "image/png" | "image/jpeg";
+export type ManagedSchoolLogo = {
+  mimeType: SchoolLogoMimeType;
+  sha256: string;
+  sizeBytes: number;
+};
+
+const REFERENCE_PREFIX = "operatoros-logo-v1:";
+const REFERENCE = /^operatoros-logo-v1:(image\/png|image\/jpeg):([a-f0-9]{64}):([1-9][0-9]*)$/;
+const PNG_SIGNATURE = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
+const JPEG_SOF_MARKERS = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
+
+export class SchoolLogoValidationError extends Error {
+  constructor() {
+    super("SCHOOL_LOGO_IMAGE_INVALID");
+    this.name = "SchoolLogoValidationError";
+  }
+}
+
+export function parseManagedSchoolLogo(value: unknown): ManagedSchoolLogo | null {
+  if (typeof value !== "string" || !value.startsWith(REFERENCE_PREFIX)) return null;
+  const match = REFERENCE.exec(value);
+  if (!match) throw new Error("REPORT_BRANDING_LOGO_REFERENCE_INVALID");
+  const sizeBytes = Number(match[3]);
+  if (!Number.isSafeInteger(sizeBytes) || sizeBytes < 1 || sizeBytes > SCHOOL_LOGO_MAX_BYTES) {
+    throw new Error("REPORT_BRANDING_LOGO_REFERENCE_INVALID");
+  }
+  return { mimeType: match[1] as SchoolLogoMimeType, sha256: match[2]!, sizeBytes };
+}
+
+export function managedSchoolLogoReference(logo: ManagedSchoolLogo): string {
+  return `${REFERENCE_PREFIX}${logo.mimeType}:${logo.sha256}:${logo.sizeBytes}`;
+}
+
+function pngDimensions(bytes: Uint8Array): { width: number; height: number } {
+  if (bytes.byteLength < 33 || PNG_SIGNATURE.some((value, index) => bytes[index] !== value)) {
+    throw new SchoolLogoValidationError();
+  }
+  if (String.fromCharCode(...bytes.subarray(12, 16)) !== "IHDR") throw new SchoolLogoValidationError();
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return { width: view.getUint32(16), height: view.getUint32(20) };
+}
+
+function jpegDimensions(bytes: Uint8Array): { width: number; height: number } {
+  if (bytes.byteLength < 12 || bytes[0] !== 0xff || bytes[1] !== 0xd8 ||
+    bytes[bytes.byteLength - 2] !== 0xff || bytes[bytes.byteLength - 1] !== 0xd9) {
+    throw new SchoolLogoValidationError();
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 2;
+  let dimensions: { width: number; height: number } | null = null;
+
+  while (offset < bytes.byteLength - 2) {
+    if (bytes[offset] !== 0xff) throw new SchoolLogoValidationError();
+    while (bytes[offset] === 0xff) offset += 1;
+    const marker = bytes[offset++];
+    if (marker === undefined || marker === 0x00 || marker === 0xd9 || marker === 0xd8) {
+      throw new SchoolLogoValidationError();
+    }
+    if (marker >= 0xd0 && marker <= 0xd7 || marker === 0x01) continue;
+    if (offset + 2 > bytes.byteLength) throw new SchoolLogoValidationError();
+    const segmentLength = view.getUint16(offset);
+    if (segmentLength < 2 || offset + segmentLength > bytes.byteLength) throw new SchoolLogoValidationError();
+
+    if (JPEG_SOF_MARKERS.has(marker)) {
+      if (dimensions || segmentLength < 8) throw new SchoolLogoValidationError();
+      const precision = bytes[offset + 2];
+      const height = view.getUint16(offset + 3);
+      const width = view.getUint16(offset + 5);
+      const components = bytes[offset + 7];
+      if (precision !== 8 || !components || ![1, 3, 4].includes(components) || segmentLength < 8 + components * 3) {
+        throw new SchoolLogoValidationError();
+      }
+      dimensions = { width, height };
+    }
+
+    if (marker === 0xda) {
+      if (!dimensions || segmentLength < 6 || offset + segmentLength >= bytes.byteLength - 2) {
+        throw new SchoolLogoValidationError();
+      }
+      return dimensions;
+    }
+    offset += segmentLength;
+  }
+  throw new SchoolLogoValidationError();
+}
+
+export async function validateSchoolLogo(
+  bytes: Uint8Array,
+  declaredMimeType?: string,
+): Promise<ManagedSchoolLogo & { width: number; height: number }> {
+  if (bytes.byteLength < 1 || bytes.byteLength > SCHOOL_LOGO_MAX_BYTES) throw new SchoolLogoValidationError();
+  const mimeType: SchoolLogoMimeType = PNG_SIGNATURE.every((value, index) => bytes[index] === value)
+    ? "image/png"
+    : bytes[0] === 0xff && bytes[1] === 0xd8
+      ? "image/jpeg"
+      : (() => { throw new SchoolLogoValidationError(); })();
+  if (declaredMimeType && declaredMimeType !== mimeType) throw new SchoolLogoValidationError();
+
+  const { width, height } = mimeType === "image/png" ? pngDimensions(bytes) : jpegDimensions(bytes);
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 ||
+    width > SCHOOL_LOGO_MAX_DIMENSION || height > SCHOOL_LOGO_MAX_DIMENSION ||
+    width * height > SCHOOL_LOGO_MAX_PIXELS) {
+    throw new SchoolLogoValidationError();
+  }
+
+  try {
+    if (mimeType === "image/jpeg") {
+      const decoded = decodeJpeg(bytes, {
+        useTArray: true,
+        tolerantDecoding: false,
+        maxResolutionInMP: SCHOOL_LOGO_MAX_PIXELS / 1_000_000,
+        maxMemoryUsageInMB: 64,
+      });
+      if (decoded.width !== width || decoded.height !== height || decoded.data.byteLength !== width * height * 4) {
+        throw new SchoolLogoValidationError();
+      }
+    }
+    const document = await PDFDocument.create();
+    if (mimeType === "image/png") await document.embedPng(bytes);
+    else await document.embedJpg(bytes);
+  } catch {
+    throw new SchoolLogoValidationError();
+  }
+
+  return {
+    mimeType,
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    sizeBytes: bytes.byteLength,
+    width,
+    height,
+  };
+}

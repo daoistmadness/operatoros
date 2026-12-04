@@ -6,6 +6,7 @@ import { parseBackupEncryptionConfig, type BackupEncryptionConfig } from "./secu
 
 export const DEFAULT_UPP_REPORT_MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
 export const DEFAULT_STUDENT_IOM_MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024;
+export const DEFAULT_REPORT_BRANDING_LOGO_MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
 
 export interface BackendConfig {
   hostname: string;

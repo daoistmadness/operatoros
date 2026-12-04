@@ -1,3 +1,5 @@
+import { DEFAULT_REPORT_BRANDING_LOGO_MAX_FILE_SIZE_BYTES } from "../config";
+
 export const EXCEL_UPLOAD_ADMISSION_LIMITS = {
   maxActiveUploads: 2,
   maxInFlightBytes: 50 * 1024 * 1024,
@@ -17,7 +19,12 @@ const EXCEL_UPLOAD_ROUTE_LIMITS: Array<{ pattern: RegExp; maxBytes: number }> = 
   { pattern: /^\/api\/inventory\/import\/preview$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
   { pattern: /^\/api\/inventory\/import\/commit$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
   { pattern: /^\/api\/upp-reports(?:\/\d+\/versions)?$/, maxBytes: EXCEL_UPLOAD_ADMISSION_LIMITS.defaultMaxUploadBytes },
+  { pattern: /^\/api\/report-builder\/branding\/\d+\/logo$/, maxBytes: DEFAULT_REPORT_BRANDING_LOGO_MAX_FILE_SIZE_BYTES },
 ];
+
+function uploadResource(pathname: string): string {
+  return /^\/api\/report-builder\/branding\/\d+\/logo$/.test(pathname) ? "school logo image" : "workbook";
+}
 
 let activeUploads = 0;
 let inFlightBytes = 0;
@@ -42,6 +49,7 @@ export function admitExcelUploadRequest(
   request: Request,
 ): { admitted: true } | { admitted: false; status: number; detail: string } {
   const pathname = new URL(request.url).pathname;
+  const resource = uploadResource(pathname);
   const maxBytes = excelUploadLimitForRequest(request.method, pathname);
   if (maxBytes === null) return { admitted: true };
   if (activeRequestReleases.has(request)) return { admitted: true };
@@ -57,7 +65,7 @@ export function admitExcelUploadRequest(
       return {
         admitted: false,
         status: 413,
-        detail: `Uploaded workbook exceeds maximum limit of ${maxBytes} bytes.`,
+        detail: `Uploaded ${resource} exceeds maximum limit of ${maxBytes} bytes.`,
       };
     }
     // Content-Length includes multipart boundaries and form fields. Keep the
@@ -72,7 +80,7 @@ export function admitExcelUploadRequest(
     return {
       admitted: false,
       status: 503,
-      detail: "Too many concurrent workbook uploads in progress. Please retry shortly.",
+      detail: `Too many concurrent ${resource} uploads in progress. Please retry shortly.`,
     };
   }
 
@@ -109,6 +117,7 @@ export async function readBoundedUploadFormData(
   maxBytes: number,
 ): Promise<Record<string, unknown>> {
   const body = request.body;
+  const resource = uploadResource(new URL(request.url).pathname);
   if (!body) {
     throw new ExcelUploadLimitError(400, "Missing multipart upload body.");
   }
@@ -129,7 +138,7 @@ export async function readBoundedUploadFormData(
         await reader.cancel().catch(() => {});
         throw new ExcelUploadLimitError(
           413,
-          `Uploaded workbook exceeds maximum limit of ${maxBytes} bytes.`,
+          `Uploaded ${resource} exceeds maximum limit of ${maxBytes} bytes.`,
         );
       }
       chunks.push(value);
