@@ -2935,15 +2935,19 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "142ea3808514efdcaa46b4f5e422946003f01557925b84b5539936fb9b9bbd43",
+      "fingerprint": "9375d9e542894ef3440a80d0dc80eb922a6e3d2d7969fee558ded28941cdc06c",
       "snapshot": {
-        "CHANGELOG.md": "9cd252da6c7cdd37d13cb8ba4466ef2c3de0f33dcbe8d098e1f5f6d96c9ed23e"
+        "CHANGELOG.md": "36666aacd1a1f367363e6f5da8a59bd4bad96b882394191506ea91369c848c5b"
       },
-      "head": "01139e5da2c0d99606c94039c192df0036854e29",
-      "outcome": "no-change",
-      "reason": "The PR-number changelog entry does not affect reusable Elysia guidance or planning artifacts; package/API skill scope remains unchanged.",
+      "head": "7ea6246bd1c75c0523b9136b3471f000adf892b0",
+      "outcome": "out-of-scope",
+      "reason": "CHANGELOG.md records the user-facing scope of PR #467 and changes no registered agent skill, reusable guidance, framework API, or Intent planning decision. No skill update is applicable.",
       "evidence": [
-        "Changed: CHANGELOG.md at 01139e5da2c0d99606c94039c192df0036854e29"
+        "CHANGELOG.md Unreleased bullet reviewed against PR #467 implementation",
+        "bun .github/scripts/check-markdown-links.ts passed",
+        "bun .github/scripts/check-markdown-organization.ts passed",
+        "bun .github/scripts/check-current-developer-docs.ts passed",
+        "mise run test:fast completed successfully; classifier found no uncommitted paths"
       ]
     },
     "source:COMMANDS.md": {
