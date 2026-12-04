@@ -105,7 +105,7 @@ export default function InstitutionLogoSettingsCard() {
       try {
         await refresh();
         setStatus(result.cleanup_pending
-          ? "School logo saved. An unreferenced older image remains for later cleanup."
+          ? "School logo saved. An unreferenced older image remains and needs storage cleanup."
           : "School logo saved and preview updated.");
       } catch {
         setStatus("School logo was saved. Reload Settings if the preview does not update.");
@@ -128,7 +128,7 @@ export default function InstitutionLogoSettingsCard() {
       try {
         await refresh();
         setStatus(result.cleanup_pending
-          ? "School logo removed. An unreferenced image remains for later cleanup."
+          ? "School logo removed. An unreferenced image remains and needs storage cleanup."
           : "School logo removed.");
       } catch {
         setStatus("School logo was removed. Reload Settings to refresh its current state.");
