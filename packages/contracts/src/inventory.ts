@@ -264,6 +264,7 @@ export const LabelPrintRequest = Type.Object({
 export type LabelPrintRequestDto = Static<typeof LabelPrintRequest>;
 
 export const LabelFitField = Type.Union([
+  Type.Literal("institution_name"),
   Type.Literal("school_unit_name"),
   Type.Literal("asset_code"),
   Type.Literal("item_name"),

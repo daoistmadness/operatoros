@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { constants, chmodSync, closeSync, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readSync, rmSync, statSync, unlinkSync, writeSync } from "node:fs";
+import { constants, chmodSync, closeSync, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, rmSync, statSync, unlinkSync, writeSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { SqliteClient } from "@operatoros/db";
 import { assertOrdinarySchemaObjects } from "@operatoros/db";
@@ -183,4 +183,18 @@ export function storedReportFile(dataDir: string, expected: FileMetadata): strin
   if (!lstatSync(path).isFile() || lstatSync(path).isSymbolicLink()) throw new Error("UPP_REPORT_FILE_NOT_FOUND");
   assertFile(path, expected);
   return path;
+}
+
+export function readStoredReportFile(dataDir: string, expected: FileMetadata): Uint8Array {
+  const path = reportFilePath(dataDir, expected.sha256);
+  const fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile() || stat.size !== expected.sizeBytes) throw new Error("UPP_REPORT_FILE_INVALID");
+    const bytes = readFileSync(fd);
+    if (bytes.byteLength !== expected.sizeBytes || createHash("sha256").update(bytes).digest("hex") !== expected.sha256) {
+      throw new Error("UPP_REPORT_FILE_INTEGRITY_FAILED");
+    }
+    return new Uint8Array(bytes);
+  } finally { closeSync(fd); }
 }

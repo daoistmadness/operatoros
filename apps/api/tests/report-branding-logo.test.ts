@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { deflateSync } from "node:zlib";
 import { openDatabase } from "@operatoros/db";
 import { createApp } from "../src/app";
 import { managedSchoolLogoReference, parseManagedSchoolLogo, SCHOOL_LOGO_MAX_BYTES, validateSchoolLogo } from "../src/domains/report-branding-logo";
@@ -14,6 +15,69 @@ import { createGoldenFixture } from "./fixtures/golden";
 const secret = "astryx-test-only-cookie-secret-32-chars";
 const png = readFileSync(join(import.meta.dir, "fixtures", "school-logo.synthetic.png"));
 const jpeg = readFileSync(join(import.meta.dir, "fixtures", "school-logo.synthetic.jpg"));
+
+function pngChunk(type: string, data: Uint8Array): Buffer {
+  const chunk = Buffer.alloc(12 + data.byteLength);
+  chunk.writeUInt32BE(data.byteLength, 0);
+  chunk.write(type, 4, 4, "ascii");
+  Buffer.from(data).copy(chunk, 8);
+  let crc = 0xffffffff;
+  for (const byte of chunk.subarray(4, 8 + data.byteLength)) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  chunk.writeUInt32BE((crc ^ 0xffffffff) >>> 0, 8 + data.byteLength);
+  return chunk;
+}
+
+function syntheticPng(width: number, height: number): Buffer {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 6;
+  const rows = Buffer.alloc(height * (width * 4 + 1));
+  for (let y = 0; y < height; y++) {
+    const row = y * (width * 4 + 1);
+    rows[row] = 0;
+    for (let x = 0; x < width; x++) rows.set([255, 255, 255, 255], row + 1 + x * 4);
+  }
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    pngChunk("IHDR", header),
+    pngChunk("IDAT", deflateSync(rows)),
+    pngChunk("IEND", new Uint8Array(0)),
+  ]);
+}
+
+function apngWithFrameControl(staticPng: Uint8Array, frameCount: number, frameWidth: number, frameHeight: number): Buffer {
+  const animation = Buffer.alloc(8);
+  animation.writeUInt32BE(frameCount, 0);
+  animation.writeUInt32BE(0, 4);
+  const frameControl = Buffer.alloc(26);
+  frameControl.writeUInt32BE(0, 0);
+  frameControl.writeUInt32BE(frameWidth, 4);
+  frameControl.writeUInt32BE(frameHeight, 8);
+  frameControl.writeUInt16BE(1, 20);
+  frameControl.writeUInt16BE(100, 22);
+  return Buffer.concat([
+    Buffer.from(staticPng.subarray(0, 33)),
+    pngChunk("acTL", animation),
+    pngChunk("fcTL", frameControl),
+    Buffer.from(staticPng.subarray(33)),
+  ]);
+}
+
+function pngWithDuplicateHeader(staticPng: Uint8Array, width: number, height: number): Buffer {
+  const header = Buffer.from(staticPng.subarray(16, 29));
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  return Buffer.concat([
+    Buffer.from(staticPng.subarray(0, 33)),
+    pngChunk("IHDR", header),
+    Buffer.from(staticPng.subarray(33)),
+  ]);
+}
 
 async function login(app: ReturnType<typeof createApp>, username: string, password: string): Promise<string> {
   const response = await app.handle(new Request("http://local/api/auth/login", {
@@ -44,6 +108,12 @@ describe("school logo validation and persistence", () => {
   it("accepts bounded PNG/JPEG content and rejects malformed or unsupported images", async () => {
     await expect(validateSchoolLogo(png, "image/png")).resolves.toMatchObject({ mimeType: "image/png", width: 16, height: 16, sizeBytes: png.byteLength });
     await expect(validateSchoolLogo(jpeg, "image/jpeg")).resolves.toMatchObject({ mimeType: "image/jpeg", width: 16, height: 16, sizeBytes: jpeg.byteLength });
+    await expect(validateSchoolLogo(apngWithFrameControl(png, 1, 16, 16), "image/png")).resolves.toMatchObject({ mimeType: "image/png", width: 16, height: 16 });
+    await expect(validateSchoolLogo(apngWithFrameControl(png, 2, 16, 16), "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
+    await expect(validateSchoolLogo(apngWithFrameControl(syntheticPng(1, 1), 1, 0xffffffff, 0xffffffff), "image/png"))
+      .rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
+    await expect(validateSchoolLogo(pngWithDuplicateHeader(syntheticPng(1, 1), 0xffffffff, 0xffffffff), "image/png"))
+      .rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(png, "image/jpeg")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(new Uint8Array(png.subarray(0, 20)), "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(Buffer.from("<svg></svg>"), "image/svg+xml")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");

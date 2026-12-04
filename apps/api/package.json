@@ -13,6 +13,7 @@
     "@operatoros/contracts": "workspace:*",
     "@operatoros/db": "workspace:*",
     "@operatoros/excel": "workspace:*",
+    "@pdf-lib/upng": "1.0.1",
     "@sinclair/typebox": "catalog:",
     "elysia": "1.4.29",
     "jpeg-js": "0.4.4",
