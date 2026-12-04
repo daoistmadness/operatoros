@@ -2927,15 +2927,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "0bfeee490fb9c5704662ccc53b766657fe07ab512b76d641d90867ec1868e5d1",
+      "fingerprint": "142ea3808514efdcaa46b4f5e422946003f01557925b84b5539936fb9b9bbd43",
       "snapshot": {
-        "CHANGELOG.md": "bd2548f8e8bde2fe5a2b3d86db1b60f159e27a6eca996dd3f771529cbda6f9dc"
+        "CHANGELOG.md": "9cd252da6c7cdd37d13cb8ba4466ef2c3de0f33dcbe8d098e1f5f6d96c9ed23e"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "01139e5da2c0d99606c94039c192df0036854e29",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "The PR-number changelog entry does not affect reusable Elysia guidance or planning artifacts; package/API skill scope remains unchanged.",
       "evidence": [
-        "Changed: CHANGELOG.md at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: CHANGELOG.md at 01139e5da2c0d99606c94039c192df0036854e29"
       ]
     },
     "source:COMMANDS.md": {
