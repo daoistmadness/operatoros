@@ -492,15 +492,15 @@
       ]
     },
     "source:apps/web/src/generated/openapi/schema.ts": {
-      "fingerprint": "5db243fa0d2e805a25cc77abeabe23b2cb1097b240f021f0529d3e9be5d7db52",
+      "fingerprint": "d9b9132a409c533d3de94ab09bdbd955bb0e2bd123b6c3226b9ca587a0ee175e",
       "snapshot": {
-        "apps/web/src/generated/openapi/schema.ts": "136a7e7cfa97e8f5ba5fda3c06ba8a3ec771530b06efdbddf918734a74fb1e2c"
+        "apps/web/src/generated/openapi/schema.ts": "bd7c3bf2b05093dd17178afb6b9222017978504e8937763a04cff1beed59e56d"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "0ba26063417ba60e4311ecffd6d249edd9eb16ae",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "The change keeps API route behavior on Elysia 1.4.29 and only aligns the published label-fit OpenAPI enum and generated TypeScript contract; it adds no reusable agent guidance or skill content, so the registered Elysia v2 skill and planning artifacts need no change.",
       "evidence": [
-        "Changed: apps/web/src/generated/openapi/schema.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/web/src/generated/openapi/schema.ts at 0ba26063417ba60e4311ecffd6d249edd9eb16ae"
       ]
     },
     "source:apps/web/src/pages/BackupManagement.test.tsx": {
@@ -516,15 +516,15 @@
       ]
     },
     "source:openapi/operatoros.openapi.json": {
-      "fingerprint": "8368d369ef1bef23120edc970179f8ee0e2e30397860ee3cd925d57a6bcbdfc4",
+      "fingerprint": "2ab2582ded1c155c7701a999b18dc5462282e71962547afd605b909e115a52d3",
       "snapshot": {
-        "openapi/operatoros.openapi.json": "3bc4d2e401d3b48e2c8574bbe7da96b67d2f97e4884f4de6fe860647a0c552e9"
+        "openapi/operatoros.openapi.json": "0b37503553e9be4b180b3397610d79f08525ddd2fcbe26586e874d021acddcc4"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "0ba26063417ba60e4311ecffd6d249edd9eb16ae",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "The change keeps API route behavior on Elysia 1.4.29 and only aligns the published label-fit OpenAPI enum and generated TypeScript contract; it adds no reusable agent guidance or skill content, so the registered Elysia v2 skill and planning artifacts need no change.",
       "evidence": [
-        "Changed: openapi/operatoros.openapi.json at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: openapi/operatoros.openapi.json at 0ba26063417ba60e4311ecffd6d249edd9eb16ae"
       ]
     },
     "source:apps/api/tests/backup-cli-migration.test.ts": {
@@ -5192,15 +5192,15 @@
       ]
     },
     "source:apps/api/tests/openapi-contract.test.ts": {
-      "fingerprint": "3d76285d722f1dbffc21de7b7ffefadaa5821303e1672c19539b5aba1fb30413",
+      "fingerprint": "2214212260892ec2fb97820e6200e7b1eba5f51b8eadb63020f5e59912c78515",
       "snapshot": {
-        "apps/api/tests/openapi-contract.test.ts": "881519ee1c22826199253251211feb3911981f8332b752b6b49deadce44eb47c"
+        "apps/api/tests/openapi-contract.test.ts": "44b050a02175e8876177dbc2e9326c514534457149ea88eaed74b9aeeb0249fc"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "0ba26063417ba60e4311ecffd6d249edd9eb16ae",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "The change keeps API route behavior on Elysia 1.4.29 and only aligns the published label-fit OpenAPI enum and generated TypeScript contract; it adds no reusable agent guidance or skill content, so the registered Elysia v2 skill and planning artifacts need no change.",
       "evidence": [
-        "Changed: apps/api/tests/openapi-contract.test.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/api/tests/openapi-contract.test.ts at 0ba26063417ba60e4311ecffd6d249edd9eb16ae"
       ]
     },
     "source:apps/api/tests/staff-management.test.ts": {
