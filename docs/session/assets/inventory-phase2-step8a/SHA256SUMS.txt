@@ -1,0 +1,33 @@
+# SHA256 sums for preserved synthetic review artifacts.
+# Labels were copied from /tmp/operatoros-inventory-phase2-step5-pdfs/.
+# Funding samples were copied from /tmp/operatoros-inventory-phase2-step3-bosp-pdfs/.
+# Browser screenshot is from the disposable E2E run in
+# docs/session/2026-12-04-inventory-step8a-review.md.
+# The PDF files did not carry their original generator revision; no source SHA
+# is inferred from their filenames.
+
+e2df7accdba2a667d094a4730b1d6becbc108b4ae3402e7250839e80ce564b57  pdfs/labels/103-logo-color.pdf
+a7b6edebbe29b61d10b49c8003f9609183d95814a13c0fa93612adfb2e77a1bb  pdfs/labels/103-logo-mono.pdf
+c29750a8602f72964ab54d2b80716057920f921189e9ed6eb5584e7dfd99e19f  pdfs/labels/103-no-logo-color.pdf
+102ef176b2ec2956fa6dad2b6f8f6433e683f7d6871a3185bac5dd36cc0083d0  pdfs/labels/103-no-logo-mono.pdf
+1124aa51c36f73cf0abc13f64df0dcb5b2221c69e8246b5350302df90f9a702a  pdfs/labels/107-logo-color.pdf
+de315eb21700cc45499ff760593aa167237ab56234cd58eddb645f75fd4c278c  pdfs/labels/107-logo-mono.pdf
+dcece01e13161df43ea9777e0a7213ff59cc842c35fd17cdf01fff9c344c540e  pdfs/labels/107-no-logo-color.pdf
+6902734f54ed3ab3de021c09b69e9700946f27ced3323e402380e66d4a061ae2  pdfs/labels/107-no-logo-mono.pdf
+28eae2fd8641614f1e80264dded818006f2a49749b0fcf628fde2d039b5f5a17  pdfs/labels/a4-compact-logo-color.pdf
+3f00febd79f0cf92f53736fc24d45cd8a6ff56fcbb1b849821d373b467bd6086  pdfs/labels/a4-compact-logo-mono.pdf
+8311ddb97c79648aee92bec952d155fcfc9a20d15697db8c6b3e4d2cad8f06e9  pdfs/labels/a4-compact-no-logo-color.pdf
+ba3eb07f75034251be243be94e8d0651421d95ceb064dfc82d9b28ba9681fbde  pdfs/labels/a4-compact-no-logo-mono.pdf
+ee6d9787ac041b6b55fe3b7d9a78829cac7e1754b381c3251a6b80ce6561b90a  pdfs/labels/a4-standard-logo-color.pdf
+4f68d47005ac729fa6f8771b455f4e4159987d4593133e713803d8563f7cf141  pdfs/labels/a4-standard-logo-mono.pdf
+9698f53864a5d552d79b7413ed9e6ec9637fd0ad980cca3a120d532237d0c761  pdfs/labels/a4-standard-no-logo-color.pdf
+51307d7c1dc710db042f367ed9bb50b263e6041816958f5a92fd2abd493835bc  pdfs/labels/a4-standard-no-logo-mono.pdf
+02b37717b8a510d2cecc1a21d3061669777203e4d52337e6b4327662189931fb  pdfs/funding/bosp_kinerja-103.pdf
+59f6e304c23979fd0e70338f58ff13ae4a9f42cc26906cc045a33c067a12bd95  pdfs/funding/bosp_kinerja-107.pdf
+9f130cb83da4101906565500c41f66b5a1a4c3344df16504a233c015e1ad87a1  pdfs/funding/bosp_kinerja-a4-compact.pdf
+0788d4f7a900115d4a2978478b88e6a3dd99d92b9b0ada2d9454734de44a37f5  pdfs/funding/bosp_kinerja-a4-standard.pdf
+af99176bcecd3228b214b47c0f8aeb485f10025622042ad5dec5c60e17bfcb2e  pdfs/funding/bosp_reguler-103.pdf
+2f3f3da6abcb557dc4ccb56716d38b0a4853dc5c66d9306434020fff5206aa85  pdfs/funding/bosp_reguler-107.pdf
+b8256cef2ec28b187bbe21903ae75d6ae2cdc2885fa84814671f80c790920605  pdfs/funding/bosp_reguler-a4-compact.pdf
+71dd3c3a80bc84c2e566f81ec960a875b517a25749147feb9c55874c43172af7  pdfs/funding/bosp_reguler-a4-standard.pdf
+c3da6612cd94160a61397c0e4de7c53f0684de465956eff1c474dc9e5c2b0bd1  browser/inventory-label-history.png

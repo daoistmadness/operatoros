@@ -63,6 +63,8 @@ IDs if the request is incomplete; it never creates a partial label batch.
   inserts its mandatory audit event; retries return the existing confirmation.
 - A replacement records the source generation ID and reason, preserves input
   order and repeated asset IDs, and records the exact generated PDF digest.
+  The database requires each replacement row's source generation ID to have a
+  trimmed length between 1 and 64 characters.
 
 The 500-record limit bounds the feature history; administrative audit events
 remain the durable accountability record after history cleanup.

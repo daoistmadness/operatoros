@@ -1589,7 +1589,7 @@ export const inventory_label_generations = sqliteTable("inventory_label_generati
     check("ck_inventory_label_generation_kind", sql`${table.generation_kind} IN ('ORIGINAL', 'REPLACEMENT')`),
     check("ck_inventory_label_generation_replacement", sql`(
         (${table.generation_kind} = 'ORIGINAL' AND ${table.replacement_of_id} IS NULL AND ${table.replacement_reason} IS NULL) OR
-        (${table.generation_kind} = 'REPLACEMENT' AND length(trim(${table.replacement_of_id})) BETWEEN 1 AND 64 AND ${table.replacement_reason} IS NOT NULL AND length(trim(${table.replacement_reason})) BETWEEN 1 AND 240)
+        (${table.generation_kind} = 'REPLACEMENT' AND ${table.replacement_of_id} IS NOT NULL AND length(trim(${table.replacement_of_id})) BETWEEN 1 AND 64 AND ${table.replacement_reason} IS NOT NULL AND length(trim(${table.replacement_reason})) BETWEEN 1 AND 240)
     )`),
     check("ck_inventory_label_generation_manifest", sql`json_valid(${table.asset_manifest_json}) AND json_type(${table.asset_manifest_json}) = 'array' AND json_array_length(${table.asset_manifest_json}) BETWEEN 1 AND 300 AND length(${table.asset_manifest_json}) <= 32768`),
     check("ck_inventory_label_generation_start", sql`typeof(${table.starting_index}) = 'integer' AND ${table.starting_index} BETWEEN 0 AND 38`),

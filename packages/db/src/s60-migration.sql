@@ -27,7 +27,7 @@ CREATE TABLE inventory_label_generations (
   CONSTRAINT ck_inventory_label_generation_kind CHECK (generation_kind IN ('ORIGINAL', 'REPLACEMENT')),
   CONSTRAINT ck_inventory_label_generation_replacement CHECK (
     (generation_kind = 'ORIGINAL' AND replacement_of_id IS NULL AND replacement_reason IS NULL) OR
-    (generation_kind = 'REPLACEMENT' AND length(trim(replacement_of_id)) BETWEEN 1 AND 64 AND replacement_reason IS NOT NULL AND length(trim(replacement_reason)) BETWEEN 1 AND 240)
+    (generation_kind = 'REPLACEMENT' AND replacement_of_id IS NOT NULL AND length(trim(replacement_of_id)) BETWEEN 1 AND 64 AND replacement_reason IS NOT NULL AND length(trim(replacement_reason)) BETWEEN 1 AND 240)
   ),
   CONSTRAINT ck_inventory_label_generation_manifest CHECK (
     json_valid(asset_manifest_json) AND json_type(asset_manifest_json) = 'array' AND

@@ -2935,15 +2935,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "b30f4d13694318906b13dd01a46e8752f83341886f5cdacf59f8de2242a5ecb2",
+      "fingerprint": "f4b53352eaab484e4d32c540a6c2db74070156a7ea500b7072fad921117682e9",
       "snapshot": {
-        "CHANGELOG.md": "0e5eb8d9c6b2b7cffc5c024f00e9e7bee4dcefadc2696e04d6d0a45f5647caef"
+        "CHANGELOG.md": "eb3b6083ed4477b36b73d433ed88c5d8a7a52ea1a99187b28300fc77054b4f61"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "The changelog wording now also preserves the existing generation-history, physical-confirmation, replacement-label, and unresolved-batch notices while documenting the S60 correction; no skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: CHANGELOG.md at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
       ]
     },
     "source:COMMANDS.md": {
@@ -5298,15 +5298,15 @@
       ]
     },
     "source:packages/db/src/manifest.ts": {
-      "fingerprint": "5d774b589a9785f2daa7ab700ab9cb75cad052f85e70d181573251431b06fd42",
+      "fingerprint": "73d4cfa6b64da43654fad0964384c2389b7a2767ddbaabb2b1ec7d955a7aa6b7",
       "snapshot": {
-        "packages/db/src/manifest.ts": "9d194def996ad2559c5d8db4e72e6e7e4b5f21d2a8ba39b1b07164c374cbb75d"
+        "packages/db/src/manifest.ts": "941b2d35c8ccfaba92267e823515af8670360908f436223e77453d2ed5bfc31c"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
       "evidence": [
-        "Changed: packages/db/src/manifest.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/db/src/manifest.ts at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
       ]
     },
     "source:packages/db/src/migrate-existing.ts": {
@@ -5334,15 +5334,15 @@
       ]
     },
     "source:packages/db/src/schema.ts": {
-      "fingerprint": "23cefcefaaa879e4af93da9fd51ce6561b0a2275b6366dc2a221ded5f9c532da",
+      "fingerprint": "90c5acf28f86da759b00abe66c772d516903e2279e9804241c3361137968748f",
       "snapshot": {
-        "packages/db/src/schema.ts": "c508fcb26186d4111556686c075ea9140158c0ae4d4d29e9434d48ccd29dd23b"
+        "packages/db/src/schema.ts": "19633d0ee6124ce50a8b563928ca9175405e47420e371242f36d576453e5de66"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
       "evidence": [
-        "Changed: packages/db/src/schema.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/db/src/schema.ts at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
       ]
     },
     "source:packages/db/tests/bootstrap.test.ts": {
@@ -13323,15 +13323,15 @@
       ]
     },
     "source:docs/guides/inventory-label-print-history.md": {
-      "fingerprint": "87d40505d37a82ecf02afa62d18e3ae3b59696c58fba0787a6b00d1fb26a4c16",
+      "fingerprint": "b8c70d0acb701ca63367cf1e5e549690cebff591956a2e5b12f01498beacafab",
       "snapshot": {
-        "docs/guides/inventory-label-print-history.md": "f91251d63c9614949d0f465ae442b4c34b6941c6ae5fb3fe18d2513acadd40ed"
+        "docs/guides/inventory-label-print-history.md": "dc094683cc966a8a11e4324a1342aa664053aec92dbfc27072478ab11604911f"
       },
-      "head": "cb95c63af13f4e30bbda3fac88519090bfc1c95d",
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
       "outcome": "no-change",
-      "reason": "This focused Inventory API and UI regression closes partial label generation for unresolved asset IDs. It introduces no reusable Elysia library guidance or skill task; the registered Elysia v2 skill remains out of scope for this Elysia 1.4.29 product change. Verified by mise run check:full, hk check --all, bun run security:audit, and focused API/web/OpenAPI checks.",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
       "evidence": [
-        "Changed: docs/guides/inventory-label-print-history.md at cb95c63af13f4e30bbda3fac88519090bfc1c95d"
+        "Changed: docs/guides/inventory-label-print-history.md at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
       ]
     },
     "source:e2e/smoke/web/inventory-label-history.spec.ts": {
@@ -13347,15 +13347,351 @@
       ]
     },
     "source:packages/db/src/s60-migration.sql": {
-      "fingerprint": "eb8b0a0f933714f309b0bce9161d9ff9f82b9121ea5eee111e4e4f2b19829940",
+      "fingerprint": "46953740c36d48dfcfff6a905b69aa81903f2e6a6b6e98c00ef1887298742837",
       "snapshot": {
-        "packages/db/src/s60-migration.sql": "646690107db49914759f7d5ccf43f5892dfed0c05890ffa32662de5cc580d441"
+        "packages/db/src/s60-migration.sql": "986989d4113ab9e62a02fe6dcebf6f2aade34ed60b03b8cd6c26f5eb029bb8c0"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
       "evidence": [
-        "Changed: packages/db/src/s60-migration.sql at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: packages/db/src/s60-migration.sql at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/2026-12-04-inventory-step8a-review.md": {
+      "fingerprint": "f4f4a26229b6efdc2f040c8b83654d75830ad57da5b5db911c6c70c5aa4a6eb6",
+      "snapshot": {
+        "docs/session/2026-12-04-inventory-step8a-review.md": "c4300ad0f840b91e1d1867639750fca0de7269564d8102dcaef5b806358aea88"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "Final evidence was added to this session report. No installed skill guidance applies to the S60 database constraint; the Elysia v2 skill remains unrelated.",
+      "evidence": [
+        "Changed: docs/session/2026-12-04-inventory-step8a-review.md at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/SHA256SUMS.txt": {
+      "fingerprint": "1d89055225acd9b385da0192871f020dd615162e8d363e453637c12dab96848a",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/SHA256SUMS.txt": "31314ac0e7ef923f38473cd8e43e340232bfc84c82dd65a6ad5440b5adbb1a85"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/SHA256SUMS.txt at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/browser/inventory-label-history.png": {
+      "fingerprint": "b3a2a9157a6b181fa27b5ad53d901f5d029f07d1ebb70836d42ec45cbae9416e",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/browser/inventory-label-history.png": "c3da6612cd94160a61397c0e4de7c53f0684de465956eff1c474dc9e5c2b0bd1"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/browser/inventory-label-history.png at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-103.pdf": {
+      "fingerprint": "fe649120e951beb842702ca93118f3ff2e30925df335b55de6fb7725b1945828",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-103.pdf": "02b37717b8a510d2cecc1a21d3061669777203e4d52337e6b4327662189931fb"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-103.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-107.pdf": {
+      "fingerprint": "81bec46840c17de3cbe1b478b6c3781033467c180072ea405266ca9243ce65b5",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-107.pdf": "59f6e304c23979fd0e70338f58ff13ae4a9f42cc26906cc045a33c067a12bd95"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-107.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-a4-compact.pdf": {
+      "fingerprint": "39d88226927510d560dad7126aa85e2a95668f3bf7712c10d2151665dbc6fa24",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-a4-compact.pdf": "9f130cb83da4101906565500c41f66b5a1a4c3344df16504a233c015e1ad87a1"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-a4-compact.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-a4-standard.pdf": {
+      "fingerprint": "461c81d276d780e24ad09d598097b63cfe642d12c36701710a54a372de0a35b9",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-a4-standard.pdf": "0788d4f7a900115d4a2978478b88e6a3dd99d92b9b0ada2d9454734de44a37f5"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_kinerja-a4-standard.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-103.pdf": {
+      "fingerprint": "7e2db4509558e3d4f5864a1437d8d47dc3c01090c88d705b07c9a081fafd7b5f",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-103.pdf": "af99176bcecd3228b214b47c0f8aeb485f10025622042ad5dec5c60e17bfcb2e"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-103.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-107.pdf": {
+      "fingerprint": "ba5c08276f29fec74e1720f550e5a939bd5e8b14e9436c4130abf0c318b69dcb",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-107.pdf": "2f3f3da6abcb557dc4ccb56716d38b0a4853dc5c66d9306434020fff5206aa85"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-107.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-a4-compact.pdf": {
+      "fingerprint": "1a0b7c7969e4348e34b36922f226bc5dd91730c0d0668b20856d014b1895caf9",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-a4-compact.pdf": "b8256cef2ec28b187bbe21903ae75d6ae2cdc2885fa84814671f80c790920605"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-a4-compact.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-a4-standard.pdf": {
+      "fingerprint": "e8e251500c9b42a8d2622d1219d2358832bc46035759336a485c59e91b99e90f",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-a4-standard.pdf": "71dd3c3a80bc84c2e566f81ec960a875b517a25749147feb9c55874c43172af7"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/funding/bosp_reguler-a4-standard.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-logo-color.pdf": {
+      "fingerprint": "f8cc85c49b649e1cebf128f5ece71f8f8288f2860596be3933a8dad05c0223bd",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-logo-color.pdf": "e2df7accdba2a667d094a4730b1d6becbc108b4ae3402e7250839e80ce564b57"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-logo-color.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-logo-mono.pdf": {
+      "fingerprint": "975daed9fc98ae0df6064fade1a57bf67eca61b2e5a2818925be24bb90caa5b8",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-logo-mono.pdf": "a7b6edebbe29b61d10b49c8003f9609183d95814a13c0fa93612adfb2e77a1bb"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-logo-mono.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-no-logo-color.pdf": {
+      "fingerprint": "bbe9a7bb6a66b47629d0d22e610bff0aa54d79e0683f94b8fa03fe81472df639",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-no-logo-color.pdf": "c29750a8602f72964ab54d2b80716057920f921189e9ed6eb5584e7dfd99e19f"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-no-logo-color.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-no-logo-mono.pdf": {
+      "fingerprint": "a81528426cc7366391f2fb37443ac94f283929da004014503aef0bd7f5c4c038",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-no-logo-mono.pdf": "102ef176b2ec2956fa6dad2b6f8f6433e683f7d6871a3185bac5dd36cc0083d0"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/103-no-logo-mono.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-logo-color.pdf": {
+      "fingerprint": "556cbad16324eb94f1508a6957e5b83dd386f83c0d5fd013f4f6cdd6b0c54525",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-logo-color.pdf": "1124aa51c36f73cf0abc13f64df0dcb5b2221c69e8246b5350302df90f9a702a"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-logo-color.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-logo-mono.pdf": {
+      "fingerprint": "74ac39fd2d5a6fd3255528395fd4effc36bdb53b8d71e40e073b75cd99e8d56c",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-logo-mono.pdf": "de315eb21700cc45499ff760593aa167237ab56234cd58eddb645f75fd4c278c"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-logo-mono.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-no-logo-color.pdf": {
+      "fingerprint": "6a521cc1eca19b6d3afd3a35b5651f787f6f7b1085eabe5d3d6373acc970dc3f",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-no-logo-color.pdf": "dcece01e13161df43ea9777e0a7213ff59cc842c35fd17cdf01fff9c344c540e"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-no-logo-color.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-no-logo-mono.pdf": {
+      "fingerprint": "74a30045520b14244ac5ada9c06e88af006c4cbc618d26c76e108ff2687af55a",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-no-logo-mono.pdf": "6902734f54ed3ab3de021c09b69e9700946f27ced3323e402380e66d4a061ae2"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/107-no-logo-mono.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-logo-color.pdf": {
+      "fingerprint": "ce29896099b981cc9cd3c03004ea582c958b4dbbb233f6f96dee045d0fc198e6",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-logo-color.pdf": "28eae2fd8641614f1e80264dded818006f2a49749b0fcf628fde2d039b5f5a17"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-logo-color.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-logo-mono.pdf": {
+      "fingerprint": "acce48b356e3f8e823e31a75e3ddca6a23a72f1a5a5c493d0ecf069411b6f2ef",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-logo-mono.pdf": "3f00febd79f0cf92f53736fc24d45cd8a6ff56fcbb1b849821d373b467bd6086"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-logo-mono.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-no-logo-color.pdf": {
+      "fingerprint": "d17abd3852177e8d5ca07a36e4b46a8857a482a4d7ffe2e41bc5b04d7df601e6",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-no-logo-color.pdf": "8311ddb97c79648aee92bec952d155fcfc9a20d15697db8c6b3e4d2cad8f06e9"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-no-logo-color.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-no-logo-mono.pdf": {
+      "fingerprint": "26556be1197fa057cdee1584dacfed399d3a19dc85816c84a42d25102f5d3305",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-no-logo-mono.pdf": "ba3eb07f75034251be243be94e8d0651421d95ceb064dfc82d9b28ba9681fbde"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-compact-no-logo-mono.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-logo-color.pdf": {
+      "fingerprint": "c12b28f04b4ab88bb07fd11c75c6f884d7f87c32e01becf635e08baf1108aaad",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-logo-color.pdf": "ee6d9787ac041b6b55fe3b7d9a78829cac7e1754b381c3251a6b80ce6561b90a"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-logo-color.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-logo-mono.pdf": {
+      "fingerprint": "01a04f26f88ffdcc7c25723a5177150950786073fc4771211105286ccc672b7f",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-logo-mono.pdf": "4f68d47005ac729fa6f8771b455f4e4159987d4593133e713803d8563f7cf141"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-logo-mono.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-no-logo-color.pdf": {
+      "fingerprint": "23128030cdb66c1841cee99ef10eace50454992dcbb1c8730837c2c2aeb8fe70",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-no-logo-color.pdf": "9698f53864a5d552d79b7413ed9e6ec9637fd0ad980cca3a120d532237d0c761"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-no-logo-color.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-no-logo-mono.pdf": {
+      "fingerprint": "92149f1c6d73bd86ca1f11e7a7972052eefa24c07cd9bac64db10c224eff416c",
+      "snapshot": {
+        "docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-no-logo-mono.pdf": "51307d7c1dc710db042f367ed9bb50b263e6041816958f5a92fd2abd493835bc"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: docs/session/assets/inventory-phase2-step8a/pdfs/labels/a4-standard-no-logo-mono.pdf at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+      ]
+    },
+    "source:packages/db/tests/inventory-label-history-constraint.test.ts": {
+      "fingerprint": "03f2eb0b4685a309095693234b970dac2d0beaf004ab045f65e19ceed69e3ec8",
+      "snapshot": {
+        "packages/db/tests/inventory-label-history-constraint.test.ts": "062175c9ebca2f37835474e2f50d802d538852d96a21fba3b7901d804899e474"
+      },
+      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "outcome": "no-change",
+      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "evidence": [
+        "Changed: packages/db/tests/inventory-label-history-constraint.test.ts at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
       ]
     }
   }
