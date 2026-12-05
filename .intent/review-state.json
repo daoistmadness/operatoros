@@ -8774,15 +8774,15 @@
       ]
     },
     "source:scripts/tests/minimatch-override.compatibility.cjs": {
-      "fingerprint": "c81b23b759447bf1cea341f4e4a61467009a1bae5d595ccb3fb10530ff5f362e",
+      "fingerprint": "79d795ff6fa5391a91f15aab6a465da8745f6b337141ae95de4a06099e57ecf4",
       "snapshot": {
-        "scripts/tests/minimatch-override.compatibility.cjs": "519fe0709a42360527a3b043eaddf259064a6b088d0e72d7fdc81d257a846204"
+        "scripts/tests/minimatch-override.compatibility.cjs": "72f52820975aa0ca37e286a726c0d82998d454024b1b61fb2e1cd15cc38490d3"
       },
-      "head": "df94b6c1760669c8a67f318abcca050625081157",
+      "head": "9ca22c97c36510374e882f616c44053825c8a355",
       "outcome": "no-change",
-      "reason": "Reviewed the pending snapshots. The branch changes application auth, dependency remediation, E2E coverage, and test guidance, but does not change the Elysia skill or require new authoring or planning guidance.",
+      "reason": "Reviewed the dependency compatibility smoke-test change at 9ca22c97c36510374e882f616c44053825c8a355. It exercises the current glob 14 promise API and preserves archiver-utils file.expand() coverage; it changes no Elysia behavior, skill guidance, or planning scope.",
       "evidence": [
-        "Changed: scripts/tests/minimatch-override.compatibility.cjs at df94b6c1760669c8a67f318abcca050625081157"
+        "Changed: scripts/tests/minimatch-override.compatibility.cjs at 9ca22c97c36510374e882f616c44053825c8a355"
       ]
     },
     "source:.mcp.json": {
