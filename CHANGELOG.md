@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Update vulnerable transitive glob and minimatch resolutions to patched releases and remove the obsolete glob 7 patch.
+- Update vulnerable transitive glob and minimatch resolutions to patched releases and remove the obsolete glob 7 patch ([#470](https://github.com/daoistmadness/operatoros/pull/470)).
 
 - Record bounded Inventory label-generation history, physical-print confirmation, and replacement labels; reject batches with unresolved asset IDs and replacement records without a source generation ID (#468).
 

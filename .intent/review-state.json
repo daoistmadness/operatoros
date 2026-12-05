@@ -2930,15 +2930,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "00bdbabb5d0b73d625a3be8e05875f29d5a99389b86fc16fd5ec05b6843f3d57",
+      "fingerprint": "4f5da68359196bc47329a6f7cfb76bc38141d63c79a43aa08ef4d56fc7fd1ded",
       "snapshot": {
-        "CHANGELOG.md": "d9c38dde65d38e2aab5ab8fb9ba9fa7ce2956d9cb27b9bdc0fcb8cb837f11286"
+        "CHANGELOG.md": "6d6052b4ab4ef86ed725453f98e4be6d5166e07e806f929b50c0714ea33657ba"
       },
-      "head": "4bda8da78adaa5aeff8f7a5fba8da621066f82b0",
+      "head": "9a74dc50236510653c4a97a73121d243ce47a33c",
       "outcome": "no-change",
-      "reason": "Dependency-only resolution update: pinned transitive glob/minimatch to advisory-fixed releases; no Elysia guidance, examples, or planning scope changed. Existing Elysia 1.4.29 is outside the v2 skill's applicability. Verified frozen install, Intent validation, Excel/API regressions, full check, and hooks.",
+      "reason": "This changelog entry documents the transitive glob/minimatch security fix only; it does not change Elysia guidance or require an Intent skill/planning update. Markdown links, organization, developer-doc checks, and test:fast passed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 4bda8da78adaa5aeff8f7a5fba8da621066f82b0"
+        "Changed: CHANGELOG.md at 9a74dc50236510653c4a97a73121d243ce47a33c"
       ]
     },
     "source:COMMANDS.md": {
