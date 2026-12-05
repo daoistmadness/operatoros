@@ -53,7 +53,7 @@ async function main() {
     for (const archiverUtilsPath of archiverUtilsPaths) {
       const utilsRequire = createRequire(realpathSync(archiverUtilsPath));
       const { file } = utilsRequire(archiverUtilsPath);
-      const glob = utilsRequire('glob');
+      const { glob } = utilsRequire('glob');
       assert.deepEqual(
         file.expand({ cwd: fixture }, '**/*.json').sort(),
         ['nested/child.json', 'root.json'],
@@ -71,11 +71,7 @@ async function main() {
         ['root.json'],
       );
 
-      const asyncMatches = await new Promise((resolve, reject) => {
-        glob('**/*.json', { cwd: fixture }, (error, matches) =>
-          error ? reject(error) : resolve(matches),
-        );
-      });
+      const asyncMatches = await glob('**/*.json', { cwd: fixture });
       assert.deepEqual(asyncMatches.sort(), ['nested/child.json', 'root.json']);
     }
 
