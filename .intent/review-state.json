@@ -3,19 +3,19 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "ff180f178115e8320462805042e1013897ce6bc27da78273a9cb678ee418c8fb",
+      "fingerprint": "3dc822c967dac307e749de399756294e6941a1b894cd657f631f773ccee5af78",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "4ecc85802f1dc2d83db61948f46eecb847dc9b4302a54d6c41ef3532d9f114db",
+        "bun.lock": "8b4834df5674b5707fb5db22d4ae3ffa6f06f6c606721009870c0cd1647746f8",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
         "docs/reference/security-model.md": "ae0e57ad88d80630e61212763da0adbb1cef8bb54c6902229c0ed83a2131e1f1",
-        "package.json": "3c42830f988fa8685eec6cfd81fa55dea52f4e07b20433eff9484f430757f6cf",
+        "package.json": "d018e69fd5e6a3bad8004adadd138fda89280e43115918bf5b229692088735f5",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -44,17 +44,15 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
+      "head": "4bda8da78adaa5aeff8f7a5fba8da621066f82b0",
       "outcome": "no-change",
-      "reason": "This feature keeps the API on Elysia 1.4.29 and changes no Elysia route semantics, middleware, validation conventions, or typed-client guidance; the sole registered skill targets Elysia v2 and explicitly distinguishes v1 usage.",
+      "reason": "Dependency-only resolution update: pinned transitive glob/minimatch to advisory-fixed releases; no Elysia guidance, examples, or planning scope changed. Existing Elysia 1.4.29 is outside the v2 skill's applicability. Verified frozen install, Intent validation, Excel/API regressions, full check, and hooks.",
       "evidence": [
-        "apps/api/package.json pins elysia 1.4.29",
-        "packages/agent-skills/skills/elysiajs/SKILL.md states that it covers Elysia v2 and directs v1 users to v1 documentation",
-        "mise run check:affected passed 14/14 tasks on 22cc8573163abc9d8de86de02a9775631990e3fc"
+        "Changed: bun.lock, package.json at 4bda8da78adaa5aeff8f7a5fba8da621066f82b0"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "c948ba401c3c9567f84e0a0aba2cbf997afb4225c735561b6b829bdd6f88740b",
+      "fingerprint": "0e32d73585f3661b49de87c9ff51b748ea9e55f3c72a63a0aba8253867bf9925",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
@@ -64,12 +62,12 @@
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "4ecc85802f1dc2d83db61948f46eecb847dc9b4302a54d6c41ef3532d9f114db",
+        "bun.lock": "8b4834df5674b5707fb5db22d4ae3ffa6f06f6c606721009870c0cd1647746f8",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
         "docs/reference/security-model.md": "ae0e57ad88d80630e61212763da0adbb1cef8bb54c6902229c0ed83a2131e1f1",
-        "package.json": "3c42830f988fa8685eec6cfd81fa55dea52f4e07b20433eff9484f430757f6cf",
+        "package.json": "d018e69fd5e6a3bad8004adadd138fda89280e43115918bf5b229692088735f5",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -98,14 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
+      "head": "4bda8da78adaa5aeff8f7a5fba8da621066f82b0",
       "outcome": "no-change",
-      "reason": "This is a product feature change, not an Intent skill batch. The three planning documents still accurately describe the only registered skill (Elysia v2), its sources, and scope; the feature adds no reusable agent guidance or new skill task.",
+      "reason": "Dependency-only resolution update: pinned transitive glob/minimatch to advisory-fixed releases; no Elysia guidance, examples, or planning scope changed. Existing Elysia 1.4.29 is outside the v2 skill's applicability. Verified frozen install, Intent validation, Excel/API regressions, full check, and hooks.",
       "evidence": [
-        "_artifacts/domain_map.yaml reviewed: one backend/elysiajs skill and no additional domain gap relevant to label rendering",
-        "_artifacts/skill_spec.md reviewed: records only the Elysia skill and preserves remaining work",
-        "_artifacts/skill_tree.yaml reviewed: maps the Elysia skill sources; no changed source alters its guidance",
-        "bunx --no-install --package @tanstack/intent intent list reports only @operatoros/agent-skills#elysiajs"
+        "Changed: bun.lock, package.json at 4bda8da78adaa5aeff8f7a5fba8da621066f82b0"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2935,15 +2930,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "f4b53352eaab484e4d32c540a6c2db74070156a7ea500b7072fad921117682e9",
+      "fingerprint": "00bdbabb5d0b73d625a3be8e05875f29d5a99389b86fc16fd5ec05b6843f3d57",
       "snapshot": {
-        "CHANGELOG.md": "eb3b6083ed4477b36b73d433ed88c5d8a7a52ea1a99187b28300fc77054b4f61"
+        "CHANGELOG.md": "d9c38dde65d38e2aab5ab8fb9ba9fa7ce2956d9cb27b9bdc0fcb8cb837f11286"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "4bda8da78adaa5aeff8f7a5fba8da621066f82b0",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Dependency-only resolution update: pinned transitive glob/minimatch to advisory-fixed releases; no Elysia guidance, examples, or planning scope changed. Existing Elysia 1.4.29 is outside the v2 skill's applicability. Verified frozen install, Intent validation, Excel/API regressions, full check, and hooks.",
       "evidence": [
-        "Changed: CHANGELOG.md at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: CHANGELOG.md at 4bda8da78adaa5aeff8f7a5fba8da621066f82b0"
       ]
     },
     "source:COMMANDS.md": {
@@ -8767,15 +8762,15 @@
       ]
     },
     "source:patches/glob@7.2.3.patch": {
-      "fingerprint": "77e2ca055e12e34bee947b179ecc301708407c329810b1e21536609f6e345340",
+      "fingerprint": "52a1c23f462cb0706853b62502cdb3592caa93abcf1cc8fb8e6d3a384e4d52d4",
       "snapshot": {
-        "patches/glob@7.2.3.patch": "889c4cac51722eb7f204de0e5a689778f56fd2c357810f327d3d7cb90b3cd64a"
+        "patches/glob@7.2.3.patch": null
       },
-      "head": "df94b6c1760669c8a67f318abcca050625081157",
+      "head": "4bda8da78adaa5aeff8f7a5fba8da621066f82b0",
       "outcome": "no-change",
-      "reason": "Reviewed the pending snapshots. The branch changes application auth, dependency remediation, E2E coverage, and test guidance, but does not change the Elysia skill or require new authoring or planning guidance.",
+      "reason": "Dependency-only resolution update: pinned transitive glob/minimatch to advisory-fixed releases; no Elysia guidance, examples, or planning scope changed. Existing Elysia 1.4.29 is outside the v2 skill's applicability. Verified frozen install, Intent validation, Excel/API regressions, full check, and hooks.",
       "evidence": [
-        "Changed: patches/glob@7.2.3.patch at df94b6c1760669c8a67f318abcca050625081157"
+        "Changed: patches/glob@7.2.3.patch at 4bda8da78adaa5aeff8f7a5fba8da621066f82b0"
       ]
     },
     "source:scripts/tests/minimatch-override.compatibility.cjs": {
