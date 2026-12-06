@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Reuse active exact-name BOSP funding rows during S59 initialization without changing existing source codes, assets or audit history.
+- Reuse active exact-name BOSP funding rows during S59 initialization without changing existing source codes, assets or audit history ([#471](https://github.com/daoistmadness/operatoros/pull/471)).
 
 - Update vulnerable transitive glob and minimatch resolutions to patched releases and remove the obsolete glob 7 patch ([#470](https://github.com/daoistmadness/operatoros/pull/470)).
 

@@ -2930,15 +2930,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "a4d14c4e57cb377d34b25f6fca632a36171e5103cbd754173094f3b775af7bd7",
+      "fingerprint": "e1fc6db7ee29e8c4f0581603e458df394b2b7d906c6474599b44b408bceafe5a",
       "snapshot": {
-        "CHANGELOG.md": "e21084a2c3d5318f36384f31c041da3d1d17c808f954b6a19ff40398a9761db9"
+        "CHANGELOG.md": "efdd75766a22a04c4559995c7599da9977ca6f6a0fb23012361ffce9867d7ae3"
       },
-      "head": "a813404c021ce524c24701d954961c89976c1b85",
+      "head": "67a6cf5a506a86101f08f1a8d1609a73d2050894",
       "outcome": "no-change",
-      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
+      "reason": "The Unreleased changelog entry adds the assigned PR link; the established package guidance and skill records do not need changes.",
       "evidence": [
-        "Changed: CHANGELOG.md at a813404c021ce524c24701d954961c89976c1b85"
+        "Changed: CHANGELOG.md at 67a6cf5a506a86101f08f1a8d1609a73d2050894"
       ]
     },
     "source:COMMANDS.md": {
