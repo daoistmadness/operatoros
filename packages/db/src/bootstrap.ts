@@ -36,10 +36,26 @@ export function installS59InventoryFundingSources(client: SqliteClient): void {
     ["BOSP_REGULER", "bosp reguler"],
     ["BOSP_KINERJA", "bosp kinerja"],
   ] as const) {
+    const sourceWithCode = client.query(
+      "SELECT display_name, normalized_name FROM inventory_funding_sources WHERE code = ?",
+    ).get(code) as { display_name: string; normalized_name: string } | undefined;
+    if (sourceWithCode && (
+      sourceWithCode.normalized_name !== normalizedName ||
+      sourceWithCode.display_name.trim().toLowerCase() !== normalizedName
+    )) {
+      throw new Error("MIGRATION_FUNDING_SOURCE_CONFLICT");
+    }
+
     const conflictingSource = client.query(
-      "SELECT code FROM inventory_funding_sources WHERE normalized_name = ? AND code <> ?",
-    ).get(normalizedName, code) as { code: string } | undefined;
-    if (conflictingSource) throw new Error("MIGRATION_FUNDING_SOURCE_CONFLICT");
+      "SELECT code, display_name, normalized_name, is_active FROM inventory_funding_sources WHERE normalized_name = ? AND code <> ?",
+    ).get(normalizedName, code) as { code: string; display_name: string; normalized_name: string; is_active: number } | undefined;
+    if (conflictingSource && (
+      conflictingSource.normalized_name !== normalizedName ||
+      conflictingSource.display_name.trim().toLowerCase() !== normalizedName ||
+      conflictingSource.is_active !== 1
+    )) {
+      throw new Error("MIGRATION_FUNDING_SOURCE_CONFLICT");
+    }
   }
   client.exec(inventoryFundingSourcesSql);
 }

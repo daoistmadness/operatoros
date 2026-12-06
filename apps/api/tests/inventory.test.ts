@@ -526,6 +526,81 @@ describe("Inventory & Asset Labels V1", () => {
     }
   }, 20_000);
 
+  it("uses existing BOSP name aliases in registration, filtering, and label workflows", async () => {
+    const { root, database, app } = setup();
+    try {
+      database.client.run("DELETE FROM inventory_funding_sources WHERE code IN ('BOSP_REGULER','BOSP_KINERJA')");
+      database.client.run("UPDATE inventory_funding_sources SET display_name='BOSP REGULER',normalized_name='bosp reguler' WHERE code='BOS'");
+      database.client.run("INSERT INTO inventory_funding_sources (code,display_name,normalized_name,is_active,sort_order) VALUES ('CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E','BOSP KINERJA','bosp kinerja',1,6)");
+
+      const cookie = await login(app, "admin");
+      const masters = await (await app.handle(request("GET", "/api/inventory/master-data", cookie))).json() as any;
+      expect(masters.funding_sources).toContainEqual(expect.objectContaining({ code: "BOS", name: "BOSP REGULER", is_active: true }));
+      expect(masters.funding_sources).toContainEqual(expect.objectContaining({ code: "CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E", name: "BOSP KINERJA", is_active: true }));
+      expect(masters.funding_sources.some((source: any) => source.code === "BOSP_REGULER" || source.code === "BOSP_KINERJA")).toBe(false);
+      const importTemplate = await app.handle(request("GET", "/api/inventory/import/template.xlsx", cookie));
+      const templateWorkbook = await loadXlsxWorkbook(await importTemplate.arrayBuffer());
+      const fundingCodes = templateWorkbook.getWorksheet("Referensi")!;
+      const referenceCodes = [3, 4, 5, 6, 7, 8, 9, 10].map((row) => fundingCodes.getCell(row, 12).value);
+      expect(referenceCodes).toContain("BOS");
+      expect(referenceCodes).toContain("CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E");
+
+      const regularResponse = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1, category: "IT", item_name: "Synthetic aliased BOSP reguler asset", funding_source: "BOS", budget_year: 2026,
+      }));
+      expect(regularResponse.status).toBe(201);
+      const regular = await regularResponse.json() as { id: string; funding_source: string; funding_source_name: string };
+      expect(regular).toMatchObject({ funding_source: "BOS", funding_source_name: "BOSP REGULER" });
+
+      const kinerjaResponse = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1, category: "IT", item_name: "Synthetic aliased BOSP kinerja asset", funding_source: "CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E", budget_year: 2026,
+      }));
+      expect(kinerjaResponse.status).toBe(201);
+      const kinerja = await kinerjaResponse.json() as { id: string; funding_source: string; funding_source_name: string };
+      expect(kinerja).toMatchObject({ funding_source: "CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E", funding_source_name: "BOSP KINERJA" });
+
+      const importFile = await createInventoryImportFile([
+        [1, null, "IT", "Synthetic imported BOSP reguler asset", null, null, null, null, "BOS", 2026, null, null, null, 1250000, "BAIK", null],
+        [1, null, "IT", "Synthetic imported BOSP kinerja asset", null, null, null, null, "CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E", 2026, null, null, null, 1750000, "BAIK", null],
+      ]);
+      const previewImport = await app.handle(uploadRequest("/api/inventory/import/preview", cookie, importFile));
+      const importPreview = await previewImport.json() as { file_sha256: string };
+      expect(importPreview).toMatchObject({ valid_rows: 2, invalid_rows: 0, can_commit: true });
+      const commitImport = await app.handle(uploadRequest("/api/inventory/import/commit", cookie, importFile, { file_sha256: importPreview.file_sha256 }));
+      expect(commitImport.status).toBe(201);
+      expect(database.client.query("SELECT item_name,funding_source,budget_year,price FROM inventory_assets WHERE item_name LIKE 'Synthetic imported BOSP %' ORDER BY item_name").all()).toEqual([
+        { item_name: "Synthetic imported BOSP kinerja asset", funding_source: "CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E", budget_year: 2026, price: 1750000 },
+        { item_name: "Synthetic imported BOSP reguler asset", funding_source: "BOS", budget_year: 2026, price: 1250000 },
+      ]);
+
+      for (const [code, id, name] of [
+        ["BOS", regular.id, "BOSP REGULER"],
+        ["CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E", kinerja.id, "BOSP KINERJA"],
+      ] as const) {
+        const filtered = await app.handle(request("GET", `/api/inventory/assets?funding_source=${encodeURIComponent(code)}`, cookie));
+        expect((await filtered.json() as any).items.map((item: any) => item.id)).toContain(id);
+        for (const template_id of ["103", "107", "a4-standard", "a4-compact"]) {
+          const labelRequest = { asset_ids: [id], template_id };
+          const preview = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, labelRequest));
+          expect(await preview.json()).toMatchObject({ fits: true, diagnostics: [] });
+          const pdf = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, labelRequest));
+          expect(pdf.status).toBe(200);
+          expect(await extractPdfText(new Uint8Array(await pdf.arrayBuffer()))).toContain(name);
+        }
+      }
+
+      const exportResponse = await app.handle(request("GET", "/api/inventory/export/xlsx", cookie));
+      const exportedWorkbook = await loadXlsxWorkbook(new Uint8Array(await exportResponse.arrayBuffer()));
+      const inventory = exportedWorkbook.getWorksheet("Buku Inventaris")!;
+      const exportedFundingNames = Array.from({ length: inventory.rowCount - 1 }, (_, index) => inventory.getRow(index + 2).getCell(11).value);
+      expect(exportedFundingNames).toContain("BOSP REGULER");
+      expect(exportedFundingNames).toContain("BOSP KINERJA");
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 20_000);
+
   it("registers single asset with sequential code and logs audit", async () => {
     const { root, database, app } = setup();
     try {
@@ -1747,6 +1822,7 @@ describe("Inventory & Asset Labels V1", () => {
     for (const templateId of ["103", "107", "a4-standard", "a4-compact"]) {
       for (const funding of [
         { code: "BOSP_REGULER", name: "BOSP REGULER", accent: [0.12, 0.23, 0.54] },
+        { code: "BOS", name: "BOSP REGULER", accent: [0.12, 0.23, 0.54] },
         { code: "BOSP_KINERJA", name: "BOSP KINERJA", accent: [0.75, 0.56, 0.08] },
       ] as const) {
         const asset: LabelAssetItem = {

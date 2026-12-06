@@ -2930,15 +2930,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "4f5da68359196bc47329a6f7cfb76bc38141d63c79a43aa08ef4d56fc7fd1ded",
+      "fingerprint": "e1fc6db7ee29e8c4f0581603e458df394b2b7d906c6474599b44b408bceafe5a",
       "snapshot": {
-        "CHANGELOG.md": "6d6052b4ab4ef86ed725453f98e4be6d5166e07e806f929b50c0714ea33657ba"
+        "CHANGELOG.md": "efdd75766a22a04c4559995c7599da9977ca6f6a0fb23012361ffce9867d7ae3"
       },
-      "head": "9a74dc50236510653c4a97a73121d243ce47a33c",
+      "head": "67a6cf5a506a86101f08f1a8d1609a73d2050894",
       "outcome": "no-change",
-      "reason": "This changelog entry documents the transitive glob/minimatch security fix only; it does not change Elysia guidance or require an Intent skill/planning update. Markdown links, organization, developer-doc checks, and test:fast passed.",
+      "reason": "The Unreleased changelog entry adds the assigned PR link; the established package guidance and skill records do not need changes.",
       "evidence": [
-        "Changed: CHANGELOG.md at 9a74dc50236510653c4a97a73121d243ce47a33c"
+        "Changed: CHANGELOG.md at 67a6cf5a506a86101f08f1a8d1609a73d2050894"
       ]
     },
     "source:COMMANDS.md": {
@@ -4744,15 +4744,15 @@
       ]
     },
     "source:docs/runbooks/database-operations.md": {
-      "fingerprint": "5b3bd72f5014ea8ea6b81f9bb0b85029d3b4c0ee3ff2779caaa89898cdcb459a",
+      "fingerprint": "e228b6a5e10276eb2f1ba1b6364b4440d95ea10b536139084b00bd6215cd15a2",
       "snapshot": {
-        "docs/runbooks/database-operations.md": "8542cb56e87342b678f009bcd3e404a7876143a046d44f6d1103b4cccf87b523"
+        "docs/runbooks/database-operations.md": "016e2a949fa308688f122e0a67f452836643a0807e5868c69ee371b70cd69ebb"
       },
-      "head": "84780b4795e760df7a00460eaf254fcf073e2bae",
+      "head": "a813404c021ce524c24701d954961c89976c1b85",
       "outcome": "no-change",
-      "reason": "No registered skill owns database schema compatibility or release policy changes; the one listed Elysia v2 skill does not match this app's Elysia 1.4.29 runtime. The required behavior and policy were updated in authoritative database and release docs, with DB regression, full local check, docs, and architecture checks run; no skill guidance or planning artifacts need changes.",
+      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: docs/runbooks/database-operations.md at 84780b4795e760df7a00460eaf254fcf073e2bae"
+        "Changed: docs/runbooks/database-operations.md at a813404c021ce524c24701d954961c89976c1b85"
       ]
     },
     "source:docs/runbooks/log-rotation.md": {
@@ -5269,15 +5269,15 @@
       ]
     },
     "source:packages/db/src/bootstrap.ts": {
-      "fingerprint": "332a6671092831f1bdc5885bbe3ab9baae0832b87412d9a043f58eff16daa331",
+      "fingerprint": "04f8e5540c9ec36acda69c393b47fcbf80e82faaaaed0c4951042bf60d2a0753",
       "snapshot": {
-        "packages/db/src/bootstrap.ts": "5a4b28f7501e21f0da57ebf42221a42c33572d2a9bd3f1e30fa4eedd7291e93b"
+        "packages/db/src/bootstrap.ts": "8d2115f0402e8cc2fc32d6dbeddb832d74403d9774e9985453bcccb05f320042"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "a813404c021ce524c24701d954961c89976c1b85",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/bootstrap.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: packages/db/src/bootstrap.ts at a813404c021ce524c24701d954961c89976c1b85"
       ]
     },
     "source:packages/db/src/index.ts": {
@@ -5365,15 +5365,15 @@
       ]
     },
     "source:packages/db/tests/migrate-existing.test.ts": {
-      "fingerprint": "257fe2effa559ef39cea8d31473b8730f69a7ecce31b63a31a212d231d96d829",
+      "fingerprint": "4438d78372c0c6826a4332457f79a9f024b3ca9a1a2fcf79e8d72bdd8f27e6d1",
       "snapshot": {
-        "packages/db/tests/migrate-existing.test.ts": "329e7fa42aa328df1f6c8b79ed4840b896899910736380b69256339b47142a7d"
+        "packages/db/tests/migrate-existing.test.ts": "63e33e405fb698ded0b21f3e164e03a0397d4da41591b63d250a75ec5e0d85ac"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "a813404c021ce524c24701d954961c89976c1b85",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/tests/migrate-existing.test.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: packages/db/tests/migrate-existing.test.ts at a813404c021ce524c24701d954961c89976c1b85"
       ]
     },
     "source:apps/api/src/domains/staff-monthly-activities.ts": {
@@ -11380,15 +11380,15 @@
       ]
     },
     "source:apps/api/src/domains/inventory-labels.ts": {
-      "fingerprint": "753bbe5736c9b9da9e9f9e884233b2852bfc80fe472214799831acf84302067f",
+      "fingerprint": "5c3e57214f67398373a380375b410bdf509aaacfef07a32a43e0b0dd9fe96a03",
       "snapshot": {
-        "apps/api/src/domains/inventory-labels.ts": "55dadc547dbfec32e10a9fe970b6214b7d7ff3374d03a68bb488018e6fbca6ed"
+        "apps/api/src/domains/inventory-labels.ts": "3ddc8b65e0a525ba758a31716507b9bb054e7306a1dce9f8c473fc021dff8b2c"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "a813404c021ce524c24701d954961c89976c1b85",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory-labels.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/api/src/domains/inventory-labels.ts at a813404c021ce524c24701d954961c89976c1b85"
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
@@ -11404,15 +11404,15 @@
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "8d17a8d3a7106237cb8a62aa80976fbda6bc8cb797f77c5f1503427dd443505e",
+      "fingerprint": "c3aa178d292e560a04895a5675d9811b7aabcecb3178bcee73eb88ea94af40fa",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "298b86d59bfbf0d834547f9cdc4f26115d0081dcc076411ece3789d080b78c25"
+        "apps/api/tests/inventory.test.ts": "69f49ed76f6baf60667b951c3118e8d0d6d5a0602ff342b3a53bc25efeec35dd"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "a813404c021ce524c24701d954961c89976c1b85",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/api/tests/inventory.test.ts at a813404c021ce524c24701d954961c89976c1b85"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
@@ -13180,27 +13180,27 @@
       ]
     },
     "source:packages/db/src/s59-migration.sql": {
-      "fingerprint": "eb804137d62c1cdcd9f8ecbe6ab258ddafc003b21424015a2c1c68e11db74c85",
+      "fingerprint": "578a406b4218eb92db1c801b860952b2ca41fe9844edb8e5d66f2fa4dd88af14",
       "snapshot": {
-        "packages/db/src/s59-migration.sql": "22ff412c5f8e0cc9dcbe9c2d647de0a9e68009353a4154eda7f4acc5ff29cc92"
+        "packages/db/src/s59-migration.sql": "2cfe26f1964dda85699a106bd0bb3934e4083ffbc706b35d0daf8a07d15277e0"
       },
-      "head": "e778e876785a384a86516ef3918d40039f951275",
+      "head": "a813404c021ce524c24701d954961c89976c1b85",
       "outcome": "no-change",
-      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
+      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/src/s59-migration.sql at e778e876785a384a86516ef3918d40039f951275"
+        "Changed: packages/db/src/s59-migration.sql at a813404c021ce524c24701d954961c89976c1b85"
       ]
     },
     "source:packages/db/tests/inventory-funding-classification.test.ts": {
-      "fingerprint": "d5ecdb3af65c4f14ed1510244004c4ee908332da1e8ecae138297ee64fb1736b",
+      "fingerprint": "7ba865d719002f2827145d8fa25cfce7cfc9a57ab5db0136d70786601a302b20",
       "snapshot": {
-        "packages/db/tests/inventory-funding-classification.test.ts": "32c20c7e8a74ca8380b5a4c63f1d2a862c5ee7754178f272654a00608b3ea555"
+        "packages/db/tests/inventory-funding-classification.test.ts": "cf47e7429c4a2901c3cfc32346f262fa03017c0215c078fa891684e5178fd730"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "a813404c021ce524c24701d954961c89976c1b85",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
       "evidence": [
-        "Changed: packages/db/tests/inventory-funding-classification.test.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: packages/db/tests/inventory-funding-classification.test.ts at a813404c021ce524c24701d954961c89976c1b85"
       ]
     },
     "source:docs/decisions/inventory-s59-development-baseline.md": {

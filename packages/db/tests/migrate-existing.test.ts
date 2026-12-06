@@ -461,6 +461,9 @@ describe("Bun supported-schema migration compatibility", () => {
     db.run("INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES ('20261126_s56','20261125_s55',?,'{}','SYNTHETIC_FIXTURE','2026-11-26T00:00:00Z')", [S56_SCHEMA_FINGERPRINT]);
     db.exec(s57Sql);
     db.run("INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES ('20261127_s57','20261126_s56',?,'{}','SYNTHETIC_FIXTURE','2026-11-27T00:00:00Z')", [S57_SCHEMA_FINGERPRINT]);
+    db.run("UPDATE inventory_funding_sources SET display_name='BOSP REGULER',normalized_name='bosp reguler' WHERE code='BOS'");
+    db.run("INSERT INTO inventory_funding_sources (code,display_name,normalized_name,is_active,sort_order) VALUES ('CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E','BOSP KINERJA','bosp kinerja',1,6)");
+    db.run("INSERT INTO inventory_assets (id,asset_code,school_unit_id,category,item_name,funding_source,budget_year,price) VALUES ('legacy-north-kinerja','NORT-IT-0009',901,'IT','Legacy North BOSP Kinerja asset','CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E',2025,8750000)");
     db.run(`INSERT INTO operations_audit_events
       (event_id, actor_id, actor_role, capability, entity_type, entity_reference, operation, risk_level, source, success, metadata, schema_version)
       VALUES ('s57-audit-preserved', 'migration-fixture', 'admin', 'manage_inventory', 'INVENTORY_ASSET', 'legacy-north-asset', 'CREATE_ASSET', 'LOW', 'API', 1, '{"asset_code":"NORT-IT-0008"}', '1')`);
@@ -484,9 +487,17 @@ describe("Bun supported-schema migration compatibility", () => {
       expect(migrated.client.query("SELECT prefix,category,last_sequence FROM inventory_prefix_sequences WHERE category='IT'").all()).toEqual([
         { prefix: "NORT", category: "IT", last_sequence: 42 },
       ]);
-      expect(migrated.client.query("SELECT id,asset_code,school_unit_id FROM inventory_assets WHERE id='legacy-north-asset'").get()).toEqual({
-        id: "legacy-north-asset", asset_code: "NORT-IT-0008", school_unit_id: 901,
+      expect(migrated.client.query("SELECT id,asset_code,school_unit_id,funding_source,budget_year,price FROM inventory_assets WHERE id='legacy-north-asset'").get()).toEqual({
+        id: "legacy-north-asset", asset_code: "NORT-IT-0008", school_unit_id: 901, funding_source: "BOS", budget_year: 2026, price: null,
       });
+      expect(migrated.client.query("SELECT id,asset_code,funding_source,budget_year,price FROM inventory_assets WHERE id='legacy-north-kinerja'").get()).toEqual({
+        id: "legacy-north-kinerja", asset_code: "NORT-IT-0009", funding_source: "CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E", budget_year: 2025, price: 8750000,
+      });
+      expect(migrated.client.query("SELECT code,display_name,is_active FROM inventory_funding_sources WHERE normalized_name IN ('bosp reguler','bosp kinerja') ORDER BY normalized_name").all()).toEqual([
+        { code: "CUSTOM_1E05F9C24EA3459A9752413F81A1EB0E", display_name: "BOSP KINERJA", is_active: 1 },
+        { code: "BOS", display_name: "BOSP REGULER", is_active: 1 },
+      ]);
+      expect(migrated.client.query("SELECT code FROM inventory_funding_sources WHERE code IN ('BOSP_REGULER','BOSP_KINERJA')").all()).toEqual([]);
       expect(migrated.client.query("SELECT event_id,actor_id,entity_reference,operation,metadata FROM operations_audit_events WHERE event_id='s57-audit-preserved'").get()).toEqual({
         event_id: "s57-audit-preserved",
         actor_id: "migration-fixture",
