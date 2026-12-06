@@ -545,6 +545,8 @@ function planAssetLayout(args: {
       },
     };
   }
+  const isBospReguler = asset.funding_code === "BOSP_REGULER" ||
+    asset.funding_source.trim().toLowerCase() === "bosp reguler";
 
   return {
     layout: {
@@ -557,7 +559,7 @@ function planAssetLayout(args: {
       textRuns,
       logo,
       accentY,
-      accentColor: asset.funding_code === "BOSP_REGULER"
+      accentColor: isBospReguler
         ? args.colors.primary
         : args.colors.accent,
     },

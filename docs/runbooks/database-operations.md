@@ -58,6 +58,8 @@ Production schema migrations MUST use the canonical artifact-bound deployment wr
 3. **Mandatory pre-migration backup & disposable restore:** Runs `apps/api/src/backup-cli.ts backup` (including attached UPP/student/PTK document contents), verifies `0600` file modes, and verifies `apps/api/src/backup-cli.ts restore-disposable` into a `0700` container temp directory before touching the live database.
 4. **Migration, validation & preservation:** Executes `migrate-operational`, runs `db-cli.ts validate`, re-checks writer quiescence, activates the matching candidate release, verifies readiness, then clears `.maintenance_lock`. Existing records and attachments are preserved.
 
+The S59 funding initialization treats an already active master row with the exact normalized name `bosp reguler` or `bosp kinerja` as that BOSP classification. The existing source code and asset references remain unchanged; duplicate rows are not created. A matching inactive row, an inconsistent display-name/normalized-name pair, or a conflicting canonical code fails closed for owner review. Label styling recognizes BOSP REGULER by its normalized display name as well as its canonical code.
+
 ## Rollback and recovery boundaries
 
 Inventory development follows forward-only migrations from the S59 source
