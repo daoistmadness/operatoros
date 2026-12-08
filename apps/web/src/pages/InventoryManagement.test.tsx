@@ -886,6 +886,65 @@ describe("InventoryManagement Page", () => {
     vi.restoreAllMocks();
   });
 
+  it("requires an explicit smaller replan after a generation resource-limit response", async () => {
+    const items = Array.from({ length: 200 }, (_, index) => ({ id: `limited-asset-${index}`, asset_code: `LIMIT-${index}` }));
+    mockedTestFunction(api.resolveInventoryLabelSelection).mockResolvedValueOnce({ items, missing_asset_ids: [] });
+    mockedTestFunction(api.previewLabels).mockImplementation(async (body) => ({
+      fits: true,
+      diagnostics: [],
+      preview_token: `token-${body.asset_ids[0]}`,
+    } as any));
+    mockedTestFunction(api.generateInventoryLabelPdf)
+      .mockRejectedValueOnce(new ApiError("Synthetic PDF resource limit.", { status: 413 }))
+      .mockResolvedValueOnce({
+        blob: new Blob(["synthetic smaller PDF"], { type: "application/pdf" }),
+        generationId: "synthetic-smaller-generation-id",
+      });
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:limited-preview");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await renderInventory(container, root);
+    await openInventoryButton("Cetak Label");
+    await flush();
+
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Pratinjau batch 1"))?.click();
+    });
+    await flush();
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Buat & unduh batch 1"))?.click();
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("Gagal; belum tercatat");
+    expect(document.body.textContent).not.toContain("Belum pasti; periksa riwayat");
+    const replan = Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Bagi batch lebih kecil"));
+    expect(replan).toBeDefined();
+    await act(async () => replan?.click());
+    await flush();
+    expect(document.body.textContent).toContain("Batch 1: 100 label");
+    expect(document.body.textContent).toContain("Batch 2: 100 label");
+
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Pratinjau batch 1"))?.click();
+    });
+    await flush();
+    expect(mockedTestFunction(api.previewLabels).mock.calls[1]?.[0].asset_ids).toEqual(items.slice(0, 100).map(({ id }) => id));
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Buat & unduh batch 1"))?.click();
+    });
+    await flush();
+    expect(mockedTestFunction(api.generateInventoryLabelPdf).mock.calls[1]?.[0]).toMatchObject({
+      asset_ids: items.slice(0, 100).map(({ id }) => id),
+      starting_index: 0,
+      preview_token: "token-limited-asset-0",
+    });
+    vi.restoreAllMocks();
+  });
+
   it("holds a lost generation response as uncertain until history is checked and retry risk is acknowledged", async () => {
     mockedTestFunction(api.generateInventoryLabelPdf).mockRejectedValueOnce(new Error("network disconnected after request"));
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:uncertain-preview");
