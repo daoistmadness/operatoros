@@ -3621,17 +3621,38 @@ describe("Inventory label preview consistency", () => {
         header_mode: "LOGO_ONLY",
       }));
 
+      for (const templateId of ["103", "107", "a4-standard", "a4-compact"]) {
+        const body = { asset_ids: [asset.id], template_id: templateId };
+        const token = await previewToken(app, cookie, body);
+        const visualPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+          ...body,
+          preview_token: token,
+        }));
+        expect(visualPreview.status).toBe(200);
+        const visualPreviewBytes = new Uint8Array(await visualPreview.arrayBuffer());
+        const document = await PDFDocument.load(visualPreviewBytes);
+        const template = getLabelTemplate(templateId)!;
+        expect(document.getPageCount()).toBe(1);
+        expect(document.getPage(0).getWidth()).toBeCloseTo(template.pageWidthMm * 72 / 25.4, 4);
+        expect(document.getPage(0).getHeight()).toBeCloseTo(template.pageHeightMm * 72 / 25.4, 4);
+        expect(Buffer.from(visualPreviewBytes).toString("latin1")).toContain("/Subtype /Image");
+        expect(await extractPdfText(visualPreviewBytes)).toContain("Synthetic managed-logo snapshot asset");
+        saveLoop05PreviewArtifact(templateId, "logo-only", visualPreviewBytes);
+      }
+
+      const monochromeBody = { asset_ids: [asset.id], template_id: "103", monochrome: true };
+      const monochromeToken = await previewToken(app, cookie, monochromeBody);
+      const monochromePreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...monochromeBody,
+        preview_token: monochromeToken,
+      }));
+      expect(monochromePreview.status).toBe(200);
+      const monochromeBytes = new Uint8Array(await monochromePreview.arrayBuffer());
+      expect(await extractPdfText(monochromeBytes)).toContain("Synthetic managed-logo snapshot asset");
+      saveLoop05PreviewArtifact("103", "logo-only-monochrome", monochromeBytes);
+
       const body = { asset_ids: [asset.id], template_id: "103" };
       const token = await previewToken(app, cookie, body);
-      const visualPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
-        ...body,
-        preview_token: token,
-      }));
-      expect(visualPreview.status).toBe(200);
-      const visualPreviewBytes = new Uint8Array(await visualPreview.arrayBuffer());
-      expect(Buffer.from(visualPreviewBytes).toString("latin1")).toContain("/Subtype /Image");
-      saveLoop05PreviewArtifact("103", "logo-only", visualPreviewBytes);
-
       const changedBytes = syntheticLogoPng(32, 64);
       const changedInfo = await validateSchoolLogo(changedBytes, "image/png");
       storeReportFile(root, changedBytes);
