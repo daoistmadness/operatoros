@@ -3857,23 +3857,36 @@ describe("Inventory label preview consistency", () => {
       }));
       expect(tooManyIds.status).toBe(400);
 
-      const longAssetId = `ast_${"x".repeat(160)}`;
-      database.client.run("UPDATE inventory_assets SET id = ? WHERE id = ?", [longAssetId, asset.id]);
-      const longManifestRequest = {
-        asset_ids: Array.from({ length: 300 }, () => longAssetId),
-        template_id: "103",
-      };
-      const manifestPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, longManifestRequest));
+      const assetCode = (database.client.query("SELECT asset_code FROM inventory_assets WHERE id = ?").get(asset.id) as { asset_code: string }).asset_code;
+      const manifestBytesWithoutId = Buffer.byteLength(JSON.stringify([["", assetCode]]), "utf8");
+      const exactLimitAssetId = "x".repeat(32 * 1024 - manifestBytesWithoutId);
+      database.client.run("UPDATE inventory_assets SET id = ? WHERE id = ?", [exactLimitAssetId, asset.id]);
+      const exactLimitManifestRequest = { asset_ids: [exactLimitAssetId], template_id: "103" };
+      const exactLimitPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, exactLimitManifestRequest));
+      expect(exactLimitPreflight.status).toBe(200);
+      const exactLimitToken = (await exactLimitPreflight.json() as { preview_token?: string }).preview_token;
+      const exactLimitPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...exactLimitManifestRequest,
+        preview_token: exactLimitToken,
+      }));
+      expect(exactLimitPreview.status).toBe(200);
+
+      const oversizedAssetId = `${exactLimitAssetId}x`;
+      database.client.run("UPDATE inventory_assets SET id = ? WHERE id = ?", [oversizedAssetId, exactLimitAssetId]);
+      const oversizedManifestRequest = { asset_ids: [oversizedAssetId], template_id: "103" };
+      const manifestPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, oversizedManifestRequest));
       expect(manifestPreflight.status).toBe(200);
       const manifestToken = (await manifestPreflight.json() as { preview_token?: string }).preview_token;
       const oversizedManifest = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
-        ...longManifestRequest,
+        ...oversizedManifestRequest,
         preview_token: manifestToken,
       }));
       expect(oversizedManifest.status).toBe(413);
       expect(await oversizedManifest.json()).toMatchObject({ detail: expect.stringContaining("32 KiB") });
 
-      const concurrentRequest = { asset_ids: [longAssetId], template_id: "103" };
+      const concurrentAssetId = "synthetic_concurrent_preview_asset";
+      database.client.run("UPDATE inventory_assets SET id = ? WHERE id = ?", [concurrentAssetId, oversizedAssetId]);
+      const concurrentRequest = { asset_ids: [concurrentAssetId], template_id: "103" };
       const concurrentToken = await previewToken(app, cookie, concurrentRequest);
       const concurrentPreviews = await Promise.all(Array.from({ length: 3 }, () => app.handle(request(
         "POST", "/api/inventory/labels/preview-pdf", cookie, {
