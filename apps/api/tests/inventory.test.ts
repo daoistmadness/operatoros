@@ -16,6 +16,7 @@ import {
   XLSX_MIME_TYPE,
 } from "@operatoros/excel";
 import {
+  INVENTORY_LABEL_SELECTION_MAX_ITEMS,
   getLabelTemplate,
   getRegisteredLabelTemplates,
   resolveLabelTemplate,
@@ -628,6 +629,52 @@ describe("Inventory & Asset Labels V1", () => {
       const legacyCode = legacy.layouts[0]!.textRuns.find((run) => run.field === "asset_code")!;
       const v2Code = v2.layouts[0]!.textRuns.find((run) => run.field === "asset_code")!;
       expect(v2Code.fontSize).toBeGreaterThan(legacyCode.fontSize);
+    }
+  });
+
+  it("leaves skipped slots empty in the authoritative PDF while placing the requested label and logo at its calibrated slot", async () => {
+    const template = getLabelTemplate("103")!;
+    const options = {
+      templateId: template.id,
+      layoutVersion: "institutional-v2" as const,
+      headerMode: "LOGO_AND_NAME" as const,
+      startingIndex: 2,
+      offsetXmm: 1.5,
+      offsetYmm: -0.5,
+      branding: {
+        institutionName: "Synthetic Qualification School",
+        logo: { format: "png" as const, bytes: syntheticLogoPng(64, 32, true) },
+      },
+    };
+    const planned = await preflightAssetLabels([LABEL_ASSET_FIXTURE], options);
+    expect(planned.fits, JSON.stringify(planned.diagnostics)).toBe(true);
+    expect(planned.layouts).toHaveLength(1);
+    expect(planned.layouts[0]!.slot.index).toBe(2);
+
+    const pdfBytes = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], options);
+    const pageCommands = (await extractPdfPageCommands(pdfBytes))[0]!;
+    const borderPath = pageCommands.match(/1 0 0 1 ([\d.]+) ([\d.]+) cm(?: 1 0 0 1 0 0 cm)+ 0 0 m 0 ([\d.]+) l ([\d.]+) ([\d.]+) l/);
+    expect(borderPath).not.toBeNull();
+    expect(pageCommands.match(/0 0 m 0 [\d.]+ l [\d.]+ [\d.]+ l/g)).toHaveLength(1);
+    const slot = template.slots[2]!;
+    const mmToPt = 72 / 25.4;
+    const expected = [
+      (slot.xMm + options.offsetXmm) * mmToPt,
+      (template.pageHeightMm - slot.yTopMm - slot.heightMm + options.offsetYmm) * mmToPt,
+      slot.widthMm * mmToPt,
+      slot.heightMm * mmToPt,
+    ];
+    const actual = borderPath!.slice(1).map(Number);
+    for (const [index, value] of [actual[0]!, actual[1]!, actual[3]!, actual[2]!].entries()) {
+      expect(value).toBeCloseTo(expected[index]!, 3);
+    }
+    expect(pageCommands.match(/\bDo\b/g)).toHaveLength(1);
+    expect(pageCommands.match(/\bTj\b/g)?.length).toBe(planned.layouts[0]!.textRuns.length);
+
+    const artifactDirectory = process.env.OPERATOROS_LABEL_QUALIFICATION_ARTIFACT_DIR;
+    if (artifactDirectory) {
+      mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
+      writeFileSync(join(artifactDirectory, "partially-used-sheet-labelindo-103.pdf"), pdfBytes);
     }
   });
 
@@ -4047,6 +4094,94 @@ describe("inventory label selection manifest", () => {
       }));
       expect(mismatchedScope.status).toBe(422);
       expect(await mismatchedScope.json()).toMatchObject({ code: "LABEL_SELECTION_INVALID" });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts selections immediately below and at 11,700, rejects oversized filtered and ID scopes without truncation", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      expect(INVENTORY_LABEL_SELECTION_MAX_ITEMS).toBe(11_700);
+
+      const insert = database.client.query(`INSERT INTO inventory_assets
+        (id,asset_code,school_unit_id,current_unit_id,category,item_name,funding_source,budget_year)
+        VALUES (?, ?, 1, 1, 'IT', 'selection-limit-fixture', 'BOS', 2026)`);
+      database.client.exec("BEGIN IMMEDIATE");
+      try {
+        for (let index = 1; index <= INVENTORY_LABEL_SELECTION_MAX_ITEMS + 1; index++) {
+          const padded = String(index).padStart(5, "0");
+          insert.run(`selection-limit-${padded}`, `SD-IT-LIMIT-${padded}`);
+        }
+        database.client.exec("COMMIT");
+      } catch (error) {
+        database.client.exec("ROLLBACK");
+        throw error;
+      }
+
+      const ids = (database.client.query(
+        "SELECT id FROM inventory_assets WHERE item_name = 'selection-limit-fixture' ORDER BY id",
+      ).all() as Array<{ id: string }>).map(({ id }) => id);
+      expect(ids).toHaveLength(INVENTORY_LABEL_SELECTION_MAX_ITEMS + 1);
+
+      const filters = { search: "selection-limit-fixture", status: "ACTIVE" };
+      const overFiltered = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "FILTERS",
+        filters,
+      }));
+      expect(overFiltered.status).toBe(413);
+      expect(await overFiltered.json()).toMatchObject({
+        code: "LABEL_SELECTION_TOO_LARGE",
+        detail: expect.stringContaining("11700"),
+      });
+
+      const retireMostRecent = (id: string) => database.client.run(
+        "UPDATE inventory_assets SET status = 'RETIRED', retired_at = '2026-12-08', retired_reason = 'Synthetic boundary fixture' WHERE id = ?",
+        [id],
+      );
+      retireMostRecent(ids[0]!);
+      const atBoundary = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "FILTERS",
+        filters,
+      }));
+      expect(atBoundary.status).toBe(200);
+      const atItems = (await atBoundary.json() as { items: Array<{ id: string }>; missing_asset_ids: string[] }).items;
+      expect(atItems).toHaveLength(INVENTORY_LABEL_SELECTION_MAX_ITEMS);
+      expect(atItems.map(({ id }) => id)).toEqual(database.client.query(
+        `SELECT id FROM inventory_assets WHERE item_name = 'selection-limit-fixture' AND status = 'ACTIVE'
+         ORDER BY created_at DESC, id DESC`,
+      ).all().map((row: any) => row.id));
+
+      retireMostRecent(ids[1]!);
+      const belowBoundary = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "FILTERS",
+        filters,
+      }));
+      expect(belowBoundary.status).toBe(200);
+      expect((await belowBoundary.json() as { items: Array<{ id: string }> }).items).toHaveLength(
+        INVENTORY_LABEL_SELECTION_MAX_ITEMS - 1,
+      );
+
+      const exactIdBoundary = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "IDS",
+        asset_ids: ids.slice(0, INVENTORY_LABEL_SELECTION_MAX_ITEMS),
+      }));
+      expect(exactIdBoundary.status).toBe(200);
+      expect((await exactIdBoundary.json() as { items: Array<{ id: string }> }).items.map(({ id }) => id))
+        .toEqual(ids.slice(0, INVENTORY_LABEL_SELECTION_MAX_ITEMS));
+
+      const oversizedIdBoundary = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "IDS",
+        asset_ids: ids,
+      }));
+      const oversizedIdError = await oversizedIdBoundary.json();
+      expect(oversizedIdBoundary.status).toBe(400);
+      expect(oversizedIdError).toEqual({ error: {
+        code: "VALIDATION_ERROR",
+        message: "Request failed schema validation.",
+      } });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });
