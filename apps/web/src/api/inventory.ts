@@ -170,6 +170,16 @@ export async function previewLabels(body: LabelPrintRequestDto): Promise<LabelPr
   })).data;
 }
 
+export async function previewLabelsPdf(body: LabelPrintRequestDto): Promise<Blob> {
+  return (await apiRequest<Blob>({
+    path: "/api/inventory/labels/preview-pdf",
+    method: "POST",
+    body,
+    responseType: "blob",
+    expectedBlobTypes: ["application/pdf"],
+  })).data;
+}
+
 export async function downloadLabelsPdf(body: LabelPrintRequestDto): Promise<Blob> {
   return (await apiRequest<Blob>({
     path: "/api/inventory/labels/pdf",

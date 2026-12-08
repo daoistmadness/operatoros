@@ -209,8 +209,21 @@ it("migrates S60, survives an application restart, and restores V2 settings and 
     expect(sharedReportConfiguration(databasePath)).toEqual(sharedReportBeforeV2Activation);
     const assetRowsBeforeRestart = await apiRequest(baseUrl, "/api/inventory/assets", cookie);
     expect(assetRowsBeforeRestart.status).toBe(200);
-    const v2Label = await apiRequest(baseUrl, "/api/inventory/labels/pdf", cookie, "POST", {
+    const v2Request = {
       asset_ids: [activeAsset.id], template_id: "103", monochrome: true,
+    };
+    const v2Preflight = await apiRequest(baseUrl, "/api/inventory/labels/preview", cookie, "POST", v2Request);
+    expect(v2Preflight.status).toBe(200);
+    const v2Preview = await v2Preflight.json() as { fits: boolean; preview_token?: string };
+    expect(v2Preview.fits).toBe(true);
+    expect(typeof v2Preview.preview_token).toBe("string");
+    const visualPreview = await apiRequest(baseUrl, "/api/inventory/labels/preview-pdf", cookie, "POST", {
+      ...v2Request, preview_token: v2Preview.preview_token,
+    });
+    expect(visualPreview.status).toBe(200);
+    expect(visualPreview.headers.get("content-type")?.toLowerCase()).toContain("application/pdf");
+    const v2Label = await apiRequest(baseUrl, "/api/inventory/labels/pdf", cookie, "POST", {
+      ...v2Request, preview_token: v2Preview.preview_token,
     });
     expect(v2Label.status).toBe(200);
     const v2Bytes = new Uint8Array(await v2Label.arrayBuffer());
@@ -293,8 +306,20 @@ it("migrates S60, survives an application restart, and restores V2 settings and 
     const restoredCookie = await login(restoredBaseUrl);
     const restoredSettingsResponse = await apiRequest(restoredBaseUrl, "/api/inventory/labels/settings", restoredCookie);
     expect(await restoredSettingsResponse.json()).toMatchObject({ layout_version: "institutional-v2", header_mode: "LOGO_ONLY" });
-    const restoredPdf = await apiRequest(restoredBaseUrl, "/api/inventory/labels/pdf", restoredCookie, "POST", {
+    const restoredRequest = {
       asset_ids: [activeAsset.id], template_id: "103", monochrome: false,
+    };
+    const restoredPreflight = await apiRequest(restoredBaseUrl, "/api/inventory/labels/preview", restoredCookie, "POST", restoredRequest);
+    expect(restoredPreflight.status).toBe(200);
+    const restoredPreview = await restoredPreflight.json() as { fits: boolean; preview_token?: string };
+    expect(restoredPreview.fits).toBe(true);
+    expect(typeof restoredPreview.preview_token).toBe("string");
+    const restoredVisualPreview = await apiRequest(restoredBaseUrl, "/api/inventory/labels/preview-pdf", restoredCookie, "POST", {
+      ...restoredRequest, preview_token: restoredPreview.preview_token,
+    });
+    expect(restoredVisualPreview.status).toBe(200);
+    const restoredPdf = await apiRequest(restoredBaseUrl, "/api/inventory/labels/pdf", restoredCookie, "POST", {
+      ...restoredRequest, preview_token: restoredPreview.preview_token,
     });
     expect(restoredPdf.status).toBe(200);
     const restoredPdfBytes = new Uint8Array(await restoredPdf.arrayBuffer());

@@ -22,6 +22,8 @@ const UPNG = UPNGModule as unknown as {
 export const MM_TO_PT = 72 / 25.4; // 2.834645669291339
 export const INVENTORY_LABEL_LAYOUT_VERSION = "institutional-v1";
 export const INVENTORY_LABEL_LAYOUT_V2_VERSION = "institutional-v2";
+// Increment when output-affecting renderer behavior changes.
+export const INVENTORY_LABEL_RENDERER_VERSION = "1";
 export const INVENTORY_LABEL_MAX_TEXT_CODE_POINTS = 4096;
 
 export interface LabelAssetItem {

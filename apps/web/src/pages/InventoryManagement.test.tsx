@@ -7,6 +7,7 @@ import type { AssetListResponseDto, AssetDtoType, InventoryLabelHistoryResponseD
 import * as api from "../api/inventory";
 import { createTestQueryClient } from "../lib/query/queryClient";
 import { queryKeys } from "../lib/query/queryKeys";
+import { ApiError } from "../lib/api/errors";
 import InventoryManagement from "./InventoryManagement";
 import { AuthContext } from "../context/AuthContext";
 import { MemoryRouter } from "../test/TestRouter";
@@ -30,6 +31,7 @@ vi.mock("../api/inventory", () => ({
   updateAsset: vi.fn(),
   retireAsset: vi.fn(),
   previewLabels: vi.fn(),
+  previewLabelsPdf: vi.fn(),
   downloadLabelsPdf: vi.fn(),
   fetchInventoryLabelHistory: vi.fn(),
   confirmInventoryLabelPrint: vi.fn(),
@@ -211,7 +213,7 @@ describe("InventoryManagement Page", () => {
       by_unit: [{ unit_id: 1, unit_name: "SD Edelweiss", count: 2 }],
     });
     mockedTestFunction(api.fetchInventorySchoolUnits).mockResolvedValue(mockSchoolUnits);
-    mockedTestFunction(api.previewLabels).mockResolvedValue({ fits: true, diagnostics: [] } as any);
+    mockedTestFunction(api.previewLabels).mockResolvedValue({ fits: true, diagnostics: [], preview_token: "synthetic-preview-token" } as any);
     mockedTestFunction(api.fetchInventoryLabelHistory).mockResolvedValue({ items: [], next_cursor: null });
     mockedTestFunction(api.fetchInventoryLabelSettings).mockResolvedValue({
       layout_version: "institutional-v1",
@@ -223,6 +225,7 @@ describe("InventoryManagement Page", () => {
       updated_at: "2026-12-08T00:01:00.000Z",
     }));
     mockedTestFunction(api.confirmInventoryLabelPrint).mockResolvedValue(undefined);
+    mockedTestFunction(api.previewLabelsPdf).mockResolvedValue(new Blob(["synthetic preview pdf"], { type: "application/pdf" }));
     mockedTestFunction(api.downloadLabelsPdf).mockResolvedValue(new Blob(["synthetic pdf"], { type: "application/pdf" }));
   });
 
@@ -763,13 +766,14 @@ describe("InventoryManagement Page", () => {
     });
     await flush();
     await act(async () => {
-      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Cetak Dokumen PDF"))?.click();
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Pratinjau PDF"))?.click();
     });
     await flush();
 
     expect(document.body.textContent).toContain("Perbaiki isi label yang belum muat");
     expect(document.body.textContent).toContain("SD-IT-0001");
     expect(document.body.textContent).toContain("Gunakan Labelindo No. 103");
+    expect(mockedTestFunction(api.previewLabelsPdf)).not.toHaveBeenCalled();
     expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
   });
 
@@ -787,12 +791,90 @@ describe("InventoryManagement Page", () => {
     await openInventoryButton("Cetak Label");
     await act(async () => {
       Array.from(document.body.querySelectorAll("button"))
-        .find((button) => button.textContent?.includes("Cetak Dokumen PDF"))?.click();
+        .find((button) => button.textContent?.includes("Pratinjau PDF"))?.click();
     });
     await flush();
 
     expect(document.body.textContent).toContain("Muat ulang daftar aset dan pilih kembali");
     expect(document.body.textContent).toContain("ID aset deleted-asset-id tidak ditemukan");
+    expect(mockedTestFunction(api.previewLabelsPdf)).not.toHaveBeenCalled();
+    expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
+  });
+
+  it("invalidates and releases the PDF preview when an output setting changes", async () => {
+    const createObjectUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:inventory-label-preview");
+    const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await renderInventory(container, root);
+    await openInventoryButton("Cetak Label");
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Pratinjau PDF"))?.click();
+    });
+    await flush();
+
+    expect(document.querySelector<HTMLIFrameElement>('iframe[title="Pratinjau visual PDF label"]')?.src)
+      .toContain("blob:inventory-label-preview");
+    const monochrome = document.querySelector<HTMLInputElement>("#mono-chk")!;
+    await act(async () => monochrome.click());
+    await flush();
+
+    expect(document.querySelector('iframe[title="Pratinjau visual PDF label"]')).toBeNull();
+    expect(revokeObjectUrl).toHaveBeenCalledWith("blob:inventory-label-preview");
+    expect(Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Unduh PDF"))?.disabled)
+      .toBe(true);
+    expect(createObjectUrl).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it("requires a new visual preview after server-side snapshot invalidation", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:stale-label-preview");
+    const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    mockedTestFunction(api.downloadLabelsPdf).mockRejectedValueOnce(new ApiError("stale", {
+      status: 409,
+      data: { code: "LABEL_PREVIEW_STALE", detail: "Label inputs changed after preview." },
+    }));
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await renderInventory(container, root);
+    await openInventoryButton("Cetak Label");
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Pratinjau PDF"))?.click();
+    });
+    await flush();
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Unduh PDF"))?.click();
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("Data label berubah setelah pratinjau");
+    expect(document.querySelector('iframe[title="Pratinjau visual PDF label"]')).toBeNull();
+    expect(revokeObjectUrl).toHaveBeenCalledWith("blob:stale-label-preview");
+    expect(mockedTestFunction(api.downloadLabelsPdf)).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it("shows PDF preview retrieval failures without enabling final download", async () => {
+    mockedTestFunction(api.previewLabelsPdf).mockRejectedValueOnce(new Error("synthetic preview retrieval failure"));
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+
+    await renderInventory(container, root);
+    await openInventoryButton("Cetak Label");
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Pratinjau PDF"))?.click();
+    });
+    await flush();
+
+    expect(document.body.textContent).toContain("synthetic preview retrieval failure");
+    expect(document.querySelector('iframe[title="Pratinjau visual PDF label"]')).toBeNull();
+    expect(Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Unduh PDF"))?.disabled)
+      .toBe(true);
     expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
   });
 
@@ -831,7 +913,6 @@ describe("InventoryManagement Page", () => {
       : history);
     mockedTestFunction(api.confirmInventoryLabelPrint).mockRejectedValueOnce(new Error("synthetic audit persistence failure"));
     vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:synthetic-label");
-    vi.spyOn(window, "open").mockImplementation(() => null);
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -876,7 +957,18 @@ describe("InventoryManagement Page", () => {
     });
     await flush();
     await act(async () => {
-      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Cetak Dokumen PDF"))?.click();
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Pratinjau PDF"))?.click();
+    });
+    await flush();
+
+    expect(mockedTestFunction(api.previewLabelsPdf)).toHaveBeenLastCalledWith(expect.objectContaining({
+      asset_ids: ["ast_1"],
+      preview_token: "synthetic-preview-token",
+    }));
+    expect(mockedTestFunction(api.downloadLabelsPdf)).not.toHaveBeenCalled();
+
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Unduh PDF"))?.click();
     });
     await flush();
 
@@ -884,6 +976,7 @@ describe("InventoryManagement Page", () => {
     expect(mockedTestFunction(api.downloadLabelsPdf)).toHaveBeenLastCalledWith(expect.objectContaining({
       asset_ids: ["ast_1"],
       replacement: { generation_id: "generation-older", reason: "Label rusak saat pemasangan" },
+      preview_token: "synthetic-preview-token",
     }));
   });
 

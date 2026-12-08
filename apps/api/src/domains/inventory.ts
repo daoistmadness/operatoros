@@ -9,10 +9,12 @@ import {
   UpdateAssetRequest,
   RetireAssetRequest,
   LabelPrintRequest,
+  type LabelPrintRequestDto,
   LabelPrintPreflightResponse,
   LabelPrintContentFitError,
   LabelPrintPdfError,
   LabelPrintOperationError,
+  LabelPrintConflictError,
   InventoryLabelHistoryEntry,
   InventoryLabelHistoryQuery,
   InventoryLabelHistoryResponse,
@@ -40,10 +42,11 @@ import {
   type InventoryLabelSettingsResponseDto,
   type InventoryLabelSettingsUpdateRequestDto,
   type LabelFitDiagnosticDto,
+  type LabelPreviewConsistencyErrorDto,
   type InventoryImportCommitResponseDto,
   type InventoryImportPreviewResponseDto,
 } from "@operatoros/contracts/inventory";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import {
   generateAssetLabelsPdf,
   generateCalibrationPdf,
@@ -51,6 +54,7 @@ import {
   LabelContentFitError,
   LabelLogoPreparationError,
   INVENTORY_LABEL_LAYOUT_V2_VERSION,
+  INVENTORY_LABEL_RENDERER_VERSION,
   INVENTORY_LABEL_MAX_TEXT_CODE_POINTS,
   makeLabelTextLimitDiagnostic,
   makeLabelUnsupportedGlyphDiagnostic,
@@ -87,9 +91,13 @@ type Context = any;
 const INVENTORY_LABEL_HISTORY_LIMIT = 500;
 const INVENTORY_LABEL_HISTORY_RESPONSE_LIMIT = 20;
 const INVENTORY_LABEL_MANIFEST_MAX_BYTES = 32 * 1024;
-const INVENTORY_LABEL_PDF_MAX_BYTES = 10 * 1024 * 1024;
+export const INVENTORY_LABEL_PDF_MAX_BYTES = 10 * 1024 * 1024;
 const INVENTORY_LABEL_RENDER_MAX_ACTIVE = 2;
 let activeInventoryLabelRenders = 0;
+
+export function inventoryLabelPdfSizeIsAdmissible(byteCount: number): boolean {
+  return Number.isSafeInteger(byteCount) && byteCount >= 0 && byteCount <= INVENTORY_LABEL_PDF_MAX_BYTES;
+}
 
 function acquireInventoryLabelRender(): (() => void) | null {
   if (activeInventoryLabelRenders >= INVENTORY_LABEL_RENDER_MAX_ACTIVE) return null;
@@ -121,23 +129,26 @@ function validateInventoryLabelReplacement(
   generationId: string,
   requestedAssetIds: readonly string[],
   assets: readonly LabelAssetItem[],
-): { status: 404 | 409 | 500; detail: string } | null {
+): { kind: "ERROR"; status: 404 | 409 | 500; detail: string } | { kind: "VALID"; sourceManifestSha256: string } {
   if (assets.length !== requestedAssetIds.length) {
-    return { status: 409, detail: "Replacement assets must still exist before labels can be generated." };
+    return { kind: "ERROR", status: 409, detail: "Replacement assets must still exist before labels can be generated." };
   }
   const source = db.query(
     "SELECT asset_manifest_json FROM inventory_label_generations WHERE id = ?",
   ).get(generationId) as { asset_manifest_json: string } | null;
-  if (!source) return { status: 404, detail: "The source label generation has expired or was not found." };
+  if (!source) return { kind: "ERROR", status: 404, detail: "The source label generation has expired or was not found." };
   try {
     const sourceAssetIds = new Set(parseInventoryLabelManifest(source.asset_manifest_json).map(({ id }) => id));
     if (requestedAssetIds.some((assetId) => !sourceAssetIds.has(assetId))) {
-      return { status: 409, detail: "Replacement labels can only include assets from the selected source generation." };
+      return { kind: "ERROR", status: 409, detail: "Replacement labels can only include assets from the selected source generation." };
     }
   } catch {
-    return { status: 500, detail: "The source label generation is invalid." };
+    return { kind: "ERROR", status: 500, detail: "The source label generation is invalid." };
   }
-  return null;
+  return {
+    kind: "VALID",
+    sourceManifestSha256: createHash("sha256").update(source.asset_manifest_json).digest("hex"),
+  };
 }
 
 function mapInventoryLabelHistory(row: Row): InventoryLabelHistoryEntryDto {
@@ -178,6 +189,7 @@ function persistInventoryLabelGeneration(db: SqliteClient, user: CurrentUser, re
   offsetXmm: number;
   offsetYmm: number;
   pdfBytes: Uint8Array;
+  snapshot: ResolvedLabelPrintSnapshot;
 } & InventoryLabelGenerationKind): string {
   const manifest = record.assets.map(({ id, asset_code }) => [id, asset_code]);
   const manifestJson = JSON.stringify(manifest);
@@ -191,6 +203,10 @@ function persistInventoryLabelGeneration(db: SqliteClient, user: CurrentUser, re
   const pdfSha256 = createHash("sha256").update(record.pdfBytes).digest("hex");
   const manifestSha256 = createHash("sha256").update(manifestJson).digest("hex");
   db.transaction(() => {
+    const currentState = readLabelPrintStateInTransaction(db, record.snapshot.state);
+    if (labelStateFingerprint(currentState, user) !== labelStateFingerprint(record.snapshot.state, user)) {
+      throw new LabelPreviewStateError("LABEL_PREVIEW_STALE");
+    }
     db.run(
       `INSERT INTO inventory_label_generations
         (id, actor_id, actor_role, generated_at, template_id, layout_version, generation_kind,
@@ -232,6 +248,7 @@ function persistInventoryLabelGeneration(db: SqliteClient, user: CurrentUser, re
 
 type LoadedLabelAssets = {
   assets: LabelAssetItem[];
+  assetUnits: Array<{ id: string; schoolUnitId: number; categoryCode: string }>;
   missingAssetIds: string[];
 };
 
@@ -243,7 +260,7 @@ function loadLabelAssets(
   const placeholders = assetIds.map(() => "?").join(", ");
   const includeBrand = template.contentPreset === "standard";
   const rows = db.query(
-    `SELECT a.id, a.asset_code, a.item_name, c.display_name AS category,
+    `SELECT a.id, a.school_unit_id, a.category AS category_code, a.asset_code, a.item_name, c.display_name AS category,
             ${includeBrand ? "a.brand" : "NULL"} AS brand,
             a.location, a.funding_source AS funding_code, f.display_name AS funding_source, a.budget_year, a.condition, u.name AS school_unit_name
      FROM inventory_assets a
@@ -269,8 +286,12 @@ function loadLabelAssets(
       condition: String(row.condition),
     }] : [];
   });
+  const assetUnits = assetIds.flatMap((id) => {
+    const row = assetMap.get(id);
+    return row ? [{ id, schoolUnitId: Number(row.school_unit_id), categoryCode: String(row.category_code) }] : [];
+  });
   const missingAssetIds = [...new Set(assetIds.filter((id) => !assetMap.has(id)))];
-  return { assets, missingAssetIds };
+  return { assets, assetUnits, missingAssetIds };
 }
 
 function labelTextLimitDiagnostics(
@@ -425,6 +446,341 @@ async function loadInventoryLabelBranding(
     }
   }
   return branding;
+}
+
+type NormalizedLabelPrintRequest = {
+  body: LabelPrintRequestDto;
+  template: NonNullable<ReturnType<typeof getLabelTemplate>>;
+  startingIndex: number;
+  offsetXmm: number;
+  offsetYmm: number;
+  monochrome: boolean;
+  cuttingGuides: boolean;
+  generation: InventoryLabelGenerationKind;
+};
+
+type LabelPrintState = NormalizedLabelPrintRequest & {
+  settings: InventoryLabelSettings;
+  assets: LabelAssetItem[];
+  assetUnits: Array<{ id: string; schoolUnitId: number; categoryCode: string }>;
+  missingAssetIds: string[];
+  textLimitDiagnostics: LabelFitDiagnosticDto[];
+  brandingConfig: InventoryLabelBrandingConfig | null;
+  sourceManifestSha256: string | null;
+  replacementError: { status: 404 | 409 | 500; detail: string } | null;
+};
+
+type ResolvedLabelPrintSnapshot = {
+  state: LabelPrintState;
+  branding: LabelBranding | undefined;
+  fingerprint: string;
+};
+
+function normalizeLabelPrintRequest(body: LabelPrintRequestDto):
+  | { kind: "INVALID"; status: 400; detail: string }
+  | { kind: "VALID"; request: NormalizedLabelPrintRequest } {
+  const template = getLabelTemplate(body.template_id);
+  if (!template) return { kind: "INVALID", status: 400, detail: `Unknown label template: ${body.template_id}` };
+
+  const startingIndex = body.starting_index ?? 0;
+  if (startingIndex < 0 || startingIndex >= template.slotsPerPage) {
+    return {
+      kind: "INVALID",
+      status: 400,
+      detail: `Invalid starting_index ${startingIndex} for template ${template.id} (valid: 0..${template.slotsPerPage - 1})`,
+    };
+  }
+
+  const offsetXmm = body.offset_x_mm ?? template.defaultOffsetXMm;
+  const offsetYmm = body.offset_y_mm ?? template.defaultOffsetYMm;
+  try {
+    validateCalibrationOffsets(template, offsetXmm, offsetYmm);
+  } catch (error) {
+    return { kind: "INVALID", status: 400, detail: error instanceof Error ? error.message : "Invalid label calibration offsets." };
+  }
+
+  let generation: InventoryLabelGenerationKind = {
+    generationKind: "ORIGINAL",
+    replacementOfId: null,
+    replacementReason: null,
+  };
+  if (body.replacement) {
+    const reason = body.replacement.reason.trim();
+    if (!reason || reason.length > 240) {
+      return { kind: "INVALID", status: 400, detail: "A replacement reason of 1 to 240 characters is required." };
+    }
+    generation = {
+      generationKind: "REPLACEMENT",
+      replacementOfId: body.replacement.generation_id,
+      replacementReason: reason,
+    };
+  }
+
+  return {
+    kind: "VALID",
+    request: {
+      body,
+      template,
+      startingIndex,
+      offsetXmm,
+      offsetYmm,
+      monochrome: body.monochrome ?? false,
+      cuttingGuides: template.supportsCuttingGuides && (body.cutting_guides ?? template.defaultCuttingGuides),
+      generation,
+    },
+  };
+}
+
+function readLabelPrintStateInTransaction(db: SqliteClient, request: NormalizedLabelPrintRequest): LabelPrintState {
+  const settings = getInventoryLabelSettings(db);
+  const textLimitDiagnostics = labelTextLimitDiagnostics(db, request.body.asset_ids, request.template);
+  const loaded = loadLabelAssets(db, request.body.asset_ids, request.template);
+  let sourceManifestSha256: string | null = null;
+  let replacementError: LabelPrintState["replacementError"] = null;
+  if (request.body.replacement && loaded.missingAssetIds.length === 0) {
+    const validation = validateInventoryLabelReplacement(
+      db,
+      request.body.replacement.generation_id,
+      request.body.asset_ids,
+      loaded.assets,
+    );
+    if (validation.kind === "ERROR") replacementError = validation;
+    else sourceManifestSha256 = validation.sourceManifestSha256;
+  }
+  return {
+    ...request,
+    settings,
+    assets: loaded.assets,
+    assetUnits: loaded.assetUnits,
+    missingAssetIds: loaded.missingAssetIds,
+    textLimitDiagnostics,
+    brandingConfig: readInventoryLabelBrandingConfig(db, settings),
+    sourceManifestSha256,
+    replacementError,
+  };
+}
+
+function readLabelPrintState(db: SqliteClient, request: NormalizedLabelPrintRequest): LabelPrintState {
+  return db.transaction(() => readLabelPrintStateInTransaction(db, request)).deferred();
+}
+
+function labelPrintStatePayload(state: LabelPrintState, user: CurrentUser) {
+  const nameOnly = state.settings.layout_version === INVENTORY_LABEL_LAYOUT_V2_VERSION && state.settings.header_mode === "NAME_ONLY";
+  const geometry = state.template;
+  return {
+    rendererVersion: INVENTORY_LABEL_RENDERER_VERSION,
+    actor: { username: user.username, role: user.role },
+    request: {
+      assetIds: state.body.asset_ids,
+      templateId: state.template.id,
+      startingIndex: state.startingIndex,
+      offsetXmm: state.offsetXmm,
+      offsetYmm: state.offsetYmm,
+      monochrome: state.monochrome,
+      cuttingGuides: state.cuttingGuides,
+    },
+    settings: {
+      layoutVersion: state.settings.layout_version,
+      headerMode: state.settings.header_mode,
+      updatedAt: state.settings.updated_at,
+    },
+    branding: state.brandingConfig
+      ? {
+        id: state.brandingConfig.id,
+        schoolName: state.brandingConfig.school_name,
+        logoReference: nameOnly ? "ignored-by-name-only" : state.brandingConfig.logo_path ?? null,
+      }
+      : null,
+    assets: state.assets.map((asset, index) => ({
+      ...asset,
+      schoolUnitId: state.assetUnits[index]?.schoolUnitId,
+      categoryCode: state.assetUnits[index]?.categoryCode,
+    })),
+    template: {
+      id: geometry.id,
+      family: geometry.family,
+      contentPreset: geometry.contentPreset,
+      pageWidthMm: geometry.pageWidthMm,
+      pageHeightMm: geometry.pageHeightMm,
+      orientation: geometry.orientation,
+      labelWidthMm: geometry.labelWidthMm,
+      labelHeightMm: geometry.labelHeightMm,
+      safeInsetMm: geometry.safeInsetMm,
+      supportsCuttingGuides: geometry.supportsCuttingGuides,
+      slots: geometry.slots,
+    },
+    generation: {
+      kind: state.generation.generationKind,
+      replacementOfId: state.generation.replacementOfId,
+      replacementReason: state.generation.replacementReason,
+      sourceManifestSha256: state.sourceManifestSha256,
+    },
+  };
+}
+
+function labelStateFingerprint(state: LabelPrintState, user: CurrentUser): string {
+  return createHash("sha256").update(JSON.stringify(labelPrintStatePayload(state, user))).digest("hex");
+}
+
+function labelPrintSnapshotFingerprint(
+  state: LabelPrintState,
+  branding: LabelBranding | undefined,
+  user: CurrentUser,
+): string {
+  const nameOnly = state.settings.layout_version === INVENTORY_LABEL_LAYOUT_V2_VERSION && state.settings.header_mode === "NAME_ONLY";
+  const logo = nameOnly
+    ? { state: "ignored" }
+    : branding?.logo
+      ? {
+        state: "managed",
+        mimeType: branding.logo.format === "png" ? "image/png" : "image/jpeg",
+        byteCount: branding.logo.bytes.byteLength,
+        sha256: createHash("sha256").update(branding.logo.bytes).digest("hex"),
+      }
+      : { state: "none" };
+  return createHash("sha256").update(JSON.stringify({ state: labelPrintStatePayload(state, user), logo })).digest("hex");
+}
+
+class LabelPreviewStateError extends Error {
+  constructor(readonly code: "LABEL_PREVIEW_INVALID" | "LABEL_PREVIEW_STALE") {
+    super(code);
+  }
+}
+
+async function resolveLabelPrintSnapshot(
+  db: SqliteClient,
+  storageDir: string | undefined,
+  request: NormalizedLabelPrintRequest,
+  user: CurrentUser,
+  state = readLabelPrintState(db, request),
+): Promise<ResolvedLabelPrintSnapshot> {
+  const branding = await loadInventoryLabelBranding(db, storageDir, state.settings, state.brandingConfig);
+  if (labelStateFingerprint(readLabelPrintState(db, request), user) !== labelStateFingerprint(state, user)) {
+    throw new LabelPreviewStateError("LABEL_PREVIEW_STALE");
+  }
+  return { state, branding, fingerprint: labelPrintSnapshotFingerprint(state, branding, user) };
+}
+
+function issueLabelPreviewToken(fingerprint: string, user: CurrentUser, secret: string): string {
+  const signature = createHmac("sha256", secret)
+    .update(`operatoros:inventory-label-preview:v1:${user.username}:${user.role}:${fingerprint}`)
+    .digest("base64url");
+  return `${fingerprint}.${signature}`;
+}
+
+function validateLabelPreviewToken(
+  token: string | undefined,
+  snapshot: ResolvedLabelPrintSnapshot,
+  user: CurrentUser,
+  secret: string,
+  required: boolean,
+): LabelPreviewConsistencyErrorDto | null {
+  if (!token) {
+    return required
+      ? { code: "LABEL_PREVIEW_REQUIRED", detail: "Preview these labels before final generation." }
+      : null;
+  }
+  const [fingerprint, signature, extra] = token.split(".");
+  if (extra !== undefined || !fingerprint || !/^[a-f0-9]{64}$/.test(fingerprint) || !signature || !/^[A-Za-z0-9_-]{43}$/.test(signature)) {
+    return { code: "LABEL_PREVIEW_INVALID", detail: "The label preview could not be verified. Create a new preview." };
+  }
+  const expected = createHmac("sha256", secret)
+    .update(`operatoros:inventory-label-preview:v1:${user.username}:${user.role}:${fingerprint}`)
+    .digest();
+  const actual = Buffer.from(signature, "base64url");
+  if (actual.byteLength !== expected.byteLength || !timingSafeEqual(actual, expected)) {
+    return { code: "LABEL_PREVIEW_INVALID", detail: "The label preview could not be verified. Create a new preview." };
+  }
+  if (fingerprint !== snapshot.fingerprint) {
+    return { code: "LABEL_PREVIEW_STALE", detail: "Label inputs changed after preview. Review a new visual preview before generating the PDF." };
+  }
+  return null;
+}
+
+function labelPreviewStateErrorResponse(set: any, error: LabelPreviewStateError): LabelPreviewConsistencyErrorDto {
+  set.status = 409;
+  return error.code === "LABEL_PREVIEW_STALE"
+    ? { code: error.code, detail: "Label inputs changed during preview preparation. Create a new preview." }
+    : { code: error.code, detail: "The label preview could not be verified. Create a new preview." };
+}
+
+function inventoryLabelPdfOptions(snapshot: ResolvedLabelPrintSnapshot) {
+  const { state, branding } = snapshot;
+  return {
+    templateId: state.template.id,
+    layoutVersion: state.settings.layout_version,
+    headerMode: state.settings.header_mode,
+    startingIndex: state.startingIndex,
+    offsetXmm: state.offsetXmm,
+    offsetYmm: state.offsetYmm,
+    monochrome: state.monochrome,
+    cuttingGuides: state.cuttingGuides,
+    branding,
+  };
+}
+
+function assertLabelSnapshotCurrent(db: SqliteClient, snapshot: ResolvedLabelPrintSnapshot, user: CurrentUser): void {
+  const current = readLabelPrintState(db, snapshot.state);
+  if (labelStateFingerprint(current, user) !== labelStateFingerprint(snapshot.state, user)) {
+    throw new LabelPreviewStateError("LABEL_PREVIEW_STALE");
+  }
+}
+
+function inventoryLabelManifestByteLength(assets: readonly LabelAssetItem[]): number {
+  return Buffer.byteLength(JSON.stringify(assets.map(({ id, asset_code }) => [id, asset_code])), "utf8");
+}
+
+function mapInventoryLabelPreflight(
+  snapshot: ResolvedLabelPrintSnapshot,
+  preflight: Awaited<ReturnType<typeof preflightAssetLabels>>,
+  previewToken?: string,
+) {
+  const { state } = snapshot;
+  const pages = preflight.pages;
+  return {
+    layout_version: state.settings.layout_version,
+    header_mode: state.settings.header_mode,
+    template: {
+      id: state.template.id,
+      name: state.template.name,
+      family: state.template.family,
+      columns: state.template.columns,
+      rows: state.template.rows,
+      slots_per_page: state.template.slotsPerPage,
+      page_width_mm: state.template.pageWidthMm,
+      page_height_mm: state.template.pageHeightMm,
+      orientation: state.template.orientation,
+      label_width_mm: state.template.labelWidthMm,
+      label_height_mm: state.template.labelHeightMm,
+      supports_cutting_guides: state.template.supportsCuttingGuides,
+      verification_status: state.template.verificationStatus,
+    },
+    total_assets: state.assets.length,
+    starting_index: state.startingIndex,
+    total_pages: pages.length,
+    fits: preflight.fits && state.missingAssetIds.length === 0,
+    ...(previewToken ? { preview_token: previewToken } : {}),
+    missing_asset_ids: state.missingAssetIds,
+    diagnostics: preflight.diagnostics,
+    items: pages.flatMap((page) => page.slots.map(({ slot, item: asset }) => ({
+      page_number: page.pageNumber,
+      slot_index: slot.index,
+      asset_code: asset.asset_code,
+      item_name: asset.item_name,
+      school_unit_name: asset.school_unit_name,
+    }))),
+    pages: pages.map((page) => ({
+      page_number: page.pageNumber,
+      start_slot: page.startSlot,
+      labels_on_page: page.slots.length,
+      labels: page.slots.map(({ slot, item: asset }) => ({
+        slot_index: slot.index,
+        asset_code: asset.asset_code,
+        item_name: asset.item_name,
+        school_unit_name: asset.school_unit_name,
+      })),
+    })),
+  };
 }
 
 function failUnavailableLabelBranding(set: any, error: unknown) {
@@ -2318,49 +2674,21 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
   app.post("/api/inventory/labels/preview", async ({ body, set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
     if (!user) return { detail: "Authentication required" };
-
-    const template = getLabelTemplate(body.template_id);
-    if (!template) {
-      set.status = 400;
-      return { detail: `Unknown label template: ${body.template_id}` };
-    }
-
-    const startingIndex = body.starting_index ?? 0;
-    if (startingIndex < 0 || startingIndex >= template.slotsPerPage) {
-      set.status = 400;
-      return {
-        detail: `Invalid starting_index ${startingIndex} for template ${template.id} (valid: 0..${template.slotsPerPage - 1})`,
-      };
-    }
-
-    try {
-      validateCalibrationOffsets(
-        template,
-        body.offset_x_mm ?? template.defaultOffsetXMm,
-        body.offset_y_mm ?? template.defaultOffsetYMm,
-      );
-    } catch (err: any) {
-      set.status = 400;
-      return { detail: err.message };
-    }
-
     const db = context.database.client;
-    const textLimitDiagnostics = labelTextLimitDiagnostics(db, body.asset_ids, template);
-    if (textLimitDiagnostics.length > 0) {
+    const normalized = normalizeLabelPrintRequest(body as LabelPrintRequestDto);
+    if (normalized.kind === "INVALID") {
+      set.status = normalized.status;
+      return { detail: normalized.detail };
+    }
+    const state = readLabelPrintState(db, normalized.request);
+    if (state.textLimitDiagnostics.length > 0) {
       set.status = 422;
-      return { detail: "Some label fields exceed the safe rendering limit.", diagnostics: textLimitDiagnostics };
+      return { detail: "Some label fields exceed the safe rendering limit.", diagnostics: state.textLimitDiagnostics };
     }
-    const { assets, missingAssetIds } = loadLabelAssets(db, body.asset_ids, template);
-    if (body.replacement && missingAssetIds.length === 0) {
-      const replacementError = validateInventoryLabelReplacement(db, body.replacement.generation_id, body.asset_ids, assets);
-      if (replacementError) {
-        set.status = replacementError.status;
-        return { detail: replacementError.detail };
-      }
+    if (state.replacementError) {
+      set.status = state.replacementError.status;
+      return { detail: state.replacementError.detail };
     }
-
-    const settings = getInventoryLabelSettings(db);
-    let preflight: Awaited<ReturnType<typeof preflightAssetLabels>>;
     const releaseRender = acquireInventoryLabelRender();
     if (!releaseRender) {
       set.status = 429;
@@ -2368,77 +2696,120 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       return { detail: "Label rendering is busy. Retry shortly." };
     }
     try {
-      preflight = await preflightAssetLabels(assets, {
-        templateId: template.id,
-        layoutVersion: settings.layout_version,
-        headerMode: settings.header_mode,
-        startingIndex,
-        offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
-        offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
-        monochrome: body.monochrome ?? false,
-        cuttingGuides: body.cutting_guides,
-        branding: await loadInventoryLabelBranding(db, reportStorageDir, settings),
-      });
+      const snapshot = await resolveLabelPrintSnapshot(db, reportStorageDir, normalized.request, user, state);
+      const preflight = await preflightAssetLabels(snapshot.state.assets, inventoryLabelPdfOptions(snapshot));
+      assertLabelSnapshotCurrent(db, snapshot, user);
+      const fits = preflight.fits && snapshot.state.missingAssetIds.length === 0;
+      return mapInventoryLabelPreflight(
+        snapshot,
+        preflight,
+        fits ? issueLabelPreviewToken(snapshot.fingerprint, user, context.config.authCookieSecret) : undefined,
+      );
     } catch (error) {
+      if (error instanceof LabelPreviewStateError) return labelPreviewStateErrorResponse(set, error);
       const brandingError = failUnavailableLabelBranding(set, error);
       if (brandingError) return brandingError;
+      if (error instanceof LabelContentFitError) {
+        set.status = 422;
+        return { detail: error.message, diagnostics: error.diagnostics };
+      }
       throw error;
     } finally {
       releaseRender();
     }
-    const pages = preflight.pages;
-    const items = pages.flatMap((page) =>
-      page.slots.map(({ slot, item: asset }) => ({
-        page_number: page.pageNumber,
-        slot_index: slot.index,
-        asset_code: asset.asset_code,
-        item_name: asset.item_name,
-        school_unit_name: asset.school_unit_name,
-      })),
-    );
-
-    return {
-      layout_version: settings.layout_version,
-      header_mode: settings.header_mode,
-      template: {
-        id: template.id,
-        name: template.name,
-        family: template.family,
-        columns: template.columns,
-        rows: template.rows,
-        slots_per_page: template.slotsPerPage,
-        page_width_mm: template.pageWidthMm,
-        page_height_mm: template.pageHeightMm,
-        orientation: template.orientation,
-        label_width_mm: template.labelWidthMm,
-        label_height_mm: template.labelHeightMm,
-        supports_cutting_guides: template.supportsCuttingGuides,
-        verification_status: template.verificationStatus,
-      },
-      total_assets: assets.length,
-      starting_index: startingIndex,
-      total_pages: pages.length,
-      fits: preflight.fits && missingAssetIds.length === 0,
-      missing_asset_ids: missingAssetIds,
-      diagnostics: preflight.diagnostics,
-      items,
-      pages: pages.map((page) => ({
-        page_number: page.pageNumber,
-        start_slot: page.startSlot,
-        labels_on_page: page.slots.length,
-        labels: page.slots.map(({ slot, item: asset }) => ({
-          slot_index: slot.index,
-          asset_code: asset.asset_code,
-          item_name: asset.item_name,
-          school_unit_name: asset.school_unit_name,
-        })),
-      })),
-    };
   }, { body: LabelPrintRequest, response: {
     200: LabelPrintPreflightResponse,
     422: LabelPrintContentFitError,
     429: LabelPrintOperationError,
-    409: LabelPrintOperationError,
+    409: LabelPrintConflictError,
+    503: LabelPrintOperationError,
+  } });
+
+  app.post("/api/inventory/labels/preview-pdf", async ({ body, set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
+    if (!user) return { detail: "Authentication required" };
+
+    const db = context.database.client;
+    const normalized = normalizeLabelPrintRequest(body as LabelPrintRequestDto);
+    if (normalized.kind === "INVALID") {
+      set.status = normalized.status;
+      return { detail: normalized.detail };
+    }
+    const state = readLabelPrintState(db, normalized.request);
+    if (state.textLimitDiagnostics.length > 0) {
+      set.status = 422;
+      return { detail: "Some label fields exceed the safe rendering limit.", diagnostics: state.textLimitDiagnostics };
+    }
+    if (state.missingAssetIds.length > 0) {
+      set.status = 422;
+      return {
+        detail: "Some selected assets no longer exist. Refresh the inventory selection before previewing labels.",
+        missing_asset_ids: state.missingAssetIds,
+      };
+    }
+    if (state.assets.length === 0) {
+      set.status = 400;
+      return { detail: "No valid assets selected for preview" };
+    }
+    if (state.replacementError) {
+      set.status = state.replacementError.status;
+      return { detail: state.replacementError.detail };
+    }
+    if (!body.preview_token) {
+      set.status = 409;
+      return { code: "LABEL_PREVIEW_REQUIRED", detail: "Run label preflight again before requesting the visual PDF preview." };
+    }
+
+    const releaseRender = acquireInventoryLabelRender();
+    if (!releaseRender) {
+      set.status = 429;
+      set.headers["retry-after"] = "1";
+      return { detail: "Label rendering is busy. Retry shortly." };
+    }
+    try {
+      const snapshot = await resolveLabelPrintSnapshot(db, reportStorageDir, normalized.request, user, state);
+      const consistencyError = validateLabelPreviewToken(body.preview_token, snapshot, user, context.config.authCookieSecret, true);
+      if (consistencyError) {
+        set.status = 409;
+        return consistencyError;
+      }
+      if (inventoryLabelManifestByteLength(snapshot.state.assets) > INVENTORY_LABEL_MANIFEST_MAX_BYTES) {
+        set.status = 413;
+        return { detail: "The selected assets exceed the 32 KiB history manifest limit." };
+      }
+      const pdfBytes = await generateAssetLabelsPdf(snapshot.state.assets, inventoryLabelPdfOptions(snapshot));
+      if (!inventoryLabelPdfSizeIsAdmissible(pdfBytes.byteLength)) {
+        set.status = 413;
+        return { detail: "Generated PDF exceeds the 10 MiB limit. Split the batch and generate fewer labels at a time." };
+      }
+      assertLabelSnapshotCurrent(db, snapshot, user);
+      return new Response(pdfBytes, {
+        headers: {
+          "content-type": "application/pdf",
+          "content-disposition": `inline; filename="pratinjau-label-${snapshot.state.template.id}.pdf"`,
+          "cache-control": "no-store, no-cache, must-revalidate, private",
+        },
+      });
+    } catch (error) {
+      if (error instanceof LabelPreviewStateError) return labelPreviewStateErrorResponse(set, error);
+      const brandingError = failUnavailableLabelBranding(set, error);
+      if (brandingError) return brandingError;
+      if (error instanceof LabelContentFitError) {
+        set.status = 422;
+        return { detail: error.message, diagnostics: error.diagnostics };
+      }
+      set.status = 500;
+      return { detail: "Failed to create the visual PDF preview." };
+    } finally {
+      releaseRender();
+    }
+  }, { body: LabelPrintRequest, response: {
+    409: LabelPrintConflictError,
+    413: LabelPrintOperationError,
+    422: LabelPrintPdfError,
+    429: LabelPrintOperationError,
+    404: LabelPrintOperationError,
+    500: LabelPrintOperationError,
     503: LabelPrintOperationError,
   } });
 
@@ -2507,72 +2878,31 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
   app.post("/api/inventory/labels/pdf", async ({ body, set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
     if (!user) return { detail: "Authentication required" };
-
-    const template = getLabelTemplate(body.template_id);
-    if (!template) {
-      set.status = 400;
-      return { detail: `Unknown label template: ${body.template_id}` };
-    }
-
-    const startingIndex = body.starting_index ?? 0;
-    if (startingIndex < 0 || startingIndex >= template.slotsPerPage) {
-      set.status = 400;
-      return {
-        detail: `Invalid starting_index ${startingIndex} for template ${template.id} (valid: 0..${template.slotsPerPage - 1})`,
-      };
-    }
-
-    try {
-      validateCalibrationOffsets(
-        template,
-        body.offset_x_mm ?? template.defaultOffsetXMm,
-        body.offset_y_mm ?? template.defaultOffsetYMm,
-      );
-    } catch (err: any) {
-      set.status = 400;
-      return { detail: err.message };
-    }
-
     const db = context.database.client;
-    const textLimitDiagnostics = labelTextLimitDiagnostics(db, body.asset_ids, template);
-    if (textLimitDiagnostics.length > 0) {
-      set.status = 422;
-      return { detail: "Some label fields exceed the safe rendering limit.", diagnostics: textLimitDiagnostics };
+    const normalized = normalizeLabelPrintRequest(body as LabelPrintRequestDto);
+    if (normalized.kind === "INVALID") {
+      set.status = normalized.status;
+      return { detail: normalized.detail };
     }
-    const { assets, missingAssetIds } = loadLabelAssets(db, body.asset_ids, template);
-    if (missingAssetIds.length > 0) {
+    const state = readLabelPrintState(db, normalized.request);
+    if (state.textLimitDiagnostics.length > 0) {
+      set.status = 422;
+      return { detail: "Some label fields exceed the safe rendering limit.", diagnostics: state.textLimitDiagnostics };
+    }
+    if (state.missingAssetIds.length > 0) {
       set.status = 422;
       return {
         detail: "Some selected assets no longer exist. Refresh the inventory selection before generating labels.",
-        missing_asset_ids: missingAssetIds,
+        missing_asset_ids: state.missingAssetIds,
       };
     }
-    if (assets.length === 0) {
+    if (state.assets.length === 0) {
       set.status = 400;
       return { detail: "No valid assets selected for printing" };
     }
-
-    let generation: InventoryLabelGenerationKind = {
-      generationKind: "ORIGINAL",
-      replacementOfId: null,
-      replacementReason: null,
-    };
-    if (body.replacement) {
-      const reason = body.replacement.reason.trim();
-      if (!reason || reason.length > 240) {
-        set.status = 400;
-        return { detail: "A replacement reason of 1 to 240 characters is required." };
-      }
-      const replacementError = validateInventoryLabelReplacement(db, body.replacement.generation_id, body.asset_ids, assets);
-      if (replacementError) {
-        set.status = replacementError.status;
-        return { detail: replacementError.detail };
-      }
-      generation = {
-        generationKind: "REPLACEMENT",
-        replacementOfId: body.replacement.generation_id,
-        replacementReason: reason,
-      };
+    if (state.replacementError) {
+      set.status = state.replacementError.status;
+      return { detail: state.replacementError.detail };
     }
 
     const releaseRender = acquireInventoryLabelRender();
@@ -2582,41 +2912,48 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       return { detail: "Label rendering is busy. Retry shortly." };
     }
     try {
-      const settings = getInventoryLabelSettings(db);
-      const options = {
-        templateId: body.template_id,
-        layoutVersion: settings.layout_version,
-        headerMode: settings.header_mode,
-        startingIndex,
-        offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
-        offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
-        monochrome: body.monochrome ?? false,
-        cuttingGuides: body.cutting_guides,
-        branding: await loadInventoryLabelBranding(db, reportStorageDir, settings),
-      };
-      const pdfBytes = await generateAssetLabelsPdf(assets, options);
-      if (pdfBytes.byteLength > INVENTORY_LABEL_PDF_MAX_BYTES) {
+      const snapshot = await resolveLabelPrintSnapshot(db, reportStorageDir, normalized.request, user, state);
+      const consistencyError = validateLabelPreviewToken(
+        body.preview_token,
+        snapshot,
+        user,
+        context.config.authCookieSecret,
+        snapshot.state.settings.layout_version === INVENTORY_LABEL_LAYOUT_V2_VERSION,
+      );
+      if (consistencyError) {
+        set.status = 409;
+        return consistencyError;
+      }
+      if (inventoryLabelManifestByteLength(snapshot.state.assets) > INVENTORY_LABEL_MANIFEST_MAX_BYTES) {
+        set.status = 413;
+        return { detail: "The selected assets exceed the 32 KiB history manifest limit." };
+      }
+      const pdfBytes = await generateAssetLabelsPdf(snapshot.state.assets, inventoryLabelPdfOptions(snapshot));
+      if (!inventoryLabelPdfSizeIsAdmissible(pdfBytes.byteLength)) {
         set.status = 413;
         return { detail: "Generated PDF exceeds the 10 MiB limit. Split the batch and generate fewer labels at a time." };
       }
+      assertLabelSnapshotCurrent(db, snapshot, user);
       const generationId = randomUUID();
       try {
         persistInventoryLabelGeneration(db, user, {
           id: generationId,
           generatedAt: new Date().toISOString(),
-          templateId: body.template_id,
-          layoutVersion: settings.layout_version,
-          ...generation,
-          assets,
-          startingIndex,
-          pageCount: paginateLabelItems(template, assets, startingIndex).length,
-          monochrome: body.monochrome ?? false,
-          cuttingGuides: template.supportsCuttingGuides && (body.cutting_guides ?? template.defaultCuttingGuides),
-          offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
-          offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
+          templateId: snapshot.state.template.id,
+          layoutVersion: snapshot.state.settings.layout_version,
+          ...snapshot.state.generation,
+          assets: snapshot.state.assets,
+          startingIndex: snapshot.state.startingIndex,
+          pageCount: paginateLabelItems(snapshot.state.template, snapshot.state.assets, snapshot.state.startingIndex).length,
+          monochrome: snapshot.state.monochrome,
+          cuttingGuides: snapshot.state.cuttingGuides,
+          offsetXmm: snapshot.state.offsetXmm,
+          offsetYmm: snapshot.state.offsetYmm,
           pdfBytes,
+          snapshot,
         });
       } catch (error) {
+        if (error instanceof LabelPreviewStateError) return labelPreviewStateErrorResponse(set, error);
         if (error instanceof Error && error.message === "INVENTORY_LABEL_HISTORY_MANIFEST_TOO_LARGE") {
           set.status = 413;
           return { detail: "The selected assets exceed the 32 KiB history manifest limit." };
@@ -2626,7 +2963,7 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
         return { detail: "The generated PDF could not be recorded securely; no PDF was returned." };
       }
 
-      const filename = `label-aset-${body.template_id}-${new Date().toISOString().slice(0, 10)}.pdf`;
+      const filename = `label-aset-${snapshot.state.template.id}-${new Date().toISOString().slice(0, 10)}.pdf`;
 
       return new Response(pdfBytes, {
         headers: {
@@ -2636,19 +2973,21 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
           "x-inventory-label-generation-id": generationId,
         },
       });
-    } catch (err: any) {
-      const brandingError = failUnavailableLabelBranding(set, err);
+    } catch (error) {
+      if (error instanceof LabelPreviewStateError) return labelPreviewStateErrorResponse(set, error);
+      const brandingError = failUnavailableLabelBranding(set, error);
       if (brandingError) return brandingError;
-      if (err instanceof LabelContentFitError) {
+      if (error instanceof LabelContentFitError) {
         set.status = 422;
-        return { detail: err.message, diagnostics: err.diagnostics };
+        return { detail: error.message, diagnostics: error.diagnostics };
       }
       set.status = 500;
-      return { detail: `Failed to generate PDF labels: ${err.message}` };
+      return { detail: "Failed to generate PDF labels." };
     } finally {
       releaseRender();
     }
   }, { body: LabelPrintRequest, response: {
+    409: LabelPrintConflictError,
     413: LabelPrintOperationError,
     422: LabelPrintPdfError,
     429: LabelPrintOperationError,

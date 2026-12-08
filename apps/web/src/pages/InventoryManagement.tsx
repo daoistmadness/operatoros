@@ -56,6 +56,7 @@ import {
   previewInventoryImport,
   commitInventoryImport,
   previewLabels,
+  previewLabelsPdf,
   downloadLabelsPdf,
   fetchInventoryLabelHistory,
   confirmInventoryLabelPrint,
@@ -1932,6 +1933,11 @@ function LabelPrintModal({
     initialCal?.cuttingGuides ?? activeTemplate.defaultCuttingGuides,
   );
   const [isGenerating, setIsGenerating] = useState(false);
+  const [labelVisualPreview, setLabelVisualPreview] = useState<{
+    requestKey: string;
+    url: string;
+    token: string;
+  } | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [fitDiagnostics, setFitDiagnostics] = useState<LabelFitDiagnosticDto[]>([]);
   const [missingAssetIds, setMissingAssetIds] = useState<string[]>([]);
@@ -1979,6 +1985,34 @@ function LabelPrintModal({
   const printAssetIds = replacementTarget
     ? replacementSelection.map((index) => replacementTarget.asset_manifest[index]!.id)
     : selectedIds;
+  const labelRequestBody = {
+    asset_ids: printAssetIds,
+    template_id: activeTemplate.id,
+    starting_index: startingIndex,
+    offset_x_mm: offsetX,
+    offset_y_mm: offsetY,
+    monochrome,
+    cutting_guides: activeTemplate.supportsCuttingGuides ? cuttingGuides : false,
+    ...(replacementTarget ? {
+      replacement: { generation_id: replacementTarget.id, reason: replacementReason.trim() },
+    } : {}),
+  };
+  const labelRequestKey = JSON.stringify({
+    request: labelRequestBody,
+    layoutVersion: settingsSaved?.layout_version,
+    headerMode: settingsSaved?.header_mode,
+    settingsUpdatedAt: settingsSaved?.updated_at,
+  });
+  const currentLabelVisualPreview = labelVisualPreview?.requestKey === labelRequestKey ? labelVisualPreview : null;
+  useEffect(() => {
+    if (labelVisualPreview && labelVisualPreview.requestKey !== labelRequestKey) setLabelVisualPreview(null);
+  }, [labelVisualPreview, labelRequestKey]);
+  useEffect(() => {
+    const url = labelVisualPreview?.url;
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [labelVisualPreview?.url]);
   const labelHistoryItems = labelHistoryQuery.data?.pages.flatMap((page) => page.items) ?? [];
 
   const handleSelectTemplate = (nextTemplate: ResolvedLabelTemplate) => {
@@ -2038,51 +2072,69 @@ function LabelPrintModal({
       setErrorMsg("Pilih setidaknya satu aset untuk label pengganti.");
       return;
     }
+    if (mode === "download" && !currentLabelVisualPreview) {
+      setErrorMsg("Buat pratinjau visual terbaru sebelum mengunduh PDF.");
+      return;
+    }
     setIsGenerating(true);
     setErrorMsg("");
     setFitDiagnostics([]);
     setMissingAssetIds([]);
     try {
-      const requestBody = {
-        asset_ids: printAssetIds,
-        template_id: activeTemplate.id,
-        starting_index: startingIndex,
-        offset_x_mm: offsetX,
-        offset_y_mm: offsetY,
-        monochrome,
-        cutting_guides: activeTemplate.supportsCuttingGuides ? cuttingGuides : false,
-        ...(replacementTarget ? {
-          replacement: { generation_id: replacementTarget.id, reason: replacementReason.trim() },
-        } : {}),
-      };
-      const preflight = await previewLabels(requestBody);
-      const unavailableAssetIds = preflight.missing_asset_ids ?? [];
-      setMissingAssetIds(unavailableAssetIds);
-      if (unavailableAssetIds.length > 0) {
-        setErrorMsg("Sebagian aset yang dipilih sudah tidak tersedia. Muat ulang daftar aset dan pilih kembali sebelum membuat PDF.");
-        return;
-      }
-      if (!preflight.fits) {
-        setFitDiagnostics(preflight.diagnostics);
-        setErrorMsg("Perbaiki isi label yang belum muat sebelum membuat PDF.");
+      if (mode === "preview") {
+        setLabelVisualPreview(null);
+        const preflight = await previewLabels(labelRequestBody);
+        const unavailableAssetIds = preflight.missing_asset_ids ?? [];
+        setMissingAssetIds(unavailableAssetIds);
+        if (unavailableAssetIds.length > 0) {
+          setErrorMsg("Sebagian aset yang dipilih sudah tidak tersedia. Muat ulang daftar aset dan pilih kembali sebelum membuat PDF.");
+          return;
+        }
+        if (!preflight.fits) {
+          setFitDiagnostics(preflight.diagnostics);
+          setErrorMsg("Perbaiki isi label yang belum muat sebelum membuat PDF.");
+          return;
+        }
+        if (!preflight.preview_token) {
+          setErrorMsg("Pratinjau tidak dapat diverifikasi. Jalankan pratinjau kembali.");
+          return;
+        }
+        const blob = await previewLabelsPdf({ ...labelRequestBody, preview_token: preflight.preview_token });
+        setLabelVisualPreview({
+          requestKey: labelRequestKey,
+          url: URL.createObjectURL(blob),
+          token: preflight.preview_token,
+        });
         return;
       }
 
-      const blob = await downloadLabelsPdf(requestBody);
+      if (!currentLabelVisualPreview) {
+        setErrorMsg("Buat pratinjau visual terbaru sebelum mengunduh PDF.");
+        return;
+      }
+      const blob = await downloadLabelsPdf({
+        ...labelRequestBody,
+        preview_token: currentLabelVisualPreview.token,
+      });
       await queryClient.invalidateQueries({ queryKey: queryKeys.inventory.labelHistory() });
 
       const url = URL.createObjectURL(blob);
-      if (mode === "download") {
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `label-aset-${activeTemplate.id}-${new Date().toISOString().slice(0, 10)}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      } else {
-        window.open(url, "_blank");
-      }
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `label-aset-${activeTemplate.id}-${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
+      const previewCode = isApiError(err) && err.data && typeof err.data === "object" && "code" in err.data
+        ? (err.data as { code?: unknown }).code
+        : undefined;
+      if (previewCode === "LABEL_PREVIEW_STALE" || previewCode === "LABEL_PREVIEW_INVALID" || previewCode === "LABEL_PREVIEW_REQUIRED") {
+        setLabelVisualPreview(null);
+        setErrorMsg("Data label berubah setelah pratinjau. Tinjau pratinjau visual terbaru sebelum mengunduh PDF.");
+        return;
+      }
       if (isApiError(err) && err.data && typeof err.data === "object" && "diagnostics" in err.data) {
         const diagnostics = (err.data as { diagnostics?: unknown }).diagnostics;
         if (Array.isArray(diagnostics)) {
@@ -2500,6 +2552,19 @@ function LabelPrintModal({
           </div>
         </div>
 
+        {currentLabelVisualPreview && (
+          <section aria-label="Pratinjau visual label" className="space-y-2 border-t pt-3">
+            <p className="text-xs text-muted-foreground">
+              Periksa PDF ini. Unduhan final hanya dapat dibuat selama isi label masih sesuai dengan pratinjau.
+            </p>
+            <iframe
+              title="Pratinjau visual PDF label"
+              src={currentLabelVisualPreview.url}
+              className="h-[55vh] min-h-72 w-full rounded border bg-white"
+            />
+          </section>
+        )}
+
         <DialogFooter className="flex flex-wrap items-center justify-between gap-2 sm:justify-between">
           <div className="text-xs text-muted-foreground">
             {printAssetIds.length} stiker · {totalPages} halaman
@@ -2512,7 +2577,7 @@ function LabelPrintModal({
               type="button"
               variant="outline"
               onClick={() => handleGeneratePdf("download")}
-              disabled={isGenerating || settingsDirty || settingsMutation.isPending || !settingsSaved || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
+              disabled={isGenerating || !currentLabelVisualPreview || settingsDirty || settingsMutation.isPending || !settingsSaved || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
             >
               Unduh PDF
             </Button>
@@ -2523,7 +2588,7 @@ function LabelPrintModal({
               className="gap-1.5"
             >
               <Printer className="size-4" />
-              {isGenerating ? "Menyusun PDF…" : "Cetak Dokumen PDF"}
+              {isGenerating ? "Menyusun PDF…" : "Pratinjau PDF"}
             </Button>
           </div>
         </DialogFooter>

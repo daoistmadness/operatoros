@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Add an authoritative Inventory label PDF preview and reject final generation when its signed preview snapshot is stale.
+
 - Add opt-in Inventory label header modes and versioned V2 rendering while preserving the existing institutional-v1 default.
 
 - Normalize JPEG logo EXIF orientation, verify Settings previews through authenticated retrieval, and preserve the required managed logo while V2 LOGO_ONLY is active.

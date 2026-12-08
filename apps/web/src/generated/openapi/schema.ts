@@ -7038,6 +7038,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inventory/labels/preview-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiInventoryLabelsPreview-pdf"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10345,6 +10361,7 @@ export interface components {
                     school_unit_name: string;
                 }[];
             }[];
+            preview_token?: string;
         };
         LabelPrintContentFitError: {
             detail: string;
@@ -10402,6 +10419,12 @@ export interface components {
             /** @enum {string} */
             header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY";
         };
+        LabelPreviewConsistencyError: {
+            /** @enum {string} */
+            code: "LABEL_PREVIEW_REQUIRED" | "LABEL_PREVIEW_INVALID" | "LABEL_PREVIEW_STALE";
+            detail: string;
+        };
+        LabelPrintConflictError: components["schemas"]["LabelPrintOperationError"] | components["schemas"]["LabelPreviewConsistencyError"];
     };
     responses: never;
     parameters: never;
@@ -25808,6 +25831,7 @@ export interface operations {
                         generation_id: string;
                         reason: string;
                     };
+                    preview_token?: string;
                 };
                 "application/x-www-form-urlencoded": {
                     asset_ids: string[];
@@ -25849,13 +25873,13 @@ export interface operations {
                     "application/json": components["schemas"]["LabelPrintPreflightResponse"];
                 };
             };
-            /** @description LOGO_ONLY requires a valid managed logo */
+            /** @description Preview consistency or required branding conflict */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                    "application/json": components["schemas"]["LabelPrintConflictError"];
                 };
             };
             /** @description Mandatory label content exceeds the safe rendering limit or does not fit */
@@ -25911,6 +25935,7 @@ export interface operations {
                         generation_id: string;
                         reason: string;
                     };
+                    preview_token?: string;
                 };
                 "application/x-www-form-urlencoded": {
                     asset_ids: string[];
@@ -25952,13 +25977,13 @@ export interface operations {
                     "application/pdf": string;
                 };
             };
-            /** @description LOGO_ONLY requires a valid managed logo */
+            /** @description Preview consistency or required branding conflict */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                    "application/json": components["schemas"]["LabelPrintConflictError"];
                 };
             };
             /** @description Generated PDF or history manifest exceeds its configured size limit */
@@ -27811,6 +27836,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InventoryLabelHistoryEntry"];
+                };
+            };
+        };
+    };
+    "postApiInventoryLabelsPreview-pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    asset_ids: string[];
+                    /** @enum {string} */
+                    template_id: "103" | "107" | "a4-standard" | "a4-compact";
+                    starting_index?: number;
+                    offset_x_mm?: number;
+                    offset_y_mm?: number;
+                    monochrome?: boolean;
+                    cutting_guides?: boolean;
+                    replacement?: {
+                        generation_id: string;
+                        reason: string;
+                    };
+                    preview_token?: string;
+                };
+                "application/x-www-form-urlencoded": {
+                    asset_ids: string[];
+                    /** @enum {string} */
+                    template_id: "103" | "107" | "a4-standard" | "a4-compact";
+                    starting_index?: number;
+                    offset_x_mm?: number;
+                    offset_y_mm?: number;
+                    monochrome?: boolean;
+                    cutting_guides?: boolean;
+                    replacement?: {
+                        generation_id: string;
+                        reason: string;
+                    };
+                };
+                "multipart/form-data": {
+                    asset_ids: string[];
+                    /** @enum {string} */
+                    template_id: "103" | "107" | "a4-standard" | "a4-compact";
+                    starting_index?: number;
+                    offset_x_mm?: number;
+                    offset_y_mm?: number;
+                    monochrome?: boolean;
+                    cutting_guides?: boolean;
+                    replacement?: {
+                        generation_id: string;
+                        reason: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Authoritative visual PDF preview without generation or confirmation history */
+            200: {
+                headers: {
+                    /** @description Prevent storage of the authenticated preview PDF */
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description Replacement source generation was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
+            /** @description The preview is required, invalid, stale, or the required branding is unavailable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintConflictError"];
+                };
+            };
+            /** @description Generated PDF or history manifest exceeds its configured size limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
+            /** @description Mandatory label content does not fit */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintPdfError"];
+                };
+            };
+            /** @description Label rendering capacity is full; retry after the advertised delay */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before retrying */
+                    "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
+            /** @description Replacement source generation is invalid */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
+            /** @description Configured school branding is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
                 };
             };
         };

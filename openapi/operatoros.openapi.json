@@ -38104,6 +38104,11 @@
                         "maxLength": 240
                       }
                     }
+                  },
+                  "preview_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 }
               }
@@ -38259,11 +38264,11 @@
             }
           },
           "409": {
-            "description": "LOGO_ONLY requires a valid managed logo",
+            "description": "Preview consistency or required branding conflict",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                  "$ref": "#/components/schemas/LabelPrintConflictError"
                 }
               }
             }
@@ -38378,6 +38383,11 @@
                         "maxLength": 240
                       }
                     }
+                  },
+                  "preview_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 }
               }
@@ -38534,11 +38544,11 @@
             }
           },
           "409": {
-            "description": "LOGO_ONLY requires a valid managed logo",
+            "description": "Preview consistency or required branding conflict",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                  "$ref": "#/components/schemas/LabelPrintConflictError"
                 }
               }
             }
@@ -42715,6 +42725,324 @@
             }
           }
         }
+      }
+    },
+    "/api/inventory/labels/preview-pdf": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_ids",
+                  "template_id"
+                ],
+                "properties": {
+                  "asset_ids": {
+                    "minItems": 1,
+                    "maxItems": 300,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "template_id": {
+                    "type": "string",
+                    "enum": [
+                      "103",
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
+                    ]
+                  },
+                  "starting_index": {
+                    "minimum": 0,
+                    "maximum": 38,
+                    "type": "integer"
+                  },
+                  "offset_x_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "offset_y_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
+                    "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
+                  },
+                  "preview_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_ids",
+                  "template_id"
+                ],
+                "properties": {
+                  "asset_ids": {
+                    "minItems": 1,
+                    "maxItems": 300,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "template_id": {
+                    "type": "string",
+                    "enum": [
+                      "103",
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
+                    ]
+                  },
+                  "starting_index": {
+                    "minimum": 0,
+                    "maximum": 38,
+                    "type": "integer"
+                  },
+                  "offset_x_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "offset_y_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
+                    "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_ids",
+                  "template_id"
+                ],
+                "properties": {
+                  "asset_ids": {
+                    "minItems": 1,
+                    "maxItems": 300,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "template_id": {
+                    "type": "string",
+                    "enum": [
+                      "103",
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
+                    ]
+                  },
+                  "starting_index": {
+                    "minimum": 0,
+                    "maximum": 38,
+                    "type": "integer"
+                  },
+                  "offset_x_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "offset_y_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
+                    "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authoritative visual PDF preview without generation or confirmation history",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Prevent storage of the authenticated preview PDF",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The preview is required, invalid, stale, or the required branding is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintConflictError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Generated PDF or history manifest exceeds its configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Mandatory label content does not fit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintPdfError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Label rendering capacity is full; retry after the advertised delay",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Configured school branding is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Replacement source generation was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Replacement source generation is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiInventoryLabelsPreview-pdf"
       }
     }
   },
@@ -54969,6 +55297,11 @@
                 }
               }
             }
+          },
+          "preview_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
           }
         }
       },
@@ -55261,6 +55594,36 @@
             ]
           }
         }
+      },
+      "LabelPreviewConsistencyError": {
+        "type": "object",
+        "required": [
+          "code",
+          "detail"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "LABEL_PREVIEW_REQUIRED",
+              "LABEL_PREVIEW_INVALID",
+              "LABEL_PREVIEW_STALE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "LabelPrintConflictError": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/LabelPrintOperationError"
+          },
+          {
+            "$ref": "#/components/schemas/LabelPreviewConsistencyError"
+          }
+        ]
       }
     }
   }

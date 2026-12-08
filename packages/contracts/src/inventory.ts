@@ -261,6 +261,7 @@ export const LabelPrintRequest = Type.Object({
   offset_y_mm: Type.Optional(Type.Number({ minimum: -25, maximum: 25 })),
   monochrome: Type.Optional(Type.Boolean()),
   cutting_guides: Type.Optional(Type.Boolean()),
+  preview_token: Type.Optional(Type.String({ minLength: 1, maxLength: 256 })),
   replacement: Type.Optional(Type.Object({
     generation_id: Type.String({ minLength: 1, maxLength: 64 }),
     reason: Type.String({ minLength: 1, maxLength: 240 }),
@@ -362,6 +363,7 @@ export const LabelPrintPreflightResponse = Type.Object({
   starting_index: Type.Integer({ minimum: 0 }),
   total_pages: Type.Integer({ minimum: 1 }),
   fits: Type.Boolean(),
+  preview_token: Type.Optional(Type.String({ minLength: 1, maxLength: 256 })),
   missing_asset_ids: Type.Array(Type.String()),
   diagnostics: Type.Array(LabelFitDiagnostic),
   items: Type.Array(LabelPreviewPlacement),
@@ -391,10 +393,24 @@ export const LabelPrintAssetSelectionError = Type.Object({
 });
 export type LabelPrintAssetSelectionErrorDto = Static<typeof LabelPrintAssetSelectionError>;
 
-export const LabelPrintPdfError = Type.Union([LabelPrintContentFitError, LabelPrintAssetSelectionError]);
+export const LabelPreviewConsistencyError = Type.Object({
+  code: Type.Union([
+    Type.Literal("LABEL_PREVIEW_REQUIRED"),
+    Type.Literal("LABEL_PREVIEW_INVALID"),
+    Type.Literal("LABEL_PREVIEW_STALE"),
+  ]),
+  detail: Type.String(),
+});
+export type LabelPreviewConsistencyErrorDto = Static<typeof LabelPreviewConsistencyError>;
+
+export const LabelPrintPdfError = Type.Union([
+  LabelPrintContentFitError,
+  LabelPrintAssetSelectionError,
+]);
 
 export const LabelPrintOperationError = Type.Object({ detail: Type.String() });
 export type LabelPrintOperationErrorDto = Static<typeof LabelPrintOperationError>;
+export const LabelPrintConflictError = Type.Union([LabelPrintOperationError, LabelPreviewConsistencyError]);
 
 export const LabelCalibrationRequest = Type.Object({
   template_id: LabelTemplateId,
