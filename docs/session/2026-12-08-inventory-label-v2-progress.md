@@ -759,3 +759,231 @@ available, owner approval, and integrated compatibility evidence. Do not begin
 G03/G04 until G02 has a coherent reviewed qualification plan. No push, merge,
 PR, deployment, production mutation, physical print, or release acceptance was
 performed or claimed.
+
+## Loop 04: qualify G02 and advance independent G01 reliability
+
+### Recovered state and repository baseline
+
+Loop 04 continued the existing `codex/inventory-label-v2-loop01` worktree. The
+shared checkout remained at `aae607db51ffb6f18e94c529fd1217675c45a81e`; its
+untracked `documents.md` was not edited. The two Loop 03 commits and all 60
+acceptance IDs were preserved. The feature worktree was clean before Loop 04.
+
+| Item | Verified value |
+| --- | --- |
+| Configured remote | `origin` → `git@github.com:daoistmadness/operatoros.git` |
+| Remote main | `50d4ef83ef1762db015a5009b91adae8a2043b77` (`git ls-remote origin refs/heads/main`) |
+| Fresh local `origin/main` | `50d4ef83ef1762db015a5009b91adae8a2043b77` after `git fetch origin main` |
+| Execution base | `50d4ef83ef1762db015a5009b91adae8a2043b77`, verified ancestor of feature branch |
+| Previous Loop 03 closeout | `8a271b0a2cefdd64c3d2067b917cd1e58c0adbde` |
+| Product source | `f8b1a59c57b6a04dfdc4924587512cc64ef95d75` |
+| Worktree | `/home/mikhailryu/code/worktrees/operatoros/inventory-label-v2-loop01`, branch `codex/inventory-label-v2-loop01` |
+| Migration authority | S61 in `packages/db/src/manifest.ts`; the product migration was implemented in Loop 03 and was not changed in Loop 04 |
+
+The configured origin is the OperatorOS repository; remote main still matches
+the previously verified baseline. No PR or CI metadata was needed. No new
+owner-provided runtime incident evidence was available.
+
+### Track A — incident and logo reliability
+
+`G00 = BLOCKED`; the original Settings screenshot/upload incident remains
+unreproduced and `ROOT_CAUSE = UNVERIFIED`. No affected runtime identity, upload
+response, active database/storage binding or authenticated image GET evidence
+was supplied. Loop 04 did not repeat unchanged runtime probes or associate a
+synthetic database with the screenshot.
+
+Three independently testable source defects were confirmed and fixed:
+
+1. JPEG EXIF orientation was ignored during Inventory label rendering. The
+   regression uses asymmetric JPEG fixtures for all eight orientations,
+   compares decoded corner colors and checks measured aspect ratio. Before the
+   correction, orientation 6 measured as `2.0` rather than `0.5`.
+2. V2 `LOGO_AND_NAME` treated a nonempty unrecognized/legacy logo reference as
+   no logo and emitted a name-only PDF. The regression reproduced HTTP 200
+   where the contract requires an unavailable-image error; current behavior
+   returns 503. `NAME_ONLY` still avoids logo-byte retrieval.
+3. Branding mutation guards assumed the resolved default always had
+   `is_default = 1`. The API also resolves the lowest-ID row when no explicit
+   default exists. A failing regression reproduced removal of that fallback
+   logo during V2 `LOGO_ONLY` (200 instead of 409); the corrected API protects
+   the actual resolved row and revalidates generic updates inside the
+   transaction.
+
+The third regression ran red (6 pass, 1 fail; expected 409, received 200), then
+green after the guard correction (7 pass, 0 fail). API source inspection found
+no other insert/update/delete path for `report_branding_configs`.
+
+Independent G01 tests now cover identical-content deduplication, storage-write
+failure preserving the prior valid reference and bytes, database/audit failure
+rollback, inventory-record preservation through upload/replacement/removal,
+Settings persisted-identity/image retrieval before success feedback, and
+actionable configured-but-unavailable errors. These changes do not establish
+the historical incident's cause.
+
+### Track B — G02 technical qualification
+
+No S61 schema migration was added. Synthetic migration/recovery tests use the
+canonical migration authority and isolated SQLite/data roots:
+
+- A representative S60 database contains synthetic school units, active and
+  retired assets, category/funding relationships, branding and managed bytes,
+  audit history, and V1 label history. The S60 fingerprint is checked before
+  migration; migration returns `MIGRATED`, then `NOOP` on rerun.
+- S61 retains the V1 default (`institutional-v1` / `LOGO_AND_NAME`); migration
+  does not enable V2 or `LOGO_ONLY`. Fingerprint, migration ledger,
+  `PRAGMA integrity_check`, and `PRAGMA foreign_key_check` are checked.
+- An isolated application starts on S61, generates a V1 label from old
+  history, explicitly activates `LOGO_ONLY`, and generates V2. After a real
+  isolated process restart, a new authenticated session reads the setting and
+  exact managed-logo SHA-256. Supported encrypted backup and
+  `restore-disposable` reconstruct the database/managed bytes; the restored
+  app generates the expected V2 label and retains assets, branding, audits and
+  mixed V1/V2 history.
+- Recovery authority is forward-only for S60→S61. No evidence establishes
+  that an S60 application can consume S61. Application rollback remains
+  conditional on exact schema compatibility; backup restoration is separate
+  and is not claimed as an automatic downgrade.
+
+All four registered template IDs and geometry/orientation remain unchanged.
+Tests cover the three modes; missing branding/logo; corrupt bytes;
+unrecognized references; required-name errors; multiple-record default
+resolution; complete codes/names; fit/glyph diagnostics; starting-slot and
+calibration-offset boundaries.
+
+The review package is outside the product tree at
+`/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop04-review/`.
+It contains 39 actual renderer PDFs, every template/mode/color combination,
+synthetic wide/square/tall/transparent/JPEG logos, standard and compact long
+name samples, fit diagnostics, structural checks, and per-file SHA-256 hashes.
+The 172-character item name fits A4 Standar and correctly returns
+`TEXT_DOES_NOT_FIT` for A4 Kompak; a separate 94-character name renders fully
+on A4 Kompak. Structural verification passed. Raster visual inspection remains
+unavailable because the browser downloaded PDFs and no approved rasterizer was
+installed. Owner visual approval is pending; physical qualification remains
+`0/32`.
+
+### Product changes and migration impact
+
+Product changes are limited to JPEG orientation normalization, explicit
+unavailable-reference errors in V2, transactional protection for the resolved
+default logo, authenticated blob retrieval in Settings, and verifying the
+persisted branding identity before reporting success. No contracts or product
+schema migration changed. There were no production writes/uploads/migrations,
+service restarts, deployments, pushes, PRs, or merges.
+
+Product source is commit `f8b1a59c57b6a04dfdc4924587512cc64ef95d75`; the
+documentation closeout is a separate commit.
+
+### Verification record
+
+All application data, storage and recovery paths were synthetic and temporary.
+
+| Command | Result |
+| --- | --- |
+| `cd apps/api && bun test --isolate tests/report-branding-logo.test.ts` | 7 pass, 0 fail; includes the red/green fallback-default regression |
+| `cd apps/api && bun test --isolate tests/inventory.test.ts` | 50 pass, 0 fail |
+| `cd apps/api && bun test --isolate tests/inventory-label-v2-recovery.test.ts` | 1 pass, 0 fail; migration, restart, backup/restore and generation |
+| `cd apps/web && bun test --isolate src/components/settings/InstitutionLogoSettingsCard.test.tsx` | 8 pass, 0 fail |
+| `cd apps/web && bun test --isolate src/api/reportBuilder.test.ts` | 5 pass, 0 fail |
+| `cd packages/db && bun test --isolate tests/inventory-label-settings-migration.test.ts` | 2 pass, 0 fail |
+| `bun run typecheck` | exit 0 across contracts, Excel, DB, UI, API, web and launcher |
+| `bun run test` | all workspace packages completed successfully; scripts reported 227 pass, 0 fail across 14 files. This aggregate preceded the final fallback-default guard change; affected API suites and typecheck were rerun afterward. |
+| `bun run test:architecture` | 37 pass, 0 fail |
+| `bun run check:architecture` | pass; 4,246 source edges, 71 manifest dependencies, zero exceptions |
+| `bun --filter @operatoros/web api:check` | `API_GENERATION_DRIFT_NONE`, exit 0 |
+| `python3 -m unittest scripts.tests.test_docker_deploy.TestSchemaAwareRollback` | 7 tests, OK |
+| `bun .github/scripts/check-markdown-links.ts` | pass |
+| `bun .github/scripts/check-markdown-organization.ts` | pass |
+| `bun .github/scripts/check-current-developer-docs.ts` | pass |
+| `bun /home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop04-review/generate-review-package.ts` with `OPERATOROS_PRODUCT_SOURCE_SHA=f8b1a59c57b6a04dfdc4924587512cc64ef95d75` | generated 39 PDFs against the product commit |
+| `bun /home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop04-review/verify-review-package.ts` | `PDFS_VERIFIED=39; STRUCTURAL_CHECKS=PASS; SAME_LONG_NAME=PASS; REQUIRED_DIAGNOSTICS=PASS; RASTER_VISUAL=UNAVAILABLE` |
+| `bun /home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop04-review/compare-v1-baseline.ts` | `LEGACY_SAMPLES=5; STRUCTURE_TEXT_PAGE_MATCH=5/5; VISUAL_EQUIVALENCE=UNAVAILABLE` |
+| `git diff --check` | pass |
+
+The first aggregate test attempt failed because a test-only relative import
+crossed the `@operatoros/db` package boundary. It was changed to the canonical
+package export; architecture tests and the later aggregate run passed. No test
+was disabled or weakened.
+
+### Acceptance traceability delta
+
+All 60 AC IDs remain in the original register. `PASS` below means complete
+synthetic evidence at product source
+`f8b1a59c57b6a04dfdc4924587512cc64ef95d75`; target-runtime verification is
+`NOT_RUN` for every row. Partial evidence does not close an AC.
+
+| AC | Prior → new final | Implementation / synthetic evidence | Target / owner | Limitation |
+| --- | --- | --- | --- | --- |
+| AC-010 | PASS → PASS | PNG/JPEG upload; logo API suite, 7 pass | Target NOT_RUN | Synthetic only |
+| AC-011 | NOT_RUN → NOT_RUN (partial evidence) | Transparent PNG alpha-mask and monochrome PDF structure checked; inventory suite/package | Target NOT_RUN; physical pending | No raster appearance or black-fill inspection |
+| AC-012 | NOT_RUN → PASS | All eight EXIF orientations, decoded corner colors and PDF aspect ratio; inventory suite, 50 pass | Target NOT_RUN | Synthetic JPEGs |
+| AC-013 | NOT_RUN → PASS | Exact max bytes, per-axis and total-pixel boundaries plus over-limit cases; logo API suite | Target NOT_RUN | Synthetic fixtures |
+| AC-014 | NOT_RUN → NOT_RUN (partial evidence) | SVG/mismatched content-type rejection checked; logo API suite | Target NOT_RUN | Full GIF/WebP/PDF and spoofed-extension matrix not complete |
+| AC-015 | NOT_RUN → PASS | Empty, truncated, corrupt and oversized rejection; prior reference preservation; logo API suite | Target NOT_RUN | Synthetic inputs |
+| AC-016 | NOT_RUN → NOT_RUN (partial evidence) | Extreme axis and wide/square/tall placement fixtures; logo/inventory suites | Target NOT_RUN | Full extreme-ratio rendered matrix remains |
+| AC-017 | NOT_RUN → NOT_RUN (partial evidence) | Corrupt/oversize, DB audit failure and storage-write failure preserve prior logo; logo API suite | Target NOT_RUN | Not every rejected media case checks all prior state |
+| AC-020 | NOT_RUN → PASS | Settings refreshes branding identity and retrieves authenticated image before success; UI suite, 8 pass; API integration | Target NOT_RUN | Synthetic component/API evidence |
+| AC-021 | NOT_RUN → NOT_RUN (partial evidence) | Refreshed blob preview and digest URL; UI/API tests | Target NOT_RUN | New PDF after replacement and unchanged historic PDF bytes not tested |
+| AC-022 | NOT_RUN → NOT_RUN (partial evidence) | `LOGO_ONLY` removal denied; removal works outside required mode; inventory suite | Target NOT_RUN | Full mode-dependent removal matrix incomplete |
+| AC-023 | PASS → PASS | DB/audit rollback and storage-write failure preserve old reference/bytes; logo API suite, 7 pass | Target NOT_RUN | Synthetic fault injection |
+| AC-024 | PASS → PASS | Managed MIME/size/SHA agrees with canonical bytes and authenticated retrieval; logo API suite | Target NOT_RUN | Synthetic storage |
+| AC-025 | NOT_RUN → PASS | Identical content returns same digest/reference; logo API suite | Target NOT_RUN | Synthetic storage |
+| AC-026 | NOT_RUN → NOT_RUN (partial evidence) | Concurrent activation/removal and resolved-default mutation guards; inventory/logo suites | Target NOT_RUN | Full concurrent replace/remove matrix incomplete |
+| AC-028 | NOT_RUN → PASS | Inventory rows unchanged across logo upload, replacement, removal and re-upload; recovery test, 1 pass | Target NOT_RUN | Synthetic database |
+| AC-029 | NOT_RUN → PASS | Setting/logo survive application restart and new authenticated session; recovery test | Target NOT_RUN | No target runtime |
+| AC-030 | NOT_RUN → PASS | Backup/restore retains settings, logo hash, assets, branding, audit and history; recovery test | Target NOT_RUN | Synthetic encrypted backup/disposable restore |
+| AC-031 | NOT_RUN → PASS | No config, missing/corrupt bytes and legacy reference have explicit mode behavior; inventory suite | Target NOT_RUN | Synthetic fixtures |
+| AC-040 | NOT_RUN → PASS | Settings resolved-default ID and Inventory PDF school name agree across multiple records; inventory suite | Target NOT_RUN | Synthetic database |
+| AC-041 | NOT_RUN → PASS | UI distinguishes absent/unavailable and shows actionable validation/storage/retrieval errors; UI/API suites | Target NOT_RUN | Synthetic component/API evidence |
+| AC-042 | NOT_RUN → PASS | Authenticated blob preview, object URL refresh, duplicate-submit prevention and supersession notice; UI/API suites | Target NOT_RUN | No target browser/cache test |
+| AC-043 | NOT_RUN → NOT_RUN (partial evidence) | Staff upload denial, unauthenticated image retrieval denial, admin-only source guards; logo/API suites | Target NOT_RUN | Full direct API authorization matrix incomplete |
+| AC-044 | NOT_RUN → PASS | V2 setting activation leaves shared report branding rows and templates unchanged; recovery test | Target NOT_RUN | Synthetic database |
+| AC-050 | PASS → PASS | All three V2 modes retain school-unit heading and mode-specific logo/name behavior; inventory suite | Target NOT_RUN | Raster appearance pending |
+| AC-051 | NOT_RUN → NOT_RUN (partial evidence) | V1 default retained; five legacy PDFs match text, geometry and measured bounds | Target NOT_RUN | Raster comparison unavailable; PDF hashes vary |
+| AC-052 | NOT_RUN → PASS | Administrator activates `LOGO_ONLY`; setting persists through restart/restore; recovery test | Target NOT_RUN | No target approval/runtime |
+| AC-053 | NOT_RUN → PASS | Missing/corrupt/legacy required logo fails; `NAME_ONLY` bypasses bytes; missing-name errors tested | Target NOT_RUN | Synthetic fixtures |
+| AC-054 | NOT_RUN → PASS | Persisted layout version and old S60 V1 generation remain readable in mixed history; migration/recovery tests | Target NOT_RUN | No prior release runtime tested |
+| AC-055 | NOT_RUN → PASS | Full name/code retained or field-specific fit/glyph diagnostic returned; inventory suite and PDF package | Target NOT_RUN | Visual readability unapproved |
+| AC-056 | NOT_RUN → NOT_RUN (partial evidence) | Aspect ratio, measured bounds, transparency/monochrome structure checked; inventory suite/package | Target NOT_RUN; owner pending | Raster clipping, overlap and readability not inspected |
+| AC-057 | NOT_RUN → PASS | Four template geometries/orientations, starting-slot and legal-offset boundaries; inventory suite | Target NOT_RUN | Synthetic measured renderer |
+| AC-058 | BLOCKED → BLOCKED | 39 synthetic PDFs and SHA-256 manifest prepared | Owner approval PENDING | Raster inspection unavailable; actual PDFs await owner review |
+| AC-080 | NOT_RUN → PASS | S60→S61 preservation, idempotent rerun, fingerprint and integrity/FK checks; migration/recovery tests | Target NOT_RUN | Synthetic database |
+| AC-081 | NOT_RUN → PASS | V1 route/render compatibility and generated API contract checked; API tests and `api:check` | Target NOT_RUN | No deployed client/runtime |
+| AC-082 | NOT_RUN → NOT_RUN (partial evidence) | Forward-only migration and backup recovery authority reviewed; rollback suite, 7 pass | Target NOT_RUN | S60 app on S61 remains unqualified |
+| AC-083 | PASS → PASS | Workspace regressions and Inventory suite preserve registration/lifecycle paths | Target NOT_RUN | Final fallback guard verified in focused suites |
+
+Twenty new criteria now have complete synthetic evidence; five prior PASS
+criteria remain supported. `AC_VERIFIED = 25/60`. Partial rows remain
+`NOT_RUN`; AC-058 remains `BLOCKED`. Physical qualification remains `0/32`.
+
+### Loop 04 gate disposition
+
+| Gate | Loop 04 disposition | Evidence or blocker |
+| --- | --- | --- |
+| G00 | BLOCKED | No affected-runtime identity or sanitized owner trace; historical cause unverified. |
+| G01 development | IMPLEMENTED — bounded reliability fixes | Three evidence-backed current-source defects corrected; no historical incident fix claimed. |
+| G01 synthetic qualification | PARTIAL | Admission/storage/UI coverage advanced; concurrency/input-preservation and target cases remain. |
+| G01 final qualification | BLOCKED_FOR_G00_AND_RUNTIME_EVIDENCE | Historical cause and target behavior unavailable. |
+| G02 implementation | COMPLETE — V2 foundation retained | Three modes, opt-in V2 and S61 schema retained; only focused reliability corrections were made. |
+| G02 automated qualification | PARTIAL | Migration, restart/restore, compatibility modes, fit diagnostics, geometry and API contracts pass synthetically; raster overlap/clipping evidence unavailable. |
+| G02 raster visual inspection | UNAVAILABLE | Browser downloads PDFs; no approved rasterizer. |
+| G02 owner visual approval | PENDING | Owner has not reviewed/approved the package. |
+| G02 final qualification | BLOCKED | Owner visual/raster and shared integration/target evidence remain. |
+| G03 | NOT_STARTED; recommend isolated development eligibility next loop | Renderer/mode/schema/API contracts are stable for isolated work; this is not G02 final approval. |
+| G04 | NOT_STARTED | No printing UX work started. |
+| G05 | BLOCKED | G00/G01 final qualification and G02 visual/integration evidence remain. |
+| G06 | BLOCKED | Target, physical, release and owner authorization gates remain. |
+
+### Remaining blockers and next-loop handoff
+
+For G00, the owner action remains to identify the affected instance and provide
+sanitized upload status/response identity, resolved branding ID/reference
+state, authenticated logo retrieval status/MIME/size/hash, and active
+database/storage binding. Do not repeat unchanged runtime probes.
+
+For G02, inspect the actual PDFs in the Loop 04 review package with an approved
+viewer/raster tool and provide visual approval or specific corrections.
+Physical qualification remains separate. Next loop may begin isolated G03
+implementation while preserving G00/G01 final blockers and keeping G05/G06
+blocked. No production mutation, PR, push, merge, deployment, physical print or
+release acceptance occurred.
