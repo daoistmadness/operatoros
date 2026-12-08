@@ -5,7 +5,7 @@ last_reviewed: 2026-12-08
 
 # Inventory Label V2 execution ledger
 
-- Latest loop: 03 / 2026-12-08 / Codex / `codex/inventory-label-v2-loop01` / local commit pending / no PR.
+- Latest loop: 03 / 2026-12-08 / Codex / `codex/inventory-label-v2-loop01` / product source commit `baa5644c08db33362d95d1f60e5a24ea9078b3b8` / no PR.
 - Goal: Preserve the unresolved logo incident while completing an isolated, tested G02 foundation slice without production writes.
 - What changed: Loop 01 diagnostic assertion and Loop 02 runtime blocker are preserved. Loop 03 adds opt-in V2 settings, API contracts, rendering modes, an additive S61 migration, synthetic PDFs, and focused verification.
 - Decisions made (and why): Loop 03 separates development from qualification: G00/G01 remain blocked, while isolated G02 development may proceed. The verified remote remains the execution base. The shared checkout and its untracked `documents.md` remain untouched. V2 is administrator opt-in; all existing installations default to V1.
@@ -440,12 +440,12 @@ SHARED_CHECKOUT_SHA = aae607db51ffb6f18e94c529fd1217675c45a81e
 REMOTE_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
 LOCAL_ORIGIN_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
 EXECUTION_BASE_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
-END_SHA = PENDING_LOCAL_COMMIT
+END_SHA = baa5644c08db33362d95d1f60e5a24ea9078b3b8 (verified product source commit; subsequent ledger closeout is documentation-only)
 REMOTE_MAIN_FRESHNESS = VERIFIED
 WORKTREE = /home/mikhailryu/code/worktrees/operatoros/inventory-label-v2-loop01
 BRANCH = codex/inventory-label-v2-loop01
-WORKTREE_CHANGES = Loop 01 diagnostic assertion/docs index plus reviewed Loop 03 implementation, tests, generated contracts and ledger
-LOCAL_COMMITS_CREATED = PENDING_LOCAL_COMMIT
+WORKTREE_CHANGES = clean after product source and documentation-only ledger closeout commits
+LOCAL_COMMITS_CREATED = 2 local commits: product source plus documentation-only ledger closeout
 G00_INCIDENT_INVESTIGATION = BLOCKED; no new owner/runtime evidence
 G01_DEVELOPMENT = NOT_ADVANCED; no reliability defect was established
 G01_QUALIFICATION = BLOCKED_FOR_FINAL_QUALIFICATION
@@ -463,7 +463,7 @@ PRODUCT_CODE_CHANGES = Inventory label settings, V2 mode rendering, API/UI, cont
 SCHEMA_CHANGES = Additive SQLite S61 inventory_label_settings, default institutional-v1 / LOGO_AND_NAME
 SAMPLE_PDF_ARTIFACTS = 17 synthetic local PDFs; structural checks pass; raster visual inspection unavailable
 PRODUCTION_MUTATIONS = NONE
-COMMITS_CREATED = PENDING_LOCAL_COMMIT
+COMMITS_CREATED = baa5644c08db33362d95d1f60e5a24ea9078b3b8 (product source) plus one documentation-only ledger closeout commit; no push
 PRS_CREATED = NONE
 FINAL_RELEASE_ACCEPTANCE = PENDING
 ```
@@ -586,6 +586,7 @@ passing. It is an expected diagnostic, not a test failure.
 | `AGENT=1 mise exec -- bun run check:typebox` | 0 | TypeBox resolution passed. |
 | In `apps/web`: `AGENT=1 mise exec -- bun run typecheck` after OpenAPI regeneration | 0 | Typecheck passed. |
 | In `apps/web`: `AGENT=1 mise exec -- bun run api:check` after OpenAPI regeneration | 0 | `API_GENERATION_DRIFT_NONE`. |
+| `mise run test:fast` after the final ledger metadata update | 0 | Changed-path classifier selected `documentation-static-only`; no product suites rerun. |
 | `git diff --check` | 0 | No whitespace errors. |
 
 ### Synthetic sample PDFs
