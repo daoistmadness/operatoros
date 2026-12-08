@@ -1349,7 +1349,7 @@ target-runtime evidence is implied.
 
 | Check | Command | Exit | Result |
 | --- | --- | ---: | --- |
-| API selection, inventory, generation, history, replacement, resource and OpenAPI regressions | From `apps/api`: `bun test --isolate tests/inventory.test.ts tests/openapi-contract.test.ts` | 0 | 63 passed, 0 failed across 2 files, including exact mixed preflight/preview/generation concurrency boundary and whitespace-only replacement rejection. Rerun after product commit. |
+| API selection, inventory, generation, history, replacement, resource and OpenAPI regressions | From `apps/api`: `bun test --isolate tests/inventory.test.ts tests/openapi-contract.test.ts` | 0 | 63 passed, 0 failed across 2 files on product commit `223e387`, including exact mixed preflight/preview/generation concurrency boundary and whitespace-only replacement rejection. |
 | Frontend workflow and batching | From `apps/web`: `bun test --isolate src/pages/InventoryManagement.test.tsx src/lib/inventory/label-batching.test.ts` | 0 | 30 passed, 0 failed on product commit `223e387`; after adding the explicit 413 replan regression, 31 passed, 0 failed across 2 files on test-only commit `3dbf547`. |
 | Actual browser/API printing flow | `OPERATOROS_E2E_GREP='@inventory-label-printing|@data-reset' OPERATOROS_LABEL_EVIDENCE_DIR=/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop06 make e2e-smoke` | 0 | Backend 8/8 and web 4/4; synthetic asset resolved through the UI, actual PDF preview created without history, final generation recorded with `physical_print_confirmed_at = null`; evidence PDFs and manifest written. |
 | Actual browser/API history flow | `OPERATOROS_E2E_GREP='@inventory-label-history|@data-reset' make e2e-smoke` | 0 | Backend 8/8 and web 4/4; history, replacement and confirmation flow passed, including the History view. |
@@ -1362,6 +1362,13 @@ target-runtime evidence is implied.
 | OpenAPI generation drift | `bun --filter @operatoros/web api:check` | 0 | `API_GENERATION_DRIFT_NONE`. |
 | Documentation | `bun .github/scripts/check-markdown-links.ts && bun .github/scripts/check-markdown-organization.ts && bun .github/scripts/check-current-developer-docs.ts` | 0 | All three passed on the Loop 06 ledger working tree before its documentation commit. |
 | Staged product diff integrity | `git diff --cached --check` | 0 | Passed after correcting extra final blank lines. |
+
+Two earlier `mise run check:affected` attempts exited 1 with 554 API tests
+passing and one OpenAPI contract failure: the newly added selection-manifest
+route was absent from the accepted OpenAPI document. The accepted request
+schema and route were added, web API types regenerated, and `api:check` returned
+`API_GENERATION_DRIFT_NONE`; the final affected-package run then passed 555/555
+API tests. No existing contract assertion was weakened.
 
 A web unit-test command was first invoked from the repository root instead of
 `apps/web`; it exited 1 with 24 failures because `window` was undefined under
