@@ -5,12 +5,12 @@ last_reviewed: 2026-12-08
 
 # Inventory Label V2 execution ledger
 
-- Latest loop: 05 / 2026-12-08 / Codex / `codex/inventory-label-v2-loop01` / product source commit `82d7c880f8730a58071e84eeb28de53bfbb32c17` / tested tree through `a36c6df` / no PR.
-- Goal: Preserve the unresolved logo incident while completing isolated G03 visual preview and preview-to-final consistency qualification without production writes.
-- What changed: Loop 05 retains the G01/G02 source and adds an authenticated PDF preview route, actor-bound snapshot tokens, final-generation stale-state checks, minimal frontend preview integration, OpenAPI contracts and synthetic review PDFs.
-- Decisions made (and why): The existing measured PDF renderer remains authoritative; preview state is stateless and server-verified; legacy V1 final-generation callers retain their behavior. The feature worktree is based on verified remote main. The shared checkout and its untracked `documents.md` remain untouched. Preview does not create generation, audit or physical-confirmation records.
-- Open issues / follow-ups: G00 remains blocked because no new owner evidence identifies the screenshot runtime, upload response or active database/storage binding. G01/G02 final qualification, target verification, owner visual review, raster inspection and supported S61 recovery qualification remain open. G04 was not started.
-- Docs updated: This ledger and `CHANGELOG.md`; the `docs/README.md` ledger link remains unchanged.
+- Latest loop: 06 / 2026-12-08 / Codex / `codex/inventory-label-v2-loop01` / product source `223e387feaad8737cadeb8561f13d4b9f6fe899f` / test verification `3dbf547675537f0feb2b44f276ad26a5db4e631d` / G04 technical qualification PARTIAL / no PR.
+- Goal: Implement and technically qualify the bounded G04 printing workflow while preserving the unresolved G00 incident and previously accepted G01/G02/G03 work.
+- What changed: Loop 06 adds server-authoritative selection manifests, explicit selected/current-page/all-filtered scopes, bounded sheet-aligned batching, per-batch authoritative preview tokens, uncertainty reconciliation, and separate print/history/calibration views. The JSON preflight and authoritative PDF renderer remain in place.
+- Decisions made (and why): Selection resolution reuses inventory filters, ordering and `view_inventory` authorization. Batches honor existing ID, page, PDF, manifest and history bounds; each batch gets its own preview and final token. No schema, renderer, dependency, production, or infrastructure change was needed. The feature worktree is based on verified remote main; the shared checkout and its untracked `documents.md` remain untouched.
+- Open issues / follow-ups: G00 remains blocked without owner runtime evidence. G01 final, G02/G03 owner visual and raster qualification, G04 remaining accessibility/offset/uncertain-batch evidence, target verification, and S61 supported recovery remain open. G05/G06 remain blocked.
+- Docs updated: This ledger, `CHANGELOG.md`, and the external synthetic review package README; the `docs/README.md` ledger link remains unchanged.
 
 This ledger tracks qualification for the Inventory Label V2 plan. It records
 source and test evidence. It does not establish deployed behavior or release
@@ -1194,3 +1194,252 @@ do not treat the G03 synthetic gate as closing G05/G06. The smallest G00 owner
 action remains providing the affected application instance and sanitized
 upload status/response, resolved branding identity/reference, authenticated
 logo retrieval status/MIME/size/hash, and actual database/storage binding.
+
+## Loop 06: Implement bounded inventory label printing workflow
+
+```text
+LOOP_DISPOSITION = G04_IMPLEMENTED_TECHNICAL_QUALIFICATION_PARTIAL
+SELECTED_SCOPE = G04_PRINTING_WORKFLOW_SELECTION_BATCHING_HISTORY_CALIBRATION
+REMOTE_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+REMOTE_MAIN_FRESHNESS = VERIFIED_BY_TARGETED_FETCH_AND_LS_REMOTE
+SHARED_CHECKOUT_SHA = aae607db51ffb6f18e94c529fd1217675c45a81e
+EXECUTION_BASE_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+PREVIOUS_PRODUCT_SOURCE_SHA = 82d7c880f8730a58071e84eeb28de53bfbb32c17
+PREVIOUS_TESTED_TREE = a36c6df8657641a8d290a6fe39c5d133a8113f51
+PRODUCT_SOURCE_SHA = 223e387feaad8737cadeb8561f13d4b9f6fe899f
+PRODUCT_SOURCE_TREE = b77ee78ca6ef2e21e7c5ec2d5107a60dd35d894b
+TEST_VERIFICATION_SHA = 3dbf547675537f0feb2b44f276ad26a5db4e631d
+TESTED_TREE_SHA = f595f183020e2a2e49dea05dbf35a0642c1fcf53
+END_SHA = 3dbf547675537f0feb2b44f276ad26a5db4e631d (product source plus test-only verification commit; ledger closeout is a separate documentation commit)
+BRANCH = codex/inventory-label-v2-loop01
+WORKTREE = isolated feature worktree; clean after ledger closeout
+LOCAL_COMMITS_CREATED = 223e387feaad8737cadeb8561f13d4b9f6fe899f, 3dbf547675537f0feb2b44f276ad26a5db4e631d, plus the ledger closeout commit
+G00 = BLOCKED
+G01_DEVELOPMENT = IMPLEMENTED; retained
+G01_SYNTHETIC_QUALIFICATION = PARTIAL
+G01_FINAL_QUALIFICATION = BLOCKED
+G02_IMPLEMENTATION = COMPLETE; retained
+G02_AUTOMATED_QUALIFICATION = PARTIAL
+G02_OWNER_VISUAL_APPROVAL = PENDING
+G03_IMPLEMENTATION = COMPLETE; retained
+G03_AUTOMATED_TECHNICAL_QUALIFICATION = PASS_SYNTHETIC_ISOLATED
+G03_OWNER_VISUAL_APPROVAL = PENDING
+G04_IMPLEMENTATION = COMPLETE_FOR_BOUNDED_SLICE
+G04_TECHNICAL_QUALIFICATION = PARTIAL
+G04_RASTER_VISUAL_INSPECTION = UNAVAILABLE
+G04_OWNER_VISUAL_APPROVAL = PENDING
+G05 = BLOCKED
+G06 = BLOCKED
+S61_MIGRATION = INHERITED_LOOP04_SYNTHETIC_EVIDENCE; NOT_CHANGED_OR_RERUN
+S61_RESTART_PERSISTENCE = INHERITED_LOOP04_SYNTHETIC_EVIDENCE; NOT_CHANGED_OR_RERUN
+S61_BACKUP_RESTORE = INHERITED_LOOP04_SYNTHETIC_EVIDENCE; NOT_CHANGED_OR_RERUN
+S61_SUPPORTED_RECOVERY = PARTIAL_FORWARD_ONLY; NO_DOWNGRADE_ATTEMPTED
+ROOT_CAUSE = UNVERIFIED
+AC_VERIFIED = 34/60
+PHYSICAL_QUALIFICATION = 0/32
+PRODUCT_CODE_CHANGES = SELECTION_MANIFEST_AND_G04_PRINTING_WORKFLOW
+SCHEMA_CHANGES = NONE
+PRODUCTION_MUTATIONS = NONE
+PRS_CREATED = NONE
+CI_RUNS = NONE
+DEPLOYMENT = NONE
+ARTIFACT_PACKAGE = /home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop06
+FINAL_RELEASE_ACCEPTANCE = PENDING
+```
+
+### Repository recovery and authority
+
+The feature worktree was recovered at Loop 05 ledger closeout
+`564fe4021f835197a9d709e926f7fe4507226a68`, on
+`codex/inventory-label-v2-loop01`, with a clean initial working tree and ten
+commits ahead of `origin/main`. Its remote is
+`git@github.com:daoistmadness/operatoros.git`. Targeted remote discovery
+(`git fetch --no-tags origin main` and `git ls-remote origin refs/heads/main`)
+verified remote main and fresh `origin/main` at
+`50d4ef83ef1762db015a5009b91adae8a2043b77`; the execution base is the same
+commit and is an ancestor of the feature branch. The product commit's parent is
+the prior ledger closeout; the product and test-only commits bring the branch to
+twelve commits ahead of main. The primary shared checkout remains at
+`aae607db51ffb6f18e94c529fd1217675c45a81e`; its unrelated untracked
+`documents.md` was not touched.
+
+The supplied consolidated `operatoros-inventory-v2-full-plan.md` and
+`operatoros-inventory-v2-handover.md` were not present in the repository or
+available local artifact search. The missing documents were requested earlier
+but were not supplied. This loop proceeded only within the explicit Loop 06
+scope, root `AGENTS.md`, repository documentation, and the latest execution
+ledger. No assertion is made that the missing documents were read. The ledger
+retains all 60 acceptance IDs and all 32 physical scenarios.
+
+### G03 entry reconciliation
+
+No new G03 product defect was established. The existing server preflight
+intentionally issues an actor-bound token before the visual-PDF request. That
+token establishes server-side snapshot consistency; it does not prove that a
+person viewed the preview. The supported V2 UI separately retrieves the actual
+PDF and enables final generation only while a preview for the matching request
+is current. Final generation re-resolves and verifies authoritative inputs on
+the server. Legacy V1 callers retain their supported behavior. This contract
+was kept; no token redesign, durable preview state, database table, or
+renderer was added. Direct API use can request a consistent snapshot without
+proving human visual review, so owner review remains separate.
+
+The actor binding, server canonicalization, current asset/master-data values,
+branding identity, mode-sensitive managed-logo hash (with no logo-byte
+retrieval for `NAME_ONLY`), layout/template/settings, ordered IDs and repeats,
+slot/offset/output settings, and replacement context remain in the existing
+snapshot contract. The current API tests exercise the exact shared admission
+boundary across JSON preflight, preview PDF and final generation: three
+concurrent operations return two `200` responses and one `429`, with one
+successful generation record. AC-064/065 and AC-076 were revalidated by the
+current Inventory/OpenAPI and full API tests. AC-076's responsible actor,
+generation record, transactional audit, and separately idempotent physical
+confirmation remain supported. No production or target-runtime observation
+was made.
+
+### G04 implementation
+
+- Added authenticated `POST /api/inventory/labels/selection-manifest`. It uses
+  the existing inventory filter semantics and `created_at DESC, id DESC`
+  order for `FILTERS`; `IDS` resolution preserves requested order and
+  intentional repeats. It reports missing IDs rather than silently dropping
+  them. It uses the existing `view_inventory` capability and bounds a
+  resolved selection at 11,700 records.
+- Added explicit `SELECTED`, `CURRENT_PAGE`, and `ALL_FILTERED` operator scopes.
+  A changed selection/filter invalidates the verified manifest and requires
+  re-resolution. “Halaman ini” is labeled separately from all filtered results.
+- Added a bounded planner that preserves order and repeats, aligns batch
+  boundaries to sheet capacity where constraints permit, starts later batches
+  at slot one, and limits each generation by 300 IDs, 32 KiB serialized
+  history manifest, and 300 pages. When a PDF request returns the existing
+  resource-limit response, the operator sees an explicit smaller-plan action;
+  every re-planned batch gets a fresh preview and token. Total resolved
+  selection is bounded to 11,700.
+- Added distinct print, history, and calibration views; label count, template,
+  header mode, starting slot, sheet/batch count, final-sheet open slots, and
+  100% Actual Size guidance; actionable fit, missing-asset, stale-preview,
+  limit, generation, and uncertain-outcome messages; and preview object-URL
+  cleanup.
+- Added batch outcome states for generated, failed, and uncertain outcomes.
+  A lost or server-error response remains uncertain, history is scanned before
+  retry, and absence from the scanned history does not prove failure. Retry
+  after uncertainty requires an explicit duplicate-risk acknowledgment. The
+  UI does not claim exactly-once generation or physical printing.
+- Kept existing generation history, confirmation and replacement endpoints;
+  added regression coverage rejecting whitespace-only replacement reasons
+  without creating a generation. No schema, migration, database, renderer,
+  dependency, credential, or production change was made.
+
+The local product commit is
+`223e387feaad8737cadeb8561f13d4b9f6fe899f` (tree
+`b77ee78ca6ef2e21e7c5ec2d5107a60dd35d894b`). The commit updates 14 files,
+including the changelog, contracts/OpenAPI, API, frontend, tests, and browser
+smoke coverage. No G05/G06 implementation was started.
+
+### Verification evidence
+
+All repository API/web tests used isolated synthetic databases, sessions,
+assets, and storage. The full affected-package run was executed on the G04
+working tree before the product commit; the committed product files match the
+tested behavior. The subsequent normalization removed only extra blank lines at
+EOF in three new files. The focused API suite and initial 30-test web suite
+were rerun against the exact product commit. An additional 413-replan
+regression was then tested on test-only commit `3dbf547` (tree `f595f183`). No
+target-runtime evidence is implied.
+
+| Check | Command | Exit | Result |
+| --- | --- | ---: | --- |
+| API selection, inventory, generation, history, replacement, resource and OpenAPI regressions | From `apps/api`: `bun test --isolate tests/inventory.test.ts tests/openapi-contract.test.ts` | 0 | 63 passed, 0 failed across 2 files, including exact mixed preflight/preview/generation concurrency boundary and whitespace-only replacement rejection. Rerun after product commit. |
+| Frontend workflow and batching | From `apps/web`: `bun test --isolate src/pages/InventoryManagement.test.tsx src/lib/inventory/label-batching.test.ts` | 0 | 30 passed, 0 failed on product commit `223e387`; after adding the explicit 413 replan regression, 31 passed, 0 failed across 2 files on test-only commit `3dbf547`. |
+| Actual browser/API printing flow | `OPERATOROS_E2E_GREP='@inventory-label-printing|@data-reset' OPERATOROS_LABEL_EVIDENCE_DIR=/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop06 make e2e-smoke` | 0 | Backend 8/8 and web 4/4; synthetic asset resolved through the UI, actual PDF preview created without history, final generation recorded with `physical_print_confirmed_at = null`; evidence PDFs and manifest written. |
+| Actual browser/API history flow | `OPERATOROS_E2E_GREP='@inventory-label-history|@data-reset' make e2e-smoke` | 0 | Backend 8/8 and web 4/4; history, replacement and confirmation flow passed, including the History view. |
+| Affected-package gate | `mise run check:affected` | 0 | 14/14 Turbo tasks succeeded. Full API suite: 555 passed, 0 failed, 22,516 assertions, 83 files. `affected_base=origin/main` at `50d4ef83`; script reported working-tree changes are not represented by commit refs. |
+| API typecheck | `bun run --filter @operatoros/api typecheck` | 0 | Passed. |
+| Contracts typecheck | `bun run --filter @operatoros/contracts typecheck` | 0 | Passed. |
+| Web typecheck | `bun run --filter @operatoros/web typecheck` | 0 | Passed on the test-only verification commit. |
+| Lint | `bun run lint` | 0 | Passed on the test-only verification commit. |
+| Architecture, TypeBox, contract boundaries | `bun run check:architecture && bun run check:typebox && bun run check:contracts` | 0 | All three checks passed. |
+| OpenAPI generation drift | `bun --filter @operatoros/web api:check` | 0 | `API_GENERATION_DRIFT_NONE`. |
+| Documentation | `bun .github/scripts/check-markdown-links.ts && bun .github/scripts/check-markdown-organization.ts && bun .github/scripts/check-current-developer-docs.ts` | 0 | All three passed on the Loop 06 ledger working tree before its documentation commit. |
+| Staged product diff integrity | `git diff --cached --check` | 0 | Passed after correcting extra final blank lines. |
+
+A web unit-test command was first invoked from the repository root instead of
+`apps/web`; it exited 1 with 24 failures because `window` was undefined under
+the root Node test context. This did not exercise the workspace's configured
+browser environment. The corrected `apps/web` command first passed 30/30 tests
+on the product commit. After adding the 413 regression, the same command
+passed 31/31 on the test-only verification commit.
+
+### PDF evidence and review limits
+
+The external package is
+`/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop06/`.
+It contains actual preview/final PDF response bytes from the synthetic browser
+flow, `manifest.json`, `README.md`, and `SHA256SUMS`. Hash verification with
+`sha256sum -c SHA256SUMS` passed for all four files. Both PDFs are 1,197 bytes
+and SHA-256
+`bc1d646a564841f5400931168e45821379d49286d9aac5bb49539bdd08686738`; the
+manifest hash is
+`aa9d041249c2367114fcb6b54c34f9763d478792642c569c414965eb64d35bbf`.
+
+The Loop 04 39-PDF owner-review package and Loop 05 package were preserved;
+Loop 05's ten recorded hashes were previously verified. The prior approved
+rasterizer discovery found no installed `pdftoppm`, `pdftocairo`, `mutool`,
+`mupdf`, `qpdf`, `gs`, or `magick`; no raster inspection is claimed here. The
+new PDF pair qualifies actual endpoint output and matching inputs only. It does
+not establish visual approval, target behavior, or physical printing.
+
+### Acceptance traceability delta
+
+The denominator remains 60, with all IDs retained. The previous recorded
+count was 32/60 from Loop 05. This loop newly qualifies AC-077 and AC-078 on
+synthetic API evidence, bringing the recorded count to 34/60. AC-070 through
+AC-075 have implementation evidence but remain PARTIAL because this loop did
+not complete the full accessibility, page-change, skipped-slot placement,
+uncertain multi-batch and calibration-PDF qualification matrix. AC-064,
+AC-065 and AC-076 retain their previous PASS and were revalidated by current
+source tests as noted above. Target status remains NOT_RUN; owner and physical
+status are separate.
+
+| AC | Previous final | Implementation | Synthetic evidence / tested source | Target | Owner / physical | New final and limitation |
+| --- | --- | --- | --- | --- | --- | --- |
+| AC-064 | PASS (Loop 05) | COMPLETE | Loop 05 resource matrix retained; current `inventory.test.ts` tests exact shared two-operation admission cap across preflight, PDF preview, and final generation; source `223e387` | NOT_RUN | Owner visual pending; no physical test required for API boundary | PASS; synthetic only, no heap profiling |
+| AC-065 | PASS (Loop 05) | COMPLETE | Loop 05 multi-page order, repeated IDs, logo placement and output bounds retained; current full API and Inventory suites pass; source `223e387` | NOT_RUN | Owner visual pending; physical separate | PASS; synthetic bounded renderer only |
+| AC-070 | NOT_RUN | COMPLETE | `InventoryManagement.test.tsx` verifies separate print/history/calibration task views; history and print browser smoke flows pass; source `223e387` | NOT_RUN | Owner UI review pending; no physical evidence | PARTIAL; keyboard/focus and full empty/error/accessibility matrix incomplete |
+| AC-071 | NOT_RUN | COMPLETE | API tests verify filter order, repeats, missing IDs, authorization and invalid scope; UI tests distinguish selected/current page/all-filtered and re-resolve filters; selected-scope E2E; source `223e387` | NOT_RUN | Owner review pending | PARTIAL; no browser E2E for every scope and page-change boundary |
+| AC-072 | NOT_RUN | COMPLETE | Planner tests cover all four capacities, 620 labels with slot offset, page totals, 301-label batches and 32 KiB splitting; source `223e387` | NOT_RUN | Owner review pending | PARTIAL; complete template/start-slot change matrix not qualified |
+| AC-073 | NOT_RUN | COMPLETE | Existing renderer tests cover `starting_index=2`, offsets and slot assignment; planner applies first slot only to first batch; source `223e387` | NOT_RUN | Owner digital review and physical printing pending | PARTIAL; PDF skipped-slot emptiness/placement not independently inspected |
+| AC-074 | NOT_RUN | COMPLETE | Planner tests ID/page/manifest limits and split ordering; UI test on `3dbf547` injects final-generation 413, confirms explicit replan and a fresh token for the smaller manifest; other batching/uncertain-response tests on `223e387` | NOT_RUN | Owner review pending | PARTIAL; multi-batch partial failure is component-tested, not exercised in browser E2E |
+| AC-075 | NOT_RUN | COMPLETE | UI surfaces fit/missing/stale/resource/generation states and preserves history/calibration views; history browser flow passes; source `223e387` | NOT_RUN | Owner digital review pending | PARTIAL; calibration PDF and full diagnostic matrix remain unqualified |
+| AC-076 | PASS (Loop 05) | COMPLETE | Actor metadata, generation/history/audit transaction, no physical confirmation at generation, and audit-failure rollback remain covered by current API suite; source `223e387` | NOT_RUN | Owner visual pending; physical remains separate | PASS; synthetic only, no exactly-once delivery claim |
+| AC-077 | NOT_RUN | COMPLETE | Current API integration test verifies idempotent confirmation, allowed source-manifest replacement, invalid unrelated asset, whitespace-only reason rejection without history mutation, and successful required-reason replacement; source `223e387` | NOT_RUN | Physical printing remains 0/32 | PASS; API semantics synthetic only |
+| AC-078 | NOT_RUN | COMPLETE | Current API test caps generations at 500, preserves all 500 paginated history records, confirms evicted generation's administrative audit remains, and verifies failed persistence atomicity; source `223e387` | NOT_RUN | Owner review pending | PASS; synthetic only |
+
+No other AC final disposition changed. In particular G00's incident criteria,
+G01/G02 final qualification, G03 owner visual approval, AC-080 through AC-083,
+and all owner/target/physical requirements remain open. Physical qualification
+is still `0/32`.
+
+### Loop 06 gate disposition and handoff
+
+| Gate | Loop 06 disposition | Evidence or blocker |
+| --- | --- | --- |
+| G00 | BLOCKED | No new owner-provided runtime trace; original upload/logo failure remains unreproduced and root cause unverified. |
+| G01 development | IMPLEMENTED — retained | No G01 product change this loop. |
+| G01 synthetic qualification | PARTIAL | Prior synthetic work retained; outstanding lifecycle matrix remains. |
+| G01 final qualification | BLOCKED | G00 and target-runtime evidence remain unresolved. |
+| G02 implementation | COMPLETE — retained | S61 configuration, legacy default, opt-in V2, header modes and measured renderer retained. |
+| G02 automated qualification | PARTIAL | Synthetic migration and rendering evidence retained; owner visual and remaining compatibility evidence open. |
+| G02/G03 owner visual approval | PENDING | Owner review of packaged actual PDFs has not been supplied. |
+| G03 technical qualification | PASS — SYNTHETIC ISOLATED SCOPE | Snapshot consistency and actual preview flow remain; token alone does not prove a human viewed the preview. |
+| G04 implementation | COMPLETE FOR BOUNDED SLICE | Explicit scopes, manifest endpoint, batches, preview/final workflow, history and calibration views implemented. |
+| G04 technical qualification | PARTIAL | AC-070–075 remain partial; AC-077/078 pass. No raster, target, owner, or physical evidence. |
+| G05 | BLOCKED | G00/G01/G02/G03 final qualification and shared integration evidence remain outstanding. |
+| G06 | BLOCKED | Target, physical, release and separate deployment acceptance remain outstanding. |
+
+No schema delta, production mutation, PR, CI run, deployment, owner visual
+approval, physical print, or release acceptance occurred. Next bounded work is
+to finish the specific G04 partial matrix (scope/page-change integration,
+skipped-slot PDF placement, multi-batch uncertain/partial failure, calibration
+PDF and keyboard/focus states) without starting G05. Keep G00 owner evidence,
+G02/G03 visual review, and S61 supported recovery as separate unresolved work.
