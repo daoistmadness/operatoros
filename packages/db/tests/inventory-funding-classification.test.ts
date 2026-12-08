@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFreshDatabase, CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, migrateExistingDatabase, openDatabase, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION, S59_SCHEMA_VERSION, S60_SCHEMA_VERSION, schemaFingerprint } from "../src";
+import { createFreshDatabase, CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, migrateExistingDatabase, openDatabase, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION, S59_SCHEMA_VERSION, S60_SCHEMA_VERSION, S61_SCHEMA_VERSION, schemaFingerprint } from "../src";
 import { installS59InventoryFundingSources } from "../src/bootstrap";
 import { openSqliteConnection } from "../src/sqlite-client";
 
@@ -28,7 +28,9 @@ function withS58Database(run: (path: string) => void): void {
       );
 
       db.exec("DROP TABLE inventory_label_generations");
+      db.exec("DROP TABLE inventory_label_settings");
       db.run("DELETE FROM operatoros_schema_migrations WHERE version = ?", [S60_SCHEMA_VERSION]);
+      db.run("DELETE FROM operatoros_schema_migrations WHERE version = ?", [S61_SCHEMA_VERSION]);
       db.run("DELETE FROM inventory_funding_sources WHERE code IN ('BOSP_REGULER','BOSP_KINERJA')");
       db.run("DELETE FROM operatoros_schema_migrations WHERE version = ?", [S59_SCHEMA_VERSION]);
       expect(schemaFingerprint(db)).toBe(S58_SCHEMA_FINGERPRINT);
@@ -56,7 +58,7 @@ describe("Inventory BOSP funding migration", () => {
       });
       expect(db.query("SELECT version,predecessor FROM operatoros_schema_migrations WHERE version = ?").get(CURRENT_SCHEMA_VERSION)).toEqual({
         version: CURRENT_SCHEMA_VERSION,
-        predecessor: S59_SCHEMA_VERSION,
+        predecessor: S60_SCHEMA_VERSION,
       });
       expect(db.query("SELECT version,schema_fingerprint FROM operatoros_schema_migrations WHERE version = ?").get(S58_SCHEMA_VERSION)).toEqual({
         version: S58_SCHEMA_VERSION,

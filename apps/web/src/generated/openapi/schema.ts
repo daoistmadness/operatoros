@@ -6454,6 +6454,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inventory/labels/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiInventoryLabelsSettings"];
+        put: operations["putApiInventoryLabelsSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/inventory/labels/templates": {
         parameters: {
             query?: never;
@@ -10282,6 +10298,10 @@ export interface components {
             recommended_template_id?: "103" | "107" | "a4-standard" | "a4-compact";
         };
         LabelPrintPreflightResponse: {
+            /** @enum {string} */
+            layout_version: "institutional-v1" | "institutional-v2";
+            /** @enum {string} */
+            header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY";
             template: {
                 /** @enum {string} */
                 id: "103" | "107" | "a4-standard" | "a4-compact";
@@ -10368,6 +10388,19 @@ export interface components {
         InventoryLabelHistoryResponse: {
             items: components["schemas"]["InventoryLabelHistoryEntry"][];
             next_cursor: string | null;
+        };
+        InventoryLabelSettingsResponse: {
+            /** @enum {string} */
+            layout_version: "institutional-v1" | "institutional-v2";
+            /** @enum {string} */
+            header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY";
+            updated_at: string;
+        };
+        InventoryLabelSettingsUpdateRequest: {
+            /** @enum {string} */
+            layout_version: "institutional-v1" | "institutional-v2";
+            /** @enum {string} */
+            header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY";
         };
     };
     responses: never;
@@ -25681,6 +25714,68 @@ export interface operations {
         requestBody?: never;
         responses: never;
     };
+    getApiInventoryLabelsSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current inventory label layout settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryLabelSettingsResponse"];
+                };
+            };
+        };
+    };
+    putApiInventoryLabelsSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryLabelSettingsUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated inventory label layout settings */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryLabelSettingsResponse"];
+                };
+            };
+            /** @description The selected header mode requires a valid managed logo or branding changed during activation */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
+            /** @description Configured school branding is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
+        };
+    };
     getApiInventoryLabelsTemplates: {
         parameters: {
             query?: never;
@@ -25754,6 +25849,15 @@ export interface operations {
                     "application/json": components["schemas"]["LabelPrintPreflightResponse"];
                 };
             };
+            /** @description LOGO_ONLY requires a valid managed logo */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
             /** @description Mandatory label content exceeds the safe rendering limit or does not fit */
             422: {
                 headers: {
@@ -25768,6 +25872,15 @@ export interface operations {
                 headers: {
                     /** @description Seconds to wait before retrying */
                     "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
+            /** @description Configured school branding is unavailable */
+            503: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {
@@ -25839,6 +25952,15 @@ export interface operations {
                     "application/pdf": string;
                 };
             };
+            /** @description LOGO_ONLY requires a valid managed logo */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
             /** @description Generated PDF or history manifest exceeds its configured size limit */
             413: {
                 headers: {
@@ -25862,6 +25984,15 @@ export interface operations {
                 headers: {
                     /** @description Seconds to wait before retrying */
                     "Retry-After"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
+            /** @description Configured school branding is unavailable */
+            503: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

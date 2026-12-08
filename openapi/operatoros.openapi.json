@@ -37968,6 +37968,68 @@
         "operationId": "getApiInventoryExportXlsx"
       }
     },
+    "/api/inventory/labels/settings": {
+      "get": {
+        "operationId": "getApiInventoryLabelsSettings",
+        "responses": {
+          "200": {
+            "description": "Current inventory label layout settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLabelSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putApiInventoryLabelsSettings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryLabelSettingsUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated inventory label layout settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLabelSettingsResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The selected header mode requires a valid managed logo or branding changed during activation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Configured school branding is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/inventory/labels/templates": {
       "get": {
         "operationId": "getApiInventoryLabelsTemplates"
@@ -38196,6 +38258,16 @@
               }
             }
           },
+          "409": {
+            "description": "LOGO_ONLY requires a valid managed logo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Mandatory label content exceeds the safe rendering limit or does not fit",
             "content": {
@@ -38216,6 +38288,16 @@
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Configured school branding is unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -38451,6 +38533,16 @@
               }
             }
           },
+          "409": {
+            "description": "LOGO_ONLY requires a valid managed logo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Generated PDF or history manifest exceeds its configured size limit",
             "content": {
@@ -38481,6 +38573,16 @@
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Configured school branding is unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -54643,6 +54745,8 @@
       "LabelPrintPreflightResponse": {
         "type": "object",
         "required": [
+          "layout_version",
+          "header_mode",
           "template",
           "total_assets",
           "starting_index",
@@ -54654,6 +54758,21 @@
           "pages"
         ],
         "properties": {
+          "layout_version": {
+            "type": "string",
+            "enum": [
+              "institutional-v1",
+              "institutional-v2"
+            ]
+          },
+          "header_mode": {
+            "type": "string",
+            "enum": [
+              "LOGO_ONLY",
+              "LOGO_AND_NAME",
+              "NAME_ONLY"
+            ]
+          },
           "template": {
             "type": "object",
             "required": [
@@ -55087,6 +55206,58 @@
               {
                 "type": "null"
               }
+            ]
+          }
+        }
+      },
+      "InventoryLabelSettingsResponse": {
+        "type": "object",
+        "required": [
+          "layout_version",
+          "header_mode",
+          "updated_at"
+        ],
+        "properties": {
+          "layout_version": {
+            "type": "string",
+            "enum": [
+              "institutional-v1",
+              "institutional-v2"
+            ]
+          },
+          "header_mode": {
+            "type": "string",
+            "enum": [
+              "LOGO_ONLY",
+              "LOGO_AND_NAME",
+              "NAME_ONLY"
+            ]
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "InventoryLabelSettingsUpdateRequest": {
+        "type": "object",
+        "required": [
+          "layout_version",
+          "header_mode"
+        ],
+        "properties": {
+          "layout_version": {
+            "type": "string",
+            "enum": [
+              "institutional-v1",
+              "institutional-v2"
+            ]
+          },
+          "header_mode": {
+            "type": "string",
+            "enum": [
+              "LOGO_ONLY",
+              "LOGO_AND_NAME",
+              "NAME_ONLY"
             ]
           }
         }

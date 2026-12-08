@@ -11,6 +11,7 @@ import {
   type ResolvedLabelTemplate,
 } from "@operatoros/contracts/inventory";
 import type { LabelFitDiagnosticDto, LabelFitFieldDto } from "@operatoros/contracts/inventory";
+import type { InventoryLabelHeaderMode, InventoryLabelLayoutVersion } from "@operatoros/contracts/inventory";
 import { SCHOOL_LOGO_MAX_PIXELS, validateSchoolLogo } from "./report-branding-logo";
 
 const UPNG = UPNGModule as unknown as {
@@ -20,6 +21,7 @@ const UPNG = UPNGModule as unknown as {
 
 export const MM_TO_PT = 72 / 25.4; // 2.834645669291339
 export const INVENTORY_LABEL_LAYOUT_VERSION = "institutional-v1";
+export const INVENTORY_LABEL_LAYOUT_V2_VERSION = "institutional-v2";
 export const INVENTORY_LABEL_MAX_TEXT_CODE_POINTS = 4096;
 
 export interface LabelAssetItem {
@@ -43,6 +45,8 @@ export interface LabelBranding {
 
 export interface LabelPdfOptions {
   templateId: string;
+  layoutVersion?: InventoryLabelLayoutVersion;
+  headerMode?: InventoryLabelHeaderMode;
   templateOverride?: ResolvedLabelTemplate;
   startingIndex?: number;
   offsetXmm?: number;
@@ -399,7 +403,15 @@ function planAssetLayout(args: {
   colors: { primary: ReturnType<typeof rgb>; dark: ReturnType<typeof rgb>; muted: ReturnType<typeof rgb>; accent: ReturnType<typeof rgb> };
 }): { layout: AssetLabelLayout; diagnostics: LabelFitDiagnosticDto[] } {
   const { asset, template } = args;
-  const style = READABILITY[template.contentPreset];
+  const baseStyle = READABILITY[template.contentPreset];
+  const layoutVersion = args.options.layoutVersion ?? INVENTORY_LABEL_LAYOUT_VERSION;
+  const style = layoutVersion === INVENTORY_LABEL_LAYOUT_V2_VERSION
+    ? {
+      ...baseStyle,
+      logoWidthMm: baseStyle.logoWidthMm * 1.15,
+      logoHeightMm: baseStyle.logoHeightMm * 1.15,
+    }
+    : baseStyle;
   const offsetXmm = args.options.offsetXmm ?? template.defaultOffsetXMm;
   const offsetYmm = args.options.offsetYmm ?? template.defaultOffsetYMm;
   const rect = toPdfRect(template, args.slot, offsetXmm, offsetYmm);
@@ -445,10 +457,15 @@ function planAssetLayout(args: {
     return result.block;
   };
 
-  const institutionName = args.options.branding?.institutionName;
+  const headerMode = args.options.headerMode ?? "LOGO_AND_NAME";
+  const institutionName = layoutVersion === INVENTORY_LABEL_LAYOUT_V2_VERSION && headerMode === "LOGO_ONLY"
+    ? undefined
+    : args.options.branding?.institutionName;
   const hasInstitutionName = institutionName !== undefined;
   const headerColumnGap = hasInstitutionName ? style.blockGapPt : 0;
-  const institutionWidth = hasInstitutionName ? (headerWidth - headerColumnGap) * 0.62 : 0;
+  const institutionWidth = hasInstitutionName
+    ? (headerWidth - headerColumnGap) * (layoutVersion === INVENTORY_LABEL_LAYOUT_V2_VERSION ? 0.55 : 0.62)
+    : 0;
   const schoolUnitWidth = hasInstitutionName ? headerWidth - institutionWidth - headerColumnGap : headerWidth;
   const institution = institutionName !== undefined
     ? choose("institution_name", institutionName, institutionWidth, 2, style.header, args.fonts.bold, args.colors.primary)
@@ -456,7 +473,10 @@ function planAssetLayout(args: {
   const schoolUnit = choose("school_unit_name", asset.school_unit_name, schoolUnitWidth, 2, style.header, args.fonts.bold, args.colors.primary);
   const headerBlocks = [institution, schoolUnit].filter((block): block is TextBlock => Boolean(block));
   const headerTextHeight = Math.max(0, ...headerBlocks.map((block) => block.height));
-  const code = choose("asset_code", asset.asset_code, contentBounds.width, 2, style.code, args.fonts.bold, args.colors.primary);
+  const codeSize = layoutVersion === INVENTORY_LABEL_LAYOUT_V2_VERSION
+    ? { preferred: style.code.preferred + 1, minimum: style.code.minimum + 0.5 }
+    : style.code;
+  const code = choose("asset_code", asset.asset_code, contentBounds.width, 2, codeSize, args.fonts.bold, args.colors.primary);
   const optional: TextBlock[] = [];
   if (template.contentPreset === "standard" && asset.brand) {
     const block = choose("brand", asset.brand, contentBounds.width, 2, style.metadata, args.fonts.regular, args.colors.muted);
@@ -732,7 +752,9 @@ async function prepareLabelPdf(assets: LabelAssetItem[], options: LabelPdfOption
     bold: await document.embedFont(StandardFonts.HelveticaBold),
   };
   const monochrome = options.monochrome ?? false;
-  const logo = options.branding?.logo;
+  const logo = options.layoutVersion === INVENTORY_LABEL_LAYOUT_V2_VERSION && options.headerMode === "NAME_ONLY"
+    ? undefined
+    : options.branding?.logo;
   let logoImage: PDFImage | null = null;
   if (logo) {
     logoImage = monochrome

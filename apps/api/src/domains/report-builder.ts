@@ -285,6 +285,14 @@ export function reportBuilderRoutes(app: any, context: AuthContext, storageDir?:
         if (!brand) throw Object.assign(new Error("Branding configuration not found."), { status: 404 });
         const current = parseManagedSchoolLogo(brand.logo_path);
         if (!current) throw Object.assign(new Error("No managed school logo is configured."), { status: 409 });
+        const requiredByInventoryLabels = client.query(
+          `SELECT 1 FROM inventory_label_settings
+           WHERE id = 1 AND layout_version = 'institutional-v2' AND header_mode = 'LOGO_ONLY'
+             AND EXISTS (SELECT 1 FROM report_branding_configs WHERE id = ? AND is_default = 1)`,
+        ).get(ctx.params.branding_id);
+        if (requiredByInventoryLabels) {
+          throw Object.assign(new Error("Switch inventory labels away from V2 LOGO_ONLY before removing the default school logo."), { status: 409 });
+        }
         client.run("UPDATE report_branding_configs SET logo_path = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [ctx.params.branding_id]);
         auditSchoolLogo(context, actorUser, Number(ctx.params.branding_id), "SCHOOL_LOGO_REMOVE", current, null);
         return current;

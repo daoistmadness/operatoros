@@ -158,6 +158,17 @@ describe("school logo validation and persistence", () => {
       expect(saved.status).toBe(200);
       const savedBody = await saved.json() as { sha256: string; size_bytes: number; mime_type: string; cleanup_pending: boolean };
       expect(savedBody).toMatchObject({ size_bytes: png.byteLength, mime_type: "image/png", cleanup_pending: false });
+      const brandingResponse = await app.handle(new Request("http://local/api/report-builder/branding", {
+        headers: { cookie: adminCookie },
+      }));
+      expect(brandingResponse.status).toBe(200);
+      const brandingBody = await brandingResponse.json() as {
+        resolved_default: { id: number; logo_preview_url: string | null };
+      };
+      expect(brandingBody.resolved_default).toMatchObject({
+        id: brandId,
+        logo_preview_url: `/api/report-builder/branding/${brandId}/logo?v=${savedBody.sha256}`,
+      });
       const initialReference = database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId) as { logo_path: string };
       const initialLogo = parseManagedSchoolLogo(initialReference.logo_path)!;
       const initialPath = reportFilePath(dirname(databasePath), initialLogo.sha256);

@@ -103,8 +103,8 @@ describe("full OpenAPI contract", () => {
         expect(idempotencyHeader?.description).toContain("64 KiB");
         expect(idempotencyHeader?.description).toContain("normal cap is 512 active receipts per database");
       }
-      expect(Object.keys(candidateOperations)).toHaveLength(468);
-      expect(Object.keys(operations(reference))).toHaveLength(469);
+      expect(Object.keys(candidateOperations)).toHaveLength(470);
+      expect(Object.keys(operations(reference))).toHaveLength(471);
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.get).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.put).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk/documents"]?.post).toBeDefined();

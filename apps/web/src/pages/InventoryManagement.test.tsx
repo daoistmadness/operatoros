@@ -33,6 +33,8 @@ vi.mock("../api/inventory", () => ({
   downloadLabelsPdf: vi.fn(),
   fetchInventoryLabelHistory: vi.fn(),
   confirmInventoryLabelPrint: vi.fn(),
+  fetchInventoryLabelSettings: vi.fn(),
+  updateInventoryLabelSettings: vi.fn(),
   downloadCalibrationPdf: vi.fn(),
   fetchLabelTemplates: vi.fn(),
   downloadInventoryXlsx: vi.fn(),
@@ -211,6 +213,15 @@ describe("InventoryManagement Page", () => {
     mockedTestFunction(api.fetchInventorySchoolUnits).mockResolvedValue(mockSchoolUnits);
     mockedTestFunction(api.previewLabels).mockResolvedValue({ fits: true, diagnostics: [] } as any);
     mockedTestFunction(api.fetchInventoryLabelHistory).mockResolvedValue({ items: [], next_cursor: null });
+    mockedTestFunction(api.fetchInventoryLabelSettings).mockResolvedValue({
+      layout_version: "institutional-v1",
+      header_mode: "LOGO_AND_NAME",
+      updated_at: "2026-12-08T00:00:00.000Z",
+    });
+    mockedTestFunction(api.updateInventoryLabelSettings).mockImplementation(async (settings) => ({
+      ...settings,
+      updated_at: "2026-12-08T00:01:00.000Z",
+    }));
     mockedTestFunction(api.confirmInventoryLabelPrint).mockResolvedValue(undefined);
     mockedTestFunction(api.downloadLabelsPdf).mockResolvedValue(new Blob(["synthetic pdf"], { type: "application/pdf" }));
   });
@@ -688,6 +699,21 @@ describe("InventoryManagement Page", () => {
     expect(document.body.textContent).toContain("Posisi Awal Stiker");
     expect(document.body.textContent).toContain("Kalibrasi Margin Printer");
     expect(document.body.textContent).toContain("Lembar Kalibrasi PDF");
+    expect(document.body.textContent).toContain("Header institusi");
+    expect(document.body.textContent).toContain("Legacy (institutional-v1)");
+
+    await setSelectValue("#inventory-label-layout-version", "institutional-v2");
+    await setSelectValue("#inventory-label-header-mode", "NAME_ONLY");
+    await act(async () => {
+      Array.from(document.body.querySelectorAll("button")).find((button) => button.textContent?.includes("Simpan header label"))?.click();
+    });
+    await flush();
+    expect(mockedTestFunction(api.updateInventoryLabelSettings).mock.calls[0]?.[0]).toEqual({
+      layout_version: "institutional-v2",
+      header_mode: "NAME_ONLY",
+    });
+    expect(document.querySelector<HTMLSelectElement>("#inventory-label-layout-version")?.value).toBe("institutional-v2");
+    expect(document.querySelector<HTMLSelectElement>("#inventory-label-header-mode")?.value).toBe("NAME_ONLY");
 
     // Switch to A4 Standar and verify cutting guides option appears and slot count updates to 24
     const a4Btn = Array.from(document.body.querySelectorAll("button")).find(

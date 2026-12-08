@@ -1,3 +1,32 @@
+import { Type, type Static } from "@sinclair/typebox";
+
+export type InventoryLabelHeaderMode = "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY";
+export type InventoryLabelLayoutVersion = "institutional-v1" | "institutional-v2";
+
+export const InventoryLabelHeaderModeSchema = Type.Union([
+  Type.Literal("LOGO_ONLY"),
+  Type.Literal("LOGO_AND_NAME"),
+  Type.Literal("NAME_ONLY"),
+]);
+
+export const InventoryLabelLayoutVersionSchema = Type.Union([
+  Type.Literal("institutional-v1"),
+  Type.Literal("institutional-v2"),
+]);
+
+export const InventoryLabelSettingsResponse = Type.Object({
+  layout_version: InventoryLabelLayoutVersionSchema,
+  header_mode: InventoryLabelHeaderModeSchema,
+  updated_at: Type.String(),
+});
+export type InventoryLabelSettingsResponseDto = Static<typeof InventoryLabelSettingsResponse>;
+
+export const InventoryLabelSettingsUpdateRequest = Type.Object({
+  layout_version: InventoryLabelLayoutVersionSchema,
+  header_mode: InventoryLabelHeaderModeSchema,
+}, { additionalProperties: false });
+export type InventoryLabelSettingsUpdateRequestDto = Static<typeof InventoryLabelSettingsUpdateRequest>;
+
 export type LabelTemplateFamily = "manufacturer" | "standard_paper";
 export type LabelPageOrientation = "portrait" | "landscape";
 export type LabelContentPreset = "standard" | "compact";

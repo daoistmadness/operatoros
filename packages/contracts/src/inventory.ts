@@ -1,4 +1,5 @@
 import { Type, type Static } from "@sinclair/typebox";
+import { InventoryLabelHeaderModeSchema, InventoryLabelLayoutVersionSchema } from "./inventory-labels";
 
 export const AssetCategory = Type.String({ minLength: 2, maxLength: 8, pattern: "^[A-Z0-9]+$" });
 export type AssetCategoryDto = Static<typeof AssetCategory>;
@@ -354,6 +355,8 @@ const LabelPreviewPlacement = Type.Object({
 });
 
 export const LabelPrintPreflightResponse = Type.Object({
+  layout_version: InventoryLabelLayoutVersionSchema,
+  header_mode: InventoryLabelHeaderModeSchema,
   template: LabelPreviewTemplate,
   total_assets: Type.Integer({ minimum: 0 }),
   starting_index: Type.Integer({ minimum: 0 }),

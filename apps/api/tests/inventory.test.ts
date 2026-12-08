@@ -213,6 +213,231 @@ function setup() {
 }
 
 describe("Inventory & Asset Labels V1", () => {
+  it("keeps V2 opt-in and persists audited header settings for administrators", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const staffCookie = await login(app, "staff");
+
+      const initial = await app.handle(request("GET", "/api/inventory/labels/settings", adminCookie));
+      expect(initial.status).toBe(200);
+      expect(await initial.json()).toMatchObject({
+        layout_version: "institutional-v1",
+        header_mode: "LOGO_AND_NAME",
+      });
+
+      const denied = await app.handle(request("PUT", "/api/inventory/labels/settings", staffCookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      expect(denied.status).not.toBe(200);
+
+      const enabled = await app.handle(request("PUT", "/api/inventory/labels/settings", adminCookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      expect(enabled.status).toBe(200);
+      expect(await enabled.json()).toMatchObject({
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      });
+
+      const persisted = await app.handle(request("GET", "/api/inventory/labels/settings", adminCookie));
+      expect(persisted.status).toBe(200);
+      expect(await persisted.json()).toMatchObject({
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      });
+      expect(database.client.query(`SELECT operation, entity_type, entity_reference
+        FROM operations_audit_events WHERE operation='UPDATE_INVENTORY_LABEL_SETTINGS'`).all()).toHaveLength(1);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("renders each V2 header mode and keeps NAME_ONLY independent of logo storage", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const assetResponse = await app.handle(request("POST", "/api/inventory/assets", adminCookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Long realistic synthetic laboratory laptop asset with optional details",
+        brand: "Synthetic Brand",
+        location: "Synthetic laboratory room",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(assetResponse.status).toBe(201);
+      const asset = await assetResponse.json() as { id: string };
+      const assetBefore = database.client.query("SELECT id,asset_code,item_name FROM inventory_assets WHERE id = ?").get(asset.id);
+      const brandingRow = database.client.query(
+        "SELECT id FROM report_branding_configs WHERE is_default = 1 ORDER BY id ASC LIMIT 1",
+      ).get() as { id: number };
+      const brandingId = brandingRow.id;
+      const upload = await validateSchoolLogo(syntheticLogoPng(64, 32), "image/png");
+      storeReportFile(root, syntheticLogoPng(64, 32));
+      const logoReference = managedSchoolLogoReference(upload);
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE id = ?", [
+        logoReference,
+        brandingId,
+      ]);
+
+      const labelRequest = { asset_ids: [asset.id], template_id: "103", monochrome: false };
+      const legacyResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(legacyResponse.status).toBe(200);
+      const legacyBytes = new Uint8Array(await legacyResponse.arrayBuffer());
+      expect(await extractPdfText(legacyBytes)).toContain("Synthetic School");
+      expect(database.client.query("SELECT layout_version FROM inventory_label_generations ORDER BY sequence DESC LIMIT 1").get()).toEqual({
+        layout_version: "institutional-v1",
+      });
+
+      const setMode = (header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY") => app.handle(
+        request("PUT", "/api/inventory/labels/settings", adminCookie, {
+          layout_version: "institutional-v2",
+          header_mode,
+        }),
+      );
+      const logoOnlySetting = await setMode("LOGO_ONLY");
+      expect(logoOnlySetting.status).toBe(200);
+      const logoOnlyResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(logoOnlyResponse.status).toBe(200);
+      const logoOnlyBytes = new Uint8Array(await logoOnlyResponse.arrayBuffer());
+      const logoOnlyText = await extractPdfText(logoOnlyBytes);
+      expect(logoOnlyText).not.toContain("Synthetic School");
+      expect(logoOnlyText).toContain("SD Edelweiss");
+      expect(Buffer.from(logoOnlyBytes).toString("latin1")).toContain("/Subtype /Image");
+      const blockedLogoRemoval = await app.handle(request(
+        "DELETE",
+        `/api/report-builder/branding/${brandingId}/logo`,
+        adminCookie,
+      ));
+      expect(blockedLogoRemoval.status).toBe(409);
+      expect(await blockedLogoRemoval.json()).toMatchObject({ detail: expect.stringContaining("Switch inventory labels away") });
+      expect(database.client.query("SELECT layout_version FROM inventory_label_generations ORDER BY sequence DESC LIMIT 1").get()).toEqual({
+        layout_version: "institutional-v2",
+      });
+
+      expect((await setMode("LOGO_AND_NAME")).status).toBe(200);
+      const bothResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(bothResponse.status).toBe(200);
+      const bothBytes = new Uint8Array(await bothResponse.arrayBuffer());
+      expect(await extractPdfText(bothBytes)).toContain("Synthetic School");
+      expect(Buffer.from(bothBytes).toString("latin1")).toContain("/Subtype /Image");
+
+      const removedLogo = await app.handle(request(
+        "DELETE",
+        `/api/report-builder/branding/${brandingId}/logo`,
+        adminCookie,
+      ));
+      expect(removedLogo.status).toBe(200);
+      const nameFallback = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(nameFallback.status).toBe(200);
+      const nameFallbackBytes = new Uint8Array(await nameFallback.arrayBuffer());
+      expect(await extractPdfText(nameFallbackBytes)).toContain("Synthetic School");
+      expect(Buffer.from(nameFallbackBytes).toString("latin1")).not.toContain("/Subtype /Image");
+
+      const logoRequired = await setMode("LOGO_ONLY");
+      expect(logoRequired.status).toBe(409);
+      expect(await (await app.handle(request("GET", "/api/inventory/labels/settings", adminCookie))).json()).toMatchObject({
+        layout_version: "institutional-v2",
+        header_mode: "LOGO_AND_NAME",
+      });
+
+      const unavailableReference = managedSchoolLogoReference({
+        mimeType: "image/png",
+        sha256: "a".repeat(64),
+        sizeBytes: 1,
+      });
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE id = ?", [unavailableReference, brandingId]);
+      const unavailable = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(unavailable.status).toBe(503);
+
+      expect((await setMode("NAME_ONLY")).status).toBe(200);
+      const nameOnly = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(nameOnly.status).toBe(200);
+      const nameOnlyBytes = new Uint8Array(await nameOnly.arrayBuffer());
+      expect(await extractPdfText(nameOnlyBytes)).toContain("Synthetic School");
+      expect(Buffer.from(nameOnlyBytes).toString("latin1")).not.toContain("/Subtype /Image");
+      expect(database.client.query("SELECT id,asset_code,item_name FROM inventory_assets WHERE id = ?").get(asset.id)).toEqual(assetBefore);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects LOGO_ONLY activation when concurrent default-logo removal wins", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const brandingRow = database.client.query(
+        "SELECT id FROM report_branding_configs WHERE is_default = 1 ORDER BY id ASC LIMIT 1",
+      ).get() as { id: number };
+      const bytes = syntheticLogoPng(64, 32);
+      const upload = await validateSchoolLogo(bytes, "image/png");
+      storeReportFile(root, bytes);
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE id = ?", [
+        managedSchoolLogoReference(upload), brandingRow.id,
+      ]);
+
+      const activate = app.handle(request("PUT", "/api/inventory/labels/settings", adminCookie, {
+        layout_version: "institutional-v2",
+        header_mode: "LOGO_ONLY",
+      }));
+      const remove = app.handle(request("DELETE", `/api/report-builder/branding/${brandingRow.id}/logo`, adminCookie));
+      const [activationResponse, removalResponse] = await Promise.all([activate, remove]);
+
+      expect(removalResponse.status).toBe(200);
+      expect(activationResponse.status).toBe(409);
+      expect(await activationResponse.json()).toMatchObject({
+        detail: expect.stringContaining("Branding changed"),
+      });
+      expect(database.client.query("SELECT layout_version,header_mode FROM inventory_label_settings WHERE id=1").get()).toEqual({
+        layout_version: "institutional-v1",
+        header_mode: "LOGO_AND_NAME",
+      });
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id=?").get(brandingRow.id)).toEqual({
+        logo_path: null,
+      });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps registered template geometry and increases V2 asset-code prominence", async () => {
+    const templates = getRegisteredLabelTemplates();
+    expect(templates.map(({ id, pageWidthMm, pageHeightMm, labelWidthMm, labelHeightMm, columns, rows, slotsPerPage, orientation, slots }) => ({
+      id, pageWidthMm, pageHeightMm, labelWidthMm, labelHeightMm, columns, rows, slotsPerPage, orientation,
+      first: [slots[0]!.xMm, slots[0]!.yTopMm, slots[0]!.widthMm, slots[0]!.heightMm],
+      last: [slots.at(-1)!.xMm, slots.at(-1)!.yTopMm, slots.at(-1)!.widthMm, slots.at(-1)!.heightMm],
+    }))).toEqual([
+      { id: "103", pageWidthMm: 215.138, pageHeightMm: 296.926, labelWidthMm: 64, labelHeightMm: 32, columns: 3, rows: 4, slotsPerPage: 12, orientation: "portrait", first: [5.84, 14.14, 64, 32], last: [144.25, 124.82, 64, 32] },
+      { id: "107", pageWidthMm: 296.926, pageHeightMm: 254, labelWidthMm: 50, labelHeightMm: 18, columns: 3, rows: 10, slotsPerPage: 30, orientation: "landscape", first: [10.84, 50.82, 50, 18], last: [119.16, 229.2, 50, 18] },
+      { id: "a4-standard", pageWidthMm: 210, pageHeightMm: 297, labelWidthMm: 64, labelHeightMm: 32, columns: 3, rows: 8, slotsPerPage: 24, orientation: "portrait", first: [6, 10, 64, 32], last: [140, 255, 64, 32] },
+      { id: "a4-compact", pageWidthMm: 210, pageHeightMm: 297, labelWidthMm: 50, labelHeightMm: 18, columns: 3, rows: 13, slotsPerPage: 39, orientation: "portrait", first: [27, 16.5, 50, 18], last: [133, 262.5, 50, 18] },
+    ]);
+
+    for (const template of templates) {
+      const legacy = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: template.id,
+        layoutVersion: "institutional-v1",
+      });
+      const v2 = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: template.id,
+        layoutVersion: "institutional-v2",
+        headerMode: "NAME_ONLY",
+      });
+      expect(legacy.fits).toBe(true);
+      expect(v2.fits).toBe(true);
+      expect(v2.template).toEqual(legacy.template);
+      const legacyCode = legacy.layouts[0]!.textRuns.find((run) => run.field === "asset_code")!;
+      const v2Code = v2.layouts[0]!.textRuns.find((run) => run.field === "asset_code")!;
+      expect(v2Code.fontSize).toBeGreaterThan(legacyCode.fontSize);
+    }
+  });
+
   it("lists organizational school units through Inventory permissions without widening Staff access", async () => {
     const { root, database, app } = setup();
     try {

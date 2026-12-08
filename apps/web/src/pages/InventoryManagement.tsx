@@ -28,6 +28,8 @@ import {
   type InventorySchoolUnitDto,
   type LabelFitDiagnosticDto,
   type InventoryLabelHistoryEntryDto,
+  type InventoryLabelSettingsResponseDto,
+  type InventoryLabelSettingsUpdateRequestDto,
 } from "@operatoros/contracts/inventory";
 import { AppLink } from "../components/AppLink";
 import { PageHeader } from "../components/common/page-header";
@@ -58,6 +60,8 @@ import {
   fetchInventoryLabelHistory,
   confirmInventoryLabelPrint,
   downloadCalibrationPdf,
+  fetchInventoryLabelSettings,
+  updateInventoryLabelSettings,
 } from "../api/inventory";
 import { useAuth } from "../context/AuthContext";
 import { fetchInventoryMasterData } from "../api/inventory";
@@ -1893,6 +1897,8 @@ function LabelPrintModal({
   selectedIds: string[];
   onClose: () => void;
 }) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const templates = useMemo(() => getRegisteredLabelTemplates(), []);
   const manufacturerTemplates = useMemo(
     () => templates.filter((t) => t.family === "manufacturer"),
@@ -1933,6 +1939,29 @@ function LabelPrintModal({
   const [replacementSelection, setReplacementSelection] = useState<number[]>([]);
   const [replacementReason, setReplacementReason] = useState("");
   const queryClient = useQueryClient();
+  const labelSettingsQuery = useQuery({
+    queryKey: queryKeys.inventory.labelSettings(),
+    queryFn: fetchInventoryLabelSettings,
+  });
+  const [layoutVersion, setLayoutVersion] = useState<InventoryLabelSettingsResponseDto["layout_version"]>("institutional-v1");
+  const [headerMode, setHeaderMode] = useState<InventoryLabelSettingsResponseDto["header_mode"]>("LOGO_AND_NAME");
+  useEffect(() => {
+    if (!labelSettingsQuery.data) return;
+    setLayoutVersion(labelSettingsQuery.data.layout_version);
+    setHeaderMode(labelSettingsQuery.data.header_mode);
+  }, [labelSettingsQuery.data]);
+  const settingsMutation = useMutation({
+    mutationFn: updateInventoryLabelSettings,
+    onSuccess: (settings) => {
+      queryClient.setQueryData(queryKeys.inventory.labelSettings(), settings);
+      setErrorMsg("");
+    },
+    onError: (error) => setErrorMsg(getPageApiError(error, "Gagal menyimpan konfigurasi header label.")),
+  });
+  const settingsSaved = labelSettingsQuery.data;
+  const settingsDirty = Boolean(settingsSaved && (
+    settingsSaved.layout_version !== layoutVersion || settingsSaved.header_mode !== headerMode
+  ));
   const labelHistoryQuery = useInfiniteQuery({
     queryKey: queryKeys.inventory.labelHistory(),
     initialPageParam: undefined as string | undefined,
@@ -1989,6 +2018,18 @@ function LabelPrintModal({
   };
 
   const handleGeneratePdf = async (mode: "preview" | "download") => {
+    if (!settingsSaved || labelSettingsQuery.isError) {
+      setErrorMsg("Konfigurasi header label tidak dapat dimuat. Perbarui dialog sebelum membuat PDF.");
+      return;
+    }
+    if (settingsDirty) {
+      setErrorMsg("Simpan konfigurasi header sebelum membuat PDF label.");
+      return;
+    }
+    if (settingsMutation.isPending) {
+      setErrorMsg("Tunggu sampai konfigurasi header selesai disimpan sebelum membuat PDF label.");
+      return;
+    }
     if (replacementTarget && !replacementReason.trim()) {
       setErrorMsg("Isi alasan pembuatan label pengganti.");
       return;
@@ -2183,6 +2224,63 @@ function LabelPrintModal({
               <span>Halaman: {totalPages}</span>
             </div>
           </div>
+
+          <section className="space-y-2 rounded-md border p-3" aria-label="Konfigurasi header label">
+            <div>
+              <h3 className="text-sm font-semibold">Header institusi</h3>
+              <p className="text-xs text-muted-foreground">Konfigurasi ini berlaku untuk PDF label inventaris berikutnya dan tidak mengubah laporan akademik.</p>
+            </div>
+            {labelSettingsQuery.isPending ? <p className="text-xs text-muted-foreground">Memuat konfigurasi header…</p> : null}
+            {labelSettingsQuery.isError ? <p role="alert" className="text-xs text-destructive">Konfigurasi header tidak dapat dimuat.</p> : null}
+            {settingsSaved && !isAdmin ? (
+              <p className="text-xs text-muted-foreground">{settingsSaved.layout_version} · {settingsSaved.header_mode}</p>
+            ) : null}
+            {isAdmin ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <Label htmlFor="inventory-label-layout-version">Versi layout</Label>
+                  <select
+                    id="inventory-label-layout-version"
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                    value={layoutVersion}
+                    disabled={!settingsSaved || settingsMutation.isPending}
+                    onChange={(event) => setLayoutVersion(event.target.value as InventoryLabelSettingsUpdateRequestDto["layout_version"])}
+                  >
+                    <option value="institutional-v1">Legacy (institutional-v1)</option>
+                    <option value="institutional-v2">Institutional V2</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="inventory-label-header-mode">Mode header</Label>
+                  <select
+                    id="inventory-label-header-mode"
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                    value={headerMode}
+                    disabled={!settingsSaved || layoutVersion !== "institutional-v2" || settingsMutation.isPending}
+                    onChange={(event) => setHeaderMode(event.target.value as InventoryLabelSettingsUpdateRequestDto["header_mode"])}
+                  >
+                    <option value="LOGO_ONLY">Logo dan unit sekolah</option>
+                    <option value="LOGO_AND_NAME">Logo, nama institusi, dan unit</option>
+                    <option value="NAME_ONLY">Nama institusi dan unit</option>
+                  </select>
+                </div>
+                {layoutVersion === "institutional-v2" && headerMode === "LOGO_ONLY" ? (
+                  <p className="text-xs text-muted-foreground sm:col-span-2">Mode ini memerlukan logo terkelola. Logo default tidak dapat dihapus sampai mode label diganti.</p>
+                ) : null}
+                <div className="sm:col-span-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={!settingsDirty || !settingsSaved || settingsMutation.isPending}
+                    onClick={() => settingsMutation.mutate({ layout_version: layoutVersion, header_mode: headerMode })}
+                  >
+                    {settingsMutation.isPending ? "Menyimpan…" : "Simpan header label"}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </section>
 
           {replacementTarget && (
             <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-50/50 p-3 dark:bg-amber-950/20">
@@ -2414,14 +2512,14 @@ function LabelPrintModal({
               type="button"
               variant="outline"
               onClick={() => handleGeneratePdf("download")}
-              disabled={isGenerating || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
+              disabled={isGenerating || settingsDirty || settingsMutation.isPending || !settingsSaved || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
             >
               Unduh PDF
             </Button>
             <Button
               type="button"
               onClick={() => handleGeneratePdf("preview")}
-              disabled={isGenerating || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
+              disabled={isGenerating || settingsDirty || settingsMutation.isPending || !settingsSaved || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
               className="gap-1.5"
             >
               <Printer className="size-4" />

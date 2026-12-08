@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFreshDatabase, CURRENT_SCHEMA_FINGERPRINT, migrateExistingDatabase, openDatabase, schemaFingerprint, S60_SCHEMA_VERSION } from "../src";
+import { createFreshDatabase, CURRENT_SCHEMA_FINGERPRINT, migrateExistingDatabase, openDatabase, schemaFingerprint, S60_SCHEMA_VERSION, S61_SCHEMA_VERSION } from "../src";
 import type { SqliteClient } from "../src/sqlite-client";
 
 type SchemaSetup = (path: string) => void;
@@ -16,7 +16,9 @@ function prepareS59Upgrade(path: string): void {
   const source = openDatabase(path, { validate: false });
   try {
     source.client.exec("DROP TABLE inventory_label_generations");
+    source.client.exec("DROP TABLE inventory_label_settings");
     source.client.run("DELETE FROM operatoros_schema_migrations WHERE version = ?", [S60_SCHEMA_VERSION]);
+    source.client.run("DELETE FROM operatoros_schema_migrations WHERE version = ?", [S61_SCHEMA_VERSION]);
   } finally {
     source.close();
   }
@@ -102,7 +104,7 @@ describe("Inventory label history replacement constraint", () => {
     });
   }
 
-  it("keeps fresh and upgraded S60 schema fingerprints in parity", () => {
+  it("keeps fresh and upgraded label-history schema fingerprints in parity", () => {
     let freshFingerprint = "";
     let upgradedFingerprint = "";
     withDatabase(prepareFreshS60, (client) => {

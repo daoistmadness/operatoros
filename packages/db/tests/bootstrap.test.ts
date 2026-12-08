@@ -15,6 +15,10 @@ describe("SQLite S5.5 fresh bootstrap", () => {
       const db = handle.client;
       try {
         expect(db.query("SELECT version FROM operatoros_schema_migrations WHERE version = ?").get(CURRENT_SCHEMA_VERSION)).toEqual({ version: CURRENT_SCHEMA_VERSION });
+        expect(db.query("SELECT layout_version,header_mode FROM inventory_label_settings WHERE id=1").get()).toEqual({
+          layout_version: "institutional-v1",
+          header_mode: "LOGO_AND_NAME",
+        });
         expect(db.query("SELECT version,predecessor FROM operatoros_schema_migrations WHERE version = ?").get(S58_SCHEMA_VERSION)).toEqual({ version: S58_SCHEMA_VERSION, predecessor: null });
         expect(db.query("SELECT code,display_name FROM inventory_funding_sources WHERE code IN ('BOSP_REGULER','BOSP_KINERJA') ORDER BY code").all()).toEqual([
           { code: "BOSP_KINERJA", display_name: "BOSP KINERJA" },

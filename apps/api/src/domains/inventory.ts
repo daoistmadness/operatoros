@@ -16,6 +16,8 @@ import {
   InventoryLabelHistoryEntry,
   InventoryLabelHistoryQuery,
   InventoryLabelHistoryResponse,
+  InventoryLabelSettingsResponse,
+  InventoryLabelSettingsUpdateRequest,
   LabelCalibrationRequest,
   InventoryMasterDataResponse,
   CreateAssetCategoryRequest,
@@ -35,6 +37,8 @@ import {
   type AssetConditionDto,
   type AssetStatusDto,
   type InventoryLabelHistoryEntryDto,
+  type InventoryLabelSettingsResponseDto,
+  type InventoryLabelSettingsUpdateRequestDto,
   type LabelFitDiagnosticDto,
   type InventoryImportCommitResponseDto,
   type InventoryImportPreviewResponseDto,
@@ -46,7 +50,7 @@ import {
   preflightAssetLabels,
   LabelContentFitError,
   LabelLogoPreparationError,
-  INVENTORY_LABEL_LAYOUT_VERSION,
+  INVENTORY_LABEL_LAYOUT_V2_VERSION,
   INVENTORY_LABEL_MAX_TEXT_CODE_POINTS,
   makeLabelTextLimitDiagnostic,
   makeLabelUnsupportedGlyphDiagnostic,
@@ -165,6 +169,7 @@ function persistInventoryLabelGeneration(db: SqliteClient, user: CurrentUser, re
   id: string;
   generatedAt: string;
   templateId: string;
+  layoutVersion: string;
   assets: LabelAssetItem[];
   startingIndex: number;
   pageCount: number;
@@ -192,7 +197,7 @@ function persistInventoryLabelGeneration(db: SqliteClient, user: CurrentUser, re
          replacement_of_id, replacement_reason, asset_manifest_json, starting_index, page_count,
          monochrome, cutting_guides, offset_x_mm, offset_y_mm, output_bytes, output_sha256)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [record.id, user.username, user.role, record.generatedAt, record.templateId, INVENTORY_LABEL_LAYOUT_VERSION,
+      [record.id, user.username, user.role, record.generatedAt, record.templateId, record.layoutVersion,
         record.generationKind, record.replacementOfId, record.replacementReason, manifestJson,
         record.startingIndex, record.pageCount, record.monochrome, record.cuttingGuides,
         record.offsetXmm, record.offsetYmm, record.pdfBytes.byteLength, pdfSha256],
@@ -205,7 +210,7 @@ function persistInventoryLabelGeneration(db: SqliteClient, user: CurrentUser, re
       asset_codes: record.assets.map(({ asset_code }) => asset_code),
       asset_manifest_sha256: manifestSha256,
       template_id: record.templateId,
-      layout_version: INVENTORY_LABEL_LAYOUT_VERSION,
+      layout_version: record.layoutVersion,
       page_count: record.pageCount,
       starting_index: record.startingIndex,
       monochrome: record.monochrome,
@@ -318,16 +323,91 @@ class LabelBrandingUnavailableError extends Error {
   }
 }
 
-async function loadInventoryLabelBranding(db: SqliteClient, storageDir?: string): Promise<LabelBranding | undefined> {
-  const configured = db.query(
-    "SELECT school_name, logo_path FROM report_branding_configs ORDER BY is_default DESC, id ASC LIMIT 1",
-  ).get() as { school_name: string; logo_path: string | null } | null;
-  if (!configured) return undefined;
+class LabelLogoRequiredError extends Error {
+  constructor() {
+    super("INVENTORY_LABEL_LOGO_REQUIRED");
+    this.name = "LabelLogoRequiredError";
+  }
+}
 
-  const branding: LabelBranding = { institutionName: String(configured.school_name ?? "") };
+class LabelBrandingChangedError extends Error {
+  constructor() {
+    super("INVENTORY_LABEL_BRANDING_CHANGED");
+    this.name = "LabelBrandingChangedError";
+  }
+}
+
+type InventoryLabelSettings = InventoryLabelSettingsResponseDto;
+
+type InventoryLabelBrandingConfig = {
+  id: number;
+  school_name: string;
+  logo_path?: string | null;
+};
+
+function getInventoryLabelSettings(db: SqliteClient): InventoryLabelSettings {
+  const row = db.query(
+    "SELECT layout_version, header_mode, updated_at FROM inventory_label_settings WHERE id = 1",
+  ).get() as { layout_version: InventoryLabelSettingsResponseDto["layout_version"]; header_mode: InventoryLabelSettingsResponseDto["header_mode"]; updated_at: string } | null;
+  if (!row) throw new Error("INVENTORY_LABEL_SETTINGS_MISSING");
+  return { layout_version: row.layout_version, header_mode: row.header_mode, updated_at: String(row.updated_at) };
+}
+
+function readInventoryLabelBrandingConfig(
+  db: SqliteClient,
+  settings: Pick<InventoryLabelSettings, "layout_version" | "header_mode">,
+): InventoryLabelBrandingConfig | null {
+  const isNameOnly = settings.layout_version === INVENTORY_LABEL_LAYOUT_V2_VERSION && settings.header_mode === "NAME_ONLY";
+  const row = db.query(
+    `SELECT id, school_name${isNameOnly ? "" : ", logo_path"}
+     FROM report_branding_configs ORDER BY is_default DESC, id ASC LIMIT 1`,
+  ).get() as { id: number; school_name: string | null; logo_path?: string | null } | null;
+  if (!row) return null;
+  return {
+    id: Number(row.id),
+    school_name: String(row.school_name ?? ""),
+    ...(isNameOnly ? {} : { logo_path: row.logo_path ?? null }),
+  };
+}
+
+function sameInventoryLabelBrandingConfig(
+  left: InventoryLabelBrandingConfig | null,
+  right: InventoryLabelBrandingConfig | null,
+  settings: Pick<InventoryLabelSettings, "layout_version" | "header_mode">,
+): boolean {
+  if (left === null || right === null) return left === right;
+  if (left.id !== right.id || left.school_name !== right.school_name) return false;
+  return settings.layout_version === INVENTORY_LABEL_LAYOUT_V2_VERSION && settings.header_mode === "NAME_ONLY"
+    ? true
+    : left.logo_path === right.logo_path;
+}
+
+async function loadInventoryLabelBranding(
+  db: SqliteClient,
+  storageDir: string | undefined,
+  settings: Pick<InventoryLabelSettings, "layout_version" | "header_mode">,
+  configured = readInventoryLabelBrandingConfig(db, settings),
+): Promise<LabelBranding | undefined> {
+  const isV2 = settings.layout_version === INVENTORY_LABEL_LAYOUT_V2_VERSION;
+  const isNameOnly = isV2 && settings.header_mode === "NAME_ONLY";
+  if (!configured) {
+    if (!isV2) return undefined;
+    if (settings.header_mode === "LOGO_ONLY") throw new LabelLogoRequiredError();
+    throw new LabelBrandingUnavailableError();
+  }
+
+  const institutionName = String(configured.school_name ?? "");
+  if (isV2 && settings.header_mode !== "LOGO_ONLY" && !institutionName.trim()) {
+    throw new LabelBrandingUnavailableError();
+  }
+  const branding: LabelBranding = {};
+  if (!isV2 || settings.header_mode !== "LOGO_ONLY") branding.institutionName = institutionName;
+  if (isNameOnly) return branding;
+
   let logo: ReturnType<typeof parseManagedSchoolLogo>;
   try { logo = parseManagedSchoolLogo(configured.logo_path); }
   catch { throw new LabelBrandingUnavailableError(); }
+  if (isV2 && settings.header_mode === "LOGO_ONLY" && !logo) throw new LabelLogoRequiredError();
   if (logo) {
     if (!storageDir) throw new LabelBrandingUnavailableError();
     try {
@@ -345,6 +425,10 @@ async function loadInventoryLabelBranding(db: SqliteClient, storageDir?: string)
 }
 
 function failUnavailableLabelBranding(set: any, error: unknown) {
+  if (error instanceof LabelLogoRequiredError) {
+    set.status = 409;
+    return { detail: "LOGO_ONLY requires a valid managed school logo. Configure one in Settings or choose another header mode." };
+  }
   if (!(error instanceof LabelBrandingUnavailableError) && !(error instanceof LabelLogoPreparationError)) return null;
   set.status = 503;
   return { detail: "Configured school branding is unavailable. Check Settings before printing labels." };
@@ -2169,6 +2253,56 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
     }
   }, { query: AssetQuery });
 
+  app.get("/api/inventory/labels/settings", ({ set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
+    if (!user) return { detail: "Authentication required" };
+    return getInventoryLabelSettings(context.database.client);
+  }, { response: InventoryLabelSettingsResponse });
+
+  app.put("/api/inventory/labels/settings", async ({ body, set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { role: "admin" });
+    if (!user) return { detail: "Administrator access is required." };
+    const db = context.database.client;
+    const settings = body as InventoryLabelSettingsUpdateRequestDto;
+    const expectedBranding = settings.layout_version === INVENTORY_LABEL_LAYOUT_V2_VERSION
+      ? readInventoryLabelBrandingConfig(db, settings)
+      : null;
+    if (settings.layout_version === INVENTORY_LABEL_LAYOUT_V2_VERSION) {
+      try {
+        await loadInventoryLabelBranding(db, reportStorageDir, settings, expectedBranding);
+      } catch (error) {
+        const brandingError = failUnavailableLabelBranding(set, error);
+        if (brandingError) return brandingError;
+        throw error;
+      }
+    }
+
+    try {
+      db.transaction(() => {
+        if (settings.layout_version === INVENTORY_LABEL_LAYOUT_V2_VERSION &&
+          !sameInventoryLabelBrandingConfig(expectedBranding, readInventoryLabelBrandingConfig(db, settings), settings)) {
+          throw new LabelBrandingChangedError();
+        }
+        const updatedAt = new Date().toISOString();
+        db.run(
+          "UPDATE inventory_label_settings SET layout_version = ?, header_mode = ?, updated_at = ? WHERE id = 1",
+          [settings.layout_version, settings.header_mode, updatedAt],
+        );
+        audit(db, user, "UPDATE_INVENTORY_LABEL_SETTINGS", "1", ["layout_version", "header_mode"], {
+          layout_version: settings.layout_version,
+          header_mode: settings.header_mode,
+        }, "manage_inventory", "MEDIUM", "INVENTORY_LABEL_SETTINGS");
+      }).immediate();
+    } catch (error) {
+      if (error instanceof LabelBrandingChangedError) {
+        set.status = 409;
+        return { detail: "Branding changed while saving inventory label settings. Review Settings and retry." };
+      }
+      throw error;
+    }
+    return getInventoryLabelSettings(db);
+  }, { body: InventoryLabelSettingsUpdateRequest });
+
   app.get("/api/inventory/labels/templates", ({ set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
     if (!user) return { detail: "Authentication required" };
@@ -2222,6 +2356,7 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       }
     }
 
+    const settings = getInventoryLabelSettings(db);
     let preflight: Awaited<ReturnType<typeof preflightAssetLabels>>;
     const releaseRender = acquireInventoryLabelRender();
     if (!releaseRender) {
@@ -2232,12 +2367,14 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
     try {
       preflight = await preflightAssetLabels(assets, {
         templateId: template.id,
+        layoutVersion: settings.layout_version,
+        headerMode: settings.header_mode,
         startingIndex,
         offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
         offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
         monochrome: body.monochrome ?? false,
         cuttingGuides: body.cutting_guides,
-        branding: await loadInventoryLabelBranding(db, reportStorageDir),
+        branding: await loadInventoryLabelBranding(db, reportStorageDir, settings),
       });
     } catch (error) {
       const brandingError = failUnavailableLabelBranding(set, error);
@@ -2258,6 +2395,8 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
     );
 
     return {
+      layout_version: settings.layout_version,
+      header_mode: settings.header_mode,
       template: {
         id: template.id,
         name: template.name,
@@ -2296,6 +2435,8 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
     200: LabelPrintPreflightResponse,
     422: LabelPrintContentFitError,
     429: LabelPrintOperationError,
+    409: LabelPrintOperationError,
+    503: LabelPrintOperationError,
   } });
 
   app.get("/api/inventory/labels/history", ({ query, set, ...ctx }: Context) => {
@@ -2438,14 +2579,17 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       return { detail: "Label rendering is busy. Retry shortly." };
     }
     try {
+      const settings = getInventoryLabelSettings(db);
       const options = {
         templateId: body.template_id,
+        layoutVersion: settings.layout_version,
+        headerMode: settings.header_mode,
         startingIndex,
         offsetXmm: body.offset_x_mm ?? template.defaultOffsetXMm,
         offsetYmm: body.offset_y_mm ?? template.defaultOffsetYMm,
         monochrome: body.monochrome ?? false,
         cuttingGuides: body.cutting_guides,
-        branding: await loadInventoryLabelBranding(db, reportStorageDir),
+        branding: await loadInventoryLabelBranding(db, reportStorageDir, settings),
       };
       const pdfBytes = await generateAssetLabelsPdf(assets, options);
       if (pdfBytes.byteLength > INVENTORY_LABEL_PDF_MAX_BYTES) {
@@ -2458,6 +2602,7 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
           id: generationId,
           generatedAt: new Date().toISOString(),
           templateId: body.template_id,
+          layoutVersion: settings.layout_version,
           ...generation,
           assets,
           startingIndex,

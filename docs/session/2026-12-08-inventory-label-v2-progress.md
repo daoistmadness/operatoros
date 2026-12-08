@@ -1,0 +1,760 @@
+---
+status: current
+last_reviewed: 2026-12-08
+---
+
+# Inventory Label V2 execution ledger
+
+- Latest loop: 03 / 2026-12-08 / Codex / `codex/inventory-label-v2-loop01` / local commit pending / no PR.
+- Goal: Preserve the unresolved logo incident while completing an isolated, tested G02 foundation slice without production writes.
+- What changed: Loop 01 diagnostic assertion and Loop 02 runtime blocker are preserved. Loop 03 adds opt-in V2 settings, API contracts, rendering modes, an additive S61 migration, synthetic PDFs, and focused verification.
+- Decisions made (and why): Loop 03 separates development from qualification: G00/G01 remain blocked, while isolated G02 development may proceed. The verified remote remains the execution base. The shared checkout and its untracked `documents.md` remain untouched. V2 is administrator opt-in; all existing installations default to V1.
+- Open issues / follow-ups: G00 remains blocked because no new evidence identifies the screenshot runtime, upload response, or active container database/storage binding. G02 qualification remains partial pending integration, owner visual approval, restore/recovery coverage, and later release gates.
+- Docs updated: This ledger; the `docs/README.md` link was added in Loop 01.
+
+This ledger tracks qualification for the Inventory Label V2 plan. It records
+source and test evidence. It does not establish deployed behavior or release
+acceptance. Add a dated loop entry and update the traceability register only
+when new evidence supports the disposition.
+
+## Loop 01: Recover baseline and diagnose logo upload
+
+```text
+LOOP_DISPOSITION = BLOCKED
+SELECTED_GATE = G00
+GATE_DISPOSITION = BLOCKED
+IMPLEMENTATION_STATUS = IN_PROGRESS
+START_SHA = aae607db51ffb6f18e94c529fd1217675c45a81e (shared checkout)
+EXECUTION_BASE_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77 (local origin/main ref)
+END_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77 (no commit created)
+PROTECTED_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77 (local tracking ref, upstream freshness unverified)
+WORKTREE = primary main checkout has untracked documents.md, isolated codex/inventory-label-v2-loop01 worktree has two modified files and one new ledger
+ROOT_CAUSE = UNVERIFIED
+AC_VERIFIED = 3/60
+PHYSICAL_QUALIFICATION = 0/32
+PRODUCTION_MUTATIONS = NONE_PERFORMED
+FINAL_RELEASE_ACCEPTANCE = PENDING
+RUNTIME_IDENTITY = UNVERIFIED
+```
+
+### Objective and baseline
+
+The selected objective was to recover the earliest unresolved gate and verify
+the synthetic logo upload path without changing a live system. The repository
+checkout was `main` at `aae607db51ffb6f18e94c529fd1217675c45a81e`, dated 2026-11-30.
+Its only working-tree change was the untracked `documents.md`. It was left
+untouched. The locally recorded `origin/main` was
+`50d4ef83ef1762db015a5009b91adae8a2043b77`, dated 2026-12-06, 22 commits ahead
+of the shared checkout. The loop prompt forbids fetching, so the remote's
+current SHA could not be confirmed.
+
+No Inventory Label V2 ledger existed in the checked-out documentation, local
+Git refs, or registered OperatorOS worktrees. The supplied plan says its
+acceptance register starts at `NOT_RUN`. No previous loop evidence was found.
+The available historical source includes commits marked PR #466 (institution
+logo upload and managed storage), #467 (branded label integration), and #468
+(bounded label history). These commits are in the local `origin/main` history.
+Live PR, CI, artifact, and deployment state was not checked.
+
+The Settings component displays “No managed logo is configured” when its
+resolved branding has no `logo_preview_url`. The API creates that URL only
+when the selected branding record has a valid managed-logo reference. This is
+the observed source path, not a confirmed explanation of the reported event.
+The shared checkout predates commit `d9f41768` (#466) and contains neither the
+Settings logo component nor its managed upload route, so that checkout cannot
+reproduce the reported UI flow. This is source drift, not proof of the target's
+revision. No authorized upload request and response, deployed revision, or target
+database state was available. No live upload or target mutation was attempted.
+
+### Changes
+
+- Added an API integration assertion in
+  `apps/api/tests/report-branding-logo.test.ts`. After a synthetic upload, the
+  test now reads `GET /api/report-builder/branding` and checks that the
+  resolved default is the uploaded branding ID with a preview URL carrying the
+  uploaded SHA-256.
+- Added this durable ledger and linked it from `docs/README.md`.
+- No product code, schema, configuration, production data, service, route, or
+deployment changed. The assertion prepares diagnosis. It does not capture a
+failure before a fix for the reported target symptom.
+
+### Verification evidence
+
+| Check | Command | Result | Revision and environment |
+| --- | --- | --- | --- |
+| API baseline | `AGENT=1 mise exec -- bun test --dots --parallel=2 tests/report-branding-logo.test.ts` | Exit 0. Three tests passed with 77 assertions. | Before assertion edit, isolated worktree at `50d4ef83`, Bun 1.4.5, synthetic SQLite and logo fixtures |
+| Settings baseline | `AGENT=1 mise exec -- bun test --dots src/components/settings/InstitutionLogoSettingsCard.test.tsx` | Exit 0. Three tests passed with 11 assertions. | Before assertion edit, isolated worktree at `50d4ef83`, Bun 1.4.5, mocked API and UI test environment |
+| Upload then branding-list assertion | `AGENT=1 mise exec -- bun test --dots --parallel=2 tests/report-branding-logo.test.ts` | Exit 0. Three tests passed with 79 assertions. | After assertion edit, isolated worktree at `50d4ef83`, Bun 1.4.5, synthetic SQLite and logo fixtures |
+| Changed-path fast tier | `mise run test:fast` | Exit 0. Five tests passed with 129 assertions in 4 seconds. The classifier selected `apps/api/tests/core.test.ts`, not the logo test. | Isolated worktree at `50d4ef83`, Bun 1.4.5 |
+| Markdown links | `mise exec -- bun .github/scripts/check-markdown-links.ts` | Exit 0 | Isolated worktree at `50d4ef83` |
+| Markdown organization | `mise exec -- bun .github/scripts/check-markdown-organization.ts` | Exit 0. The first run caught a missing dated session-log name. The file was renamed and the check passed. | Isolated worktree at `50d4ef83` |
+| Current developer documentation | `mise exec -- bun .github/scripts/check-current-developer-docs.ts` | Exit 0 | Isolated worktree at `50d4ef83` |
+| Whitespace | `git diff --check` | Exit 0 | Isolated worktree at `50d4ef83`, tracked diff only |
+
+The new assertion passes for the current source and synthetic database. The API
+test also exercises valid PNG and JPEG uploads, persistence failure rollback,
+managed-byte integrity, authorization, replacement and removal, and logo
+attachment backup and restore. The UI test uses mocked API responses. Neither test reproduces
+the reported target state or identifies its cause.
+
+### Gate disposition
+
+| Gate | Disposition | Evidence or blocker |
+| --- | --- | --- |
+| G00 | BLOCKED | Synthetic upload-to-resolution path passes, but the reported event has no authorized runtime trace or state to compare. Root cause and failing-before evidence are absent. |
+| G01 | BLOCKED | Logo-management code and tests exist in local `origin/main`. The gate depends on G00, and full lifecycle, recovery, and target evidence remain incomplete. |
+| G02 | BLOCKED | Depends on G01. V2 header modes, all required layouts, sample PDFs, and owner visual approval are not qualified. |
+| G03 | BLOCKED | Depends on G02. Visual preview and stale-snapshot qualification are not established. |
+| G04 | BLOCKED | Depends on G03. Selection, batching, history, replacement, and calibration qualification is incomplete. |
+| G05 | BLOCKED | Depends on G00 through G04. Integration, full traceability, required CI review, and release evidence are incomplete. |
+| G06 | BLOCKED | Depends on G05 and separate deployment authority. Target and physical equipment evidence are absent. |
+
+No CI run, PR, artifact, deployment, owner approval, or physical test was
+created or claimed in this loop. No full release suite was run.
+Independent review of this ledger was not run because the repository directs
+execution without delegation unless the user requests it.
+
+### Acceptance traceability
+
+The plan has 60 unique AC IDs. Only complete ACs are marked `PASS`. All other
+items remain `NOT_RUN` or `BLOCKED`. Partial evidence is noted without closing
+the AC.
+
+| AC | Disposition | Evidence or remaining requirement |
+| --- | --- | --- |
+| AC-001 | BLOCKED | No reproduction or target runtime trace. The synthetic path passed. |
+| AC-002 | BLOCKED | No causal root cause or failing-before regression. |
+| AC-003 | BLOCKED | Authorized target-runtime verification is absent. |
+| AC-010 | PASS | API test uploads valid synthetic PNG and JPEG files successfully. |
+| AC-011 | NOT_RUN | Transparency appearance and physical output not qualified. |
+| AC-012 | NOT_RUN | JPEG orientation cases not qualified. |
+| AC-013 | NOT_RUN | Exact below, equal, and above size and dimension boundaries are not qualified. |
+| AC-014 | NOT_RUN | Full unsupported-format and spoofed-extension matrix not qualified. |
+| AC-015 | NOT_RUN | Empty, truncated, corrupt, and oversized HTTP cases not fully qualified. |
+| AC-016 | NOT_RUN | Extreme aspect-ratio behavior not qualified. |
+| AC-017 | NOT_RUN | All rejection cases preserving prior configuration not qualified. |
+| AC-020 | NOT_RUN | The UI test uses mocked API responses. Actual persisted UI refresh is not established. |
+| AC-021 | NOT_RUN | Replacement cache behavior and new PDF output not qualified. |
+| AC-022 | NOT_RUN | Mode-dependent removal behavior is not implemented or qualified for V2. |
+| AC-023 | PASS | Injected audit insertion failure leaves the previous reference and bytes intact and removes the unreferenced upload. |
+| AC-024 | PASS | Synthetic upload response, managed reference, preview MIME, size, SHA-addressed bytes, and returned bytes agree. |
+| AC-025 | NOT_RUN | Deduplication under repeated upload is not tested. |
+| AC-026 | NOT_RUN | Concurrent replacement test exists, but concurrent removal and full coherent-state criteria are incomplete. |
+| AC-027 | NOT_RUN | Interrupted operation and orphan cleanup bounds are not fully qualified. |
+| AC-028 | NOT_RUN | Inventory asset record preservation was not asserted. |
+| AC-029 | NOT_RUN | Refresh, logout and login, and restart persistence are not qualified. |
+| AC-030 | NOT_RUN | Partial logo attachment backup and restore evidence exists. Inventory, settings, and exact full-state preservation remain unverified. |
+| AC-031 | NOT_RUN | Missing, corrupt, and legacy reference cases are not all qualified. |
+| AC-040 | NOT_RUN | Shared deterministic Settings and Inventory resolution across multiple records is not qualified. |
+| AC-041 | NOT_RUN | UI error-state distinctions and actionable retrieval errors are not fully tested. |
+| AC-042 | NOT_RUN | Cache invalidation, repeated-submit prevention, and supersession behavior are not fully tested. |
+| AC-043 | NOT_RUN | Existing tests cover some denied requests. The full route and permission matrix is incomplete. |
+| AC-044 | NOT_RUN | Shared report settings compatibility is not qualified. |
+| AC-050 | NOT_RUN | Three V2 modes and originating-unit heading behavior are not implemented or tested. |
+| AC-051 | NOT_RUN | Legacy behavior across installations is not qualified. |
+| AC-052 | NOT_RUN | Explicit persistent LOGO_ONLY activation is not implemented or tested. |
+| AC-053 | NOT_RUN | Required-logo and NAME_ONLY error behavior is not implemented or tested. |
+| AC-054 | NOT_RUN | Renderer version history compatibility is not qualified. |
+| AC-055 | NOT_RUN | Standard and compact content fit and glyph diagnostics are not qualified. |
+| AC-056 | NOT_RUN | Logo footprint, overlap, clipping, transparency, and monochrome layout are not qualified. |
+| AC-057 | NOT_RUN | Four template and preset geometry and boundary cases are not qualified. |
+| AC-058 | BLOCKED | Actual sample PDF owner approval is absent. |
+| AC-060 | NOT_RUN | JSON preflight and authoritative visual preview consistency are not qualified. |
+| AC-061 | NOT_RUN | Visual preview history behavior is not qualified. |
+| AC-062 | NOT_RUN | Stale or tampered preview rejection is not qualified. |
+| AC-063 | NOT_RUN | Final render and persistence failure semantics are not qualified. |
+| AC-064 | NOT_RUN | Preview and generation resource boundary matrix is not qualified. |
+| AC-065 | NOT_RUN | Bounded multi-page PDF output and memory and storage behavior are not qualified. |
+| AC-070 | NOT_RUN | Print, history, and calibration separation and accessibility are not qualified. |
+| AC-071 | NOT_RUN | Explicit selection scopes and stable ordering are not qualified. |
+| AC-072 | NOT_RUN | Sheet, slot, batch, last-sheet, and template-change calculations are not qualified. |
+| AC-073 | NOT_RUN | Skipped-slot placement and first-sheet offset are not qualified. |
+| AC-074 | NOT_RUN | Safe multi-limit batching and retry behavior are not qualified. |
+| AC-075 | NOT_RUN | Diagnostics and preserved calibration and history flows are not qualified. |
+| AC-076 | NOT_RUN | Final generation metadata and audit behavior are not fully qualified. |
+| AC-077 | NOT_RUN | Physical confirmation idempotency and constrained replacement are not qualified. |
+| AC-078 | NOT_RUN | Audit retention and failed-operation history semantics are not qualified. |
+| AC-080 | NOT_RUN | Migration preservation, restore, and schema compatibility are not qualified. |
+| AC-081 | NOT_RUN | Public API compatibility and legacy layout are not qualified. |
+| AC-082 | NOT_RUN | Supported rollback and recovery procedure is not qualified. |
+| AC-083 | NOT_RUN | Existing inventory registration and lifecycle regression suites were not run in this loop. |
+| AC-084 | NOT_RUN | Required CI, review, and artifact provenance were not checked. |
+| AC-085 | BLOCKED | No separately authorized target deployment or runtime verification. |
+| AC-086 | BLOCKED | No printer, stock, or physical evidence is available. Zero of 32 scenarios passed. |
+| AC-087 | BLOCKED | Owner release sign-off is absent. |
+
+### Risks, blockers, and next loop handoff
+
+The remaining blocker is specific: the observed Settings message cannot be
+compared with the active application's upload response, resolved branding ID,
+persisted managed reference, stored bytes and hash, or logo-image response. The
+current repository checkout is older than its local `origin/main` ref, and the
+remote was not contacted because the loop prompt forbids fetching. The target
+revision and current remote `main` SHA are therefore unverified.
+
+Loop 02 should continue G00 using a sanitized trace from the affected
+authorized environment, or separate owner authorization for a synthetic
+upload in the target environment. Compare the uploaded branding ID with the
+resolved default ID, then compare the persisted reference metadata and bytes
+with the `GET /api/report-builder/branding` preview URL and authenticated logo
+retrieval response. Add a failing-before regression and make a product fix
+only if that evidence identifies a current-source defect. If no such runtime
+evidence can be provided, keep G00 blocked and do not begin dependent V2 work.
+
+The loop branch and test change remain uncommitted and unpushed. No deployment,
+merge, PR, or production mutation is authorized by this ledger.
+
+## Loop 02: Verify remote baseline and investigate runtime state
+
+```text
+LOOP_DISPOSITION = BLOCKED
+SELECTED_GATE = G00
+GATE_DISPOSITION = BLOCKED
+IMPLEMENTATION_STATUS = IN_PROGRESS
+SHARED_CHECKOUT_SHA = aae607db51ffb6f18e94c529fd1217675c45a81e
+REMOTE_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+LOCAL_ORIGIN_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+EXECUTION_BASE_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+END_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77 (no commit)
+REMOTE_MAIN_FRESHNESS = VERIFIED
+WORKTREE = /home/mikhailryu/code/worktrees/operatoros/inventory-label-v2-loop01
+BRANCH = codex/inventory-label-v2-loop01
+WORKTREE_CHANGES = modified API test and docs index; untracked ledger
+RUNTIME_IDENTITY = PARTIAL; live process/image/database binding UNVERIFIED
+CONFIGURED_RELEASE_SOURCE_COMMIT = 50d4ef83ef1762db015a5009b91adae8a2043b77
+FRONTEND_REVISION = UNVERIFIED (configured app image contains SPA; live image unverified)
+BACKEND_REVISION = UNVERIFIED (live image unverified)
+SCHEMA_VERSION = 20261204_s60 in canonical host database; active process binding UNVERIFIED
+ROOT_CAUSE_CLASSIFICATION = INSUFFICIENT_EVIDENCE
+ROOT_CAUSE = UNVERIFIED; canonical host DB currently has no managed-logo reference
+REGRESSION_STATUS = LOOP 01 synthetic assertion PASS; no target reproduction
+AC_VERIFIED = 3/60 (unchanged)
+PHYSICAL_QUALIFICATION = 0/32
+PRODUCT_CODE_CHANGES = NONE
+PRODUCTION_MUTATIONS = NONE; read-only GETs and SQLite query only
+COMMITS_CREATED = NONE
+PRS_CREATED = NONE
+FINAL_RELEASE_ACCEPTANCE = PENDING
+```
+
+### Objective and repository baseline
+
+Recovered the existing Loop 01 worktree, its assertion in
+`apps/api/tests/report-branding-logo.test.ts`, the `docs/README.md` ledger link,
+and this 60-row traceability register. No branch transfer or replay was needed:
+the worktree is already based on the verified remote main SHA. The worktree
+still contains only the two Loop 01 tracked edits and this untracked ledger.
+The primary checkout remains at
+`aae607db51ffb6f18e94c529fd1217675c45a81e` with only its unrelated untracked
+`documents.md`; it was not modified.
+
+The configured remote is `git@github.com:daoistmadness/operatoros.git`, matching
+the intended repository. `git ls-remote origin refs/heads/main` returned
+`50d4ef83ef1762db015a5009b91adae8a2043b77`; a targeted
+`git fetch --no-tags origin main` completed successfully. The fetched
+`origin/main` and current remote main both equal the previous execution base.
+There are zero commits in `50d4ef83..origin/main`; the shared checkout is 22
+commits behind this baseline. No main checkout was pulled, merged, rebased, or
+reset. There are no commits after the Loop 01 baseline to assess for an upstream
+logo fix.
+
+PR metadata was read without triggering CI. PRs #466, #467, and #468 are merged.
+Each reports 15 completed checks: 10 success, 5 skipped, zero pending, and zero
+failed. The skipped checks include full release validation, audit, Docker
+Compose release candidate qualification, isolated Docker candidate consumer,
+and protected-main Docker candidate attestation. These historical PR results do
+not qualify the current runtime or establish a production release.
+
+### Runtime and database evidence
+
+| Evidence | Observation | Limit |
+| --- | --- | --- |
+| Active release pointer | `/var/lib/operatoros/deploy/current` resolves to `/var/lib/operatoros/deploy/releases/50d4ef83ef1762db015a5009b91adae8a2043b77`. | The pointer does not prove which image is running. |
+| Release manifest | `source_commit` is `50d4ef83ef1762db015a5009b91adae8a2043b77`; `api_image.config_digest` is `sha256:ba670f08c658cb7ff79e30d56da38afd6fe4cea106baaf282cd2730d6c41d94d`; manifest schema version is `1`. | Manifest schema version is not the application database schema. Live container identity is not readable. |
+| Local health | `GET http://127.0.0.1:18088/health` returned HTTP 200 `{status:ok}`; `/ready` returned HTTP 200 `{ready:true,persistence:sqlite}`; `http://127.0.0.1:18090/health` returned HTTP 200 `{status:ok}`. | Health responses expose no source revision, application version, schema version, or database identity. |
+| Routing | The installed Caddyfile routes port 18088 to `operatoros-api:8090`; both 18088 and 18090 have loopback listeners. | Container-to-host mount and image details remain unverified. |
+| Container access | `rtk docker ps --format '{{.Names}} {{.Image}} {{.Status}}'` exited 1: permission denied for `/var/run/docker.sock`. | No privilege escalation or alternate runtime access was attempted. |
+| Authenticated branding API | Unauthenticated `GET /api/report-builder/branding` returned HTTP 401 through both loopback ports. Preview status had no existing tab/session. | No authorized authenticated session was available; no auth material was requested or used. |
+| Canonical host database | Opened `/var/lib/operatoros/data/operatoros.sqlite` with Bun `Database(..., { readonly: true, create: false })`. File size was 2,121,728 bytes; mtime and size were unchanged. No `-wal`, `-shm`, or `-journal` sidecars were present before or after the query. | This is the canonical host data path, but the running container's actual bind mount could not be verified. |
+| Branding rows | The allowlisted query returned one row: ID 1, default=true, non-empty school name (value withheld), and `logo_path` NULL. Resolved default ID is 1. | This state is not yet proven to be the database used by the screenshot's application instance. |
+| Managed image storage | `/var/lib/operatoros/data/upp-reports` and `/var/lib/operatoros/data/upp-reports/sha256` are absent. With no managed reference, there was no referenced image to hash or MIME-check. | Effective API storage mount is not verified. |
+| Application schema | The canonical database migration ledger's latest row is `20261204_s60`, matching the source's current schema head. | Active process/database binding remains unverified. |
+
+The SQLite query selected only the requested branding fields:
+`SELECT id, school_name, is_default, logo_path, updated_at FROM
+report_branding_configs ORDER BY is_default DESC, id ASC`. It used Bun's
+supported read-only SQLite connection directly; no database copy was made.
+Output omitted the school name and contained only row identity,
+default/reference state, migration version, file metadata, and before/after
+database file metadata. The reproducible script and sanitized JSON result are
+stored at `/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop02/`.
+The result contains no database row names or logo bytes.
+The probe script SHA-256 is
+`b23672bf51ba82d8714a7b3d1a09dd267d9e6984d66bd79d675517658e876d1a`.
+
+The image visible in the original screenshots cannot be associated with this
+loopback application because the screenshot URL/instance identity is not in the
+available evidence. The configured release pointer, host data path, and healthy
+SQLite service are useful local evidence, but they do not replace process/image
+and mount inspection.
+
+### Source trace and root-cause analysis
+
+The inspected source is the exact execution baseline `50d4ef83` plus the
+uncommitted Loop 01 test assertion:
+
+1. `InstitutionLogoSettingsCard` loads the branding list and selects
+   `resolved_default ?? items[0]`. On upload it immediately applies the returned
+   preview URL, then refreshes from the branding list. A failed refresh leaves
+   the upload response's preview URL in component state and tells the user to
+   reload Settings if preview does not update.
+2. `uploadReportBrandingLogo` sends multipart `file` to
+   `POST /api/report-builder/branding/:id/logo`. On a successful backend path,
+   the handler validates the image, writes SHA-addressed bytes below the
+   configured data directory, transactionally persists the managed reference,
+   and returns branding ID, MIME, size, SHA, and preview URL. No upload request
+   or response from the reported event was available.
+3. `GET /api/report-builder/branding` orders rows by `is_default DESC, id ASC`.
+   Serialization emits a preview URL only when `parseManagedSchoolLogo` accepts
+   the persisted managed reference. The synthetic Loop 01 test asserts that
+   upload followed by this GET resolves the same default ID and SHA-bearing
+   preview URL.
+4. `GET /api/report-builder/branding/:id/logo` requires authentication and
+   serves the stored file with the reference MIME. The live unauthenticated GET
+   returned 401; authenticated retrieval status, returned MIME, byte count and
+   SHA were unavailable.
+5. Inventory labels query the same deterministic default row. A missing
+   `logo_path` produces branding without a logo; the PDF renderer only embeds a
+   logo when `branding.logo` is present. A valid managed reference loads and
+   validates the corresponding bytes. No production label PDF was requested or
+   generated.
+
+The canonical host database currently has a default record with no managed
+reference, and its managed-logo directory is absent. If this file is the
+reported instance's active database, that data state explains why Settings has
+no preview URL and inventory label rendering receives no logo. The running
+container's mount, the screenshot's instance, and the original upload response
+remain unverified, so this is a supported condition, not a confirmed cause.
+There is no evidence of a frontend/backend revision mismatch, invalid legacy
+reference, missing referenced file, hash mismatch, upload validation failure,
+or current-source defect.
+
+**Classification: `INSUFFICIENT_EVIDENCE`.** Do not classify the missing
+reference as `CURRENT_SOURCE_DEFECT` or as a confirmed upload failure without
+the original upload response and proof that this database belongs to the
+affected instance. `DEPLOYMENT_VERSION_DRIFT` and `FRONTEND_BACKEND_MISMATCH`
+also remain unproven because the running image cannot be inspected. No newer
+remote commits exist after the execution base, so `ALREADY_FIXED_UPSTREAM` is
+not supported.
+
+### Changes
+
+Loop 02 changes only this execution ledger. No product source, API contract,
+schema, configuration, deployment, route, service, production record, logo, or
+managed file was changed. No commit or PR was created. The prior Loop 01
+assertion and docs index link were preserved.
+
+### Verification evidence
+
+| Check | Command / evidence | Result | Revision and environment |
+| --- | --- | --- | --- |
+| Remote identity and freshness | `git remote get-url origin`; `git ls-remote origin refs/heads/main`; `git fetch --no-tags origin main`; `git rev-list --count 50d4ef83ef1762db015a5009b91adae8a2043b77..origin/main` | Exit 0 for remote query/fetch; remote URL matched; remote SHA and `origin/main` both `50d4ef83`; zero commits after base. | Authorized GitHub remote; no shared checkout mutation. |
+| Existing synthetic upload-to-resolution regression | `AGENT=1 mise exec -- bun test --dots --parallel=2 tests/report-branding-logo.test.ts` | Loop 01 recorded exit 0, 3 tests / 79 assertions after the assertion was added. Not rerun because code and execution baseline have not drifted. | Synthetic SQLite/filesystem in this worktree at source SHA `50d4ef83`. |
+| Existing Settings regression | `AGENT=1 mise exec -- bun test --dots src/components/settings/InstitutionLogoSettingsCard.test.tsx` | Loop 01 recorded exit 0, 3 tests / 11 assertions. Not rerun because source and test inputs have not drifted. | Mocked API/UI test environment at source SHA `50d4ef83`. |
+| Runtime health and read-only branding GET | `curl --silent --show-error --max-time 3 --write-out '\nHTTP_STATUS=%{http_code}\n' <loopback URL>` | Health/readiness GETs returned 200; branding GET returned 401 without a session. | Local loopback runtime; no mutation. |
+| SQLite branding diagnostics | `bun /home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop02/readonly-branding-probe.ts` | Exit 0; one default row with NULL managed reference; migration head S60; database size/mtime unchanged; no SQLite sidecars created. Sanitized result SHA-256: `7ad7e8ad84918c3b6015a2dfed69f78290acfa9975f7870e5b7f94efddb10d31`. | Canonical host data path; active process bind unverified. |
+| Docker container listing | `rtk docker ps --format '{{.Names}} {{.Image}} {{.Status}}'` | Exit 1; Docker socket permission denied. | Existing user permissions only; no escalation. |
+| PR metadata | `mcp__t3_code__pull_request_read` for #466, #467, #468, with checks | Each merged; 10 success, 5 skipped, 0 pending, 0 failed. | Historical PR checks; skipped release qualification is not PASS. |
+
+Loop 01 test evidence remains valid because the source SHA and synthetic test
+tree are unchanged. Loop 02 did not rerun the logo-specific product tests.
+`mise run test:fast` selected `apps/api/tests/core.test.ts` (5 tests, 129
+assertions, exit 0); its classifier reported the pre-existing logo test diff as
+`BACKEND_UNIT`, so this fast result does not replace the Loop 01 logo test.
+Documentation checks for the appended ledger all passed: Markdown links,
+Markdown organization, and current developer documentation each exited 0.
+
+### Gate disposition
+
+| Gate | Loop 02 disposition | Evidence or blocker |
+| --- | --- | --- |
+| G00 | BLOCKED | Remote baseline and source path are verified. Canonical DB shows no managed logo reference, but the affected screenshot/runtime, live image and DB mount, authenticated image retrieval, and original upload response are not causally linked. |
+| G01 | BLOCKED | Depends on G00. No current-source defect has been established; existing synthetic lifecycle evidence is retained. |
+| G02 | BLOCKED | Depends on G01; no V2 implementation started. |
+| G03 | BLOCKED | Depends on G02; no visual preview implementation started. |
+| G04 | BLOCKED | Depends on G03; no print UX implementation started. |
+| G05 | BLOCKED | Depends on G00–G04; no integration qualification started. |
+| G06 | BLOCKED | Depends on G05 and separate release/deployment authority; no deployment or physical qualification was attempted. |
+
+### Acceptance traceability
+
+No acceptance disposition changed in Loop 02. The existing 60 AC IDs remain
+intact: 3 PASS, 7 BLOCKED, and 50 NOT_RUN (`AC_VERIFIED = 3/60`). The three
+previous PASS results remain tied to the same source SHA and synthetic
+environment; no source drift invalidated them. The canonical host DB observation
+is diagnostic evidence only and does not close AC-001, AC-002, or AC-003.
+Physical qualification remains 0/32.
+
+### Blocker and next loop handoff
+
+G00 needs evidence that joins the screenshot, running artifact, active database
+and upload attempt. The current user has no existing authenticated preview
+session, and the Docker socket denies read-only container inspection. Do not
+escalate permissions or use credentials. The smallest owner action is to provide
+the following sanitized output from an already authorized user session or
+operator-controlled read-only inspection:
+
+- Identify the screenshot's application origin/instance (the host may be
+  redacted only if the operator can attest it maps to this runtime).
+- For `POST /api/report-builder/branding/{id}/logo`: HTTP status, declared
+  MIME, upload byte count, and response `status`, `branding_id`, `mime_type`,
+  `size_bytes`, `sha256`, `logo_preview_url`, `cleanup_pending`, or sanitized
+  error code/detail. Omit file contents, cookies and all authentication headers.
+- For the subsequent `GET /api/report-builder/branding`: only
+  `items[].id`, `items[].is_default`, whether `logo_path` is null/managed/legacy,
+  parsed MIME/size/SHA where present, `logo_preview_url`, and
+  `resolved_default.id`. Redact school names and unrelated branding fields.
+- For authenticated `GET /api/report-builder/branding/{id}/logo`: status,
+  content type, byte count and SHA-256 of the returned bytes only; omit the
+  response body and all authentication material.
+- A sanitized runtime identity from the operator: API container name, image ID
+  and configured image reference, OCI revision label if present, running state,
+  and data/storage mount destination plus read/write flag. Do not include
+  container environment values or secret-bearing configuration.
+
+Next loop should first reconcile those observations with the existing canonical
+DB result. If the runtime confirms the same null reference and the upload
+response failed or targeted another branding ID, identify the precise data or
+request cause. If a successful upload response conflicts with the subsequent
+GET on the same instance, capture the mismatch as the regression target. Only a
+confirmed current-source defect unlocks an isolated failing-before test and
+bounded G01 fix. Stop before production writes, deployment, or any schema change.
+
+
+## Loop 03: Separate tracks and implement the G02 foundation
+
+```text
+LOOP_DISPOSITION = G02_FOUNDATION_SLICE_COMPLETED; QUALIFICATION_PENDING
+SELECTED_IMPLEMENTATION_SCOPE = G02_FOUNDATION
+SHARED_CHECKOUT_SHA = aae607db51ffb6f18e94c529fd1217675c45a81e
+REMOTE_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+LOCAL_ORIGIN_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+EXECUTION_BASE_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+END_SHA = PENDING_LOCAL_COMMIT
+REMOTE_MAIN_FRESHNESS = VERIFIED
+WORKTREE = /home/mikhailryu/code/worktrees/operatoros/inventory-label-v2-loop01
+BRANCH = codex/inventory-label-v2-loop01
+WORKTREE_CHANGES = Loop 01 diagnostic assertion/docs index plus reviewed Loop 03 implementation, tests, generated contracts and ledger
+LOCAL_COMMITS_CREATED = PENDING_LOCAL_COMMIT
+G00_INCIDENT_INVESTIGATION = BLOCKED; no new owner/runtime evidence
+G01_DEVELOPMENT = NOT_ADVANCED; no reliability defect was established
+G01_QUALIFICATION = BLOCKED_FOR_FINAL_QUALIFICATION
+G02_DEVELOPMENT = BOUNDED_FOUNDATION_IMPLEMENTED
+G02_QUALIFICATION = PARTIAL; NOT_PASS
+G03 = NOT_STARTED
+G04 = NOT_STARTED
+G05 = BLOCKED_ON_G00_G01_G02_G03_G04
+G06 = BLOCKED_ON_G05_AND_SEPARATE_RELEASE_AUTHORIZATION
+ROOT_CAUSE = UNVERIFIED (INSUFFICIENT_EVIDENCE)
+CURRENT_LOGO_BEHAVIOR = Synthetic source flow verified for configured modes; original target-runtime incident remains unreproduced
+AC_VERIFIED = 5/60
+PHYSICAL_QUALIFICATION = 0/32
+PRODUCT_CODE_CHANGES = Inventory label settings, V2 mode rendering, API/UI, contracts, additive migration S61
+SCHEMA_CHANGES = Additive SQLite S61 inventory_label_settings, default institutional-v1 / LOGO_AND_NAME
+SAMPLE_PDF_ARTIFACTS = 17 synthetic local PDFs; structural checks pass; raster visual inspection unavailable
+PRODUCTION_MUTATIONS = NONE
+COMMITS_CREATED = PENDING_LOCAL_COMMIT
+PRS_CREATED = NONE
+FINAL_RELEASE_ACCEPTANCE = PENDING
+```
+
+### Repository, runtime, and incident findings
+
+The isolated worktree is based on the freshly verified `origin/main` commit
+`50d4ef83ef1762db015a5009b91adae8a2043b77`. The shared checkout remains at
+`aae607db51ffb6f18e94c529fd1217675c45a81e` and was not edited; its untracked
+`documents.md` remains untouched. No new owner-provided runtime evidence was
+available. Runtime instance, active frontend/backend artifacts, schema version,
+and active container database/storage bindings remain unverified. The canonical
+host database observation already recorded in Loop 02 is not attributed to the
+screenshot or upload and was not repeated. No denied Docker access was retried,
+no unauthenticated branding GET was repeated, and no production operation was
+performed.
+
+The Loop 03 plan amendment is recorded in the supplied implementation plan at
+`/home/mikhailryu/.t3/userdata/attachments/149ec7b6-8f3b-42d3-9bd9-b1ec747998bf-c6d1e0a7-9243-4dd6-8f08-2a73dd7d0843-md.md`.
+Track A retains the unresolved incident and G01 qualification. Track B permits
+independent synthetic G02 development. G05/G06 remain dependent on both tracks.
+
+### G02 implementation and design
+
+- Added inventory-specific layout and header settings. New/fresh databases and
+  upgraded S60 databases default to `institutional-v1` and `LOGO_AND_NAME`;
+  existing installations are not automatically enabled for V2.
+- Added `GET`/`PUT /api/inventory/labels/settings`. Reads require the existing
+  inventory viewing capability; updates require administrator role and write an
+  audit event. The setting does not change shared institution name or academic
+  report layout.
+- Added V2 `LOGO_ONLY`, `LOGO_AND_NAME`, and `NAME_ONLY` handling to the
+  inventory label path and recorded the selected layout/header in preflight and
+  generation history. `NAME_ONLY` selects only the institution name and does
+  not parse, read, retrieve, or embed managed logo bytes.
+- A missing required logo returns 409; a configured but unavailable logo returns
+  503. Removing the default logo while V2 `LOGO_ONLY` is active returns 409 and
+  asks the operator to switch modes first. Activation rechecks the resolved
+  branding snapshot within its write transaction after async file validation; a
+  concurrent logo change returns 409 instead of saving stale `LOGO_ONLY` state.
+- Kept the measured PDF renderer authoritative. V1 continues using its existing
+  geometry and typography. V2 increases the permitted logo footprint by 15%,
+  allocates header columns for the institution and originating school unit, and
+  raises the preferred/minimum asset-code font sizes. All four registered
+  template geometries are asserted unchanged.
+- Added the additive S61 settings table and forward migration. Migration tests
+  cover S60 to S61, the legacy V1 default, label-generation history preservation,
+  integrity/foreign-key checks, and idempotent rerun. The fresh-database gate
+  passes. No production database was changed.
+- Updated the OpenAPI source and generated frontend types for the settings routes,
+  preflight mode/version fields, and logo-related 409/503 errors. Added an
+  Unreleased changelog entry.
+
+A failing concurrent-removal regression exposed a stale-validation race in the new
+settings activation path. The write transaction now rechecks the resolved branding
+snapshot and rejects stale activation with 409; the regression passes. This is a
+G02 integration defect, not evidence about the historical logo incident.
+
+The selected scope is a coherent G02 development foundation. It does not complete
+G02 qualification: owner visual approval, persistent backup/restore and rollback
+qualification, full migration compatibility, release CI/review, and integrated
+G05 evidence remain outstanding. G03 and G04 were not started.
+
+### Root cause and Track A disposition
+
+`ROOT_CAUSE_CLASSIFICATION = INSUFFICIENT_EVIDENCE`. No evidence now ties an
+upload status/response, resolved branding ID, stored reference/bytes, running
+artifact, and active database to the screenshot. The original incident was not
+reproduced. The source behavior exercised synthetically in Loop 03 works for the
+implemented modes, including errors for missing/unavailable required logos and
+NAME_ONLY independence from logo storage; this is not evidence about the
+historical target runtime and is not a G00 pass. No independent G01 defect or
+coverage gap requiring a product change was established, so G01 development was
+not advanced. Existing logo tests were retained and rerun as documented below.
+
+### Verification commands and results
+
+All commands ran in the isolated worktree with Bun 1.4.5 unless noted. Tests used
+synthetic SQLite and managed-file roots. Exit codes are recorded explicitly.
+
+| Command | Exit | Result |
+| --- | ---: | --- |
+| In `apps/api`: `AGENT=1 mise exec -- bun test --dots tests/inventory.test.ts -t 'keeps V2 opt-in'` before implementation | 1 | Expected red regression: settings route returned 404 instead of expected 200. |
+| In `apps/api`: `AGENT=1 mise exec -- bun test --dots tests/inventory.test.ts -t 'rejects LOGO_ONLY activation when concurrent default-logo removal wins'` before the snapshot recheck | 1 | Expected red concurrency regression: activation returned 200 after concurrent default-logo removal. |
+| In `apps/api`: `AGENT=1 mise exec -- bun test --dots tests/inventory.test.ts -t 'rejects LOGO_ONLY activation when concurrent default-logo removal wins'` after the snapshot recheck | 0 | 1 passed, 5 assertions; removal wins and stale activation returns 409. |
+| In `apps/api`: `AGENT=1 mise exec -- bun test --dots tests/inventory.test.ts -t 'keeps V2 opt-in|renders each V2 header mode|keeps registered template geometry'` | 0 | 3 passed, 53 assertions. |
+| In `apps/api`: `AGENT=1 mise exec -- bun test --dots tests/inventory.test.ts` after the concurrency fix | 0 | 46 passed, 17,442 assertions; includes registration, batch, retirement, import/export, auth/audit, and label flows. |
+| In `apps/api`: `AGENT=1 mise exec -- bun test --parallel=2` first full pass before updating snapshots | 1 | 528 passed, 6 failed, 21,938 assertions; five golden-fixture schema-history expectations and the OpenAPI operation-count expectation still described S60/468 operations. These snapshots were updated for S61 and the two new routes. |
+| In `apps/api`: `AGENT=1 mise exec -- bun test --parallel=2` final full backend pass 1 | 0 | 534 passed, 22,092 assertions across 82 files. |
+| In `apps/api`: `AGENT=1 mise exec -- bun test --parallel=2` final full backend pass 2 | 0 | 534 passed, 22,092 assertions across 82 files. |
+| In `apps/api`: `AGENT=1 mise exec -- bun test --dots tests/report-branding-logo.test.ts` | 0 | 3 passed, 79 assertions; synthetic logo API lifecycle and Loop 01 upload-to-list assertion. |
+| In `apps/web`: `AGENT=1 mise exec -- bun test --dots src/pages/InventoryManagement.test.tsx` | 0 | 17 passed, 140 assertions. |
+| `AGENT=1 mise run test:fast` | 0 | Changed-path tier: 227 passed, 999 assertions; selected classifier, DB package, UI package, and fresh-database parity suites. Classifier separately required two full API passes, completed above. |
+| In `packages/db`: `AGENT=1 mise exec -- bun test --dots tests/bootstrap.test.ts tests/db.test.ts tests/migrate-existing.test.ts tests/inventory-label-settings-migration.test.ts tests/inventory-label-history-constraint.test.ts tests/inventory-funding-classification.test.ts` | 0 | 47 passed, 444 assertions. |
+| In `packages/db`: `AGENT=1 mise exec -- bun test --dots tests/inventory-master-data-migration.test.ts` | 0 | 1 passed, 21 assertions. |
+| In `packages/db`: `AGENT=1 mise run db:fresh` | 0 | Fresh schema gate: 10 passed, 131 assertions; `FRESH_DATABASE_RELEASE_GATE_ESTABLISHED`. Temporary isolated DB removed by the task. |
+| In `packages/contracts`: `AGENT=1 mise exec -- bun test --dots` | 0 | 9 passed, 49 assertions. |
+| In `packages/contracts`: `AGENT=1 mise exec -- bun run typecheck` | 0 | Typecheck passed. |
+| In `apps/api`: `AGENT=1 mise exec -- bun run typecheck` | 0 | Typecheck passed. |
+| In `apps/web`: `AGENT=1 mise exec -- bun run typecheck` | 0 | Typecheck passed. |
+| In `packages/db`: `AGENT=1 mise exec -- bun run typecheck` | 0 | Typecheck passed. |
+| In `apps/web`: `AGENT=1 mise exec -- bun run api:generate` | 0 | OpenAPI TypeScript contracts regenerated from the updated committed spec. |
+| In `apps/web`: `AGENT=1 mise exec -- bun run api:check` | 0 | `API_GENERATION_DRIFT_NONE`. |
+| `git diff --check` | 0 | No whitespace errors. |
+
+The full inventory suite prints `[INVENTORY_LABEL_HISTORY_PERSISTENCE_FAILED]`
+from its existing fault-injection case; the suite exits 0 with all assertions
+passing. It is an expected diagnostic, not a test failure.
+
+
+### Additional repository checks
+
+| Command | Exit | Result |
+| --- | ---: | --- |
+| `AGENT=1 mise exec -- bun .github/scripts/check-markdown-links.ts` | 0 | Markdown links look valid. |
+| `AGENT=1 mise exec -- bun .github/scripts/check-markdown-organization.ts` | 0 | Markdown organization looks valid. |
+| `AGENT=1 mise exec -- bun .github/scripts/check-current-developer-docs.ts` | 0 | Current developer documentation check passed. |
+| `AGENT=1 mise exec -- bun run check:contracts` | 0 | Contract boundaries passed; zero forbidden imports. |
+| `AGENT=1 mise exec -- bun run check:architecture` | 0 | 4,234 source edges and 71 manifest dependencies checked; zero exceptions. |
+| `AGENT=1 mise exec -- bun run check:typebox` | 0 | TypeBox resolution passed. |
+| In `apps/web`: `AGENT=1 mise exec -- bun run typecheck` after OpenAPI regeneration | 0 | Typecheck passed. |
+| In `apps/web`: `AGENT=1 mise exec -- bun run api:check` after OpenAPI regeneration | 0 | `API_GENERATION_DRIFT_NONE`. |
+| `git diff --check` | 0 | No whitespace errors. |
+
+### Synthetic sample PDFs
+
+Generated from synthetic asset data and a synthetic 96×48 PNG logo, with
+monochrome output. These are local digital artifacts, not physical-print or
+owner-approval evidence. All 17 are one-page PDFs; the structural checker
+reports full code/name/unit/funding/year presence, mode-specific institution
+text and image presence, logo bounds within content bounds, and monochrome logo
+samples. The four registered template geometries match the existing registry.
+Generated with `AGENT=1 mise exec -- bun /home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop03/generate-samples.ts`. Verified with `AGENT=1 mise exec -- bun /home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop03/verify-samples.ts`; all 17 hashes, page counts, extracted content, image/mode behavior, logo bounds and aspect ratios pass. `structural-checks.json` has `all_passed: true` and records `raster_page_inspection = UNAVAILABLE_NO_LOCAL_PDF_RASTERIZER`; rendered-page
+visual inspection could not be performed locally. Owner approval remains
+pending. Artifact directory:
+
+`/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop03/`
+
+| PDF | SHA-256 |
+| --- | --- |
+| `103-legacy.pdf` | `1fc5c34c8f6472b828cff96386875c1abb1be532e4e4c3573880e451960e7689` |
+| `103-logo_only.pdf` | `7ec31d3b0caff34f43a557aea87c99205b822f5204a007ede3f5e0aa52a0239c` |
+| `103-logo_and_name.pdf` | `623aee0a2e936d9d56f21cf9fca65732f626118200ac27dae4c8c4e77b494503` |
+| `103-name_only.pdf` | `d8f396f4a9a8c9aa00ecfd2123f9bead7fa8a0e491c8666620da3e6b0f1f84e0` |
+| `107-legacy.pdf` | `c62df033661c43702b48713368e742be9315996cc92654cede0a209d1ccaa8a5` |
+| `107-logo_only.pdf` | `5df8a083afe3ef44b9d2c4e34f7a44fc496b31a0d0645518776985238a19f317` |
+| `107-logo_and_name.pdf` | `0eb119dbf66916c1c77b5cdfd60851787cc51f3c7565fe8df7fe584d210e4e53` |
+| `107-name_only.pdf` | `4d91f9ccaaff65798308ed437377b7bc0a8bb5bf58826d721abd5cbd22c0573c` |
+| `a4-standard-legacy.pdf` | `c982f5c7dc0fb5d009463ca08a84af2999c9c032deccd44057b43e74f5ad080a` |
+| `a4-standard-logo_only.pdf` | `69dddb927db6387aa0d6553b58c1e5cd972bd031d001c4a43243d87de66062d7` |
+| `a4-standard-logo_and_name.pdf` | `169496cc24a0fd9b14516d8807f99a5577f15788788519ae573c7bffaf663edd` |
+| `a4-standard-name_only.pdf` | `0b2e61df1c1aab89426ad12a3c686abc029caa5a4f9961acc22c5d2da75e7dc4` |
+| `a4-compact-legacy.pdf` | `f83e46f022694df8ff3b76ee4f93b8957b2ac3023ac5619384a77e4874b9ab16` |
+| `a4-compact-logo_only.pdf` | `26ae3b14cdf5ae5845d49e93e412e9422fbfd0fe437ed359e957c442e7db5ecb` |
+| `a4-compact-logo_and_name.pdf` | `b7eb1250c4a64d32892a1b9cb1eb2ae8680a42d44ccbcc24b95bc5058cf01c2f` |
+| `a4-compact-name_only.pdf` | `70911122d51b56cb35b5d8630cf0a40484b293130e7e0834df0ae26018df7f61` |
+| `103-legacy-no-logo.pdf` | `ab2ea55f0f59575b0abedbe6c2da76e00d8ee3c4abe5bb2c6f8078f9f5ea3544` |
+
+### Acceptance disposition delta
+
+The acceptance denominator remains 60. AC-050 and AC-083 now meet their
+specific synthetic/test-suite criteria. No target-runtime or owner/physical
+criterion was closed. All other AC final dispositions remain as recorded in Loop
+02; evidence for those criteria was not promoted from partial.
+
+| AC | Previous | New | Implementation | Synthetic verification | Target runtime | Owner/physical approval | Supporting evidence and limitation |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AC-050 | NOT_RUN | PASS | Implemented | PASS | NOT_RUN | Not required for this AC | V2 mode API/PDF test and 4-template digital sample set. Does not close G02 owner visual approval. |
+| AC-051 | NOT_RUN | NOT_RUN | PARTIAL | PARTIAL | NOT_RUN | Pending for final appearance | V1 default, V1 history, and a no-logo sample verified; not all legacy/no-branding installation cases are covered. |
+| AC-052 | NOT_RUN | NOT_RUN | PARTIAL | PARTIAL | NOT_RUN | Pending | Admin can select LOGO_ONLY; persistence verified in synthetic DB, but restart/restore and target configuration are not qualified. |
+| AC-053 | NOT_RUN | NOT_RUN | PARTIAL | PARTIAL | NOT_RUN | Not required for synthetic portion | Missing logo 409, unavailable logo 503, and NAME_ONLY flow tested. Full corrupt/missing-name matrix is incomplete. |
+| AC-054 | NOT_RUN | NOT_RUN | PARTIAL | PARTIAL | NOT_RUN | Not required for this AC | V1/V2 version persisted and S60 history preserved; mixed historical API readability is not fully qualified. |
+| AC-055 | NOT_RUN | NOT_RUN | PARTIAL | PARTIAL | NOT_RUN | Pending for visual sign-off | Long standard and compact fixtures fit in samples with complete text; complete unsupported-glyph and boundary matrix remains incomplete. |
+| AC-056 | NOT_RUN | NOT_RUN | PARTIAL | PARTIAL | NOT_RUN | PENDING | Structural bounds/aspect/monochrome checks ran; raster clipping/overlap, transparent appearance, and owner review remain unavailable. |
+| AC-057 | NOT_RUN | NOT_RUN | PARTIAL | PARTIAL | NOT_RUN | Not required for these digital checks | Four geometries and fit were checked; all boundary start slots/offsets are not covered. |
+| AC-058 | BLOCKED | BLOCKED | Partial digital implementation | PARTIAL | NOT_RUN | PENDING | Owner has not approved standard/compact appearance, typography, or logo treatment. |
+| AC-080 | NOT_RUN | NOT_RUN | PARTIAL | PARTIAL | NOT_RUN | Not required for synthetic migration | S60→S61 preserves a synthetic label-history row; full record-family, backup/restore and supported rollback matrix remains. |
+| AC-081 | NOT_RUN | NOT_RUN | PARTIAL | PARTIAL | NOT_RUN | Not required for synthetic contract checks | V1 defaults and template geometry retained; OpenAPI/generated types synchronized. Broader API/runtime compatibility remains unqualified. |
+| AC-083 | NOT_RUN | PASS | Existing workflows preserved | PASS | NOT_RUN | Not required for this AC | The full API suite passed twice (534 tests/22,092 assertions each); the inventory suite separately passed 46 tests/17,442 assertions, covering registration, batch, retirement, import/export, authorization and audit paths. No target runtime was tested. |
+
+### Loop 03 status by stage — all acceptance IDs
+
+For each ID, “implementation” describes Loop 03 changes. `INHERITED` means no
+Loop 03 implementation/evidence change; the prior register’s implementation
+notes and evidence remain authoritative. For changed rows, source is SHA
+`50d4ef83ef1762db015a5009b91adae8a2043b77` plus the Loop 03 worktree changes;
+synthetic checks used isolated local SQLite/storage and Bun 1.4.5. Target runtime
+verification remains `NOT_RUN` for every AC. Owner/physical status is explicit
+where required; other rows do not require approval. AC-050 and AC-083 are the
+only final disposition changes this loop. The preceding delta table records
+previous/new dispositions and supporting test evidence for every row with new
+evidence.
+
+| AC | Implementation (Loop 03) | Synthetic verification | Target runtime | Owner/physical approval | Final disposition |
+| --- | --- | --- | --- | --- | --- |
+| AC-001 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | BLOCKED |
+| AC-002 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | BLOCKED |
+| AC-003 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | OWNER_RUNTIME_EVIDENCE_PENDING | BLOCKED |
+| AC-010 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | PASS |
+| AC-011 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | PHYSICAL_PENDING | NOT_RUN |
+| AC-012 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-013 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-014 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-015 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-016 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-017 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-020 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-021 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-022 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-023 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | PASS |
+| AC-024 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | PASS |
+| AC-025 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-026 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-027 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-028 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-029 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-030 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-031 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-040 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-041 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-042 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-043 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-044 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-050 | IMPLEMENTED | PASS | NOT_RUN | NOT_REQUIRED | PASS |
+| AC-051 | PARTIAL | PARTIAL | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-052 | PARTIAL | PARTIAL | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-053 | PARTIAL | PARTIAL | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-054 | PARTIAL | PARTIAL | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-055 | PARTIAL | PARTIAL | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-056 | PARTIAL | PARTIAL | NOT_RUN | PHYSICAL_PENDING | NOT_RUN |
+| AC-057 | PARTIAL | PARTIAL | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-058 | DIGITAL_ONLY | PARTIAL | NOT_RUN | OWNER_VISUAL_PENDING | BLOCKED |
+| AC-060 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-061 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-062 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-063 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-064 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-065 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-070 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-071 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-072 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-073 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-074 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-075 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-076 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-077 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-078 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-080 | PARTIAL | PARTIAL | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-081 | PARTIAL | PARTIAL | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-082 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-083 | EXISTING | PASS | NOT_RUN | NOT_REQUIRED | PASS |
+| AC-084 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | NOT_REQUIRED | NOT_RUN |
+| AC-085 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | DEPLOYMENT_AUTHORIZATION_PENDING | BLOCKED |
+| AC-086 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | PHYSICAL_PENDING | BLOCKED |
+| AC-087 | INHERITED / UNCHANGED | INHERITED FROM LOOP 02 | NOT_RUN | OWNER_SIGNOFF_PENDING | BLOCKED |
+
+All 60 AC IDs remain present in the original acceptance register. The three
+previous PASS criteria remain valid on the same source baseline and synthetic
+environments; AC-050 and AC-083 are newly verified above. `AC_VERIFIED = 5/60`; this count includes only AC-010, AC-023,
+AC-024, AC-050, and AC-083. Physical qualification remains `0/32`.
+
+### Gate disposition
+
+| Gate | Loop 03 disposition | Evidence or blocker |
+| --- | --- | --- |
+| G00 | BLOCKED | No new owner evidence links the historical screenshot, upload response, runtime artifacts, active DB and managed storage. |
+| G01 development | NOT_ADVANCED | No confirmed reliability defect or missing contract was established for a new G01 change. Existing synthetic logo tests remain. |
+| G01 qualification | BLOCKED_FOR_FINAL_QUALIFICATION | G00 remains unresolved and full lifecycle/recovery/target evidence is incomplete. |
+| G02 development | BOUNDED_FOUNDATION_IMPLEMENTED | Three modes, opt-in settings, S61 migration, API/UI/contracts, measured renderer changes and sample PDFs are implemented and locally tested. |
+| G02 qualification | PARTIAL / NOT_PASS | Owner visual approval, broader integration/persistence/recovery qualification and runtime/physical evidence remain. |
+| G03 | NOT_STARTED | No authoritative visual-preview work was started. |
+| G04 | NOT_STARTED | No printing-UX work was started. |
+| G05 | BLOCKED | Requires both tracks and complete integration qualification. |
+| G06 | BLOCKED | No qualified release, owner deployment authorization, target verification or physical evidence. |
+
+### Remaining risks and next-loop handoff
+
+The original incident still requires sanitized, user-operated evidence listed in
+Loop 02. The smallest unblock is to identify the affected application instance
+and provide sanitized upload status/response identity, resolved default branding
+ID/reference status, authenticated logo GET status/MIME/size/hash, and the
+active database/storage binding. Do not repeat the unchanged database query or
+unauthenticated GET. A target-runtime diagnosis remains separate from the
+synthetic source behavior.
+
+Next loop should preserve G00/G01 dispositions, continue only with new owner
+incident evidence or a concrete independent G01 reliability gap, and complete
+G02 qualification follow-up only after reviewing this local slice. Required
+follow-up includes restart/restore persistence, broader old-history and
+migration compatibility, visual raster inspection when a local renderer is
+available, owner approval, and integrated compatibility evidence. Do not begin
+G03/G04 until G02 has a coherent reviewed qualification plan. No push, merge,
+PR, deployment, production mutation, physical print, or release acceptance was
+performed or claimed.

@@ -119,6 +119,7 @@ Dated session logs and the reusable session template are exempt from the index.
 
 ## Session logs
 
+- [Inventory Label V2 execution ledger](session/2026-12-08-inventory-label-v2-progress.md).
 - [Session logs](session/README.md).
 
 ## Protected reference

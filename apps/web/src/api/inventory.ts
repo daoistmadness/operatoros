@@ -16,6 +16,8 @@ import type {
   LabelPrintPreflightResponseDto,
   LabelPrintRequestDto,
   InventoryLabelHistoryResponseDto,
+  InventoryLabelSettingsResponseDto,
+  InventoryLabelSettingsUpdateRequestDto,
   ResolvedLabelTemplate,
   RetireAssetRequestDto,
   UpdateAssetRequestDto,
@@ -143,6 +145,20 @@ export async function retireAsset(id: string, body: RetireAssetRequestDto): Prom
 export async function fetchLabelTemplates(): Promise<{ items: ResolvedLabelTemplate[] }> {
   return (await apiRequest<{ items: ResolvedLabelTemplate[] }>({
     path: "/api/inventory/labels/templates",
+  })).data;
+}
+
+export async function fetchInventoryLabelSettings(): Promise<InventoryLabelSettingsResponseDto> {
+  return (await apiRequest<InventoryLabelSettingsResponseDto>({
+    path: "/api/inventory/labels/settings",
+  })).data;
+}
+
+export async function updateInventoryLabelSettings(body: InventoryLabelSettingsUpdateRequestDto): Promise<InventoryLabelSettingsResponseDto> {
+  return (await apiRequest<InventoryLabelSettingsResponseDto>({
+    path: "/api/inventory/labels/settings",
+    method: "PUT",
+    body,
   })).data;
 }
 
