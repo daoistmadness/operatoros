@@ -103,8 +103,8 @@ describe("full OpenAPI contract", () => {
         expect(idempotencyHeader?.description).toContain("64 KiB");
         expect(idempotencyHeader?.description).toContain("normal cap is 512 active receipts per database");
       }
-      expect(Object.keys(candidateOperations)).toHaveLength(471);
-      expect(Object.keys(operations(reference))).toHaveLength(472);
+      expect(Object.keys(candidateOperations)).toHaveLength(472);
+      expect(Object.keys(operations(reference))).toHaveLength(473);
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.get).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.put).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk/documents"]?.post).toBeDefined();
@@ -122,6 +122,13 @@ describe("full OpenAPI contract", () => {
       expect(reference.paths["/api/inventory/export/xlsx"]?.get).toBeDefined();
       expect(reference.paths["/api/inventory/labels/history"]?.get).toBeDefined();
       expect(reference.paths["/api/inventory/labels/history/{id}/confirm-print"]?.post).toBeDefined();
+      const selectionManifest = reference.paths["/api/inventory/labels/selection-manifest"]!.post as any;
+      const selectionRequest = selectionManifest.requestBody.content["application/json"].schema;
+      expect(selectionRequest.required).toContain("scope");
+      expect(selectionRequest.properties.scope.enum).toEqual(["IDS", "FILTERS"]);
+      expect(selectionRequest.properties.asset_ids.maxItems).toBe(11700);
+      expect(selectionManifest.responses["413"].content["application/json"].schema.properties.code.type).toBe("string");
+      expect(selectionManifest.responses["422"].content["application/json"].schema.properties.code.const).toBe("LABEL_SELECTION_INVALID");
       const labelPreview = reference.paths["/api/inventory/labels/preview"]!.post as any;
       const labelPreflightSchema = reference.components!.schemas!.LabelPrintPreflightResponse as any;
       expect(labelPreflightSchema.required).toContain("missing_asset_ids");

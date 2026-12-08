@@ -7054,6 +7054,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inventory/labels/selection-manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiInventoryLabelsSelection-manifest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -27969,6 +27985,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabelPrintOperationError"];
+                };
+            };
+        };
+    };
+    "postApiInventoryLabelsSelection-manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    scope: "IDS" | "FILTERS";
+                    asset_ids?: string[];
+                    filters?: {
+                        school_unit_id?: string;
+                        current_unit_id?: string;
+                        category?: string;
+                        funding_source?: string;
+                        /** @enum {string} */
+                        condition?: "BAIK" | "RUSAK_RINGAN" | "RUSAK_BERAT";
+                        /** @enum {string} */
+                        status?: "ACTIVE" | "RETIRED";
+                        budget_year?: string;
+                        search?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Response for status 200 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            asset_code: string;
+                        }[];
+                        missing_asset_ids: string[];
+                    };
+                };
+            };
+            /** @description Response for status 413 */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        detail: string;
+                    };
+                };
+            };
+            /** @description Response for status 422 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        code: "LABEL_SELECTION_INVALID";
+                        detail: string;
+                    };
                 };
             };
         };

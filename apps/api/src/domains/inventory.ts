@@ -4,6 +4,9 @@ import { actor } from "./core";
 import type { SqliteClient, SqliteBinding } from "@operatoros/db";
 import {
   AssetQuery,
+  InventoryLabelSelectionRequest,
+  InventoryLabelSelectionManifestResponse,
+  INVENTORY_LABEL_SELECTION_MAX_ITEMS,
   CreateAssetRequest,
   BatchCreateAssetRequest,
   UpdateAssetRequest,
@@ -34,6 +37,8 @@ import {
   paginateLabelItems,
   validateCalibrationOffsets,
   type AssetDtoType,
+  type InventoryLabelSelectionRequestDto,
+  type InventoryLabelSelectionFiltersDto,
   type AssetCategoryDto,
   type FundingSourceDto,
   type AssetConditionDto,
@@ -1178,6 +1183,48 @@ function mapRowToAssetDto(row: Row): AssetDtoType {
   };
 }
 
+function inventoryAssetWhere(query: InventoryLabelSelectionFiltersDto): {
+  whereClause: string;
+  params: SqliteBinding[];
+} {
+  const conditions = ["1=1"];
+  const params: SqliteBinding[] = [];
+  if (query.school_unit_id) {
+    conditions.push("(a.school_unit_id = ? OR a.current_unit_id = ?)");
+    params.push(Number(query.school_unit_id), Number(query.school_unit_id));
+  }
+  if (query.current_unit_id) {
+    conditions.push("a.current_unit_id = ?");
+    params.push(Number(query.current_unit_id));
+  }
+  if (query.category) {
+    conditions.push("a.category = ?");
+    params.push(query.category);
+  }
+  if (query.funding_source) {
+    conditions.push("a.funding_source = ?");
+    params.push(query.funding_source);
+  }
+  if (query.condition) {
+    conditions.push("a.condition = ?");
+    params.push(query.condition);
+  }
+  if (query.status) {
+    conditions.push("a.status = ?");
+    params.push(query.status);
+  }
+  if (query.budget_year) {
+    conditions.push("a.budget_year = ?");
+    params.push(Number(query.budget_year));
+  }
+  if (query.search) {
+    const term = `%${query.search.trim()}%`;
+    conditions.push("(a.item_name LIKE ? OR a.asset_code LIKE ? OR a.brand LIKE ? OR a.model LIKE ? OR a.serial_number LIKE ? OR a.location LIKE ?)");
+    params.push(term, term, term, term, term, term);
+  }
+  return { whereClause: conditions.join(" AND "), params };
+}
+
 export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir?: string) {
   const db = context.database.client;
   let idempotencyCleanupTimer: ReturnType<typeof setInterval> | undefined;
@@ -1578,46 +1625,7 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
     if (!user) return { detail: "Authentication required" };
 
     const db = context.database.client;
-    const conditions: string[] = ["1=1"];
-    const params: SqliteBinding[] = [];
-
-    if (query.school_unit_id) {
-      conditions.push("(a.school_unit_id = ? OR a.current_unit_id = ?)");
-      params.push(Number(query.school_unit_id), Number(query.school_unit_id));
-    }
-    if (query.current_unit_id) {
-      conditions.push("a.current_unit_id = ?");
-      params.push(Number(query.current_unit_id));
-    }
-    if (query.category) {
-      conditions.push("a.category = ?");
-      params.push(String(query.category));
-    }
-    if (query.funding_source) {
-      conditions.push("a.funding_source = ?");
-      params.push(String(query.funding_source));
-    }
-    if (query.condition) {
-      conditions.push("a.condition = ?");
-      params.push(String(query.condition));
-    }
-    if (query.status) {
-      conditions.push("a.status = ?");
-      params.push(String(query.status));
-    }
-    if (query.budget_year) {
-      conditions.push("a.budget_year = ?");
-      params.push(Number(query.budget_year));
-    }
-    if (query.search) {
-      const term = `%${String(query.search).trim()}%`;
-      conditions.push(
-        "(a.item_name LIKE ? OR a.asset_code LIKE ? OR a.brand LIKE ? OR a.model LIKE ? OR a.serial_number LIKE ? OR a.location LIKE ?)",
-      );
-      params.push(term, term, term, term, term, term);
-    }
-
-    const whereClause = conditions.join(" AND ");
+    const { whereClause, params } = inventoryAssetWhere(query);
 
     const totalRow = db.query(
       `SELECT COUNT(*) AS count FROM inventory_assets a WHERE ${whereClause}`,
@@ -1647,6 +1655,61 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
       offset,
     };
   }, { query: AssetQuery });
+
+  app.post("/api/inventory/labels/selection-manifest", ({ body, set, ...ctx }: Context) => {
+    const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });
+    if (!user) return { detail: "Authentication required" };
+    const request = body as InventoryLabelSelectionRequestDto;
+    const db = context.database.client;
+    let rows: Array<{ id: string; asset_code: string }>;
+    let missingAssetIds: string[] = [];
+
+    if (request.scope === "FILTERS") {
+      if (!request.filters || request.asset_ids) {
+        set.status = 422;
+        return { code: "LABEL_SELECTION_INVALID", detail: "Provide filters only for a FILTERS selection." };
+      }
+      const { whereClause, params } = inventoryAssetWhere(request.filters);
+      rows = db.query(
+        `SELECT a.id, a.asset_code FROM inventory_assets a
+         WHERE ${whereClause}
+         ORDER BY a.created_at DESC, a.id DESC
+         LIMIT ?`,
+      ).all(...params, INVENTORY_LABEL_SELECTION_MAX_ITEMS + 1) as Array<{ id: string; asset_code: string }>;
+      if (rows.length > INVENTORY_LABEL_SELECTION_MAX_ITEMS) {
+        set.status = 413;
+        return {
+          code: "LABEL_SELECTION_TOO_LARGE",
+          detail: `The matching selection exceeds the bounded limit of ${INVENTORY_LABEL_SELECTION_MAX_ITEMS} assets. Narrow the filters before printing.`,
+        };
+      }
+    } else {
+      if (!request.asset_ids || request.filters) {
+        set.status = 422;
+        return { code: "LABEL_SELECTION_INVALID", detail: "Provide asset IDs only for an IDS selection." };
+      }
+      const rowsById = new Map<string, string>();
+      for (let offset = 0; offset < request.asset_ids.length; offset += 500) {
+        const chunk = request.asset_ids.slice(offset, offset + 500);
+        const placeholders = chunk.map(() => "?").join(", ");
+        const found = db.query(
+          `SELECT id, asset_code FROM inventory_assets WHERE id IN (${placeholders})`,
+        ).all(...chunk) as Array<{ id: string; asset_code: string }>;
+        for (const row of found) rowsById.set(String(row.id), String(row.asset_code));
+      }
+      missingAssetIds = [...new Set(request.asset_ids.filter((id) => !rowsById.has(id)))];
+      rows = request.asset_ids.flatMap((id) => {
+        const assetCode = rowsById.get(id);
+        return assetCode === undefined ? [] : [{ id, asset_code: assetCode }];
+      });
+    }
+
+    return { items: rows.map(({ id, asset_code }) => ({ id: String(id), asset_code: String(asset_code) })), missing_asset_ids: missingAssetIds };
+  }, { body: InventoryLabelSelectionRequest, response: {
+    200: InventoryLabelSelectionManifestResponse,
+    413: t.Object({ code: t.String(), detail: t.String() }),
+    422: t.Object({ code: t.Literal("LABEL_SELECTION_INVALID"), detail: t.String() }),
+  } });
 
   app.get("/api/inventory/assets/:id", ({ params, set, ...ctx }: Context) => {
     const user = actor(context, { set, ...ctx }, { capability: "view_inventory" });

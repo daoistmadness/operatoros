@@ -1919,6 +1919,18 @@ describe("Inventory & Asset Labels V1", () => {
       ).get(sourceId) as { count: number }).count).toBe(confirmationAuditCount);
       expect(confirmationAuditCount).toBe(1);
 
+      const historyCountBeforeInvalidReplacement = (database.client.query(
+        "SELECT COUNT(*) AS count FROM inventory_label_generations",
+      ).get() as { count: number }).count;
+      const blankReasonReplacement = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [first.id],
+        template_id: "103",
+        replacement: { generation_id: sourceId, reason: "   " },
+      }));
+      expect(blankReasonReplacement.status).toBe(400);
+      expect((database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get() as { count: number }).count)
+        .toBe(historyCountBeforeInvalidReplacement);
+
       const unrelatedReplacement = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
         asset_ids: [second.id],
         template_id: "103",
@@ -3956,15 +3968,85 @@ describe("Inventory label preview consistency", () => {
       database.client.run("UPDATE inventory_assets SET id = ? WHERE id = ?", [concurrentAssetId, oversizedAssetId]);
       const concurrentRequest = { asset_ids: [concurrentAssetId], template_id: "103" };
       const concurrentToken = await previewToken(app, cookie, concurrentRequest);
-      const concurrentPreviews = await Promise.all(Array.from({ length: 3 }, () => app.handle(request(
-        "POST", "/api/inventory/labels/preview-pdf", cookie, {
+      const concurrentOperations = await Promise.all([
+        app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
           ...concurrentRequest,
           preview_token: concurrentToken,
-        },
-      ))));
-      expect(concurrentPreviews.some((response) => response.status === 429)).toBe(true);
-      expect(concurrentPreviews.every((response) => [200, 429].includes(response.status))).toBe(true);
-      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+        })),
+        app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+          ...concurrentRequest,
+          preview_token: concurrentToken,
+        })),
+        app.handle(request("POST", "/api/inventory/labels/preview", cookie, concurrentRequest)),
+      ]);
+      expect(concurrentOperations.map((response) => response.status).sort()).toEqual([200, 200, 429]);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 1 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("inventory label selection manifest", () => {
+  it("resolves filtered assets in authoritative order and preserves requested repeats without dropping missing IDs", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const createSelectionAsset = async (name: string) => {
+        const response = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+          school_unit_id: 1,
+          category: "IT",
+          item_name: `selection-manifest-case ${name}`,
+          funding_source: "BOS",
+          budget_year: 2026,
+        }));
+        expect(response.status).toBe(201);
+        return await response.json() as { id: string };
+      };
+      const first = await createSelectionAsset("first");
+      const second = await createSelectionAsset("second");
+
+      const filteredResponse = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "FILTERS",
+        filters: { search: "selection-manifest-case", status: "ACTIVE" },
+      }));
+      expect(filteredResponse.status).toBe(200);
+      const filtered = await filteredResponse.json() as { items: Array<{ id: string; asset_code: string }>; missing_asset_ids: string[] };
+      const expectedOrder = database.client.query(
+        "SELECT id FROM inventory_assets WHERE item_name LIKE ? ORDER BY created_at DESC, id DESC",
+      ).all("%selection-manifest-case%") as Array<{ id: string }>;
+      expect(filtered.items.map(({ id }) => id)).toEqual(expectedOrder.map(({ id }) => id));
+      expect(filtered.items).toHaveLength(2);
+      expect(filtered.missing_asset_ids).toEqual([]);
+
+      const requestedResponse = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "IDS",
+        asset_ids: [first.id, "missing-selection-id", first.id, second.id],
+      }));
+      expect(requestedResponse.status).toBe(200);
+      expect(await requestedResponse.json()).toMatchObject({
+        items: [
+          { id: first.id },
+          { id: first.id },
+          { id: second.id },
+        ],
+        missing_asset_ids: ["missing-selection-id"],
+      });
+
+      const unauthenticated = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", "", {
+        scope: "IDS",
+        asset_ids: [first.id],
+      }));
+      expect(unauthenticated.status).toBe(401);
+
+      const mismatchedScope = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "IDS",
+        asset_ids: [first.id],
+        filters: { status: "ACTIVE" },
+      }));
+      expect(mismatchedScope.status).toBe(422);
+      expect(await mismatchedScope.json()).toMatchObject({ code: "LABEL_SELECTION_INVALID" });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });

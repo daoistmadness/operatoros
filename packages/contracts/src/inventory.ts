@@ -220,6 +220,41 @@ export const AssetListResponse = Type.Object({
 });
 export type AssetListResponseDto = Static<typeof AssetListResponse>;
 
+// A label operation is limited to 300 IDs per request and at most 300
+// rendered pages in the bounded operator plan. 39 is the largest registered
+// template capacity, so this caps one resolved selection at 11,700 assets.
+export const INVENTORY_LABEL_SELECTION_MAX_ITEMS = 300 * 39;
+const InventoryLabelSelectionFilters = Type.Object({
+  school_unit_id: Type.Optional(Type.String()),
+  current_unit_id: Type.Optional(Type.String()),
+  category: Type.Optional(AssetCategory),
+  funding_source: Type.Optional(FundingSource),
+  condition: Type.Optional(AssetCondition),
+  status: Type.Optional(AssetStatus),
+  budget_year: Type.Optional(Type.String()),
+  search: Type.Optional(Type.String()),
+}, { additionalProperties: false });
+export type InventoryLabelSelectionFiltersDto = Static<typeof InventoryLabelSelectionFilters>;
+
+export const InventoryLabelSelectionRequest = Type.Object({
+  scope: Type.Union([Type.Literal("IDS"), Type.Literal("FILTERS")]),
+  asset_ids: Type.Optional(Type.Array(Type.String({ minLength: 1 }), {
+    minItems: 1,
+    maxItems: INVENTORY_LABEL_SELECTION_MAX_ITEMS,
+  })),
+  filters: Type.Optional(InventoryLabelSelectionFilters),
+}, { additionalProperties: false });
+export type InventoryLabelSelectionRequestDto = Static<typeof InventoryLabelSelectionRequest>;
+
+export const InventoryLabelSelectionManifestResponse = Type.Object({
+  items: Type.Array(Type.Object({
+    id: Type.String({ minLength: 1 }),
+    asset_code: Type.String({ minLength: 1 }),
+  }), { maxItems: INVENTORY_LABEL_SELECTION_MAX_ITEMS }),
+  missing_asset_ids: Type.Array(Type.String()),
+});
+export type InventoryLabelSelectionManifestResponseDto = Static<typeof InventoryLabelSelectionManifestResponse>;
+
 export const InventorySummaryResponse = Type.Object({
   total_assets: Type.Integer({ minimum: 0 }),
   total_value: Type.Number({ minimum: 0 }),

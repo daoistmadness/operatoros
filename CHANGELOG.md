@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Simplify Inventory label printing with explicit selection scopes, bounded sheet-aligned batches, and separate history and calibration views.
+
 - Add an authoritative Inventory label PDF preview and reject final generation when its signed preview snapshot is stale.
 
 - Add opt-in Inventory label header modes and versioned V2 rendering while preserving the existing institutional-v1 default.

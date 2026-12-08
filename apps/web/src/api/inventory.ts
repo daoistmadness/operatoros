@@ -18,6 +18,8 @@ import type {
   InventoryLabelHistoryResponseDto,
   InventoryLabelSettingsResponseDto,
   InventoryLabelSettingsUpdateRequestDto,
+  InventoryLabelSelectionRequestDto,
+  InventoryLabelSelectionManifestResponseDto,
   ResolvedLabelTemplate,
   RetireAssetRequestDto,
   UpdateAssetRequestDto,
@@ -102,6 +104,16 @@ export async function fetchAssets(query: Record<string, any> = {}): Promise<Asse
   })).data;
 }
 
+export async function resolveInventoryLabelSelection(
+  body: InventoryLabelSelectionRequestDto,
+): Promise<InventoryLabelSelectionManifestResponseDto> {
+  return (await apiRequest<InventoryLabelSelectionManifestResponseDto>({
+    path: "/api/inventory/labels/selection-manifest",
+    method: "POST",
+    body,
+  })).data;
+}
+
 export async function fetchAsset(id: string): Promise<AssetDtoType> {
   return (await apiRequest<AssetDtoType>({
     path: `/api/inventory/assets/${id}`,
@@ -181,13 +193,24 @@ export async function previewLabelsPdf(body: LabelPrintRequestDto): Promise<Blob
 }
 
 export async function downloadLabelsPdf(body: LabelPrintRequestDto): Promise<Blob> {
-  return (await apiRequest<Blob>({
+  return (await generateInventoryLabelPdf(body)).blob;
+}
+
+export async function generateInventoryLabelPdf(body: LabelPrintRequestDto): Promise<{
+  blob: Blob;
+  generationId: string | null;
+}> {
+  const response = await apiRequest<Blob>({
     path: "/api/inventory/labels/pdf",
     method: "POST",
     body,
     responseType: "blob",
     expectedBlobTypes: ["application/pdf"],
-  })).data;
+  });
+  return {
+    blob: response.data,
+    generationId: response.headers["x-inventory-label-generation-id"] ?? null,
+  };
 }
 
 export async function fetchInventoryLabelHistory(cursor?: string): Promise<InventoryLabelHistoryResponseDto> {
