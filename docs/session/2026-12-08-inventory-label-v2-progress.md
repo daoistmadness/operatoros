@@ -1450,3 +1450,20 @@ to finish the specific G04 partial matrix (scope/page-change integration,
 skipped-slot PDF placement, multi-batch uncertain/partial failure, calibration
 PDF and keyboard/focus states) without starting G05. Keep G00 owner evidence,
 G02/G03 visual review, and S61 supported recovery as separate unresolved work.
+
+## Post-closeout document receipt
+
+After Loop 06 closeout, the owner supplied
+`operatoros-inventory-v2-full-plan.md` and
+`operatoros-inventory-v2-handover.md`. Both identify Loop 03 as their latest
+reported execution and describe Loop 06 as proposed work. They are planning
+references, not newer execution evidence or release certification. Their G04
+Phase 04 and AC-070 through AC-078 requirements align with the Loop 06
+execution directive. In particular, the G04 exit requires integrated selected,
+current-page, all-filtered, multi-batch, history, replacement, calibration,
+starting-slot, and error/retry workflows. The Loop 06 G04 disposition remains
+PARTIAL because browser E2E does not yet cover every selection scope or
+multi-batch completion. This document review changes no product source, test
+result, acceptance count, gate disposition, or authorization boundary. The
+explicit Loop 06 directive and current repository evidence remain the execution
+authority for this work.
