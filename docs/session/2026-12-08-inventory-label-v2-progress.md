@@ -5,7 +5,7 @@ last_reviewed: 2026-12-08
 
 # Inventory Label V2 execution ledger
 
-- Latest loop: 05 / 2026-12-08 / Codex / `codex/inventory-label-v2-loop01` / product source commit `82d7c880f8730a58071e84eeb28de53bfbb32c17` / tested tree through `cbd6461` / no PR.
+- Latest loop: 05 / 2026-12-08 / Codex / `codex/inventory-label-v2-loop01` / product source commit `82d7c880f8730a58071e84eeb28de53bfbb32c17` / tested tree through `a36c6df` / no PR.
 - Goal: Preserve the unresolved logo incident while completing isolated G03 visual preview and preview-to-final consistency qualification without production writes.
 - What changed: Loop 05 retains the G01/G02 source and adds an authenticated PDF preview route, actor-bound snapshot tokens, final-generation stale-state checks, minimal frontend preview integration, OpenAPI contracts and synthetic review PDFs.
 - Decisions made (and why): The existing measured PDF renderer remains authoritative; preview state is stateless and server-verified; legacy V1 final-generation callers retain their behavior. The feature worktree is based on verified remote main. The shared checkout and its untracked `documents.md` remain untouched. Preview does not create generation, audit or physical-confirmation records.
@@ -996,11 +996,11 @@ SELECTED_SCOPE = G03_VISUAL_PREVIEW_AND_PREVIEW_TO_FINAL_CONSISTENCY
 REMOTE_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
 EXECUTION_BASE_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
 PRODUCT_SOURCE_SHA = 82d7c880f8730a58071e84eeb28de53bfbb32c17
-TESTED_TREE_SHA = cbd6461 (test-only additions after PRODUCT_SOURCE_SHA)
-END_SHA = LOOP_05_LEDGER_CLOSEOUT_COMMIT (see branch history and final report)
+TESTED_TREE_SHA = a36c6df8657641a8d290a6fe39c5d133a8113f51 (test-only additions after PRODUCT_SOURCE_SHA)
+END_SHA = FINAL_LOOP_05_LEDGER_CLOSEOUT_COMMIT (exact SHA in final report)
 WORKTREE = /home/mikhailryu/code/worktrees/operatoros/inventory-label-v2-loop01
 BRANCH = codex/inventory-label-v2-loop01
-LOCAL_COMMITS_CREATED = 3
+LOCAL_COMMITS_CREATED = 4_PRODUCT_AND_TEST_COMMITS; 2_LEDGER_COMMITS (initial summary and final closeout); 6_TOTAL
 G00 = BLOCKED
 G01_DEVELOPMENT = IMPLEMENTED_IN_LOOP_04
 G01_SYNTHETIC_QUALIFICATION = PARTIAL
@@ -1052,6 +1052,14 @@ and 39-PDF review package were preserved. No new owner-provided incident or
 target-runtime evidence was available, and no denied or unchanged runtime
 probe was repeated.
 
+The prompt-named `operatoros-inventory-v2-full-plan.md` and
+`operatoros-inventory-v2-handover.md` were not present in the recovered
+worktree, repository checkout or targeted attachment/artifact search. The
+available earlier attached Inventory Label V2 plan's G03 and acceptance
+sections, this Loop 05 directive, repository instructions, source and latest
+ledger were used. This unavailable historical handover is a documentation
+lineage limitation; it did not block the explicitly bounded G03 scope.
+
 ### G03 implementation
 
 The existing JSON `POST /api/inventory/labels/preview` remains available with
@@ -1093,14 +1101,13 @@ calibration redesign or new product scope was started.
 
 All tests used isolated synthetic SQLite and managed-file roots. No target
 runtime was tested. Exact product source is `82d7c880f8730a58071e84eeb28de53bfbb32c17`;
-tests-only evidence also includes tree `cbd6461`.
+the final API test tree is `a36c6df`.
 
 | Command | Exit | Result and evidence |
 | --- | ---: | --- |
-| In `apps/api`: `bun test --isolate tests/inventory.test.ts` with `OPERATOROS_LABEL_PREVIEW_ARTIFACT_DIR=/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop05-preview` | 0 | 61 passed, 0 failed. Includes final 32 KiB/32 KiB+1 route boundary, preview equivalence, stale/tamper, race, authorization, settings, history/audit, replacement and resource tests. Generated actual preview PDFs. |
-| In `apps/api`: `bun test --isolate tests/inventory.test.ts -t 'keeps preview asset, manifest, PDF, and concurrent-render bounds'` | 0 | 1 passed after isolating the concurrent fixture from the deliberately oversized manifest ID. Covers 300/301 assets, 25 pages, exact 32 KiB accepted and 32 KiB+1 rejected, 10 MiB PDF predicate boundary and render concurrency. |
-| In `apps/api`: `bun test --isolate tests/inventory.test.ts -t 'binds LOGO_ONLY previews to the actual managed-logo content'` | 0 | 1 passed. Generated one color `LOGO_ONLY` preview per registered template and a monochrome Labelindo No. 103 preview. |
-| `bun --filter @operatoros/api test` | 0 | 554 passed, 0 failed, 22,459 assertions, 83 files; full API suite passed twice on product source `82d7c880`. The final test-only manifest boundary refinement was then covered by the final 61-test Inventory suite above. |
+| In `apps/api`: `bun test --isolate tests/inventory.test.ts` with `OPERATOROS_LABEL_PREVIEW_ARTIFACT_DIR=/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop05-preview` | 0 | 61 passed, 0 failed on test tree `a36c6df`. Covers 0/1/299/300/301 IDs, exact 32 KiB/32 KiB+1 manifest boundary, preview equivalence, stale/tamper, race, authorization, history/audit and resource limits. Generated actual preview PDFs, including ordered two-page logo output. |
+| In `apps/api`: `bun test --isolate tests/inventory.test.ts -t 'keeps preview asset, manifest, PDF, and concurrent-render bounds|binds LOGO_ONLY previews to the actual managed-logo content'` | 0 | 2 passed on test tree `a36c6df`. Covers 0/1/299/300/301 IDs, 25-page output, exact manifest and PDF boundaries, 429 concurrency cap, logo on each page and cross-page asset order. |
+| `bun --filter @operatoros/api test` | 0 | 554 passed, 0 failed, 22,459 assertions, 83 files; full API suite passed twice on product source `82d7c880`. Later test-only resource refinements were covered by the final 61-test Inventory suite on `a36c6df`. |
 | In `apps/api`: `bun test --isolate tests/inventory-label-v2-recovery.test.ts` | 0 | 1 passed on the retained Loop 04 S61 synthetic migration/restart/backup/restore flow; updated to preflight and submit V2 preview token after restart and restore. Full API suite also includes this test. |
 | In `apps/api`: `bun test apps/api/tests/openapi-contract.test.ts` | 0 | 1 passed, 109 assertions; route/request/error contract matches the accepted OpenAPI spec. |
 | In `apps/web`: `bun test --isolate src/pages/InventoryManagement.test.tsx` | 0 | 20 passed; preview invalidation, stale renew, retrieval errors, download gating and URL cleanup. |
@@ -1124,7 +1131,7 @@ The package contains one color `LOGO_ONLY` PDF per registered template, a
 monochrome `LOGO_ONLY` Labelindo No. 103 PDF, and `NAME_ONLY` PDFs for all four
 templates. Template page count/dimensions, text, embedded synthetic image and
 no-history behavior are covered by tests. `README.md` identifies tested source
-and limitations; `SHA256SUMS` records all nine artifact hashes. The Loop 04
+and limitations; `SHA256SUMS` records all ten artifact hashes. The Loop 04
 39-PDF package remains intact with legacy/V2 comparisons, long-name examples
 and additional logo/output fixtures.
 
@@ -1146,12 +1153,12 @@ tracked separately.
 
 | AC | Previous final | Implementation | Synthetic evidence / tested source | Target | Owner/physical | New final and limitation |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-060 | NOT_RUN | COMPLETE | `inventory.test.ts`: preserved JSON preflight, token and visual-PDF route; preview/final extracted text, page geometry and page commands match; all four template PDFs; source `82d7c880`, test tree `cbd6461` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
+| AC-060 | NOT_RUN | COMPLETE | `inventory.test.ts`: preserved JSON preflight, token and visual-PDF route; preview/final extracted text, page geometry and page commands match; all four template PDFs; source `82d7c880`, test tree `a36c6df` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
 | AC-061 | NOT_RUN | COMPLETE | Inventory API tests compare generation/audit counts before and after preview; no physical confirmation is created; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
 | AC-062 | NOT_RUN | COMPLETE | Tampered token and stale asset/master/branding ID/name/logo bytes/settings/mode/template/order/slot/options/replacement context return stable invalid/stale conflicts; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
 | AC-063 | NOT_RUN | COMPLETE | Async pre-render and in-transaction race regressions reject stale snapshots; injected audit failure leaves no new history/audit record and returns no PDF; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only; lost-response delivery remains uncertain |
-| AC-064 | NOT_RUN | COMPLETE | 300 assets/25 pages pass and 301 rejects; 32 KiB manifest passes and +1 byte returns 413; 10 MiB predicate boundary and +1 reject; concurrency cap returns 429; source `82d7c880`, test tree `cbd6461` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
-| AC-065 | NOT_RUN | COMPLETE | Repeated IDs across pages, start-slot distribution, 25-page bounded PDF, output-size bound and no preview persistence; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
+| AC-064 | NOT_RUN | COMPLETE | 0/1/299/300/301 IDs checked across preflight/preview; 300 labels produce 25 pages; 32 KiB manifest passes and +1 byte returns 413; 10 MiB predicate boundary and +1 reject; concurrency cap returns 429; source `82d7c880`, test tree `a36c6df` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
+| AC-065 | NOT_RUN | COMPLETE | Repeated IDs across pages; ordered two-page `LOGO_ONLY` PDF places logo on both pages and keeps the second asset on page two; 25-page bounded PDF, output-size cap and no persistent preview state; source `82d7c880`, test tree `a36c6df` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only; bounded by existing render/input/output caps, without heap profiling |
 | AC-076 | NOT_RUN | COMPLETE | Matching final output/history/audit, null physical confirmation after generation, history/audit rollback on persistence failure, bounded generation history; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only; no exactly-once delivery claim |
 
 No other AC final disposition changed. AC-058 remains blocked on owner approval;
