@@ -71,10 +71,14 @@ async function createInventoryImportFile(rows: unknown[][], filename = "inventor
 }
 
 async function extractPdfText(pdfBytes: Uint8Array): Promise<string> {
+  return (await extractPdfPageTexts(pdfBytes)).join(" ").replace(/\s+/gu, " ").trim();
+}
+
+async function extractPdfPageTexts(pdfBytes: Uint8Array): Promise<string[]> {
   const document = await PDFDocument.load(pdfBytes);
-  const text: string[] = [];
-  for (const page of document.getPages()) {
+  return document.getPages().map((page) => {
     const contents = page.node.Contents() as any;
+    const text: string[] = [];
     for (let index = 0; index < contents.size(); index++) {
       const stream = document.context.lookup(contents.lookup(index)) as any;
       const source = inflateSync(stream.getContents()).toString("latin1");
@@ -82,8 +86,8 @@ async function extractPdfText(pdfBytes: Uint8Array): Promise<string> {
         text.push(new TextDecoder("windows-1252").decode(Buffer.from(encoded!, "hex")));
       }
     }
-  }
-  return text.join(" ").replace(/\s+/gu, " ").trim();
+    return text.join(" ").replace(/\s+/gu, " ").trim();
+  });
 }
 
 async function extractPdfPageCommands(pdfBytes: Uint8Array): Promise<string[]> {
@@ -3651,6 +3655,34 @@ describe("Inventory label preview consistency", () => {
       expect(await extractPdfText(monochromeBytes)).toContain("Synthetic managed-logo snapshot asset");
       saveLoop05PreviewArtifact("103", "logo-only-monochrome", monochromeBytes);
 
+      const secondAssetResponse = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Second ordered managed-logo sample asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const secondAsset = await secondAssetResponse.json() as { id: string };
+      const multiPageBody = {
+        asset_ids: [...Array.from({ length: 12 }, () => asset.id), secondAsset.id],
+        template_id: "103",
+      };
+      const multiPageToken = await previewToken(app, cookie, multiPageBody);
+      const multiPagePreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...multiPageBody,
+        preview_token: multiPageToken,
+      }));
+      expect(multiPagePreview.status).toBe(200);
+      const multiPageBytes = new Uint8Array(await multiPagePreview.arrayBuffer());
+      const multiPageCommands = await extractPdfPageCommands(multiPageBytes);
+      const multiPageTexts = await extractPdfPageTexts(multiPageBytes);
+      expect(multiPageCommands).toHaveLength(2);
+      expect(multiPageCommands.every((commands) => /\/Image-[^\s]+ Do/u.test(commands))).toBe(true);
+      expect(multiPageTexts[0]).toContain("Synthetic managed-logo snapshot asset");
+      expect(multiPageTexts[0]).not.toContain("Second ordered managed-logo sample asset");
+      expect(multiPageTexts[1]).toContain("Second ordered managed-logo sample asset");
+      saveLoop05PreviewArtifact("103", "logo-only-multipage", multiPageBytes);
+
       const body = { asset_ids: [asset.id], template_id: "103" };
       const token = await previewToken(app, cookie, body);
       const changedBytes = syntheticLogoPng(32, 64);
@@ -3831,6 +3863,37 @@ describe("Inventory label preview consistency", () => {
         header_mode: "NAME_ONLY",
       }));
 
+      const emptyIdsPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: [],
+        template_id: "103",
+      }));
+      expect(emptyIdsPreflight.status).toBe(400);
+
+      const oneIdRequest = { asset_ids: [asset.id], template_id: "103" };
+      const oneIdPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, oneIdRequest));
+      expect(oneIdPreflight.status).toBe(200);
+      const oneIdResult = await oneIdPreflight.json() as { fits: boolean; total_assets: number; total_pages: number; preview_token?: string };
+      expect(oneIdResult).toMatchObject({ fits: true, total_assets: 1, total_pages: 1 });
+      const oneIdPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...oneIdRequest,
+        preview_token: oneIdResult.preview_token,
+      }));
+      expect(oneIdPreview.status).toBe(200);
+
+      const request299Ids = {
+        asset_ids: Array.from({ length: 299 }, () => asset.id),
+        template_id: "103",
+      };
+      const preflight299Ids = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, request299Ids));
+      expect(preflight299Ids.status).toBe(200);
+      const result299Ids = await preflight299Ids.json() as { fits: boolean; total_assets: number; total_pages: number; preview_token?: string };
+      expect(result299Ids).toMatchObject({ fits: true, total_assets: 299, total_pages: 25 });
+      const preview299Ids = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...request299Ids,
+        preview_token: result299Ids.preview_token,
+      }));
+      expect(preview299Ids.status).toBe(200);
+
       const maxRequest = {
         asset_ids: Array.from({ length: 300 }, () => asset.id),
         template_id: "103",
@@ -3856,6 +3919,11 @@ describe("Inventory label preview consistency", () => {
         preview_token: maxPreflight.preview_token,
       }));
       expect(tooManyIds.status).toBe(400);
+      const tooManyIdsPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: Array.from({ length: 301 }, () => asset.id),
+        template_id: "103",
+      }));
+      expect(tooManyIdsPreflight.status).toBe(400);
 
       const assetCode = (database.client.query("SELECT asset_code FROM inventory_assets WHERE id = ?").get(asset.id) as { asset_code: string }).asset_code;
       const manifestBytesWithoutId = Buffer.byteLength(JSON.stringify([["", assetCode]]), "utf8");
