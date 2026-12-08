@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { deflateSync } from "node:zlib";
@@ -47,6 +47,19 @@ function syntheticPng(width: number, height: number): Buffer {
     pngChunk("IHDR", header),
     pngChunk("IDAT", deflateSync(rows)),
     pngChunk("IEND", new Uint8Array(0)),
+  ]);
+}
+
+function pngAtExactSize(bytes: Uint8Array, targetSize: number): Buffer {
+  const textLength = targetSize - bytes.byteLength - 12;
+  if (textLength < 11) throw new Error("PNG target size must leave room for a text chunk.");
+  const text = Buffer.alloc(textLength);
+  text.write("Synthetic\0", 0, "latin1");
+  const endChunk = bytes.byteLength - 12;
+  return Buffer.concat([
+    Buffer.from(bytes.subarray(0, endChunk)),
+    pngChunk("tEXt", text),
+    Buffer.from(bytes.subarray(endChunk)),
   ]);
 }
 
@@ -118,6 +131,19 @@ describe("school logo validation and persistence", () => {
     await expect(validateSchoolLogo(new Uint8Array(png.subarray(0, 20)), "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(Buffer.from("<svg></svg>"), "image/svg+xml")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(new Uint8Array(SCHOOL_LOGO_MAX_BYTES + 1), "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
+    await expect(validateSchoolLogo(new Uint8Array(0), "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
+    const exactSizePng = pngAtExactSize(png, SCHOOL_LOGO_MAX_BYTES);
+    expect(exactSizePng.byteLength).toBe(SCHOOL_LOGO_MAX_BYTES);
+    await expect(validateSchoolLogo(exactSizePng, "image/png")).resolves.toMatchObject({ sizeBytes: SCHOOL_LOGO_MAX_BYTES });
+
+    const maximumDimensionPng = syntheticPng(4096, 1);
+    await expect(validateSchoolLogo(maximumDimensionPng, "image/png")).resolves.toMatchObject({ width: 4096, height: 1 });
+    await expect(validateSchoolLogo(syntheticPng(4097, 1), "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
+    const exactPixelBoundaryPng = syntheticPng(4000, 2000);
+    await expect(validateSchoolLogo(exactPixelBoundaryPng, "image/png")).resolves.toMatchObject({ width: 4000, height: 2000 });
+    const overPixelBoundaryPng = Buffer.from(exactPixelBoundaryPng);
+    overPixelBoundaryPng.writeUInt32BE(2001, 20);
+    await expect(validateSchoolLogo(overPixelBoundaryPng, "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     const corruptJpeg = new Uint8Array(jpeg);
     corruptJpeg[108] = 0xe0;
     await expect(validateSchoolLogo(corruptJpeg, "image/jpeg")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
@@ -133,6 +159,158 @@ describe("school logo validation and persistence", () => {
     const reference = managedSchoolLogoReference({ mimeType: "image/png", sha256: "a".repeat(64), sizeBytes: png.byteLength });
     expect(parseManagedSchoolLogo(reference)).toEqual({ mimeType: "image/png", sha256: "a".repeat(64), sizeBytes: png.byteLength });
     expect(() => parseManagedSchoolLogo("operatoros-logo-v1:../../etc/passwd")).toThrow("REPORT_BRANDING_LOGO_REFERENCE_INVALID");
+  });
+
+  it("keeps V2 LOGO_ONLY on a resolvable managed logo across branding mutations", async () => {
+    const root = mkdtempSync(join(tmpdir(), "operatoros-branding-v2-default-"));
+    const databasePath = join(root, "operatoros.sqlite");
+    createGoldenFixture(databasePath, "reports-with-defaults");
+    const database = openDatabase(databasePath);
+    const app = createApp({ databaseHandle: database, auth: { authCookieSecret: secret, auditDir: root } });
+    try {
+      const adminCookie = await login(app, "golden-admin", "golden-admin-pass-1");
+      const defaultBrand = database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number };
+      const initialLogo = await upload(app, Number(defaultBrand.id), adminCookie, png, "logo.png", "image/png");
+      expect(initialLogo.status).toBe(200);
+      database.client.run("UPDATE inventory_label_settings SET layout_version = 'institutional-v2', header_mode = 'LOGO_ONLY' WHERE id = 1");
+
+      const createWithoutLogo = await app.handle(new Request("http://local/api/report-builder/branding", {
+        method: "POST",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({
+          school_name: "Synthetic No Logo", report_header_title: "Synthetic No Logo", report_subtitle: "Synthetic",
+          primary_color: "#1E3A8A", secondary_color: "#0F172A", accent_color: "#F97316",
+          footer_text: "Synthetic", prepared_by: "Test", is_default: true,
+        }),
+      }));
+      expect(createWithoutLogo.status).toBe(409);
+      expect(database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get()).toEqual({ id: Number(defaultBrand.id) });
+
+      const createAlternate = await app.handle(new Request("http://local/api/report-builder/branding", {
+        method: "POST",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({
+          school_name: "Synthetic Alternate", report_header_title: "Synthetic Alternate", report_subtitle: "Synthetic",
+          primary_color: "#1E3A8A", secondary_color: "#0F172A", accent_color: "#F97316",
+          footer_text: "Synthetic", prepared_by: "Test", is_default: false,
+        }),
+      }));
+      expect(createAlternate.status).toBe(200);
+      const alternateBrand = await createAlternate.json() as { id: number };
+
+      const patchWithoutLogo = await app.handle(new Request(`http://local/api/report-builder/branding/${alternateBrand.id}`, {
+        method: "PATCH",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({ is_default: true }),
+      }));
+      expect(patchWithoutLogo.status).toBe(409);
+      expect(database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get()).toEqual({ id: Number(defaultBrand.id) });
+
+      const alternateLogo = await upload(app, alternateBrand.id, adminCookie, png, "logo.png", "image/png");
+      expect(alternateLogo.status).toBe(200);
+      const validDefaultSwitch = await app.handle(new Request(`http://local/api/report-builder/branding/${alternateBrand.id}`, {
+        method: "PATCH",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({ is_default: true }),
+      }));
+      expect(validDefaultSwitch.status).toBe(200);
+      expect(database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get()).toEqual({ id: alternateBrand.id });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects generic default-logo updates that leave V2 LOGO_ONLY with a legacy reference", async () => {
+    const root = mkdtempSync(join(tmpdir(), "operatoros-branding-v2-legacy-path-"));
+    const databasePath = join(root, "operatoros.sqlite");
+    createGoldenFixture(databasePath, "reports-with-defaults");
+    const database = openDatabase(databasePath);
+    const app = createApp({ databaseHandle: database, auth: { authCookieSecret: secret, auditDir: root } });
+    try {
+      const adminCookie = await login(app, "golden-admin", "golden-admin-pass-1");
+      const defaultBrand = database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number };
+      database.client.run("UPDATE inventory_label_settings SET layout_version = 'institutional-v2', header_mode = 'LOGO_ONLY' WHERE id = 1");
+
+      const patch = await app.handle(new Request(`http://local/api/report-builder/branding/${defaultBrand.id}`, {
+        method: "PATCH",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({ logo_path: "legacy/school-logo.png" }),
+      }));
+
+      expect(patch.status).toBe(409);
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(defaultBrand.id)).toEqual({ logo_path: null });
+      expect(database.client.query(`SELECT COUNT(*) AS count FROM operations_audit_events
+        WHERE entity_type = 'REPORT_BRANDING' AND operation = 'SCHOOL_BRANDING_UPDATE'`).get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("protects the implicitly resolved fallback logo from removal during V2 LOGO_ONLY", async () => {
+    const root = mkdtempSync(join(tmpdir(), "operatoros-branding-v2-fallback-default-"));
+    const databasePath = join(root, "operatoros.sqlite");
+    createGoldenFixture(databasePath, "reports-with-defaults");
+    const database = openDatabase(databasePath);
+    const app = createApp({ databaseHandle: database, auth: { authCookieSecret: secret, auditDir: root } });
+    try {
+      const adminCookie = await login(app, "golden-admin", "golden-admin-pass-1");
+      const fallbackBrand = database.client.query("SELECT id FROM report_branding_configs ORDER BY is_default DESC, id ASC LIMIT 1").get() as { id: number };
+      const saved = await upload(app, Number(fallbackBrand.id), adminCookie, png, "logo.png", "image/png");
+      expect(saved.status).toBe(200);
+      database.client.run("UPDATE report_branding_configs SET is_default = 0");
+      database.client.run("UPDATE inventory_label_settings SET layout_version = 'institutional-v2', header_mode = 'LOGO_ONLY' WHERE id = 1");
+
+      const removal = await app.handle(new Request(`http://local/api/report-builder/branding/${fallbackBrand.id}/logo`, {
+        method: "DELETE",
+        headers: { cookie: adminCookie, origin: "http://localhost:5173" },
+      }));
+
+      expect(removal.status).toBe(409);
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(fallbackBrand.id)).toMatchObject({
+        logo_path: expect.stringMatching(/^operatoros-logo-v1:image\/png:/),
+      });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("deduplicates canonical logo bytes and preserves the active logo when storage rejects a replacement", async () => {
+    const root = mkdtempSync(join(tmpdir(), "operatoros-branding-logo-storage-"));
+    const databasePath = join(root, "operatoros.sqlite");
+    createGoldenFixture(databasePath, "reports-with-defaults");
+    const database = openDatabase(databasePath);
+    const app = createApp({ databaseHandle: database, auth: { authCookieSecret: secret, auditDir: root } });
+    let rejectedTarget: string | null = null;
+    try {
+      const adminCookie = await login(app, "golden-admin", "golden-admin-pass-1");
+      const brandId = Number((database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number }).id);
+      const firstUpload = await upload(app, brandId, adminCookie, png, "logo.png", "image/png");
+      const firstBody = await firstUpload.json() as { sha256: string };
+      expect(firstUpload.status).toBe(200);
+
+      const duplicateUpload = await upload(app, brandId, adminCookie, png, "same-logo.png", "image/png");
+      const duplicateBody = await duplicateUpload.json() as { sha256: string };
+      expect(duplicateUpload.status).toBe(200);
+      expect(duplicateBody.sha256).toBe(firstBody.sha256);
+      const activeReference = database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId) as { logo_path: string };
+      expect(parseManagedSchoolLogo(activeReference.logo_path)?.sha256).toBe(firstBody.sha256);
+
+      const rejectedDigest = createHash("sha256").update(jpeg).digest("hex");
+      rejectedTarget = reportFilePath(dirname(databasePath), rejectedDigest);
+      mkdirSync(rejectedTarget, { recursive: true });
+      const failedReplacement = await upload(app, brandId, adminCookie, jpeg, "replacement.jpg", "image/jpeg");
+      expect(failedReplacement.status).toBe(500);
+      expect(await failedReplacement.json()).toMatchObject({ cleanup_pending: true });
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId)).toEqual(activeReference);
+      expect(readFileSync(storedReportFile(dirname(databasePath), parseManagedSchoolLogo(activeReference.logo_path)!))).toEqual(png);
+    } finally {
+      if (rejectedTarget) rmSync(rejectedTarget, { recursive: true, force: true });
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("enforces admin upload, safely replaces and removes shared files, audits mutations, and backs up/restores logo bytes", async () => {

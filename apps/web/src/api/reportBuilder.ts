@@ -177,6 +177,17 @@ export async function uploadReportBrandingLogo(id: number, file: File): Promise<
   return response.data;
 }
 
+export async function fetchReportBrandingLogo(id: number): Promise<Blob> {
+  const response = await apiRequest({
+    path: reportBuilderApiPath(`/branding/${id}/logo`),
+    method: "GET",
+    headers: { Accept: "image/png, image/jpeg" },
+    responseType: "blob",
+    expectedBlobTypes: API_BLOB_TYPES.image,
+  });
+  return response.data;
+}
+
 export async function removeReportBrandingLogo(id: number): Promise<{ status: "success"; deleted: 1; cleanup_pending: boolean }> {
   const response = await apiRequest<{ status: "success"; deleted: 1; cleanup_pending: boolean }>({
     path: reportBuilderApiPath(`/branding/${id}/logo`),

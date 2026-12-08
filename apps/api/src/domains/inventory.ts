@@ -407,6 +407,9 @@ async function loadInventoryLabelBranding(
   let logo: ReturnType<typeof parseManagedSchoolLogo>;
   try { logo = parseManagedSchoolLogo(configured.logo_path); }
   catch { throw new LabelBrandingUnavailableError(); }
+  if (isV2 && typeof configured.logo_path === "string" && configured.logo_path.trim() && !logo) {
+    throw new LabelBrandingUnavailableError();
+  }
   if (isV2 && settings.header_mode === "LOGO_ONLY" && !logo) throw new LabelLogoRequiredError();
   if (logo) {
     if (!storageDir) throw new LabelBrandingUnavailableError();

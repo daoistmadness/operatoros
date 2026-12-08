@@ -4,6 +4,7 @@ import {
   deleteReportTemplate,
   downloadReportBuilderExcel,
   downloadReportBuilderPdf,
+  fetchReportBrandingLogo,
   fetchReportTemplates,
   previewReportBuilder,
   removeReportBrandingLogo,
@@ -18,6 +19,7 @@ vi.mock("../lib/api/client", () => ({
   API_BLOB_TYPES: {
     excel: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
     pdf: ["application/pdf"],
+    image: ["image/png", "image/jpeg"],
   },
   apiRequest: vi.fn(),
 }));
@@ -50,6 +52,18 @@ describe("report builder API wrappers", () => {
     expect(uploadCall?.[0].body).toBeInstanceOf(FormData);
     expect(uploadCall?.[0].headers).toBeUndefined();
     expect(apiRequest).toHaveBeenCalledWith(expect.objectContaining({ path: "/api/report-builder/branding/7/logo", method: "DELETE" }));
+  });
+
+  it("retrieves managed logos through the authenticated image API", async () => {
+    await fetchReportBrandingLogo(7);
+
+    expect(apiRequest).toHaveBeenCalledWith(expect.objectContaining({
+      path: "/api/report-builder/branding/7/logo",
+      method: "GET",
+      headers: { Accept: "image/png, image/jpeg" },
+      responseType: "blob",
+      expectedBlobTypes: ["image/png", "image/jpeg"],
+    }));
   });
 
   it("requests report templates and preview payloads through the builder endpoint", async () => {

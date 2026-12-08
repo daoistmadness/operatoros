@@ -296,4 +296,5 @@ export function revokeDownloadUrl(url: string): void {
 export const API_BLOB_TYPES = {
   excel: [EXCEL_MIME, 'application/octet-stream'],
   pdf: [PDF_MIME, 'application/octet-stream'],
+  image: ['image/png', 'image/jpeg'],
 };

@@ -12,7 +12,7 @@ import {
 } from "@operatoros/contracts/inventory";
 import type { LabelFitDiagnosticDto, LabelFitFieldDto } from "@operatoros/contracts/inventory";
 import type { InventoryLabelHeaderMode, InventoryLabelLayoutVersion } from "@operatoros/contracts/inventory";
-import { SCHOOL_LOGO_MAX_PIXELS, validateSchoolLogo } from "./report-branding-logo";
+import { normalizeJpegOrientation, SCHOOL_LOGO_MAX_PIXELS, validateSchoolLogo } from "./report-branding-logo";
 
 const UPNG = UPNGModule as unknown as {
   decode(buffer: ArrayBuffer): { width: number; height: number };
@@ -757,11 +757,16 @@ async function prepareLabelPdf(assets: LabelAssetItem[], options: LabelPdfOption
     : options.branding?.logo;
   let logoImage: PDFImage | null = null;
   if (logo) {
+    let renderLogo = logo;
+    if (logo.format === "jpg") {
+      try { renderLogo = { ...logo, bytes: normalizeJpegOrientation(logo.bytes) }; }
+      catch { throw new LabelLogoPreparationError(); }
+    }
     logoImage = monochrome
-      ? await document.embedPng(await monochromeLogoPng(logo))
-      : logo.format === "png"
-        ? await document.embedPng(logo.bytes)
-        : await document.embedJpg(logo.bytes);
+      ? await document.embedPng(await monochromeLogoPng(renderLogo))
+      : renderLogo.format === "png"
+        ? await document.embedPng(renderLogo.bytes)
+        : await document.embedJpg(renderLogo.bytes);
   }
   const colors = {
     primary: monochrome ? rgb(0, 0, 0) : rgb(0.12, 0.23, 0.54),

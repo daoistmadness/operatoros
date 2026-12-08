@@ -113,6 +113,30 @@ function assertBrandingLogoPathMutation(value: unknown, previous?: unknown): voi
   }
 }
 
+function assertV2LogoOnlyDefaultHasAvailableLogo(context: AuthContext, storageDir?: string): void {
+  const settings = row(context, "SELECT layout_version, header_mode FROM inventory_label_settings WHERE id = 1");
+  if (settings?.layout_version !== "institutional-v2" || settings.header_mode !== "LOGO_ONLY") return;
+
+  const branding = row(context, "SELECT id, logo_path FROM report_branding_configs ORDER BY is_default DESC, id ASC LIMIT 1");
+  if (!branding) {
+    throw Object.assign(new Error("V2 LOGO_ONLY requires a default branding configuration with an available managed school logo."), { status: 409 });
+  }
+
+  let logo: ReturnType<typeof parseManagedSchoolLogo>;
+  try { logo = parseManagedSchoolLogo(branding.logo_path); }
+  catch {
+    throw Object.assign(new Error("V2 LOGO_ONLY requires the resolved default to have a valid managed school logo. Keep the current default or switch inventory labels away from LOGO_ONLY first."), { status: 409 });
+  }
+  if (!logo) {
+    throw Object.assign(new Error("V2 LOGO_ONLY requires the resolved default to have a managed school logo. Keep the current default or switch inventory labels away from LOGO_ONLY first."), { status: 409 });
+  }
+  if (!storageDir) throw Object.assign(new Error("School logo storage is unavailable."), { status: 503 });
+  try { storedReportFile(storageDir, logo); }
+  catch {
+    throw Object.assign(new Error("V2 LOGO_ONLY requires the resolved default's managed school logo to be available. Keep the current default or switch inventory labels away from LOGO_ONLY first."), { status: 409 });
+  }
+}
+
 function plan(value: Row | null): Row {
   const template = value ? serializeTemplate(value) : null;
   const visibility = template?.section_visibility_json ?? Object.fromEntries(sectionKeys.map((key) => [key, true]));
@@ -288,7 +312,7 @@ export function reportBuilderRoutes(app: any, context: AuthContext, storageDir?:
         const requiredByInventoryLabels = client.query(
           `SELECT 1 FROM inventory_label_settings
            WHERE id = 1 AND layout_version = 'institutional-v2' AND header_mode = 'LOGO_ONLY'
-             AND EXISTS (SELECT 1 FROM report_branding_configs WHERE id = ? AND is_default = 1)`,
+             AND (SELECT id FROM report_branding_configs ORDER BY is_default DESC, id ASC LIMIT 1) = ?`,
         ).get(ctx.params.branding_id);
         if (requiredByInventoryLabels) {
           throw Object.assign(new Error("Switch inventory labels away from V2 LOGO_ONLY before removing the default school logo."), { status: 409 });
@@ -319,6 +343,7 @@ export function reportBuilderRoutes(app: any, context: AuthContext, storageDir?:
           : [];
         if (value.is_default) context.database.client.run("UPDATE report_branding_configs SET is_default = 0 WHERE is_default = 1");
         const inserted = context.database.client.run("INSERT INTO report_branding_configs (school_name, foundation_name, report_header_title, report_subtitle, primary_color, secondary_color, accent_color, logo_path, logo_label, footer_text, prepared_by, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [value.school_name, value.foundation_name, value.report_header_title, value.report_subtitle, value.primary_color, value.secondary_color, value.accent_color, value.logo_path, value.logo_label, value.footer_text, value.prepared_by, value.is_default ? 1 : 0]);
+        if (value.is_default) assertV2LogoOnlyDefaultHasAvailableLogo(context, storageDir);
         auditBrandingMutation(context, actorUser, Number(inserted.lastInsertRowid), "SCHOOL_BRANDING_CREATE", Object.keys(value), {
           legacy_logo_path_present: typeof value.logo_path === "string" && value.logo_path.length > 0,
           cleared_default_branding_ids: clearedDefaultIds,
@@ -340,11 +365,16 @@ export function reportBuilderRoutes(app: any, context: AuthContext, storageDir?:
       assertBrandingLogoPathMutation(value.logo_path, current.logo_path);
       const changedFields = changedBrandingFields(current, value);
       inTransaction(context.database.client, () => {
+        const resolvedBefore = row(context, "SELECT id FROM report_branding_configs ORDER BY is_default DESC, id ASC LIMIT 1");
         const clearedDefaultIds = value.is_default
           ? rows(context, "SELECT id FROM report_branding_configs WHERE is_default = 1 AND id <> ?", [ctx.params.branding_id]).map((item) => Number(item.id))
           : [];
         if (value.is_default) context.database.client.run("UPDATE report_branding_configs SET is_default = 0 WHERE is_default = 1 AND id <> ?", [ctx.params.branding_id]);
         context.database.client.run("UPDATE report_branding_configs SET school_name = ?, foundation_name = ?, report_header_title = ?, report_subtitle = ?, primary_color = ?, secondary_color = ?, accent_color = ?, logo_path = ?, logo_label = ?, footer_text = ?, prepared_by = ?, is_default = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", [value.school_name, value.foundation_name, value.report_header_title, value.report_subtitle, value.primary_color, value.secondary_color, value.accent_color, value.logo_path, value.logo_label, value.footer_text, value.prepared_by, value.is_default ? 1 : 0, ctx.params.branding_id]);
+        const affectsCurrentOrNewDefault = Number(resolvedBefore?.id) === Number(current.id) || value.is_default;
+        if (affectsCurrentOrNewDefault) {
+          assertV2LogoOnlyDefaultHasAvailableLogo(context, storageDir);
+        }
         if (changedFields.length) {
           auditBrandingMutation(context, actorUser, Number(ctx.params.branding_id), "SCHOOL_BRANDING_UPDATE", changedFields, {
             legacy_logo_path_changed: changedFields.includes("logo_path") && !String(value.logo_path ?? "").startsWith("operatoros-logo-v1:"),

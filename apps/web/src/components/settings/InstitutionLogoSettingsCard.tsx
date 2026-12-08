@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ImageUp, Trash2 } from "lucide-react";
-import { createReportBranding, fetchReportBranding, removeReportBrandingLogo, uploadReportBrandingLogo, type ReportBranding } from "../../api/reportBuilder";
+import { createReportBranding, fetchReportBranding, fetchReportBrandingLogo, removeReportBrandingLogo, uploadReportBrandingLogo, type ReportBranding } from "../../api/reportBuilder";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
 import { Input } from "../ui/input";
@@ -12,8 +12,10 @@ function resolvedBranding(items: ReportBranding[], resolvedDefault: ReportBrandi
 
 export default function InstitutionLogoSettingsCard() {
   const fileInput = useRef<HTMLInputElement>(null);
+  const previewObjectUrl = useRef<string | null>(null);
   const [items, setItems] = useState<ReportBranding[]>([]);
   const [branding, setBranding] = useState<ReportBranding | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
   const [schoolName, setSchoolName] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(true);
@@ -21,18 +23,48 @@ export default function InstitutionLogoSettingsCard() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
 
+  const replacePreview = (blob: Blob | null) => {
+    const nextUrl = blob ? URL.createObjectURL(blob) : "";
+    if (previewObjectUrl.current) URL.revokeObjectURL(previewObjectUrl.current);
+    previewObjectUrl.current = nextUrl || null;
+    setPreviewUrl(nextUrl);
+  };
+
+  const loadPreview = async (value: ReportBranding | null, isActive: () => boolean = () => true) => {
+    if (!value?.logo_preview_url) {
+      if (isActive()) replacePreview(null);
+      return;
+    }
+    try {
+      const logo = await fetchReportBrandingLogo(value.id);
+      if (isActive()) replacePreview(logo);
+    } catch {
+      if (isActive()) replacePreview(null);
+      throw new Error("A managed logo is configured, but its image could not be retrieved. Check logo storage or upload a replacement.");
+    }
+  };
+
   const refresh = async () => {
     const response = await fetchReportBranding();
     setItems(response.items);
-    setBranding(resolvedBranding(response.items, response.resolved_default));
+    const nextBranding = resolvedBranding(response.items, response.resolved_default);
+    setBranding(nextBranding);
+    await loadPreview(nextBranding);
+    return nextBranding;
   };
+
+  useEffect(() => () => {
+    if (previewObjectUrl.current) URL.revokeObjectURL(previewObjectUrl.current);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    fetchReportBranding().then((response) => {
+    fetchReportBranding().then(async (response) => {
       if (!active) return;
       setItems(response.items);
-      setBranding(resolvedBranding(response.items, response.resolved_default));
+      const nextBranding = resolvedBranding(response.items, response.resolved_default);
+      setBranding(nextBranding);
+      await loadPreview(nextBranding, () => active);
     }).catch((loadError: unknown) => {
       if (active) setError(loadError instanceof Error ? loadError.message : "Institution branding could not be loaded.");
     }).finally(() => {
@@ -86,21 +118,25 @@ export default function InstitutionLogoSettingsCard() {
     setSaving(true);
     setError("");
     setStatus("");
+    let uploaded = false;
     try {
       const result = await uploadReportBrandingLogo(branding.id, file);
-      setBranding((current) => current ? { ...current, logo_preview_url: result.logo_preview_url } : current);
+      uploaded = true;
+      const persisted = await refresh();
+      if (!persisted || persisted.id !== result.branding_id || persisted.id !== branding.id || persisted.logo_preview_url !== result.logo_preview_url) {
+        setError("The upload succeeded, but a newer branding change superseded it. Reload Settings and verify the current logo before continuing.");
+        return;
+      }
       setFile(null);
       if (fileInput.current) fileInput.current.value = "";
-      try {
-        await refresh();
-        setStatus(result.cleanup_pending
-          ? "School logo saved. An unreferenced older image remains and needs storage cleanup."
-          : "School logo saved and preview updated.");
-      } catch {
-        setStatus("School logo was saved. Reload Settings if the preview does not update.");
-      }
+      setStatus(result.cleanup_pending
+        ? "School logo saved and retrieved. An unreferenced older image remains and needs storage cleanup."
+        : "School logo saved, retrieved, and previewed.");
     } catch (uploadError: unknown) {
-      setError(uploadError instanceof Error ? uploadError.message : "School logo could not be saved. The current logo remains in place.");
+      const detail = uploadError instanceof Error ? uploadError.message : "Check storage or reload Settings.";
+      setError(uploaded
+        ? `The upload was accepted, but its saved image could not be verified. ${detail}`
+        : `School logo could not be saved. The current logo remains in place. ${detail}`);
     } finally {
       setSaving(false);
     }
@@ -113,23 +149,22 @@ export default function InstitutionLogoSettingsCard() {
     setStatus("");
     try {
       const result = await removeReportBrandingLogo(branding.id);
-      setBranding((current) => current ? { ...current, logo_path: null, logo_preview_url: null } : current);
-      try {
-        await refresh();
+      const resolved = await refresh();
+      if (resolved?.id !== branding.id) {
+        setStatus("The logo was removed from the selected branding, but the resolved default changed. Review the current logo.");
+      } else if (resolved.logo_preview_url) {
+        setError("The removal was accepted, but Settings still resolves a managed logo for this branding. Reload and verify the current state.");
+      } else {
         setStatus(result.cleanup_pending
           ? "School logo removed. An unreferenced image remains and needs storage cleanup."
           : "School logo removed.");
-      } catch {
-        setStatus("School logo was removed. Reload Settings to refresh its current state.");
       }
     } catch (removeError: unknown) {
-      setError(removeError instanceof Error ? removeError.message : "School logo could not be removed.");
+      setError(removeError instanceof Error ? removeError.message : "School logo could not be removed or verified.");
     } finally {
       setSaving(false);
     }
   };
-
-  const previewUrl = branding?.logo_preview_url || "";
 
   return (
     <Card className="min-w-0 p-4">
@@ -155,9 +190,12 @@ export default function InstitutionLogoSettingsCard() {
           <p className="text-sm text-muted-foreground">Logo configuration: <span className="font-medium text-foreground">{branding.school_name}</span></p>
           {previewUrl ? (
             <div className="rounded-md border border-border bg-white p-3">
-              <img src={previewUrl} alt={`Preview of ${branding.school_name} logo`} className="max-h-24 max-w-64 object-contain" />
+              <img src={previewUrl} alt={`Preview of ${branding.school_name} logo`} className="max-h-24 max-w-64 object-contain" onError={() => {
+                setStatus("");
+                setError("A managed logo is configured, but the preview could not be displayed. Upload a replacement or reload Settings.");
+              }} />
             </div>
-          ) : <p className="text-sm text-muted-foreground">No managed logo is configured.</p>}
+          ) : branding.logo_preview_url ? <p role="status" className="text-sm text-muted-foreground">Checking the configured logo…</p> : <p className="text-sm text-muted-foreground">No managed logo is configured.</p>}
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-0 space-y-2">
               <Label htmlFor="institution-logo-file">PNG or JPEG logo</Label>

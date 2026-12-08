@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
+import { decode as decodeJpeg, encode as encodeJpeg } from "jpeg-js";
 import { PDFDocument } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { openDatabase } from "@operatoros/db";
@@ -20,7 +21,7 @@ import {
   resolveLabelTemplate,
 } from "@operatoros/contracts/inventory";
 import { generateAssetLabelsPdf, INVENTORY_LABEL_MAX_TEXT_CODE_POINTS, LabelContentFitError, preflightAssetLabels, type LabelAssetItem } from "../src/domains/inventory-labels";
-import { managedSchoolLogoReference, validateSchoolLogo } from "../src/domains/report-branding-logo";
+import { managedSchoolLogoReference, normalizeJpegOrientation, validateSchoolLogo } from "../src/domains/report-branding-logo";
 import { reportFilePath, storeReportFile } from "../src/domains/upp-report-files";
 import { createApp } from "../src/app";
 import { createAccountFixture } from "./fixtures/accounts";
@@ -98,7 +99,7 @@ const LABEL_ASSET_FIXTURE: LabelAssetItem = {
   condition: "BAIK",
 };
 
-function syntheticLogoPng(width: number, height: number): Uint8Array {
+function syntheticLogoPng(width: number, height: number, transparentInterior = false): Uint8Array {
   const checksum = (bytes: Uint8Array) => {
     let crc = 0xffffffff;
     for (const byte of bytes) {
@@ -128,7 +129,7 @@ function syntheticLogoPng(width: number, height: number): Uint8Array {
     for (let x = 0; x < width; x++) {
       const border = x < 2 || y < 2 || x >= width - 2 || y >= height - 2;
       const stripe = y >= Math.floor(height / 2) - 1 && y <= Math.floor(height / 2) + 1;
-      const color = stripe ? [190, 145, 22, 255] : border ? [31, 54, 112, 255] : [255, 255, 255, 255];
+      const color = stripe ? [190, 145, 22, 255] : border ? [31, 54, 112, 255] : [255, 255, 255, transparentInterior ? 0 : 255];
       const pixel = row + 1 + x * 4;
       rows.set(color, pixel);
     }
@@ -139,6 +140,37 @@ function syntheticLogoPng(width: number, height: number): Uint8Array {
     chunk("IDAT", deflateSync(rows)),
     chunk("IEND", new Uint8Array()),
   ]));
+}
+
+function jpegWithExifOrientation(width: number, height: number, orientation: number): Uint8Array {
+  const rgba = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const pixel = (y * width + x) * 4;
+      const top = y < height / 2;
+      const left = x < width / 2;
+      const color = top ? (left ? [230, 30, 30, 255] : [30, 210, 30, 255])
+        : (left ? [30, 30, 230, 255] : [220, 190, 20, 255]);
+      rgba.set(color, pixel);
+    }
+  }
+  const jpeg = Buffer.from(encodeJpeg({ data: rgba, width, height }, 100).data);
+  const exif = Buffer.alloc(32);
+  exif.write("Exif\0\0", 0, "binary");
+  exif.write("II", 6, "ascii");
+  exif.writeUInt16LE(42, 8);
+  exif.writeUInt32LE(8, 10);
+  exif.writeUInt16LE(1, 14);
+  exif.writeUInt16LE(0x0112, 16);
+  exif.writeUInt16LE(3, 18);
+  exif.writeUInt32LE(1, 20);
+  exif.writeUInt16LE(orientation, 24);
+  exif.writeUInt32LE(0, 28);
+  const app1 = Buffer.alloc(4 + exif.length);
+  app1.set([0xff, 0xe1], 0);
+  app1.writeUInt16BE(exif.length + 2, 2);
+  exif.copy(app1, 4);
+  return new Uint8Array(Buffer.concat([jpeg.subarray(0, 2), app1, jpeg.subarray(2)]));
 }
 
 const SYNTHETIC_LOGO_WIDE_PNG = syntheticLogoPng(64, 24);
@@ -218,6 +250,8 @@ describe("Inventory & Asset Labels V1", () => {
     try {
       const adminCookie = await login(app, "admin");
       const staffCookie = await login(app, "staff");
+      const sharedBrandingBefore = database.client.query("SELECT * FROM report_branding_configs ORDER BY id").all();
+      const reportTemplatesBefore = database.client.query("SELECT * FROM report_templates ORDER BY id").all();
 
       const initial = await app.handle(request("GET", "/api/inventory/labels/settings", adminCookie));
       expect(initial.status).toBe(200);
@@ -250,6 +284,8 @@ describe("Inventory & Asset Labels V1", () => {
       });
       expect(database.client.query(`SELECT operation, entity_type, entity_reference
         FROM operations_audit_events WHERE operation='UPDATE_INVENTORY_LABEL_SETTINGS'`).all()).toHaveLength(1);
+      expect(database.client.query("SELECT * FROM report_branding_configs ORDER BY id").all()).toEqual(sharedBrandingBefore);
+      expect(database.client.query("SELECT * FROM report_templates ORDER BY id").all()).toEqual(reportTemplatesBefore);
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });
@@ -406,6 +442,105 @@ describe("Inventory & Asset Labels V1", () => {
     }
   });
 
+  it("keeps V1 and all V2 branding failure states explicit and resolves the same default record", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const assetResponse = await app.handle(request("POST", "/api/inventory/assets", adminCookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic school laboratory laptop",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(assetResponse.status).toBe(201);
+      const asset = await assetResponse.json() as { id: string };
+      const labelRequest = { asset_ids: [asset.id], template_id: "103" };
+      const setMode = (header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY") => app.handle(
+        request("PUT", "/api/inventory/labels/settings", adminCookie, {
+          layout_version: "institutional-v2",
+          header_mode,
+        }),
+      );
+      const forceModeForCorruptFixture = (header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY") => database.client.run(
+        "UPDATE inventory_label_settings SET layout_version = 'institutional-v2', header_mode = ? WHERE id = 1",
+        [header_mode],
+      );
+
+      database.client.run("DELETE FROM report_branding_configs");
+      const legacyWithoutBranding = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(legacyWithoutBranding.status).toBe(200);
+      const legacyText = await extractPdfText(new Uint8Array(await legacyWithoutBranding.arrayBuffer()));
+      expect(legacyText).toContain("SD Edelweiss");
+
+      forceModeForCorruptFixture("LOGO_ONLY");
+      const noBrandLogoOnly = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(noBrandLogoOnly.status).toBe(409);
+      expect(await noBrandLogoOnly.json()).toMatchObject({ detail: expect.stringContaining("requires a valid managed school logo") });
+      forceModeForCorruptFixture("LOGO_AND_NAME");
+      expect((await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest))).status).toBe(503);
+      forceModeForCorruptFixture("NAME_ONLY");
+      expect((await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest))).status).toBe(503);
+
+      database.client.run(`INSERT INTO report_branding_configs
+        (school_name, report_header_title, report_subtitle, primary_color, secondary_color, accent_color, footer_text, prepared_by, is_default)
+        VALUES ('Synthetic Old School', 'Synthetic Report', 'Test', '#1E3A8A', '#0F172A', '#F97316', 'Synthetic footer', 'Test admin', 0)`);
+      const oldId = Number((database.client.query("SELECT id FROM report_branding_configs").get() as { id: number }).id);
+      database.client.run(`INSERT INTO report_branding_configs
+        (school_name, report_header_title, report_subtitle, primary_color, secondary_color, accent_color, footer_text, prepared_by, is_default)
+        VALUES ('Synthetic Current School', 'Synthetic Report', 'Test', '#1E3A8A', '#0F172A', '#F97316', 'Synthetic footer', 'Test admin', 1)`);
+      const resolved = await (await app.handle(request("GET", "/api/report-builder/branding", adminCookie))).json() as {
+        resolved_default: { id: number; school_name: string };
+      };
+      expect(resolved.resolved_default.school_name).toBe("Synthetic Current School");
+      const currentId = Number((database.client.query("SELECT id FROM report_branding_configs WHERE school_name = 'Synthetic Current School'").get() as { id: number }).id);
+      expect(resolved.resolved_default.id).toBe(currentId);
+      expect(database.client.query("SELECT is_default FROM report_branding_configs WHERE id = ?").get(oldId)).toEqual({ is_default: 0 });
+
+      expect((await setMode("LOGO_AND_NAME")).status).toBe(200);
+      const sameDefault = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(sameDefault.status).toBe(200);
+      const sameDefaultText = await extractPdfText(new Uint8Array(await sameDefault.arrayBuffer()));
+      expect(sameDefaultText).toContain("Synthetic Current School");
+      expect(sameDefaultText).not.toContain("Synthetic Old School");
+
+      database.client.run("UPDATE report_branding_configs SET logo_path = 'legacy/school-logo.png' WHERE is_default = 1");
+      forceModeForCorruptFixture("LOGO_AND_NAME");
+      const legacyLogoReference = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(legacyLogoReference.status).toBe(503);
+      forceModeForCorruptFixture("NAME_ONLY");
+      const nameOnlyWithLegacyReference = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(nameOnlyWithLegacyReference.status).toBe(200);
+      expect(Buffer.from(await nameOnlyWithLegacyReference.arrayBuffer()).toString("latin1")).not.toContain("/Subtype /Image");
+      database.client.run("UPDATE report_branding_configs SET logo_path = NULL WHERE is_default = 1");
+
+      const logoBytes = syntheticLogoPng(64, 32);
+      const stored = storeReportFile(root, logoBytes);
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE is_default = 1", [
+        managedSchoolLogoReference({ mimeType: "image/png", ...stored }),
+      ]);
+      writeFileSync(reportFilePath(root, stored.sha256), Buffer.from("corrupt managed logo"));
+      for (const header_mode of ["LOGO_ONLY", "LOGO_AND_NAME"] as const) {
+        forceModeForCorruptFixture(header_mode);
+        const corruptLogo = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+        expect(corruptLogo.status).toBe(503);
+      }
+      expect((await setMode("NAME_ONLY")).status).toBe(200);
+      const nameOnlyWithCorruptLogo = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(nameOnlyWithCorruptLogo.status).toBe(200);
+      expect(Buffer.from(await nameOnlyWithCorruptLogo.arrayBuffer()).toString("latin1")).not.toContain("/Subtype /Image");
+
+      database.client.run("UPDATE report_branding_configs SET school_name = '' WHERE is_default = 1");
+      for (const header_mode of ["LOGO_AND_NAME", "NAME_ONLY"] as const) {
+        forceModeForCorruptFixture(header_mode);
+        expect((await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest))).status).toBe(503);
+      }
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps registered template geometry and increases V2 asset-code prominence", async () => {
     const templates = getRegisteredLabelTemplates();
     expect(templates.map(({ id, pageWidthMm, pageHeightMm, labelWidthMm, labelHeightMm, columns, rows, slotsPerPage, orientation, slots }) => ({
@@ -436,6 +571,109 @@ describe("Inventory & Asset Labels V1", () => {
       const v2Code = v2.layouts[0]!.textRuns.find((run) => run.field === "asset_code")!;
       expect(v2Code.fontSize).toBeGreaterThan(legacyCode.fontSize);
     }
+  });
+
+  it("honors all eight JPEG EXIF orientations when measuring and embedding logos", async () => {
+    const expectedCorners = [
+      [[230, 30, 30], [30, 210, 30], [30, 30, 230], [220, 190, 20]],
+      [[30, 210, 30], [230, 30, 30], [220, 190, 20], [30, 30, 230]],
+      [[220, 190, 20], [30, 30, 230], [30, 210, 30], [230, 30, 30]],
+      [[30, 30, 230], [220, 190, 20], [230, 30, 30], [30, 210, 30]],
+      [[230, 30, 30], [30, 30, 230], [30, 210, 30], [220, 190, 20]],
+      [[30, 30, 230], [230, 30, 30], [220, 190, 20], [30, 210, 30]],
+      [[220, 190, 20], [30, 210, 30], [30, 30, 230], [230, 30, 30]],
+      [[30, 210, 30], [220, 190, 20], [230, 30, 30], [30, 30, 230]],
+    ];
+    for (const orientation of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const bytes = jpegWithExifOrientation(16, 8, orientation);
+      const normalized = normalizeJpegOrientation(bytes);
+      const decoded = decodeJpeg(normalized, { useTArray: true, tolerantDecoding: false });
+      expect(decoded.width).toBe(orientation >= 5 ? 8 : 16);
+      expect(decoded.height).toBe(orientation >= 5 ? 16 : 8);
+      const cornerPixels = [
+        [Math.floor(decoded.width / 4), Math.floor(decoded.height / 4)],
+        [Math.floor(decoded.width * 3 / 4), Math.floor(decoded.height / 4)],
+        [Math.floor(decoded.width / 4), Math.floor(decoded.height * 3 / 4)],
+        [Math.floor(decoded.width * 3 / 4), Math.floor(decoded.height * 3 / 4)],
+      ];
+      const colorDistance = (actual: Uint8Array, expected: number[]) => Math.max(
+        Math.abs(actual[0]! - expected[0]!), Math.abs(actual[1]! - expected[1]!), Math.abs(actual[2]! - expected[2]!),
+      );
+      for (const [index, [x, y]] of cornerPixels.entries()) {
+        const pixel = decoded.data.subarray((y! * decoded.width + x!) * 4, (y! * decoded.width + x!) * 4 + 3);
+        expect(colorDistance(pixel, expectedCorners[orientation - 1]![index]!)).toBeLessThan(55);
+      }
+      const result = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: "a4-standard",
+        layoutVersion: "institutional-v2",
+        headerMode: "LOGO_AND_NAME",
+        branding: { institutionName: "Synthetic Institution", logo: { format: "jpg", bytes } },
+      });
+      expect(result.fits, `EXIF orientation ${orientation}: ${JSON.stringify(result.diagnostics)}`).toBe(true);
+      const logo = result.layouts[0]!.logo!;
+      const expectedRatio = orientation >= 5 ? 8 / 16 : 16 / 8;
+      expect(logo.bounds.width / logo.bounds.height).toBeCloseTo(expectedRatio, 5);
+    }
+  });
+
+  it("keeps the same complete item name for standard and compact fit decisions", async () => {
+    const itemName = "High resolution ceiling mounted interactive display for the science laboratory and collaborative classroom instruction station with integrated wireless presentation and shared device control";
+    const asset = { ...LABEL_ASSET_FIXTURE, item_name: itemName };
+    const standard = await preflightAssetLabels([asset], {
+      templateId: "a4-standard",
+      layoutVersion: "institutional-v2",
+      headerMode: "NAME_ONLY",
+    });
+    expect(standard.fits, JSON.stringify(standard.diagnostics)).toBe(true);
+    const standardName = standard.layouts[0]!.textRuns
+      .filter((run) => run.field === "item_name")
+      .map((run) => run.text)
+      .join(" ")
+      .replace(/\s+/gu, " ");
+    expect(standardName).toBe(itemName);
+
+    const compact = await preflightAssetLabels([asset], {
+      templateId: "a4-compact",
+      layoutVersion: "institutional-v2",
+      headerMode: "NAME_ONLY",
+    });
+    if (compact.fits) {
+      const compactName = compact.layouts[0]!.textRuns
+        .filter((run) => run.field === "item_name")
+        .map((run) => run.text)
+        .join(" ")
+        .replace(/\s+/gu, " ");
+      expect(compactName).toBe(itemName);
+    } else {
+      expect(compact.diagnostics).toContainEqual(expect.objectContaining({
+        asset_id: asset.id,
+        field: "item_name",
+        template_id: "a4-compact",
+        code: "TEXT_DOES_NOT_FIT",
+      }));
+    }
+  });
+
+  it("accepts the final registered slot and enforces calibration and page-boundary limits", async () => {
+    const template = getLabelTemplate("103")!;
+    const lastSlot = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+      templateId: template.id,
+      startingIndex: template.slotsPerPage - 1,
+    });
+    expect(lastSlot.fits).toBe(true);
+    expect(lastSlot.pages[0]?.startSlot).toBe(template.slotsPerPage - 1);
+    await expect(preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+      templateId: template.id,
+      startingIndex: template.slotsPerPage,
+    })).rejects.toThrow("Invalid starting_index");
+    await expect(preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+      templateId: template.id,
+      offsetXmm: 25,
+    })).rejects.toThrow("pushes slot");
+    await expect(preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+      templateId: template.id,
+      offsetXmm: 25.01,
+    })).rejects.toThrow("between -25 mm and +25 mm");
   });
 
   it("lists organizational school units through Inventory permissions without widening Staff access", async () => {
@@ -1964,7 +2202,8 @@ describe("Inventory & Asset Labels V1", () => {
       expect(rendered).toContain(LABEL_ASSET_FIXTURE.asset_code);
       expect(rendered).toContain("BOS (ARKAS)");
 
-      const logoFixtures = [SYNTHETIC_LOGO_WIDE_PNG, SYNTHETIC_LOGO_TALL_PNG];
+      const squareLogo = syntheticLogoPng(32, 32);
+      const logoFixtures = [SYNTHETIC_LOGO_WIDE_PNG, squareLogo, SYNTHETIC_LOGO_TALL_PNG];
       for (const logoBytes of logoFixtures) {
         const logoResult = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
           ...options,
@@ -1981,9 +2220,18 @@ describe("Inventory & Asset Labels V1", () => {
         );
         expect(logoLayout.textRuns.find((run) => run.field === "item_name")!.x)
           .toBeCloseTo(layout.textRuns.find((run) => run.field === "item_name")!.x, 5);
-        const expectedRatio = logoBytes === SYNTHETIC_LOGO_WIDE_PNG ? 64 / 24 : 24 / 48;
+        const expectedRatio = logoBytes === SYNTHETIC_LOGO_WIDE_PNG ? 64 / 24 : logoBytes === SYNTHETIC_LOGO_TALL_PNG ? 24 / 48 : 1;
         expect(logoLayout.logo!.bounds.width / logoLayout.logo!.bounds.height).toBeCloseTo(expectedRatio, 5);
       }
+
+      const jpegLogo = readFileSync(join(import.meta.dir, "fixtures", "school-logo.synthetic.jpg"));
+      const jpegResult = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        ...options,
+        monochrome: false,
+        branding: { ...options.branding, logo: { format: "jpg", bytes: jpegLogo } },
+      });
+      expect(jpegResult.fits).toBe(true);
+      expect(jpegResult.layouts[0]!.logo).not.toBeNull();
       const logoPdf = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], {
         ...options,
         monochrome: false,
@@ -1992,6 +2240,20 @@ describe("Inventory & Asset Labels V1", () => {
       expect(await extractPdfText(logoPdf)).toContain(LABEL_ASSET_FIXTURE.item_name);
       expect(await extractPdfText(logoPdf)).toContain("Yayasan Edelweiss");
     }
+
+    const transparentLogo = syntheticLogoPng(64, 32, true);
+    await expect(validateSchoolLogo(transparentLogo, "image/png")).resolves.toMatchObject({ width: 64, height: 32 });
+    const transparentColorPdf = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], {
+      templateId: "103",
+      branding: { institutionName: "Synthetic Institution", logo: { format: "png", bytes: transparentLogo } },
+    });
+    expect(Buffer.from(transparentColorPdf).toString("latin1")).toContain("/SMask");
+    const transparentMonoPdf = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], {
+      templateId: "103",
+      monochrome: true,
+      branding: { institutionName: "Synthetic Institution", logo: { format: "png", bytes: transparentLogo } },
+    });
+    expect(Buffer.from(transparentMonoPdf).toString("latin1")).not.toContain("/SMask");
   });
 
   it("blocks unfit and unsupported mandatory text with actionable preset diagnostics", async () => {
