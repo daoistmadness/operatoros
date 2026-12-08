@@ -5,12 +5,12 @@ last_reviewed: 2026-12-08
 
 # Inventory Label V2 execution ledger
 
-- Latest loop: 03 / 2026-12-08 / Codex / `codex/inventory-label-v2-loop01` / product source commit `baa5644c08db33362d95d1f60e5a24ea9078b3b8` / no PR.
-- Goal: Preserve the unresolved logo incident while completing an isolated, tested G02 foundation slice without production writes.
-- What changed: Loop 01 diagnostic assertion and Loop 02 runtime blocker are preserved. Loop 03 adds opt-in V2 settings, API contracts, rendering modes, an additive S61 migration, synthetic PDFs, and focused verification.
-- Decisions made (and why): Loop 03 separates development from qualification: G00/G01 remain blocked, while isolated G02 development may proceed. The verified remote remains the execution base. The shared checkout and its untracked `documents.md` remain untouched. V2 is administrator opt-in; all existing installations default to V1.
-- Open issues / follow-ups: G00 remains blocked because no new evidence identifies the screenshot runtime, upload response, or active container database/storage binding. G02 qualification remains partial pending integration, owner visual approval, restore/recovery coverage, and later release gates.
-- Docs updated: This ledger; the `docs/README.md` link was added in Loop 01.
+- Latest loop: 05 / 2026-12-08 / Codex / `codex/inventory-label-v2-loop01` / product source commit `82d7c880f8730a58071e84eeb28de53bfbb32c17` / tested tree through `cbd6461` / no PR.
+- Goal: Preserve the unresolved logo incident while completing isolated G03 visual preview and preview-to-final consistency qualification without production writes.
+- What changed: Loop 05 retains the G01/G02 source and adds an authenticated PDF preview route, actor-bound snapshot tokens, final-generation stale-state checks, minimal frontend preview integration, OpenAPI contracts and synthetic review PDFs.
+- Decisions made (and why): The existing measured PDF renderer remains authoritative; preview state is stateless and server-verified; legacy V1 final-generation callers retain their behavior. The feature worktree is based on verified remote main. The shared checkout and its untracked `documents.md` remain untouched. Preview does not create generation, audit or physical-confirmation records.
+- Open issues / follow-ups: G00 remains blocked because no new owner evidence identifies the screenshot runtime, upload response or active database/storage binding. G01/G02 final qualification, target verification, owner visual review, raster inspection and supported S61 recovery qualification remain open. G04 was not started.
+- Docs updated: This ledger and `CHANGELOG.md`; the `docs/README.md` ledger link remains unchanged.
 
 This ledger tracks qualification for the Inventory Label V2 plan. It records
 source and test evidence. It does not establish deployed behavior or release
@@ -987,3 +987,203 @@ Physical qualification remains separate. Next loop may begin isolated G03
 implementation while preserving G00/G01 final blockers and keeping G05/G06
 blocked. No production mutation, PR, push, merge, deployment, physical print or
 release acceptance occurred.
+
+## Loop 05: authoritative visual preview and consistency
+
+```text
+LOOP_DISPOSITION = G03_TECHNICAL_QUALIFICATION_PASS_SYNTHETIC
+SELECTED_SCOPE = G03_VISUAL_PREVIEW_AND_PREVIEW_TO_FINAL_CONSISTENCY
+REMOTE_MAIN_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+EXECUTION_BASE_SHA = 50d4ef83ef1762db015a5009b91adae8a2043b77
+PRODUCT_SOURCE_SHA = 82d7c880f8730a58071e84eeb28de53bfbb32c17
+TESTED_TREE_SHA = cbd6461 (test-only additions after PRODUCT_SOURCE_SHA)
+END_SHA = LOOP_05_LEDGER_CLOSEOUT_COMMIT (see branch history and final report)
+WORKTREE = /home/mikhailryu/code/worktrees/operatoros/inventory-label-v2-loop01
+BRANCH = codex/inventory-label-v2-loop01
+LOCAL_COMMITS_CREATED = 3
+G00 = BLOCKED
+G01_DEVELOPMENT = IMPLEMENTED_IN_LOOP_04
+G01_SYNTHETIC_QUALIFICATION = PARTIAL
+G01_FINAL_QUALIFICATION = BLOCKED_FOR_G00_AND_TARGET_EVIDENCE
+G02_IMPLEMENTATION = COMPLETE_RETAINED
+G02_AUTOMATED_QUALIFICATION = PARTIAL
+G02_RASTER_VISUAL_INSPECTION = UNAVAILABLE
+G02_OWNER_VISUAL_APPROVAL = PENDING
+G02_FINAL_QUALIFICATION = PARTIAL
+G03_IMPLEMENTATION = COMPLETE
+G03_AUTOMATED_QUALIFICATION = PASS_SYNTHETIC
+G03_RASTER_VISUAL_INSPECTION = UNAVAILABLE
+G03_OWNER_VISUAL_APPROVAL = PENDING
+G03_TECHNICAL_GATE = PASS_WITH_SYNTHETIC_EVIDENCE
+G04 = NOT_STARTED
+G05 = BLOCKED
+G06 = BLOCKED
+ROOT_CAUSE = UNVERIFIED
+S61_MIGRATION = PASS_SYNTHETIC_IN_LOOP_04; UNCHANGED
+S61_RESTART_PERSISTENCE = PASS_SYNTHETIC_IN_LOOP_04; UNCHANGED
+S61_BACKUP_RESTORE = PASS_SYNTHETIC_IN_LOOP_04; UNCHANGED
+S61_SUPPORTED_RECOVERY = PARTIAL_FORWARD_ONLY; UNCHANGED
+SCHEMA_CHANGES = NONE
+AC_VERIFIED = 32/60
+PHYSICAL_QUALIFICATION = 0/32
+PRODUCTION_MUTATIONS = NONE
+PR_CI_DEPLOYMENT = NONE
+FINAL_RELEASE_ACCEPTANCE = PENDING
+```
+
+### Repository baseline and recovered state
+
+Loop 05 continued the existing isolated branch and retained the four earlier
+local commits. Before implementation, the worktree was clean at
+`c07a810bdbf30e08ed70af1a817ee67654e2a29e`. The configured origin was
+`git@github.com:daoistmadness/operatoros.git`. `git fetch --no-tags origin main`
+and `git ls-remote origin refs/heads/main` both verified
+`50d4ef83ef1762db015a5009b91adae8a2043b77`; the selected execution base is that
+fresh `origin/main`, an ancestor of the feature branch. The shared checkout
+remained at `aae607db51ffb6f18e94c529fd1217675c45a81e`; its unrelated untracked
+`documents.md` was not changed. The branch is local only; no PR, CI run, push,
+merge, release artifact or deployment was created.
+
+The branch's prior implementation is retained: S61 settings with V1 defaults,
+administrator opt-in for V2, all three header modes, four template geometries,
+the measured PDF renderer, logo-integrity behavior and the Loop 04 resolved-
+default mutation protection. The Loop 04 S61 migration/restart/backup evidence
+and 39-PDF review package were preserved. No new owner-provided incident or
+target-runtime evidence was available, and no denied or unchanged runtime
+probe was repeated.
+
+### G03 implementation
+
+The existing JSON `POST /api/inventory/labels/preview` remains available with
+its prior response semantics. A fitting V2 response adds a signed
+`preview_token`. A new authenticated `POST /api/inventory/labels/preview-pdf`
+returns an inline PDF generated by the existing authoritative measured
+renderer. The response is `application/pdf` and `Cache-Control: no-store`; it
+does not write official generation history, generation audit, physical
+confirmation or replacement-completion state.
+
+The stateless HMAC token is bound to the actor and a server-resolved snapshot.
+The snapshot includes the ordered asset IDs (including repeats), resolved
+rendered fields and master data, originating school-unit values, branding
+identity/name, mode-sensitive managed-logo bytes and hash, V2 settings and
+renderer version, template geometry, start slot, offsets, output flags and
+replacement source context. `NAME_ONLY` does not retrieve or fingerprint logo
+bytes. No client-supplied asset content or digest is trusted. Final V2
+generation requires a current token; legacy V1 callers can continue without
+one. Invalid, stale and missing preview state returns stable 409 codes with
+renewal guidance.
+
+The API resolves and validates an authoritative snapshot before rendering,
+checks for drift after asynchronous logo work, and checks again inside the
+immediate transaction that persists generation history and mandatory audit.
+The same immutable resolved snapshot feeds fit checks and rendering. An audit
+failure rolls the history write back and returns no PDF. The implementation
+does not claim exactly-once delivery; a lost final response remains an
+uncertain outcome. Existing 300-asset, 32 KiB manifest, 10 MiB PDF and two
+active-render limits remain in force. The UI obtains the actual preview blob,
+shows it in the dialog, requires a current preview before final download,
+renews after stale-state responses, and releases preview/download object URLs.
+No schema, database migration, durable preview store or dependency was added.
+
+The accepted OpenAPI document and generated web types include the new route and
+error contracts. `CHANGELOG.md` has an Unreleased entry. No G04 print/history/
+calibration redesign or new product scope was started.
+
+### G03 and affected G01/G02 verification
+
+All tests used isolated synthetic SQLite and managed-file roots. No target
+runtime was tested. Exact product source is `82d7c880f8730a58071e84eeb28de53bfbb32c17`;
+tests-only evidence also includes tree `cbd6461`.
+
+| Command | Exit | Result and evidence |
+| --- | ---: | --- |
+| In `apps/api`: `bun test --isolate tests/inventory.test.ts` with `OPERATOROS_LABEL_PREVIEW_ARTIFACT_DIR=/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop05-preview` | 0 | 61 passed, 0 failed. Includes final 32 KiB/32 KiB+1 route boundary, preview equivalence, stale/tamper, race, authorization, settings, history/audit, replacement and resource tests. Generated actual preview PDFs. |
+| In `apps/api`: `bun test --isolate tests/inventory.test.ts -t 'keeps preview asset, manifest, PDF, and concurrent-render bounds'` | 0 | 1 passed after isolating the concurrent fixture from the deliberately oversized manifest ID. Covers 300/301 assets, 25 pages, exact 32 KiB accepted and 32 KiB+1 rejected, 10 MiB PDF predicate boundary and render concurrency. |
+| In `apps/api`: `bun test --isolate tests/inventory.test.ts -t 'binds LOGO_ONLY previews to the actual managed-logo content'` | 0 | 1 passed. Generated one color `LOGO_ONLY` preview per registered template and a monochrome Labelindo No. 103 preview. |
+| `bun --filter @operatoros/api test` | 0 | 554 passed, 0 failed, 22,459 assertions, 83 files; full API suite passed twice on product source `82d7c880`. The final test-only manifest boundary refinement was then covered by the final 61-test Inventory suite above. |
+| In `apps/api`: `bun test --isolate tests/inventory-label-v2-recovery.test.ts` | 0 | 1 passed on the retained Loop 04 S61 synthetic migration/restart/backup/restore flow; updated to preflight and submit V2 preview token after restart and restore. Full API suite also includes this test. |
+| In `apps/api`: `bun test apps/api/tests/openapi-contract.test.ts` | 0 | 1 passed, 109 assertions; route/request/error contract matches the accepted OpenAPI spec. |
+| In `apps/web`: `bun test --isolate src/pages/InventoryManagement.test.tsx` | 0 | 20 passed; preview invalidation, stale renew, retrieval errors, download gating and URL cleanup. |
+| `bun run --filter @operatoros/api typecheck && bun run --filter @operatoros/contracts typecheck && bun run --filter @operatoros/web typecheck` | 0 | All three typechecks passed on product source `82d7c880`. |
+| `bun run lint` | 0 | Passed on product source `82d7c880`. |
+| `bun run check:architecture && bun run check:typebox && bun run check:contracts` | 0 | Architecture, TypeBox resolution and contract boundaries passed. |
+| `bun --filter @operatoros/web api:check` | 0 | `API_GENERATION_DRIFT_NONE`. |
+| `git diff --check` | 0 | Passed before ledger closeout; rerun with final docs checks below. |
+
+The initial rerun of the resource test used the deliberately oversized ID in
+its concurrency case and failed its expectation. The fixture was corrected to
+use a normal-length ID; the focused test and full Inventory suite then passed.
+This was a test-fixture issue, not a product-source failure. No test was
+weakened or skipped.
+
+### PDF review artifacts and visual limits
+
+Actual PDF response artifacts are outside the product tree at
+`/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop05-preview/`.
+The package contains one color `LOGO_ONLY` PDF per registered template, a
+monochrome `LOGO_ONLY` Labelindo No. 103 PDF, and `NAME_ONLY` PDFs for all four
+templates. Template page count/dimensions, text, embedded synthetic image and
+no-history behavior are covered by tests. `README.md` identifies tested source
+and limitations; `SHA256SUMS` records all nine artifact hashes. The Loop 04
+39-PDF package remains intact with legacy/V2 comparisons, long-name examples
+and additional logo/output fixtures.
+
+No approved PDF rasterizer/viewer was installed (`pdftoppm`, `pdftocairo`,
+`mutool`, `mupdf`, `qpdf`, `gs` and `magick` were not available). Raster
+inspection is therefore `UNAVAILABLE`, not PASS. Owner digital approval,
+target-runtime evidence and physical print qualification remain pending.
+
+### Acceptance traceability delta
+
+The denominator remains 60 and all IDs are retained. The ledger's previous
+recorded count was 25/60. This loop adds six fully verified synthetic G03
+criteria and completes AC-076's directly affected generation/history/audit
+contract, for 32/60 recorded PASS. The inherited 25 remain attributed to the
+Loop 04 evidence and source revision; this count does not represent a new
+independent retest of every inherited criterion. Target-runtime verification
+remains `NOT_RUN` for each changed row. Owner approval and physical status are
+tracked separately.
+
+| AC | Previous final | Implementation | Synthetic evidence / tested source | Target | Owner/physical | New final and limitation |
+| --- | --- | --- | --- | --- | --- | --- |
+| AC-060 | NOT_RUN | COMPLETE | `inventory.test.ts`: preserved JSON preflight, token and visual-PDF route; preview/final extracted text, page geometry and page commands match; all four template PDFs; source `82d7c880`, test tree `cbd6461` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
+| AC-061 | NOT_RUN | COMPLETE | Inventory API tests compare generation/audit counts before and after preview; no physical confirmation is created; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
+| AC-062 | NOT_RUN | COMPLETE | Tampered token and stale asset/master/branding ID/name/logo bytes/settings/mode/template/order/slot/options/replacement context return stable invalid/stale conflicts; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
+| AC-063 | NOT_RUN | COMPLETE | Async pre-render and in-transaction race regressions reject stale snapshots; injected audit failure leaves no new history/audit record and returns no PDF; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only; lost-response delivery remains uncertain |
+| AC-064 | NOT_RUN | COMPLETE | 300 assets/25 pages pass and 301 rejects; 32 KiB manifest passes and +1 byte returns 413; 10 MiB predicate boundary and +1 reject; concurrency cap returns 429; source `82d7c880`, test tree `cbd6461` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
+| AC-065 | NOT_RUN | COMPLETE | Repeated IDs across pages, start-slot distribution, 25-page bounded PDF, output-size bound and no preview persistence; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only |
+| AC-076 | NOT_RUN | COMPLETE | Matching final output/history/audit, null physical confirmation after generation, history/audit rollback on persistence failure, bounded generation history; source `82d7c880` | NOT_RUN | Owner digital review pending; physical not required here | PASS, synthetic only; no exactly-once delivery claim |
+
+No other AC final disposition changed. AC-058 remains blocked on owner approval;
+AC-011, AC-056 and other visual/physical criteria remain open. Physical
+qualification remains `0/32`.
+
+### Loop 05 gate disposition and handoff
+
+| Gate | Loop 05 disposition | Evidence or blocker |
+| --- | --- | --- |
+| G00 | BLOCKED | Historical logo incident still lacks affected-runtime identity and sanitized owner trace; root cause remains unverified and unreproduced. |
+| G01 development | IMPLEMENTED — Loop 04 fixes retained | Loop 05 made no unrelated logo reliability changes. |
+| G01 synthetic qualification | PARTIAL | Prior synthetic work retained; remaining lifecycle and broad matrix are incomplete. |
+| G01 final qualification | BLOCKED | G00 and target-runtime evidence remain unresolved. |
+| G02 implementation | COMPLETE — retained | S61, V1 defaults, V2 opt-in, three modes and renderer retained. |
+| G02 automated qualification | PARTIAL | Loop 04 synthetic migration/restart/restore evidence retained; complete cross-track and legacy raster evidence remain. |
+| G02 raster visual inspection | UNAVAILABLE | No approved local PDF rasterizer/viewer. |
+| G02 owner visual approval | PENDING | Owner has not approved generated samples. |
+| G02 final qualification | PARTIAL / BLOCKED | Owner visual approval, target/integration and full compatibility evidence remain. |
+| G03 implementation | COMPLETE | Authenticated visual PDF preview and server-enforced V2 preview-to-final consistency implemented. |
+| G03 automated qualification | PASS — SYNTHETIC | Authoritative renderer, staleness, async race, history/audit atomicity, auth and limits passed locally. |
+| G03 raster visual inspection | UNAVAILABLE | Actual PDFs are packaged; no approved rasterizer was available. |
+| G03 owner visual approval | PENDING | Synthetic PDFs await owner-side digital review. |
+| G03 technical gate | PASS — ISOLATED SCOPE | Defined synthetic engineering criteria pass; this is not target, physical or release acceptance. |
+| G04 | NOT_STARTED | No G04 product implementation. |
+| G05 | BLOCKED | G00/G01/G02 qualification and shared integration/release evidence remain. |
+| G06 | BLOCKED | Target, physical, release and separate deployment authorization gates remain. |
+
+No schema delta, production mutation, PR, CI run, deployment, owner sign-off,
+physical print or release acceptance occurred. The next bounded work package is
+G04 only after this G03 slice is reviewed; preserve G00/G01/G02 follow-ups and
+do not treat the G03 synthetic gate as closing G05/G06. The smallest G00 owner
+action remains providing the affected application instance and sanitized
+upload status/response, resolved branding identity/reference, authenticated
+logo retrieval status/MIME/size/hash, and actual database/storage binding.
