@@ -4,13 +4,13 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Simplify Inventory label printing with explicit selection scopes, bounded sheet-aligned batches, and separate history and calibration views.
+- Simplify Inventory label printing with explicit selection scopes, bounded sheet-aligned batches, and separate history and calibration views ([#472](https://github.com/daoistmadness/operatoros/pull/472)).
 
-- Add an authoritative Inventory label PDF preview and reject final generation when its signed preview snapshot is stale.
+- Add an authoritative Inventory label PDF preview and reject final generation when its signed preview snapshot is stale ([#472](https://github.com/daoistmadness/operatoros/pull/472)).
 
-- Add opt-in Inventory label header modes and versioned V2 rendering while preserving the existing institutional-v1 default.
+- Add opt-in Inventory label header modes and versioned V2 rendering while preserving the existing institutional-v1 default ([#472](https://github.com/daoistmadness/operatoros/pull/472)).
 
-- Normalize JPEG logo EXIF orientation, verify Settings previews through authenticated retrieval, and preserve the required managed logo while V2 LOGO_ONLY is active.
+- Normalize JPEG logo EXIF orientation, verify Settings previews through authenticated retrieval, and preserve the required managed logo while V2 LOGO_ONLY is active ([#472](https://github.com/daoistmadness/operatoros/pull/472)).
 
 - Reuse active exact-name BOSP funding rows during S59 initialization without changing existing source codes, assets or audit history ([#471](https://github.com/daoistmadness/operatoros/pull/471)).
 
