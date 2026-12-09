@@ -3,19 +3,19 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "3dc822c967dac307e749de399756294e6941a1b894cd657f631f773ccee5af78",
+      "fingerprint": "05f9c8bbeba2b22653fe967ad6f56e3e1682a6ab6a6a46bb2a0db25a9feab490",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "8b4834df5674b5707fb5db22d4ae3ffa6f06f6c606721009870c0cd1647746f8",
+        "bun.lock": "133d05b2d9d212e836a7abbde936cd0149c9c375b4afd3a4fa95b1492bff92ce",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
         "docs/reference/security-model.md": "ae0e57ad88d80630e61212763da0adbb1cef8bb54c6902229c0ed83a2131e1f1",
-        "package.json": "d018e69fd5e6a3bad8004adadd138fda89280e43115918bf5b229692088735f5",
+        "package.json": "1ed6b894204365d6e75fc2659a27971553d52d0ed99c975f9c5d3f1af3bbbdf7",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "4bda8da78adaa5aeff8f7a5fba8da621066f82b0",
+      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
       "outcome": "no-change",
-      "reason": "Dependency-only resolution update: pinned transitive glob/minimatch to advisory-fixed releases; no Elysia guidance, examples, or planning scope changed. Existing Elysia 1.4.29 is outside the v2 skill's applicability. Verified frozen install, Intent validation, Excel/API regressions, full check, and hooks.",
+      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
       "evidence": [
-        "Changed: bun.lock, package.json at 4bda8da78adaa5aeff8f7a5fba8da621066f82b0"
+        "Changed: bun.lock, package.json at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "0e32d73585f3661b49de87c9ff51b748ea9e55f3c72a63a0aba8253867bf9925",
+      "fingerprint": "5a14268ce719a518e369dc3a1d745fc48567291ed239242cffb627a15f0ba313",
       "snapshot": {
         ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
@@ -62,12 +62,12 @@
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "8b4834df5674b5707fb5db22d4ae3ffa6f06f6c606721009870c0cd1647746f8",
+        "bun.lock": "133d05b2d9d212e836a7abbde936cd0149c9c375b4afd3a4fa95b1492bff92ce",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
         "docs/reference/security-model.md": "ae0e57ad88d80630e61212763da0adbb1cef8bb54c6902229c0ed83a2131e1f1",
-        "package.json": "d018e69fd5e6a3bad8004adadd138fda89280e43115918bf5b229692088735f5",
+        "package.json": "1ed6b894204365d6e75fc2659a27971553d52d0ed99c975f9c5d3f1af3bbbdf7",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "4bda8da78adaa5aeff8f7a5fba8da621066f82b0",
+      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
       "outcome": "no-change",
-      "reason": "Dependency-only resolution update: pinned transitive glob/minimatch to advisory-fixed releases; no Elysia guidance, examples, or planning scope changed. Existing Elysia 1.4.29 is outside the v2 skill's applicability. Verified frozen install, Intent validation, Excel/API regressions, full check, and hooks.",
+      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
       "evidence": [
-        "Changed: bun.lock, package.json at 4bda8da78adaa5aeff8f7a5fba8da621066f82b0"
+        "Changed: bun.lock, package.json at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -8723,15 +8723,15 @@
       ]
     },
     "source:e2e/smoke/web/term-lateness.spec.ts": {
-      "fingerprint": "0c97c0f3e5d8616579569455f7dd0c218df00142055bbd567b0bd510147a28b7",
+      "fingerprint": "8e2e4e6c3dab9ece76c3b90a8f7c17e3beebd08a7d3838750c48eaa1c8d3834b",
       "snapshot": {
-        "e2e/smoke/web/term-lateness.spec.ts": "b407f50b85b71b9cc30db6c850f3d960fea6c976d34a4746266ddea0143b40e6"
+        "e2e/smoke/web/term-lateness.spec.ts": "fe3a87f0498a2c61bd835ea5deabaf9c0788ac40df4c09ba03cc0e656a439af6"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
       "evidence": [
-        "Changed: e2e/smoke/web/term-lateness.spec.ts at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: e2e/smoke/web/term-lateness.spec.ts at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
       ]
     },
     "source:e2e/smoke/web/upload-conflict-regression.spec.ts": {
@@ -11437,15 +11437,15 @@
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.tsx": {
-      "fingerprint": "c9c2672de5576763b5bb003166af45d440cd2089e457d987dc023fef4bde5835",
+      "fingerprint": "bee07c1f1774ef70f6339dc4c8d6cd6423f0aa692581bba9188c88a1e6a1e7f3",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.tsx": "a5c902ed95328c90a028ab1dd4c2a275405a3b564d86a07363f1ca4f047d6cfe"
+        "apps/web/src/pages/InventoryManagement.tsx": "0ed2569bf3cbde24cbb65dfd04239c9761a1b89c7445dfa5d5b733bf5158d60f"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.tsx at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+        "Changed: apps/web/src/pages/InventoryManagement.tsx at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
       ]
     },
     "source:apps/web/src/routes/_authenticated/inventory.tsx": {
@@ -13717,15 +13717,15 @@
       ]
     },
     "source:docs/session/2026-12-08-inventory-label-v2-progress.md": {
-      "fingerprint": "910d44c081159e4865f0231230c836b63899566bbca368738589167a62a40844",
+      "fingerprint": "835f38e705ea8a008fe31a1defde111d5adc396c6c7348799d85c4bb88b44b89",
       "snapshot": {
-        "docs/session/2026-12-08-inventory-label-v2-progress.md": "118f20af8bb35b987f3f7b40d29f11fe9635d0fb4c57768ba4bf6d187578f806"
+        "docs/session/2026-12-08-inventory-label-v2-progress.md": "093e6011cd81b7d93338b31cf46b528926b3496d1e57f5d0167b648d76c19028"
       },
-      "head": "38b7ec9511dc4a8dd1d0198603bb44b3cf9d2cf0",
+      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
       "outcome": "no-change",
-      "reason": "Loop 12 closeout clarifies the active ruleset's review-approval requirement alongside failed checks; no installed skill guidance applies or changed.",
+      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
       "evidence": [
-        "Changed: docs/session/2026-12-08-inventory-label-v2-progress.md at 38b7ec9511dc4a8dd1d0198603bb44b3cf9d2cf0"
+        "Changed: docs/session/2026-12-08-inventory-label-v2-progress.md at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
       ]
     },
     "source:e2e/fixtures/uploads/school-logo-transparent.synthetic.png": {
@@ -13753,15 +13753,15 @@
       ]
     },
     "source:e2e/smoke/web/inventory-label-printing.spec.ts": {
-      "fingerprint": "c9b18763570dc78ca8329067c175c8b18319bd9b9640786ca6b1b6457d2234d8",
+      "fingerprint": "06085b3df6e8865b453b99f9167f5d297ac19042b0d14cb672900c7d09a5b213",
       "snapshot": {
-        "e2e/smoke/web/inventory-label-printing.spec.ts": "05e1bd4a6f0fb0020729a8747901726c03a431e37e8f4c135008e0ef20d3ba96"
+        "e2e/smoke/web/inventory-label-printing.spec.ts": "b171f396fbff9a46b9030d0a0496ef3146469ac87fe355ec856fd6c4b6167f78"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
       "evidence": [
-        "Changed: e2e/smoke/web/inventory-label-printing.spec.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+        "Changed: e2e/smoke/web/inventory-label-printing.spec.ts at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
       ]
     },
     "source:e2e/smoke/web/settings-logo-transparency.spec.ts": {

@@ -106,5 +106,5 @@ test("@inventory-label-printing @release resolves a selected asset, previews the
     physical_print_confirmed_at: null,
   });
   await dialog.getByRole("button", { name: "Riwayat" }).click();
-  await expect(dialog.getByText("Belum dikonfirmasi sebagai cetak fisik")).toBeVisible();
+  await expect(dialog.getByText("Belum dikonfirmasi sebagai cetak fisik").first()).toBeVisible();
 });

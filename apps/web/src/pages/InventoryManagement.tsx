@@ -655,11 +655,11 @@ export default function InventoryManagement() {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t p-4">
               <span className="text-xs text-muted-foreground">
                 Menampilkan {page * pageSize + 1}–{Math.min((page + 1) * pageSize, totalAssets)} dari {totalAssets} aset
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   size="sm"
                   variant="outline"
