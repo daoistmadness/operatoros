@@ -13717,15 +13717,15 @@
       ]
     },
     "source:docs/session/2026-12-08-inventory-label-v2-progress.md": {
-      "fingerprint": "956c93e274551855ab6c1b6073558f4d3830634f8a0cdb54ae6eb63343fea3f7",
+      "fingerprint": "b6acb50f9bfe309f9f26352f4c7e9256aee1d070230da3671305a8d725351fc7",
       "snapshot": {
-        "docs/session/2026-12-08-inventory-label-v2-progress.md": "3d6549cc4e1ec4e918655858e51ef479fc441d4276dac1bbd22e9622189712ce"
+        "docs/session/2026-12-08-inventory-label-v2-progress.md": "7d6c6394bbf71f1c23c66c7caeaaa01c05697c1951e6447bbd0bdc07660453d6"
       },
-      "head": "aeb4f657b7291c547f4243267ba772d6a5a5d12b",
+      "head": "1208326fe64b854b72ea12c0a80ed43fa3337df7",
       "outcome": "no-change",
-      "reason": "Loop 12 PR bookkeeping adds the assigned PR #472 links to existing Inventory V2 Unreleased bullets and records the PR head in the execution ledger; it introduces no product behavior or installed-skill guidance changes.",
+      "reason": "Loop 12 CI reconciliation records the exact required-check outcomes and their acceptance impact; no installed skill guidance applies or changed.",
       "evidence": [
-        "Changed: docs/session/2026-12-08-inventory-label-v2-progress.md at aeb4f657b7291c547f4243267ba772d6a5a5d12b"
+        "Changed: docs/session/2026-12-08-inventory-label-v2-progress.md at 1208326fe64b854b72ea12c0a80ed43fa3337df7"
       ]
     },
     "source:e2e/fixtures/uploads/school-logo-transparent.synthetic.png": {
