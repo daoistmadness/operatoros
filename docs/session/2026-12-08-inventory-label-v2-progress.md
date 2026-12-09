@@ -1673,3 +1673,200 @@ Next bounded work is owner review of the Loop 04/05/07 actual-PDF packages and
 separate provision of sanitized affected-runtime evidence for G00. G05/G06
 were not authorized by this loop and must not be started from this closeout.
 Physical qualification remains `0/32`.
+
+## Loop 08 — Independent reliability, digital, and recovery qualification
+
+### Closeout disposition
+
+```text
+LOOP = 08
+LOOP_DISPOSITION = INDEPENDENT_SYNTHETIC_QUALIFICATION_ADVANCED; G01_PARTIAL
+EXECUTION_BASE_SHA = 50d4ef83ef1762db015a5009b1adae8a2043b77
+ENTRY_HEAD = 4a84dd87bc813a0a196a529982d03f0081151990
+TEST_ONLY_COMMIT = 565dc12951806868167ffa84e1acdc1290d88e54
+PRODUCT_SOURCE_COMMIT = 920b865a71e48753433ff11219f2378e488332df
+PRODUCT_SOURCE_TREE = b98370eb1d7baa2add2f1dd6b0c0156d87f69ebd
+BRANCH = codex/inventory-label-v2-loop01
+REMOTE_MAIN = 50d4ef83ef1762db015a5009b1adae8a2043b77
+SHARED_CHECKOUT = aae607db51ffb6f18e94c529fd1217675c45a81e (preserved)
+G00 = BLOCKED
+G01_DEVELOPMENT = COMPLETE_RETAINED; ONE BOUNDED STORAGE-RECOVERY FIX
+G01_SYNTHETIC_QUALIFICATION = PARTIAL
+G01_FINAL_QUALIFICATION = BLOCKED
+G02_DEVELOPMENT = COMPLETE_RETAINED
+G02_SYNTHETIC_DIGITAL_QUALIFICATION = PASS_SYNTHETIC FOR AC-051, AC-056
+G02_FINAL_QUALIFICATION = BLOCKED; OWNER VISUAL APPROVAL PENDING
+G03 = PASS_SYNTHETIC (RETAINED)
+G04 = PASS_SYNTHETIC (RETAINED)
+G05 = BLOCKED; NOT STARTED
+G06 = BLOCKED; NOT STARTED
+S61_MIGRATION_RESTART_BACKUP_RESTORE = PASS_SYNTHETIC (INHERITED)
+S61_SUPPORTED_RECOVERY = PASS_SYNTHETIC; FORWARD-ONLY, INCOMPATIBLE ROLLBACK FAILS CLOSED
+AC_VERIFIED = 51/60
+PHYSICAL_QUALIFICATION = 0/32
+PRODUCT_CODE_CHANGES = STARTUP RECONCILIATION OF INTERRUPTED MANAGED-FILE WRITES
+SCHEMA_CHANGES = NONE
+PRODUCTION_MUTATIONS = NONE
+PUSH_PR_CI_DEPLOYMENT = NONE
+FINAL_RELEASE_ACCEPTANCE = PENDING
+```
+
+The isolated branch was clean at entry at `4a84dd87`; targeted remote discovery
+confirmed `origin/main` remained `50d4ef83`. The test and product commits brought
+the branch to 20 commits ahead of that baseline; this ledger closeout adds one
+local documentation commit. The shared checkout remains at `aae607db`; its
+unrelated untracked `documents.md` is unchanged. No pull, reset, rebase, stash,
+cleanup, push, PR, merge, CI run, deployment, or production mutation occurred.
+
+The owner-provided full plan and handover, repository instructions and
+guardrails, Intent Elysia guidance, canonical architecture/testing/security/
+database/recovery documentation, and this ledger were reviewed. The prior
+accepted product source was `223e387feaad8737cadeb8561f13d4b9f6fe899f`. The
+Loop 08 test-only qualification commit is `565dc129` (tree
+`8e27fb8f22d011fd9053dd852a754903e8269833`); the bounded product correction
+and its regression are in `920b865` (tree `b98370eb1d7baa2add2f1dd6b0c0156d87f69ebd`).
+The G02 renderer and geometry were not changed.
+
+### Findings and bounded correction
+
+No new owner-provided evidence connects the historical Settings screenshot to
+an application instance, upload response, active database, or managed-file
+mount. G00 remains blocked, the original incident remains unreproduced, and its
+root cause remains unverified. Previously denied runtime probes were not
+repeated.
+
+Synthetic fault review found that ordinary upload exceptions remove their
+`.upload-*` temporary file and clean a newly published but unreferenced managed
+file. A process interruption after filesystem publication could bypass that
+`finally` and leave an unreferenced content-addressed file; server startup had
+no corresponding reconciliation. A startup recovery test failed before the
+fix because the unreferenced file remained. The fix adds
+`cleanupInterruptedReportFileStorage`, using the existing authoritative
+`referencedReportFiles` set to preserve referenced school logos and report,
+student IOM, and staff PTK attachments; it removes only regular `.upload-*`
+files and unreferenced, correctly sharded content-addressed files. It runs
+before the API begins serving requests, only for the canonical database while
+the existing exclusive data-operation lock is held. The regression seeds a
+valid synthetic managed logo reference, an unreferenced file, and an
+interrupted-upload temporary file; after restart the reference and exact logo
+bytes remain, while the orphan and temporary file are removed.
+
+This is a local storage-recovery correction, not a background service or new
+storage abstraction. It changes no database schema, migration, API contract,
+authorization, audit semantics, renderer, or dependencies. The test is a
+synthetic interrupted-state recovery fixture; no production filesystem was
+inspected or changed.
+
+### Acceptance disposition changes
+
+All 60 acceptance IDs remain present. These eleven complete synthetic
+qualifications move from `NOT_RUN` (AC-082 previously had partial inherited
+recovery evidence) to `PASS`:
+
+| AC | Previous final disposition | Loop 08 evidence and limitation | New final disposition |
+| --- | --- | --- | --- |
+| AC-014 | NOT_RUN | Synthetic upload API rejects GIF, WebP, SVG, PDF, spoofed extension, and MIME/content mismatch; API suite at Loop 08 test commit and affected workspace suite. | PASS |
+| AC-016 | NOT_RUN | Existing exact axis and pixel boundaries plus 4096×1 accepted / 4097×1 rejected; all eight JPEG EXIF cases verify normalized dimensions and output aspect ratio; renderer tests cover wide, square, and tall logos. | PASS |
+| AC-017 | NOT_RUN | Rejected replacement matrix asserts the active persisted reference, managed bytes, authenticated preview status, MIME, and returned bytes are unchanged for each rejection. | PASS |
+| AC-021 | NOT_RUN | Synthetic upload/replacement verifies the new digest URL, authenticated JPEG preview, next generated PDF, unchanged prior generation hash/manifest, and unchanged asset identity. No durable historical-PDF store is claimed. | PASS |
+| AC-022 | NOT_RUN | API matrix verifies V1 and V2 `LOGO_AND_NAME`/`NAME_ONLY` removal, and rejects removal of the resolved default under V2 `LOGO_ONLY`. | PASS |
+| AC-026 | NOT_RUN | Concurrent replacement/removal and replacement tests verify coherent persisted reference, matching active bytes/preview, and audit count in isolated storage. | PASS |
+| AC-027 | NOT_RUN | Failing-before startup-recovery regression; startup cleanup preserves referenced valid PNG bytes and removes simulated interrupted temporary/unreferenced files under the exclusive lock. | PASS_SYNTHETIC |
+| AC-043 | NOT_RUN | Direct API tests cover unauthenticated branding and label routes plus staff/admin capability boundaries for upload, removal, branding mutations, settings, preview, generation, and history. | PASS |
+| AC-051 | NOT_RUN | V1 remains the fresh default; synthetic no-branding/no-logo fallback and legacy output are covered; S60 history remains readable after S61 migration; prior V1 structural comparison retained. Raster equivalence is unavailable and owner review is separate under AC-058. | PASS_SYNTHETIC |
+| AC-056 | NOT_RUN | Authoritative renderer checks template page bounds, text bounds, logo/name non-overlap, wide/square/tall ratios, JPEG, PNG transparency soft mask, and monochrome output structure. Raster inspection is unavailable; owner appearance approval is separate under AC-058. | PASS_SYNTHETIC |
+| AC-082 | NOT_RUN with partial evidence | Existing S60→S61 migration/restart/encrypted-backup/disposable-restore test plus canonical forward-only recovery contract; deployment tests exercise supported recovery and rejection of incompatible S60-on-S61 rollback without changing DB bytes or release pointer. | PASS_SYNTHETIC |
+
+These remain unchanged:
+
+| AC | Disposition | Evidence state |
+| --- | --- | --- |
+| AC-001, AC-002, AC-003 | BLOCKED | Historical incident/runtime linkage and causal evidence are still absent; no new owner runtime evidence was supplied. |
+| AC-011 | NOT_RUN with partial evidence | Transparent PNG is present in authenticated preview fixtures and generated PDFs carry a PDF soft mask; no approved rasterizer is installed to inspect actual pixels/UI appearance, and physical verification remains in G06. |
+| AC-058 | BLOCKED | Owner review of actual standard/compact appearance has not been supplied. |
+| AC-084 | NOT_RUN | No PR, required CI, review, or release artifact/provenance qualification was authorized or created. |
+| AC-085, AC-086, AC-087 | BLOCKED | Target deployment, all physical scenarios, and owner release approval remain outstanding. |
+
+AC-080, AC-081, and AC-083 remain PASS on their prior evidence. G03 and G04
+remain `PASS_SYNTHETIC`; no accepted G03/G04 behavior was reopened. The final
+arithmetic is `51 PASS + 2 NOT_RUN + 7 BLOCKED = 60`; physical qualification
+remains `0/32`.
+
+### Verification evidence
+
+All tests used synthetic identities and isolated databases/storage. The
+aggregate affected-package check ran on the Loop 08 working tree based at
+`4a84dd87`, before the final test-fixture cleanup (using the valid synthetic
+PNG and removing a redundant directory creation) and equivalent explicit
+`dataPaths` guard refinement. Both changed paths were rechecked afterward by
+the focused startup-recovery test and API typecheck against product tree
+`b98370e`; the full affected check is not represented as an exact-final-tree
+rerun.
+
+| Check | Exact command / environment | Result |
+| --- | --- | --- |
+| Logo API admission/lifecycle | From `apps/api`: `bun test --isolate tests/report-branding-logo.test.ts` | Exit 0; 8 passed, 0 failed. |
+| Inventory API additions | From `apps/api`: `bun test --isolate --test-name-pattern 'rejects unauthenticated direct label API requests|uses a successful managed-logo replacement|allows logo removal in V1' tests/inventory.test.ts` | Exit 0; 3 passed, 0 failed. |
+| Full affected inventory API file | From `apps/api`: `bun test --isolate tests/inventory.test.ts` | Exit 0; 67 passed, 0 failed. The later full API package run also included this suite. |
+| Startup interruption regression before correction | From `apps/api`: `bun test --isolate --test-name-pattern 'reconciles interrupted managed-file publication' tests/lifecycle.test.ts` | Exit 1; 0 passed, 1 failed because the unreferenced file remained. This was the demonstrated defect. |
+| Startup interruption regression after correction | Same command, against product tree `b98370e` | Exit 0; 1 passed, 0 failed. |
+| Settings component regression | From `apps/web`: `bun test --isolate src/components/settings/InstitutionLogoSettingsCard.test.tsx` | Exit 0; 8 passed, 0 failed; frontend source did not change. |
+| S61/S60 rollback fail-closed case | `python3 scripts/tests/test_docker_deploy.py TestRollbackComposeResolution.test_s61_database_rejects_s60_rollback_without_mutating_database_or_pointer` | Exit 0; 1 passed. Synthetic DB bytes and current release pointer remained unchanged. |
+| Deployment/recovery tests | `python3 scripts/tests/test_docker_deploy.py` | Exit 0; 32 passed, 0 failed, including supported forward-recovery and incompatible rollback checks. |
+| Candidate recovery helpers | `python3 scripts/tests/test_docker_candidate_recovery.py` | Exit 0; 3 passed, 0 failed. |
+| Changed-path tier | `mise run test:fast` | Exit 0; architecture 227 passed / 999 assertions, DB 10 passed / 131 assertions, contracts 9 passed; boundaries and fresh DB parity passed. API and lifecycle suites were run directly. |
+| Affected package checks | `mise run check:affected` | Exit 0; Turbo typecheck, test, and build completed across 8 affected packages. API 562 passed / 0 failed / 22,678 assertions; DB 82, UI 8, contracts 9, Excel 19 passed. Web build reported route chunk budgets passed. |
+| Final API typecheck | From `apps/api`: `bun run typecheck` | Exit 0 against product tree `b98370e`. |
+| Documentation static tier | `mise run test:fast` after the ledger update | Exit 0; classifier selected `DOCUMENTATION_ONLY`, `documentation-static-only`; 0 seconds. |
+| Markdown link check | `bun .github/scripts/check-markdown-links.ts` | Exit 0; Markdown links valid. |
+| Markdown organization | `bun .github/scripts/check-markdown-organization.ts` | Exit 0; organization valid. |
+| Current developer documentation | `bun .github/scripts/check-current-developer-docs.ts` | Exit 0; PASS. |
+| Diff integrity | `git diff --check` after the ledger update | Exit 0. |
+| Artifact integrity | `sha256sum -c SHA256SUMS` in Loop 05, Loop 06, and Loop 07 package directories | Exit 0 for every listed file. Loop 04's 39 manifest-listed PDF sizes/hashes were independently verified; structural checks report success and raster inspection unavailable. |
+
+The exact test commit `565dc129` and product tree `b98370e` are recorded above.
+`mise run check:affected` reported its immutable base as
+`50d4ef83ef1762db015a5009b1adae8a2043b77`, working changes included, and all
+eight affected packages passed. No full release gate, CI, or browser E2E was
+run in Loop 08 because no frontend behavior changed and the bounded criteria
+were covered by direct API/component tests and repository package checks.
+
+### PDF evidence and remaining limitations
+
+No approved rasterizer was available: `pdftoppm`, `mutool`, `gs`, and
+`pdfimages` were absent from PATH. No system package was installed and no
+production dependency was added. No new PDFs were generated because the
+renderer did not change.
+
+The inherited actual-PDF review packages remain intact:
+
+| Package | Evidence identity |
+| --- | --- |
+| Loop 04 `/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop04-review/` | `manifest.json` SHA-256 `dbbf92648f0217b7cfa5c3dacda71b2d972745e8490d455d2cab30b4e806aa96`; `legacy-baseline-comparison.json` SHA-256 `d53093edb8fb9842bc7b4dad72e93836a53b25cb3d3fd542e4bf4dfbcb80ac2c`; 39 PDF hashes/sizes verified. |
+| Loop 05 `/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop05-preview/` | `SHA256SUMS` SHA-256 `599c1f966797173c9fdfdeca5794fca86811bb02e5891616b3a4d6454a437412`; all ten listed PDFs verified. |
+| Loop 06 `/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop06/` | `SHA256SUMS` SHA-256 `a013a672e97d3ec555bb2de76fbde1039121ee76e02d8ad0619f59216c2fbbbb`; listed manifest and preview/generated PDFs verified. |
+| Loop 07 `/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-loop07/` | `SHA256SUMS` SHA-256 `46e47de1a8ee4c00a6a555d0621fd6ec02734954df7fdfcd140bb28d2e3a801c`; listed PDFs, manifests, ordered batch data, and calibration evidence verified. |
+
+These are synthetic digital artifacts. They establish neither raster visual
+inspection nor owner approval, target-runtime behavior, or physical printing.
+
+### Remaining blockers and handoff
+
+- **G00 / AC-001–003:** Owner must identify the affected application instance
+  and provide sanitized upload status/response, resolved branding identity,
+  authenticated retrieval result, and the actual active database/storage
+  binding. Do not send full HAR files or credentials.
+- **AC-011 / AC-058:** Approved raster inspection and explicit owner review of
+  the actual standard/compact PDFs remain outstanding; physical scenarios
+  remain 0/32.
+- **AC-084:** Required protected PR review, CI, and immutable artifact
+  provenance must be established in the applicable release phase.
+- **AC-085–087 / G05–G06:** Target qualification, physical matrix, and owner
+  sign-off remain blocked. No subsequent gate is authorized by this closeout.
+- **S61 recovery:** Supported path is forward-only. Do not run an S60 app on
+  S61, automatically restore an older database, or claim a safe downgrade.
+
+Recommended next bounded work is owner-side review/provision of the requested
+G00 and PDF evidence, then separately authorized integration qualification
+after G00/G01/G02 prerequisites are satisfied. G03 and G04 remain closed;
+G05/G06 were not started.
