@@ -1,10 +1,13 @@
 import { describe, it, expect } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFreshDatabase, ensureOperatorOSDirectories, resolveOperatorOSPaths } from "@operatoros/db";
+import { createFreshDatabase, ensureOperatorOSDirectories, openDatabase, resolveOperatorOSPaths } from "@operatoros/db";
 import { startServer } from "../src/server";
 import { backupScheduler } from "../src/domains/safety";
+import { managedSchoolLogoReference } from "../src/domains/report-branding-logo";
+import { reportFilePath, storeReportFile } from "../src/domains/upp-report-files";
 
 async function waitForReady(url: string, timeoutMs = 3000) {
   const deadline = Date.now() + timeoutMs;
@@ -54,6 +57,50 @@ describe("server lifecycle", () => {
       await server.stop();
       expect(backupScheduler.running).toBe(false);
       server = undefined;
+    } finally {
+      await server?.stop();
+      rmSync(dataDir, { recursive: true, force: true });
+    }
+  }, 15000);
+
+  it("reconciles interrupted managed-file publication on startup without deleting referenced content", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "operatoros-server-logo-recovery-"));
+    const paths = resolveOperatorOSPaths({ env: { OPERATOROS_DATA_DIR: dataDir } });
+    ensureOperatorOSDirectories(paths);
+    createFreshDatabase(paths.databasePath);
+    const database = openDatabase(paths.databasePath);
+    const activeBytes = readFileSync(join(import.meta.dir, "fixtures/school-logo.synthetic.png"));
+    const orphanBytes = Buffer.from("synthetic-unreferenced-logo-bytes");
+    const active = storeReportFile(dataDir, activeBytes);
+    const orphan = storeReportFile(dataDir, orphanBytes);
+    const activePath = reportFilePath(dataDir, active.sha256);
+    const orphanPath = reportFilePath(dataDir, orphan.sha256);
+    const interruptedUpload = join(dataDir, "upp-reports", "sha256", orphan.sha256.slice(0, 2), ".upload-interrupted-test");
+    let server: Awaited<ReturnType<typeof startServer>> | undefined;
+    try {
+      database.client.run(`INSERT INTO report_branding_configs
+        (school_name, report_header_title, report_subtitle, primary_color, secondary_color, accent_color, footer_text, prepared_by, is_default)
+        VALUES ('Synthetic School', 'Synthetic Report', 'Synthetic', '#000000', '#111111', '#222222', 'Synthetic', 'Test', 1)`);
+      const reference = managedSchoolLogoReference({ mimeType: "image/png", ...active });
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE is_default = 1", [reference]);
+      expect(createHash("sha256").update(readFileSync(activePath)).digest("hex")).toBe(active.sha256);
+      writeFileSync(interruptedUpload, orphanBytes);
+      database.close();
+
+      server = await startServer({
+        hostname: "127.0.0.1",
+        port: 0,
+        environment: "test",
+        databasePath: paths.databasePath,
+        dataPaths: paths,
+        backupDir: paths.backupDir,
+        auth: { authCookieSecret: "synthetic-logo-recovery-cookie-secret" },
+      });
+
+      expect(existsSync(activePath)).toBe(true);
+      expect(readFileSync(activePath)).toEqual(activeBytes);
+      expect(existsSync(orphanPath)).toBe(false);
+      expect(readdirSync(join(dataDir, "upp-reports", "sha256", orphan.sha256.slice(0, 2))).some((name) => name.startsWith(".upload-"))).toBe(false);
     } finally {
       await server?.stop();
       rmSync(dataDir, { recursive: true, force: true });

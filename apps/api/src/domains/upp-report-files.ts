@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { constants, chmodSync, closeSync, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, rmSync, statSync, unlinkSync, writeSync } from "node:fs";
+import { constants, chmodSync, closeSync, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, rmSync, statSync, unlinkSync, writeSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { SqliteClient } from "@operatoros/db";
 import { assertOrdinarySchemaObjects } from "@operatoros/db";
@@ -151,6 +151,36 @@ export function removeUnreferencedReportFiles(database: SqliteClient, dataDir: s
       if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
       throw error;
     }
+  }
+}
+
+export function cleanupInterruptedReportFileStorage(database: SqliteClient, dataDir: string): void {
+  const root = join(dataDir, "upp-reports", "sha256");
+  const rootStat = lstatSync(root, { throwIfNoEntry: false });
+  if (!rootStat) return;
+  if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) throw new Error("UPP_REPORT_STORAGE_INVALID");
+
+  const referenced = new Set(referencedReportFiles(database).map((file) => file.sha256));
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (!/^[a-f0-9]{2}$/.test(entry.name) || !entry.isDirectory()) continue;
+    const directory = join(root, entry.name);
+    const directoryStat = lstatSync(directory);
+    if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink()) throw new Error("UPP_REPORT_STORAGE_INVALID");
+
+    let changed = false;
+    for (const file of readdirSync(directory, { withFileTypes: true })) {
+      if (!file.isFile()) continue;
+      const path = join(directory, file.name);
+      if (file.name.startsWith(".upload-")) {
+        unlinkSync(path);
+        changed = true;
+        continue;
+      }
+      if (!/^[a-f0-9]{64}$/.test(file.name) || file.name.slice(0, 2) !== entry.name || referenced.has(file.name)) continue;
+      unlinkSync(path);
+      changed = true;
+    }
+    if (changed) syncDirectory(directory);
   }
 }
 
