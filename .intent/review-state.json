@@ -13717,15 +13717,15 @@
       ]
     },
     "source:docs/session/2026-12-08-inventory-label-v2-progress.md": {
-      "fingerprint": "304d44f75fed85b0f3a5aa3ad2d7be16e6448c832b9ba40dac209ca04e8990b9",
+      "fingerprint": "910d44c081159e4865f0231230c836b63899566bbca368738589167a62a40844",
       "snapshot": {
-        "docs/session/2026-12-08-inventory-label-v2-progress.md": "3adfdb1401d1f0f99953e0bc2e611ebffc94f645319fe06f83b82894a378bb8f"
+        "docs/session/2026-12-08-inventory-label-v2-progress.md": "118f20af8bb35b987f3f7b40d29f11fe9635d0fb4c57768ba4bf6d187578f806"
       },
-      "head": "d3e3e74f1ca3719519898a2ba08ad996c237c6c6",
+      "head": "38b7ec9511dc4a8dd1d0198603bb44b3cf9d2cf0",
       "outcome": "no-change",
-      "reason": "Loop 12 final closeout corrects acceptance counts after required CI executed and failed; no installed skill guidance applies or changed.",
+      "reason": "Loop 12 closeout clarifies the active ruleset's review-approval requirement alongside failed checks; no installed skill guidance applies or changed.",
       "evidence": [
-        "Changed: docs/session/2026-12-08-inventory-label-v2-progress.md at d3e3e74f1ca3719519898a2ba08ad996c237c6c6"
+        "Changed: docs/session/2026-12-08-inventory-label-v2-progress.md at 38b7ec9511dc4a8dd1d0198603bb44b3cf9d2cf0"
       ]
     },
     "source:e2e/fixtures/uploads/school-logo-transparent.synthetic.png": {
