@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
 import { decode as decodeJpeg, encode as encodeJpeg } from "jpeg-js";
+import UPNGModule from "@pdf-lib/upng";
 import { PDFDocument } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { openDatabase } from "@operatoros/db";
@@ -21,7 +22,7 @@ import {
   getRegisteredLabelTemplates,
   resolveLabelTemplate,
 } from "@operatoros/contracts/inventory";
-import { generateAssetLabelsPdf, INVENTORY_LABEL_MAX_TEXT_CODE_POINTS, LabelContentFitError, preflightAssetLabels, type LabelAssetItem } from "../src/domains/inventory-labels";
+import { generateAssetLabelsPdf, INVENTORY_LABEL_MAX_TEXT_CODE_POINTS, INVENTORY_LABEL_RENDERER_VERSION, LabelContentFitError, preflightAssetLabels, type LabelAssetItem } from "../src/domains/inventory-labels";
 import { managedSchoolLogoReference, normalizeJpegOrientation, validateSchoolLogo } from "../src/domains/report-branding-logo";
 import { reportFilePath, storeReportFile } from "../src/domains/upp-report-files";
 import { createApp } from "../src/app";
@@ -30,6 +31,10 @@ import { createAccountFixture } from "./fixtures/accounts";
 import { testPasswordHash } from "./fixtures/password-hash";
 
 const secret = "synthetic-inventory-cookie-secret-1234567890";
+const UPNG = UPNGModule as unknown as {
+  decode(buffer: ArrayBuffer): { width: number; height: number };
+  toRGBA8(image: unknown): ArrayBuffer[];
+};
 
 function request(method: string, path: string, cookie?: string, body?: any, extraHeaders?: Record<string, string>): Request {
   const headers = new Headers(extraHeaders);
@@ -118,7 +123,7 @@ const LABEL_ASSET_FIXTURE: LabelAssetItem = {
   condition: "BAIK",
 };
 
-function syntheticLogoPng(width: number, height: number, transparentInterior = false): Uint8Array {
+function syntheticLogoPng(width: number, height: number, transparentInterior = false, transparentMargin = false): Uint8Array {
   const checksum = (bytes: Uint8Array) => {
     let crc = 0xffffffff;
     for (const byte of bytes) {
@@ -149,6 +154,9 @@ function syntheticLogoPng(width: number, height: number, transparentInterior = f
       const border = x < 2 || y < 2 || x >= width - 2 || y >= height - 2;
       const stripe = y >= Math.floor(height / 2) - 1 && y <= Math.floor(height / 2) + 1;
       const color = stripe ? [190, 145, 22, 255] : border ? [31, 54, 112, 255] : [255, 255, 255, transparentInterior ? 0 : 255];
+      if (transparentMargin && (x < width / 10 || x >= width * 0.9 || y < height / 10 || y >= height * 0.9)) {
+        color[3] = 0;
+      }
       const pixel = row + 1 + x * 4;
       rows.set(color, pixel);
     }
@@ -161,11 +169,37 @@ function syntheticLogoPng(width: number, height: number, transparentInterior = f
   ]));
 }
 
+function pngVisibleAlphaBounds(bytes: Uint8Array) {
+  const decoded = UPNG.decode(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+  const pixels = new Uint8Array(UPNG.toRGBA8(decoded)[0]!);
+  let left = decoded.width;
+  let top = decoded.height;
+  let right = -1;
+  let bottom = -1;
+  for (let y = 0; y < decoded.height; y++) {
+    for (let x = 0; x < decoded.width; x++) {
+      if (pixels[(y * decoded.width + x) * 4 + 3]! === 0) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  return { left, top, width: right - left + 1, height: bottom - top + 1 };
+}
+
 function saveLoop05PreviewArtifact(templateId: string, mode: string, bytes: Uint8Array): void {
   const artifactDirectory = process.env.OPERATOROS_LABEL_PREVIEW_ARTIFACT_DIR;
   if (!artifactDirectory) return;
   mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
   writeFileSync(join(artifactDirectory, `${mode}-${templateId}.pdf`), bytes);
+}
+
+function saveLoop10AppearanceArtifact(fileName: string, bytes: Uint8Array | string): void {
+  const artifactDirectory = process.env.OPERATOROS_LABEL_APPEARANCE_ARTIFACT_DIR;
+  if (!artifactDirectory) return;
+  mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
+  writeFileSync(join(artifactDirectory, fileName), bytes);
 }
 
 function jpegWithExifOrientation(width: number, height: number, orientation: number): Uint8Array {
@@ -804,6 +838,394 @@ describe("Inventory & Asset Labels V1", () => {
       const legacyCode = legacy.layouts[0]!.textRuns.find((run) => run.field === "asset_code")!;
       const v2Code = v2.layouts[0]!.textRuns.find((run) => run.field === "asset_code")!;
       expect(v2Code.fontSize).toBeGreaterThan(legacyCode.fontSize);
+    }
+  });
+
+  it("right-aligns every V2 school-unit text line to the content edge", async () => {
+    const schoolUnitNames = [
+      "SD Utara",
+      "Satuan Pendidikan Cendrawasih Utara",
+    ];
+    const modes = ["LOGO_ONLY", "LOGO_AND_NAME", "NAME_ONLY"] as const;
+
+    for (const template of getRegisteredLabelTemplates()) {
+      for (const headerMode of modes) {
+        const assets = schoolUnitNames.map((school_unit_name, index) => ({
+          ...LABEL_ASSET_FIXTURE,
+          id: `${LABEL_ASSET_FIXTURE.id}_${template.id}_${headerMode}_${index}`,
+          school_unit_name,
+        }));
+        if (headerMode === "LOGO_ONLY") {
+          assets.push({
+            ...LABEL_ASSET_FIXTURE,
+            id: `${LABEL_ASSET_FIXTURE.id}_${template.id}_${headerMode}_wrapped`,
+            school_unit_name: "Satuan Pendidikan Negeri Cendrawasih Utara",
+          });
+        }
+        const result = await preflightAssetLabels(assets, {
+          templateId: template.id,
+          layoutVersion: "institutional-v2",
+          headerMode,
+          branding: {
+            institutionName: "Yayasan Sinar Putih Edelweiss",
+            logo: {
+              format: "png",
+              // NAME_ONLY must not parse or depend on logo bytes.
+              bytes: headerMode === "NAME_ONLY" ? new Uint8Array([0]) : SYNTHETIC_LOGO_WIDE_PNG,
+            },
+          },
+        });
+
+        expect(result.fits, `${template.id} ${headerMode}: ${JSON.stringify(result.diagnostics)}`).toBe(true);
+        for (const layout of result.layouts) {
+          const schoolUnitRuns = layout.textRuns.filter((run) => run.field === "school_unit_name");
+          expect(schoolUnitRuns.length).toBeGreaterThan(0);
+          if (layout.assetId.endsWith("_1") && headerMode !== "LOGO_ONLY") {
+            expect(schoolUnitRuns.length).toBeGreaterThan(1);
+          }
+          if (layout.assetId.endsWith("_wrapped")) expect(schoolUnitRuns.length).toBeGreaterThan(1);
+          const contentRight = layout.contentBounds.x + layout.contentBounds.width;
+          for (const run of schoolUnitRuns) {
+            expect(run.x + run.width).toBeCloseTo(contentRight, 6);
+          }
+        }
+      }
+    }
+  });
+
+  it("preserves measured institutional-v1 header placement across registered templates", async () => {
+    const expectedBrandedSchoolUnitX: Record<string, number> = {
+      "103": 140.34469291338584,
+      "107": 126.46274015748031,
+      "a4-standard": 140.79823622047246,
+      "a4-compact": 172.27061417322835,
+    };
+    for (const template of getRegisteredLabelTemplates()) {
+      const unbranded = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: template.id,
+        layoutVersion: "institutional-v1",
+      });
+      expect(unbranded.fits).toBe(true);
+      const unbrandedLayout = unbranded.layouts[0]!;
+      const unbrandedUnit = unbrandedLayout.textRuns.find((run) => run.field === "school_unit_name")!;
+      expect(unbrandedUnit.x).toBeCloseTo(unbrandedLayout.contentBounds.x, 6);
+
+      const branded = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: template.id,
+        layoutVersion: "institutional-v1",
+        branding: {
+          institutionName: "Synthetic School",
+          logo: { format: "png", bytes: SYNTHETIC_LOGO_WIDE_PNG },
+        },
+      });
+      expect(branded.fits).toBe(true);
+      const schoolUnit = branded.layouts[0]!.textRuns.find((run) => run.field === "school_unit_name")!;
+      const institution = branded.layouts[0]!.textRuns.find((run) => run.field === "institution_name")!;
+      expect(schoolUnit.x).toBeCloseTo(expectedBrandedSchoolUnitX[template.id]!, 6);
+      expect(institution.text).toBe("Synthetic School");
+    }
+  });
+
+  it("measures the provisional V2 logo policy without rejecting low-footprint or low-resolution images", async () => {
+    const logoFixtures = [
+      { name: "wide-transparent-margin", bytes: syntheticLogoPng(96, 32, false, true), format: "png" as const, width: 96, height: 32 },
+      { name: "square", bytes: syntheticLogoPng(64, 64), format: "png" as const, width: 64, height: 64 },
+      { name: "tall", bytes: syntheticLogoPng(32, 96), format: "png" as const, width: 32, height: 96 },
+      { name: "low-resolution-wide", bytes: syntheticLogoPng(24, 8), format: "png" as const, width: 24, height: 8 },
+      { name: "jpeg-exif-6-normalized-tall", bytes: jpegWithExifOrientation(96, 32, 6), format: "jpg" as const, width: 32, height: 96 },
+    ];
+    const maximumByPreset = {
+      standard: { widthMm: 11.5, heightMm: 6.325, minimumShortSideMm: 3 },
+      compact: { widthMm: 8.05, heightMm: 4.37, minimumShortSideMm: 2 },
+    } as const;
+
+    for (const template of getRegisteredLabelTemplates()) {
+      const limits = maximumByPreset[template.contentPreset];
+      for (const fixture of logoFixtures) {
+        const result = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+          templateId: template.id,
+          layoutVersion: "institutional-v2",
+          headerMode: "LOGO_ONLY",
+          branding: { logo: { format: fixture.format, bytes: fixture.bytes } },
+        });
+        expect(result.fits, `${template.id} ${fixture.name}`).toBe(true);
+        const logo = result.layouts[0]!.logo!;
+        const widthMm = logo.bounds.width * 25.4 / 72;
+        const heightMm = logo.bounds.height * 25.4 / 72;
+        const shortSideMm = Math.min(widthMm, heightMm);
+        const effectivePpi = Math.min(fixture.width * 25.4 / widthMm, fixture.height * 25.4 / heightMm);
+
+        expect(widthMm).toBeLessThanOrEqual(limits.widthMm + 0.001);
+        expect(heightMm).toBeLessThanOrEqual(limits.heightMm + 0.001);
+        expect(widthMm / heightMm).toBeCloseTo(fixture.width / fixture.height, 6);
+        expect(logo.image.width).toBe(fixture.width);
+        expect(logo.image.height).toBe(fixture.height);
+        expect(effectivePpi).toBeGreaterThan(0);
+        if (fixture.name === "tall") expect(shortSideMm).toBeLessThan(limits.minimumShortSideMm);
+        if (fixture.name === "low-resolution-wide") expect(effectivePpi).toBeLessThan(150);
+        if (fixture.name === "wide-transparent-margin") {
+          const visible = pngVisibleAlphaBounds(fixture.bytes);
+          expect(visible.width).toBeLessThan(fixture.width);
+          expect(visible.height).toBeLessThan(fixture.height);
+          expect(widthMm * visible.width / fixture.width).toBeGreaterThan(0);
+          expect(heightMm * visible.height / fixture.height).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("generates measured V2 appearance samples for owner review", async () => {
+    expect(INVENTORY_LABEL_RENDERER_VERSION).toBe("2");
+    const logos = {
+      wideTransparent: { name: "wide-transparent", bytes: syntheticLogoPng(96, 32, false, true), format: "png" as const },
+      square: { name: "square", bytes: syntheticLogoPng(64, 64), format: "png" as const },
+      tall: { name: "tall", bytes: syntheticLogoPng(32, 96), format: "png" as const },
+      jpegExif6: { name: "jpeg-exif-6", bytes: jpegWithExifOrientation(96, 32, 6), format: "jpg" as const },
+      lowResolution: { name: "low-resolution-wide", bytes: syntheticLogoPng(24, 8), format: "png" as const },
+    };
+    const logoByTemplate = {
+      "103": logos.wideTransparent,
+      "107": logos.square,
+      "a4-standard": logos.tall,
+      "a4-compact": logos.jpegExif6,
+    } as const;
+    const limitsByPreset = {
+      standard: { maximumWidthMm: 11.5, maximumHeightMm: 6.325, minimumShortSideMm: 3 },
+      compact: { maximumWidthMm: 8.05, maximumHeightMm: 4.37, minimumShortSideMm: 2 },
+    } as const;
+    const measurements: Record<string, unknown>[] = [];
+    let wrappedHeadingSamples = 0;
+    const artifactDirectory = process.env.OPERATOROS_LABEL_APPEARANCE_ARTIFACT_DIR;
+    if (artifactDirectory) {
+      for (const logo of Object.values(logos)) {
+        saveLoop10AppearanceArtifact(`${logo.name}.${logo.format === "jpg" ? "jpg" : "png"}`, logo.bytes);
+      }
+    }
+
+    const generateSample = async (args: {
+      fileName: string;
+      templateId: string;
+      headerMode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY";
+      schoolUnitName: string;
+      institutionName?: string;
+      itemName?: string;
+      logo?: typeof logos[keyof typeof logos];
+      monochrome?: boolean;
+      startingIndex?: number;
+      offsetXmm?: number;
+      offsetYmm?: number;
+    }) => {
+      const template = getLabelTemplate(args.templateId)!;
+      const asset = {
+        ...LABEL_ASSET_FIXTURE,
+        id: `appearance-${args.fileName}`,
+        school_unit_name: args.schoolUnitName,
+        item_name: args.itemName ?? LABEL_ASSET_FIXTURE.item_name,
+      };
+      const options = {
+        templateId: args.templateId,
+        layoutVersion: "institutional-v2" as const,
+        headerMode: args.headerMode,
+        monochrome: args.monochrome ?? false,
+        startingIndex: args.startingIndex ?? 0,
+        offsetXmm: args.offsetXmm,
+        offsetYmm: args.offsetYmm,
+        branding: {
+          institutionName: args.institutionName ?? "Yayasan Sinar Putih Edelweiss",
+          ...(args.logo ? { logo: { format: args.logo.format, bytes: args.logo.bytes } } : {}),
+        },
+      };
+      const preflight = await preflightAssetLabels([asset], options);
+      expect(preflight.fits, `${args.fileName}: ${JSON.stringify(preflight.diagnostics)}`).toBe(true);
+      const layout = preflight.layouts[0]!;
+      const schoolUnitRuns = layout.textRuns.filter((run) => run.field === "school_unit_name");
+      expect(schoolUnitRuns.length).toBeGreaterThan(0);
+      if (schoolUnitRuns.length > 1) wrappedHeadingSamples++;
+      for (const run of schoolUnitRuns) {
+        expect(run.x + run.width).toBeCloseTo(layout.contentBounds.x + layout.contentBounds.width, 6);
+      }
+      const pdfBytes = await generateAssetLabelsPdf([asset], options);
+      const pdfText = await extractPdfText(pdfBytes);
+      for (const value of [asset.asset_code, asset.item_name, asset.school_unit_name, asset.funding_source, String(asset.budget_year)]) {
+        expect(pdfText).toContain(value);
+      }
+      if (template.contentPreset === "standard" && asset.brand) expect(pdfText).toContain(asset.brand);
+      if (asset.location) expect(pdfText).toContain(asset.location);
+      if (args.headerMode === "LOGO_ONLY") expect(pdfText).not.toContain(options.branding.institutionName);
+      else expect(pdfText).toContain(options.branding.institutionName);
+
+      const document = await PDFDocument.load(pdfBytes);
+      const page = document.getPage(0)!;
+      expect(page.getWidth()).toBeCloseTo(template.pageWidthMm * 72 / 25.4, 2);
+      expect(page.getHeight()).toBeCloseTo(template.pageHeightMm * 72 / 25.4, 2);
+      saveLoop10AppearanceArtifact(args.fileName, pdfBytes);
+
+      const logo = layout.logo;
+      let logoMeasurement: Record<string, unknown> | null = null;
+      if (logo && args.logo) {
+        const limits = limitsByPreset[template.contentPreset];
+        const widthMm = logo.bounds.width * 25.4 / 72;
+        const heightMm = logo.bounds.height * 25.4 / 72;
+        const shortSideMm = Math.min(widthMm, heightMm);
+        const effectivePpi = Math.min(logo.image.width * 25.4 / widthMm, logo.image.height * 25.4 / heightMm);
+        const visibleAlphaPixels = args.logo.format === "png" ? pngVisibleAlphaBounds(args.logo.bytes) : null;
+        expect(widthMm).toBeLessThanOrEqual(limits.maximumWidthMm + 0.001);
+        expect(heightMm).toBeLessThanOrEqual(limits.maximumHeightMm + 0.001);
+        expect(widthMm / heightMm).toBeCloseTo(logo.image.width / logo.image.height, 6);
+        logoMeasurement = {
+          fixture: args.logo.name,
+          sha256: createHash("sha256").update(args.logo.bytes).digest("hex"),
+          normalizedPixels: { width: logo.image.width, height: logo.image.height },
+          maximumAllocationMm: { width: limits.maximumWidthMm, height: limits.maximumHeightMm },
+          placedMm: { width: widthMm, height: heightMm },
+          shortSideMm,
+          minimumShortSideMm: limits.minimumShortSideMm,
+          shortSideMeetsProvisionalThreshold: shortSideMm >= limits.minimumShortSideMm,
+          effectivePpi,
+          preferredPpi: 300,
+          belowLowResolutionReviewThreshold: effectivePpi < 150,
+          visibleArtworkAlphaBoundsPixels: visibleAlphaPixels,
+          visibleArtworkAlphaBoundsMm: visibleAlphaPixels
+            ? { width: widthMm * visibleAlphaPixels.width / logo.image.width, height: heightMm * visibleAlphaPixels.height / logo.image.height }
+            : null,
+        };
+      }
+      measurements.push({
+        file: args.fileName,
+        sha256: createHash("sha256").update(pdfBytes).digest("hex"),
+        template: {
+          id: template.id,
+          pageWidthMm: template.pageWidthMm,
+          pageHeightMm: template.pageHeightMm,
+          labelWidthMm: template.labelWidthMm,
+          labelHeightMm: template.labelHeightMm,
+          slotsPerPage: template.slotsPerPage,
+          orientation: template.orientation,
+        },
+        layoutVersion: "institutional-v2",
+        rendererVersion: INVENTORY_LABEL_RENDERER_VERSION,
+        headerMode: args.headerMode,
+        monochrome: args.monochrome ?? false,
+        schoolUnitName: asset.school_unit_name,
+        schoolUnitLines: schoolUnitRuns.map(({ text, x, width, fontSize }) => ({ text, x, width, fontSize, rightEdgePt: x + width })),
+        contentRightPt: layout.contentBounds.x + layout.contentBounds.width,
+        pageCount: document.getPageCount(),
+        logo: logoMeasurement,
+      });
+    };
+
+    const templates = getRegisteredLabelTemplates();
+    for (const template of templates) {
+      for (const headerMode of ["LOGO_ONLY", "LOGO_AND_NAME", "NAME_ONLY"] as const) {
+        await generateSample({
+          fileName: `v2-${template.id}-${headerMode.toLowerCase()}-color.pdf`,
+          templateId: template.id,
+          headerMode,
+          schoolUnitName: "Satuan Pendidikan Cendrawasih Utara",
+          institutionName: "Yayasan Sinar Putih Edelweiss",
+          logo: headerMode === "NAME_ONLY" ? undefined : logoByTemplate[template.id],
+        });
+      }
+      await generateSample({
+        fileName: `v2-${template.id}-name-only-short-school-unit.pdf`,
+        templateId: template.id,
+        headerMode: "NAME_ONLY",
+        schoolUnitName: "SD Utara",
+        institutionName: "Yayasan Sinar Putih Edelweiss",
+      });
+    }
+    expect(wrappedHeadingSamples).toBeGreaterThan(0);
+
+    for (const [templateId, headerMode, logo] of [
+      ["103", "LOGO_ONLY", logos.wideTransparent],
+      ["103", "LOGO_AND_NAME", logos.wideTransparent],
+      ["103", "NAME_ONLY", undefined],
+      ["107", "LOGO_ONLY", logos.square],
+    ] as const) {
+      await generateSample({
+        fileName: `v2-${templateId}-${headerMode.toLowerCase()}-monochrome.pdf`,
+        templateId,
+        headerMode,
+        schoolUnitName: "Satuan Pendidikan Cendrawasih Utara",
+        institutionName: "Yayasan Sinar Putih Edelweiss",
+        logo,
+        monochrome: true,
+      });
+    }
+
+    const longInstitution = await preflightAssetLabels([{
+      ...LABEL_ASSET_FIXTURE,
+      school_unit_name: "SD Utara",
+    }], {
+      templateId: "103",
+      layoutVersion: "institutional-v2",
+      headerMode: "LOGO_AND_NAME",
+      branding: {
+        institutionName: "Yayasan Pendidikan Sinar Putih Edelweiss Indonesia",
+        logo: { format: "png", bytes: logos.wideTransparent.bytes },
+      },
+    });
+    expect(longInstitution.fits).toBe(false);
+    expect(longInstitution.diagnostics.some((diagnostic) => diagnostic.field === "institution_name")).toBe(true);
+    saveLoop10AppearanceArtifact("v2-103-long-institution-fit-diagnostic.json", JSON.stringify(longInstitution.diagnostics, null, 2));
+    await generateSample({
+      fileName: "v2-103-name-only-long-item.pdf",
+      templateId: "103",
+      headerMode: "NAME_ONLY",
+      schoolUnitName: "SD Utara",
+      itemName: "Laptop laboratorium sains dan teknologi untuk pembelajaran terpadu kelas delapan",
+      institutionName: "Yayasan Sinar Putih Edelweiss",
+    });
+    await generateSample({
+      fileName: "v2-103-logo-only-low-resolution-logo.pdf",
+      templateId: "103",
+      headerMode: "LOGO_ONLY",
+      schoolUnitName: "SD Utara",
+      logo: logos.lowResolution,
+    });
+    await generateSample({
+      fileName: "v2-103-logo-and-name-partial-slot-calibrated.pdf",
+      templateId: "103",
+      headerMode: "LOGO_AND_NAME",
+      schoolUnitName: "Satuan Pendidikan Cendrawasih Utara",
+      logo: logos.wideTransparent,
+      startingIndex: 2,
+      offsetXmm: 1.5,
+      offsetYmm: -0.5,
+    });
+
+    const compactLongItem = await preflightAssetLabels([{
+      ...LABEL_ASSET_FIXTURE,
+      school_unit_name: "SD Utara",
+      item_name: "Laptop laboratorium sains dan teknologi untuk pembelajaran terpadu kelas delapan",
+    }], {
+      templateId: "107",
+      layoutVersion: "institutional-v2",
+      headerMode: "NAME_ONLY",
+      branding: { institutionName: "Yayasan Sinar Putih Edelweiss" },
+    });
+    expect(compactLongItem.fits).toBe(false);
+    expect(compactLongItem.diagnostics.some((diagnostic) => diagnostic.field === "item_name")).toBe(true);
+    saveLoop10AppearanceArtifact("v2-107-long-item-fit-diagnostic.json", JSON.stringify(compactLongItem.diagnostics, null, 2));
+    saveLoop10AppearanceArtifact("appearance-measurements.json", JSON.stringify({ rendererVersion: INVENTORY_LABEL_RENDERER_VERSION, samples: measurements }, null, 2));
+  });
+
+  it("returns a school-unit fit diagnostic instead of truncating text that exceeds the right region", async () => {
+    for (const template of getRegisteredLabelTemplates()) {
+      const result = await preflightAssetLabels([{
+        ...LABEL_ASSET_FIXTURE,
+        school_unit_name: "Satuan Pendidikan Negeri Cendrawasih Utara",
+      }], {
+        templateId: template.id,
+        layoutVersion: "institutional-v2",
+        headerMode: "LOGO_AND_NAME",
+        branding: {
+          institutionName: "Yayasan Sinar Putih Edelweiss",
+          logo: { format: "png", bytes: SYNTHETIC_LOGO_WIDE_PNG },
+        },
+      });
+      expect(result.fits).toBe(false);
+      expect(result.diagnostics.some((diagnostic) => diagnostic.field === "school_unit_name")).toBe(true);
     }
   });
 
@@ -3604,6 +4026,7 @@ describe("Inventory label preview consistency", () => {
       expect(visualPreview.headers.get("cache-control")).toContain("no-store");
       const previewBytes = new Uint8Array(await visualPreview.arrayBuffer());
       expect(await extractPdfText(previewBytes)).toContain("Synthetic preview-to-generation asset");
+      saveLoop10AppearanceArtifact("v2-103-name-only-api-preview.pdf", previewBytes);
       expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual(beforePreviewHistory);
       expect(database.client.query(
         "SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type = 'INVENTORY_LABEL_GENERATION'",
@@ -3620,6 +4043,7 @@ describe("Inventory label preview consistency", () => {
       expect(finalPdf.status).toBe(200);
       const finalBytes = new Uint8Array(await finalPdf.arrayBuffer());
       expect(await extractPdfText(finalBytes)).toBe(await extractPdfText(previewBytes));
+      saveLoop10AppearanceArtifact("v2-103-name-only-api-final.pdf", finalBytes);
       const [previewDocument, finalDocument] = await Promise.all([PDFDocument.load(previewBytes), PDFDocument.load(finalBytes)]);
       expect(finalDocument.getPages().map((page) => page.getSize())).toEqual(previewDocument.getPages().map((page) => page.getSize()));
       expect(await extractPdfPageCommands(finalBytes)).toEqual(await extractPdfPageCommands(previewBytes));
