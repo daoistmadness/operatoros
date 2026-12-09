@@ -23,7 +23,7 @@ export const MM_TO_PT = 72 / 25.4; // 2.834645669291339
 export const INVENTORY_LABEL_LAYOUT_VERSION = "institutional-v1";
 export const INVENTORY_LABEL_LAYOUT_V2_VERSION = "institutional-v2";
 // Increment when output-affecting renderer behavior changes.
-export const INVENTORY_LABEL_RENDERER_VERSION = "1";
+export const INVENTORY_LABEL_RENDERER_VERSION = "2";
 export const INVENTORY_LABEL_MAX_TEXT_CODE_POINTS = 4096;
 
 export interface LabelAssetItem {
@@ -517,7 +517,7 @@ function planAssetLayout(args: {
   const bodyBlocks = [code, itemName, ...optional, funding].filter((block): block is TextBlock => Boolean(block));
 
   const textRuns: LabelTextPlacement[] = [];
-  const appendBlock = (block: TextBlock, x: number, startTop: number) => {
+  const appendBlock = (block: TextBlock, x: number, startTop: number, rightBoundary?: number) => {
     let cursorTop = startTop;
     for (let lineIndex = 0; lineIndex < block.lines.length; lineIndex++) {
       const text = block.lines[lineIndex]!;
@@ -529,7 +529,7 @@ function planAssetLayout(args: {
       textRuns.push({
         field: block.field,
         text,
-        x,
+        x: rightBoundary === undefined ? x : rightBoundary - width,
         y: baselineY - (height - ascent),
         width,
         height,
@@ -546,7 +546,11 @@ function planAssetLayout(args: {
   const logoColumnWidth = args.logoImage ? logoMaxWidth + logoGap : 0;
   if (institution) appendBlock(institution, contentBounds.x + logoColumnWidth, headerTop);
   if (schoolUnit) {
-    appendBlock(schoolUnit, contentBounds.x + logoColumnWidth + (institution ? institutionWidth + headerColumnGap : 0), headerTop);
+    const schoolUnitX = contentBounds.x + logoColumnWidth + (institution ? institutionWidth + headerColumnGap : 0);
+    const schoolUnitRightBoundary = layoutVersion === INVENTORY_LABEL_LAYOUT_V2_VERSION
+      ? contentBounds.x + contentBounds.width
+      : undefined;
+    appendBlock(schoolUnit, schoolUnitX, headerTop, schoolUnitRightBoundary);
   }
   let cursorTop = headerTop - headerHeight;
   const accentY = cursorTop - style.blockGapPt / 2;
