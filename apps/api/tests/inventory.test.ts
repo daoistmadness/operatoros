@@ -983,7 +983,7 @@ describe("Inventory & Asset Labels V1", () => {
       jpegExif6: { name: "jpeg-exif-6", bytes: jpegWithExifOrientation(96, 32, 6), format: "jpg" as const },
       lowResolution: { name: "low-resolution-wide", bytes: syntheticLogoPng(24, 8), format: "png" as const },
     };
-    const logoByTemplate = {
+    const logoByTemplate: Record<string, typeof logos[keyof typeof logos] | undefined> = {
       "103": logos.wideTransparent,
       "107": logos.square,
       "a4-standard": logos.tall,
@@ -1116,6 +1116,8 @@ describe("Inventory & Asset Labels V1", () => {
 
     const templates = getRegisteredLabelTemplates();
     for (const template of templates) {
+      const templateLogo = logoByTemplate[template.id];
+      if (!templateLogo) throw new Error(`Missing synthetic logo fixture for template '${template.id}'`);
       for (const headerMode of ["LOGO_ONLY", "LOGO_AND_NAME", "NAME_ONLY"] as const) {
         await generateSample({
           fileName: `v2-${template.id}-${headerMode.toLowerCase()}-color.pdf`,
@@ -1123,7 +1125,7 @@ describe("Inventory & Asset Labels V1", () => {
           headerMode,
           schoolUnitName: "Satuan Pendidikan Cendrawasih Utara",
           institutionName: "Yayasan Sinar Putih Edelweiss",
-          logo: headerMode === "NAME_ONLY" ? undefined : logoByTemplate[template.id],
+          logo: headerMode === "NAME_ONLY" ? undefined : templateLogo,
         });
       }
       await generateSample({
