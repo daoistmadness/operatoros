@@ -5,11 +5,11 @@ last_reviewed: 2026-12-09
 
 # Inventory Label V2 execution ledger
 
-- Latest work: Pre-integration hold assurance following accepted Loop 08 / 2026-12-09 / Codex / `codex/inventory-label-v2-loop01`. Startup storage cleanup received one path-identity guard and isolated regressions; existing PDF review packages were hash-verified and packaged for owner transfer.
-- Repository identity: Remote `main` and fresh `origin/main` are `50d4ef83ef1762db015a5009b1adae8a2043b77`. The product/test source commit is `cc3aed258aaf3b6c79a7c88faced01148f84446f` (tree `f535010b14ffa1d683838e7f1f6fc918b2c19ef1`); the branch also carries this ledger closeout. The shared checkout remains `aae607db51ffb6f18e94c529fd1217675c45a81e` with its unrelated untracked `documents.md` untouched.
-- Current qualification: The reported acceptance count remains `51/60`; no acceptance disposition changed in this follow-up. Physical qualification remains `0/32`; schema remains S61. G03/G04 remain `PASS_SYNTHETIC`; G00 is blocked, final G01/G02 evidence remains incomplete, and G05/G06 have not started.
-- Appearance evidence: AC-011 remains incomplete pending actual appearance evidence. AC-051 legacy equivalence and AC-056 renderer checks are structural evidence only; neither establishes raster inspection or owner visual approval. AC-058 owner approval remains blocked.
-- Open owner dependencies: Provide causal evidence for the original G00 runtime incident and review the preserved synthetic PDFs. Raster inspection, owner approval, target qualification, physical printing, supported recovery completion, G05 and G06 remain outside this hold closeout.
+- Latest work: Loop 09 final digital evidence reconciliation / 2026-12-09 / Codex / `codex/inventory-label-v2-loop01`. Added isolated authenticated Settings UI transparency E2E evidence, recovered the original AC-051 comparison PDFs into a review package, and reconciled independent raster-review findings. Product source remains unchanged.
+- Repository identity: Remote `main` and fresh `origin/main` are `50d4ef83ef1762db015a5009b1adae8a2043b77`. Product source is `cc3aed258aaf3b6c79a7c88faced01148f84446f` (tree `f535010b14ffa1d683838e7f1f6fc918b2c19ef1`); the Loop 09 authenticated-browser test commit is `6ff2ad0947fb7cdf269cc7ffecbdb93d0e2d56df` (tested tree `9f3ba50b757248d7ce0f2c89a4969f26bb4e9e5b`). The shared checkout remains `aae607db51ffb6f18e94c529fd1217675c45a81e` with its unrelated untracked `documents.md` untouched.
+- Current qualification: `49 PASS + 4 NOT_RUN (partial evidence recorded) + 7 BLOCKED = 60`. AC-051 and AC-056 were corrected from Loop 08's unsupported `PASS_SYNTHETIC` to `NOT_RUN` because their full requirements remain incomplete. Physical qualification remains `0/32`; schema remains S61. G03/G04 remain `PASS_SYNTHETIC`; G00 is blocked, final G01/G02 evidence remains incomplete, and G05/G06 have not started.
+- Appearance evidence: AC-011 now has synthetic authenticated browser evidence plus supplied independent PDF raster evidence, but remains `NOT_RUN` because its full criterion includes physical verification. AC-051 original comparison pairs were recovered; existing comparison metadata reports structural matches, but historical raster equivalence remains unverified. AC-056 has supplied independent digital raster findings, but its mandatory school-unit alignment and minimum-logo-footprint requirements remain unresolved. AC-058 owner approval remains blocked.
+- Open owner dependencies: Provide causal evidence for the original G00 runtime incident; decide whether school-unit headings must remain top-right aligned and specify a minimum visible logo footprint/resolution policy; review the preserved synthetic PDFs. Physical printing, target qualification, supported recovery completion, G05 and G06 remain outside this closeout.
 - Shared checkout and `documents.md` remain untouched. No PR, CI, production mutation, deployment, migration, or service restart was performed.
 
 This ledger tracks qualification for the Inventory Label V2 plan. It records
@@ -1966,3 +1966,119 @@ supported recovery completion, target qualification, physical printing, and
 release acceptance remain unresolved. G03/G04 were not reopened; G05/G06 were
 not started. No PR, CI, deployment, production mutation, migration, restore,
 or service restart occurred.
+
+## Loop 09 — Final digital evidence reconciliation
+
+### Closeout disposition
+
+```text
+LOOP = 09
+LOOP_DISPOSITION = DIGITAL_EVIDENCE_RECONCILED; OWNER_DECISIONS_PENDING
+SCOPE = AC-011_BROWSER_EVIDENCE; AC-051_ARTIFACT_RECOVERY; AC-056_SPECIFICATION_RECONCILIATION
+REMOTE_MAIN = 50d4ef83ef1762db015a5009b1adae8a2043b77 (fresh `git ls-remote`)
+EXECUTION_BASE = 50d4ef83ef1762db015a5009b1adae8a2043b77
+ENTRY_HEAD = 1cdc6ff74d4790afe111d8a4c5125ca3e97db92d
+PRODUCT_SOURCE = cc3aed258aaf3b6c79a7c88faced01148f84446f
+TEST_COMMIT = 6ff2ad0947fb7cdf269cc7ffecbdb93d0e2d56df
+TESTED_TREE = 9f3ba50b757248d7ce0f2c89a4969f26bb4e9e5b
+BRANCH = codex/inventory-label-v2-loop01
+SCHEMA = S61 (unchanged)
+G00 = BLOCKED
+G01_FINAL = BLOCKED
+G02_FINAL = BLOCKED; OWNER_VISUAL_APPROVAL_PENDING
+G03 = PASS_SYNTHETIC (RETAINED; NOT REOPENED)
+G04 = PASS_SYNTHETIC (RETAINED; NOT REOPENED)
+G05 = BLOCKED; NOT STARTED
+G06 = BLOCKED; NOT STARTED
+AC_VERIFIED = 49/60
+AC_NOT_RUN_WITH_PARTIAL_EVIDENCE = 4/60
+AC_BLOCKED = 7/60
+PHYSICAL_QUALIFICATION = 0/32
+PRODUCT_SOURCE_CHANGES = NONE
+SCHEMA_CHANGES = NONE
+PRODUCTION_MUTATIONS = NONE
+PR_CI_PUSH_DEPLOYMENT = NONE
+FINAL_RELEASE_ACCEPTANCE = PENDING
+```
+
+At entry the isolated branch was clean at `1cdc6ff74d4790afe111d8a4c5125ca3e97db92d`, 23 commits ahead of `origin/main`. The configured `origin` is the intended OperatorOS repository; fresh `git ls-remote origin refs/heads/main` returned `50d4ef83ef1762db015a5009b1adae8a2043b77`, matching local `origin/main`. The shared checkout remained at `aae607db51ffb6f18e94c529fd1217675c45a81e`; its unrelated untracked `documents.md` was untouched. No pull, reset, rebase, stash, cleanup, push, PR, merge, CI, deployment, or production operation occurred.
+
+The product source remained `cc3aed258aaf3b6c79a7c88faced01148f84446f` (tree `f535010b14ffa1d683838e7f1f6fc918b2c19ef1`). The new test and fixture are in test-only commit `6ff2ad0947fb7cdf269cc7ffecbdb93d0e2d56df`, whose tree `9f3ba50b757248d7ce0f2c89a4969f26bb4e9e5b` was the exact tree used by the passing browser test. No product layout, renderer, database, schema, API, or production behavior changed.
+
+### Independent PDF review supplied for reconciliation
+
+The owner-transfer archive was independently re-hashed in this environment:
+
+- Archive: `/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-owner-transfer-loop04-07.tar.gz`
+- SHA-256: `5a1aa1dfc86dd158b0b1d32a3fababf9fb77a90d0ab2149584fb2c85d17891fa` (verified)
+
+The following review findings were **supplied by the independent reviewer**; they were not executed by this coding agent: 71/71 manifest-listed files hash-verified; 62/62 PDFs rendered and 147 pages rasterized at 300 DPI; all 39 Loop 04 PDFs passed required-text extraction; all four digital template geometries and first-slot boundaries matched (within 0.005 mm); logo ratios were preserved for wide, square, tall, and JPEG examples; transparent-PNG PDF appearance had no observed black fill; 17 inspected monochrome label documents had grayscale-only raster pixels; no visible clipping or text/logo overlap was found; standard 172-character and compact 94-character names remained complete; all 28 preview/final pages and a 13-page retry-preview comparison were raster-identical; 301 unique expected asset codes and partial-sheet/calibration geometry were inspected.
+
+The supplied review reports standard/compact asset-code fonts of 15 pt / 11 pt and V2 maximum logo-box widths of 11.50 mm / 8.05 mm. It measured a standard wide logo at 11.50 × 3.83 mm, compact wide at 8.05 mm wide, standard square at about 6.33 × 6.33 mm, and standard tall at about 2.11 × 6.33 mm. These are reported sampled outputs, not minimum-footprint requirements. No local PDF rasterizer was installed or used in this loop; this agent did not claim independent PDF raster execution.
+
+### AC-011 — authenticated Settings transparency evidence
+
+There was no existing real-browser test for the Settings logo preview; prior component tests mocked API behavior. A new Playwright E2E test uploads a synthetic 96×32 RGBA PNG through the authenticated Settings flow and checks the persisted branding ID, digest-bearing preview URL, authenticated retrieval status/MIME/bytes/hash, decoded alpha, aspect ratio, white preview surface, actual screenshot pixel composition, and the same image after reload. It uses the isolated synthetic E2E database and administrator fixture. No production identity or institution logo is involved.
+
+Exact command (exit 0):
+
+```sh
+OPERATOROS_E2E_GREP='@inventory-logo-transparency|@data-reset' \
+OPERATOROS_LABEL_EVIDENCE_DIR='/home/mikhailryu/data/operatoros-run-artifacts/2026-12-09/operatoros-inventory-label-v2-loop09-settings-ui' \
+OPERATOROS_LABEL_TESTED_TREE='9f3ba50b757248d7ce0f2c89a4969f26bb4e9e5b' \
+timeout 300 make e2e-smoke
+```
+
+Result: backend 8 passed / 0 failed; web 4 passed / 0 failed (the new logo E2E plus three required reset scenarios); disposable reset verification passed. The fixture SHA-256 is `5104dd4933e377bebd6a81af9c5be17e6cde77471dbc70dba965859c653e9911`. Evidence directory:
+`/home/mikhailryu/data/operatoros-run-artifacts/2026-12-09/operatoros-inventory-label-v2-loop09-settings-ui/`.
+
+- Actual browser screenshot `settings-transparent-logo-preview.png`: SHA-256 `fb62a9d275fa4835e7f32cd58fc6356d23bf5d3ce2cca542c6d35dcc2deafe9a`.
+- Machine-readable `settings-transparent-logo-evidence.json`: SHA-256 `943aa201e915183d2fa321f1b36018bb6c6d2d5ec6490fc82f67e19a570b06c1`.
+- `README.md` documents source, command, environment and limits; `SHA256SUMS` verifies these files.
+
+The browser evidence establishes the applicable synthetic digital UI behavior. AC-011 remains `NOT_RUN` with partial evidence because its full plan criterion explicitly includes physical verification, which remains part of G06; no physical result is inferred. The supplied independent PDF transparency raster result completes the PDF subpart only.
+
+Two earlier test attempts are retained accurately as harness/test-development failures, not product failures: (1) filtering only the new scenario omitted the E2E harness's required `@data-reset` scenario and caused the runner reset gate to exit 2; (2) the first screenshot sample coordinate was too close to the locator edge and sampled the outline. The final command includes the required reset scenarios and samples interior transparent pixel `[48,8]`. No product behavior was changed to obtain the pass.
+
+### AC-051 — original comparison pair recovery
+
+The original five baseline PDFs were recovered unchanged from the Loop 03 synthetic package, and their five Loop 04 replay PDFs from the original replay package. No PDF was reconstructed or regenerated. Their byte hashes match the `old_sha256` and replay hashes in the existing `legacy-baseline-comparison.json`. The original comparison reports 5/5 structural matches for text, page geometry and recorded layout structure; it did not establish raster equivalence. The exact baseline source tree and original runtime/tool versions were not recorded, so provenance remains incomplete for exact reproduction.
+
+Transfer package:
+
+- Directory: `/home/mikhailryu/data/operatoros-run-artifacts/2026-12-09/operatoros-inventory-label-v2-loop09-ac051-legacy-comparison/`
+- Archive: `/home/mikhailryu/data/operatoros-run-artifacts/2026-12-09/operatoros-inventory-label-v2-loop09-ac051-legacy-comparison.tar.gz`
+- Archive SHA-256: `7d0c400342f88dbb281d6a0197dc5f709e0ee238771d34a041e90f4bb8998c97`
+- Package `SHA256SUMS` SHA-256: `30e7237f2f9275cdafcf437a13a2a862bc7a2484bb0c134ac657f1dbbbbfa1f9`
+
+The package contains both original five-PDF sets, the original synthetic logo, comparison results, provenance notes, README and checksums. `sha256sum -c SHA256SUMS` passed for all 13 listed files. It explicitly records that the baseline tree is unknown and no Loop 09 raster comparison ran. Therefore AC-051 is corrected from Loop 08 `PASS_SYNTHETIC` to `NOT_RUN` with partial structural evidence; the recovered pairs are ready for independent raster review but do not themselves close historical visual equivalence.
+
+### AC-056 — alignment, logo footprint, and calibration monochrome
+
+The controlling full plan §7.1 explicitly requires a white background, institution logo at top left, and originating school unit at top right. No later owner decision superseding that requirement was found in the provided plan, handover, or ledger. The current authoritative renderer `apps/api/src/domains/inventory-labels.ts` lays out institution and school-unit blocks in adjacent columns (see `layoutAssetLabel` and `appendBlock` around lines 463–475 and 546–550); the school-unit block is positioned after the logo/institution column, rather than aligned to the right content edge. This affects V2 headers across registered templates and modes where the unit heading is rendered. The supplied inspected LOGO_ONLY and NAME_ONLY PDFs show the same discrepancy. This is a specification-to-renderer mismatch; no alignment change is authorized here. The owner must confirm whether top-right remains mandatory and, if so, specify expected behavior for wrapping and each header mode/template before a separately authorized correction.
+
+The renderer defines maximum logo allocation boxes only: standard 10 × 5.5 mm and compact 7 × 3.8 mm in `READABILITY` (around lines 141–160), multiplied by 1.15 for V2 (around lines 408–414); `scaleToFit` preserves source aspect ratio within the box (around lines 427–430). There is no minimum displayed-artwork dimension, effective-resolution threshold, or minimum-fit diagnostic. The plan asks for a minimum logo footprint/readability criteria but supplies no numeric threshold. The owner decision needed is the minimum visible logo size for Standard and Compact (dimensions or short-side rule), minimum acceptable source/effective resolution, and the permitted response for aspect ratios that cannot meet the threshold. The measured examples above show why one width threshold alone would not constrain square/tall artwork. No minimum is invented and no logo is stretched.
+
+The plan's monochrome requirement applies to labels and their logo treatment. `generateCalibrationPdf` in the same renderer uses monochrome colors for the main/target marks but keeps `colorLight = rgb(0.65, 0.68, 0.72)` for non-target slot markings and cutting guides (around lines 899–960). The controlling calibration requirements preserve the existing calibration PDF and supported cutting guides and do not require strictly grayscale calibration pages. This is an existing, permitted calibration contract; no change was made.
+
+Accordingly AC-056 is corrected from Loop 08 `PASS_SYNTHETIC` to `NOT_RUN` with partial evidence. Supplied raster review supports several subparts (ratio, no visible overlap/clipping in sampled artifacts, monochrome label pages), but does not resolve top-right alignment or the unspecified minimum footprint. AC-058 remains `BLOCKED` pending explicit owner review/approval.
+
+### Acceptance disposition correction and gate status
+
+| AC | Prior reported disposition | Loop 09 evidence | Final disposition |
+| --- | --- | --- | --- |
+| AC-011 | NOT_RUN, partial | Real authenticated synthetic Settings browser upload/retrieval/render/reload evidence; supplied independent PDF transparency raster evidence; physical criterion remains unverified. | NOT_RUN, partial |
+| AC-051 | PASS_SYNTHETIC (Loop 08) | Authentic historical pairs recovered; prior comparison is structural only; no raster equivalence and exact baseline tree/runtime are unavailable. | NOT_RUN, partial (corrected) |
+| AC-056 | PASS_SYNTHETIC (Loop 08) | Supplied raster findings support subparts; explicit top-right requirement is not met, and minimum logo footprint/resolution criterion is underspecified. | NOT_RUN, partial (corrected) |
+| AC-058 | BLOCKED | No owner visual approval supplied. | BLOCKED |
+
+Corrected cumulative arithmetic: `49 PASS + 4 NOT_RUN (with partial evidence) + 7 BLOCKED = 60`. This corrects Loop 08's overstatement and is not a target. No other AC disposition changed. Physical qualification remains `0/32`. G00 remains blocked without historical runtime identity and causal upload/retrieval evidence; G01 final and G02 final remain incomplete; G03/G04 remain accepted as `PASS_SYNTHETIC`; G05/G06 remain blocked and were not started.
+
+### Verification and remaining owner decisions
+
+The only new behavioral test is the authenticated Settings UI E2E above. Product and accepted G03/G04 source are unchanged, so the prior exact-scope product/API evidence remains inherited; the full affected-package suite was not rerun. The scoped changed-path command was
+`TEST_CHANGED_FILES=$'e2e/smoke/web/settings-logo-transparency.spec.ts\ne2e/fixtures/uploads/school-logo-transparent.synthetic.png\ndocs/session/2026-12-08-inventory-label-v2-progress.md' mise run test:fast` (exit 0). It ran the classifier suite (227 passed / 0 failed / 999 assertions), DB package suite (10 passed / 0 failed / 131 assertions), contracts typecheck/tests (9 contract tests / 49 assertions), TypeBox and contract/UI boundary checks, UI package checks, and fresh database parity. The classifier identified `E2E_INFRASTRUCTURE` and `DOCUMENTATION_ONLY`, `schema_sensitive=yes`, and no backend/frontend source changes. This is not represented as a full API package run.
+
+Documentation checks each exited 0: `bun .github/scripts/check-markdown-links.ts`, `bun .github/scripts/check-markdown-organization.ts`, and `bun .github/scripts/check-current-developer-docs.ts`. `git diff --check` and `git diff --cached --check` exited 0. The Settings UI `SHA256SUMS` and AC-051 package `SHA256SUMS` both validated all listed entries. The recovered artifact checksums and supplied independent review are recorded with their distinct provenance. The test commit is `6ff2ad0947fb7cdf269cc7ffecbdb93d0e2d56df`; the ledger closeout is committed separately so its parent history retains the exact tested tree.
+
+Owner actions before appearance/release acceptance: (1) provide affected-runtime identity and sanitized upload/retrieval facts for G00; (2) decide whether the school-unit heading must be top-right as written and define wrap behavior; (3) define standard/compact minimum visible logo footprint and resolution acceptance/handling; (4) review the actual synthetic and actual-branding appearance where available; (5) complete physical qualification and release approval in the separately authorized phase. No owner approval is inferred here. No PR, CI, push, deployment, production access/mutation, migration, or restart occurred. G05/G06 remain on hold.
