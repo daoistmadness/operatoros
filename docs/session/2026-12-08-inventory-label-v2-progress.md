@@ -5,12 +5,12 @@ last_reviewed: 2026-12-09
 
 # Inventory Label V2 execution ledger
 
-- Latest loop: 07 / 2026-12-09 / Codex / `codex/inventory-label-v2-loop01` / product source `223e387feaad8737cadeb8561f13d4b9f6fe899f` / test verification `7601f5d877ff7afba3e05dc211f45c5a17461c41` (tree `b84696fc9808294a5e27e0ac5d69bd474145590e`) / G04 technical qualification PASS_SYNTHETIC / no PR.
-- Goal: Implement and technically qualify the bounded G04 printing workflow while preserving the unresolved G00 incident and previously accepted G01/G02/G03 work.
-- What changed: Loop 06 added server-authoritative selection manifests, explicit selected/current-page/all-filtered scopes, bounded sheet-aligned batching, per-batch authoritative preview tokens, uncertainty reconciliation, and separate print/history/calibration views. Loop 07 adds integrated browser/API qualification, exact selection-limit boundaries, partial-sheet PDF structure checks, calibration response evidence, and multi-batch uncertain-outcome reconciliation. No product source changed in Loop 07.
-- Decisions made (and why): Selection resolution reuses inventory filters, ordering and `view_inventory` authorization. Batches honor existing ID, page, PDF, manifest and history bounds; each batch gets its own preview and final token. No schema, renderer, dependency, production, or infrastructure change was needed. The feature worktree is based on verified remote main; the shared checkout and its untracked `documents.md` remain untouched.
-- Open issues / follow-ups: G00 remains blocked without owner runtime evidence. G01 final, G02/G03 owner visual and raster qualification, G04 target/owner/physical qualification, and S61 supported recovery remain open. G05/G06 remain blocked.
-- Docs updated: This ledger and the external Loop 07 synthetic evidence README; the `docs/README.md` index and `CHANGELOG.md` were unchanged in this test-only loop.
+- Latest work: Pre-integration hold assurance following accepted Loop 08 / 2026-12-09 / Codex / `codex/inventory-label-v2-loop01`. Startup storage cleanup received one path-identity guard and isolated regressions; existing PDF review packages were hash-verified and packaged for owner transfer.
+- Repository identity: Remote `main` and fresh `origin/main` are `50d4ef83ef1762db015a5009b1adae8a2043b77`. The product/test source commit is `cc3aed258aaf3b6c79a7c88faced01148f84446f` (tree `f535010b14ffa1d683838e7f1f6fc918b2c19ef1`); the branch also carries this ledger closeout. The shared checkout remains `aae607db51ffb6f18e94c529fd1217675c45a81e` with its unrelated untracked `documents.md` untouched.
+- Current qualification: The reported acceptance count remains `51/60`; no acceptance disposition changed in this follow-up. Physical qualification remains `0/32`; schema remains S61. G03/G04 remain `PASS_SYNTHETIC`; G00 is blocked, final G01/G02 evidence remains incomplete, and G05/G06 have not started.
+- Appearance evidence: AC-011 remains incomplete pending actual appearance evidence. AC-051 legacy equivalence and AC-056 renderer checks are structural evidence only; neither establishes raster inspection or owner visual approval. AC-058 owner approval remains blocked.
+- Open owner dependencies: Provide causal evidence for the original G00 runtime incident and review the preserved synthetic PDFs. Raster inspection, owner approval, target qualification, physical printing, supported recovery completion, G05 and G06 remain outside this hold closeout.
+- Shared checkout and `documents.md` remain untouched. No PR, CI, production mutation, deployment, migration, or service restart was performed.
 
 This ledger tracks qualification for the Inventory Label V2 plan. It records
 source and test evidence. It does not establish deployed behavior or release
@@ -1870,3 +1870,99 @@ Recommended next bounded work is owner-side review/provision of the requested
 G00 and PDF evidence, then separately authorized integration qualification
 after G00/G01/G02 prerequisites are satisfied. G03 and G04 remain closed;
 G05/G06 were not started.
+
+## Pre-integration hold closeout — startup cleanup and artifact transfer
+
+### Repository and scope
+
+The accepted Loop 08 product source was `920b865a71e48753433ff11219f2378e488332df`,
+with reported worktree end `236369ab1c339c323fb5a5134aea9ce852745738`. At entry,
+the isolated branch matched that reported HEAD, was clean, and was 21 commits
+ahead of `origin/main`. The configured remote resolved to the intended
+OperatorOS repository; a fresh `git ls-remote origin refs/heads/main` returned
+`50d4ef83ef1762db015a5009b1adae8a2043b77`, matching local `origin/main` and the
+execution base. The shared checkout remained at
+`aae607db51ffb6f18e94c529fd1217675c45a81e`; its untracked `documents.md` was
+not changed.
+
+### Startup cleanup assurance and correction
+
+Source review confirmed `referencedReportFiles` collects managed-file references
+from report versions, UPP submission evidence, student IOM attachments, staff
+PTK attachments, and managed institution logos. It validates all references
+before `cleanupInterruptedReportFileStorage` begins deletion. The sweep is
+called only after canonical data-path validation and acquisition of the
+exclusive backup/data-operation lock. Existing lock tests establish lock
+contention refusal, lock lifetime, and symlink lock-path rejection.
+
+The review found one path-identity gap: a canonical configured database path
+could be paired with a different injected `DatabaseHandle`. Startup then used
+the different handle to collect references while scanning canonical managed
+storage. The synthetic regression failed before correction: the cleanup
+removed a logo file referenced by the canonical database when given an empty
+alternate database handle. The correction requires the handle's own path to
+equal the canonical database path before running this cleanup. No migration,
+storage format, or other startup behavior changed.
+
+The expanded isolated lifecycle regression covers every supported reference
+family, actual SHA-256 preservation, orphan and interrupted-upload cleanup,
+unrecognized paths and wrong-shard files, a hash-shaped symlink inside a valid
+shard, repeat startup, invalid reference collection failing before deletion,
+and mismatched database-handle identity. No production files or databases were
+used. The change is committed as `cc3aed258aaf3b6c79a7c88faced01148f84446f`
+(product/test tree `f535010b14ffa1d683838e7f1f6fc918b2c19ef1`).
+
+### Verification evidence
+
+All paths below refer to the isolated worktree and synthetic fixtures. The
+pre-fix regression command was
+`AGENT=1 mise exec -- bun test --isolate --test-name-pattern 'does not reconcile managed files from a database handle' tests/lifecycle.test.ts`
+from `apps/api`; it exited 1 with 0 passed / 1 failed because the canonically
+referenced file was deleted. After the correction, the focused lifecycle
+command `AGENT=1 mise exec -- bun test --isolate tests/lifecycle.test.ts`
+exited 0 (7 passed, 41 assertions), and
+`AGENT=1 mise exec -- bun test --isolate tests/backup-operation-lock.test.ts`
+exited 0 (9 passed, 49 assertions). API typecheck exited 0.
+
+The changed-path fast tier, `AGENT=1 mise run test:fast`, exited 0 (5 passed,
+129 assertions); its classifier selected the unrelated core suite, so it was
+not used as a substitute for affected validation. The exact product/test commit
+was then checked with `AGENT=1 mise run check:affected` (exit 0): commit-range
+mode from `origin/main` at `50d4ef83ef1762db015a5009b1adae8a2043b77`, 14/14
+Turbo tasks successful across the affected workspace, API 564 passed / 0
+failed / 22,702 assertions across 83 files. The check included typecheck, tests,
+and builds. `git diff --check` exited 0.
+
+### Owner-transfer PDF archive
+
+Original package files were not regenerated or modified. Loop 04's 39 PDFs
+and 3 synthetic logos matched all 42 manifest entries. Loop 05, Loop 06 and
+Loop 07 checksum files validated 10, 4 and 15 entries respectively. The
+archive contains the four complete source packages, including their original
+PDFs, manifests, READMEs, structural comparisons and checksum files. `tar
+--compare` completed successfully; the archive lists 89 entries.
+
+Archive: `/home/mikhailryu/data/operatoros-run-artifacts/2026-12-08/operatoros-inventory-label-v2-owner-transfer-loop04-07.tar.gz`
+
+SHA-256: `5a1aa1dfc86dd158b0b1d32a3fababf9fb77a90d0ab2149584fb2c85d17891fa`
+
+The source manifests and package checksums remain the evidence authorities.
+No rasterizer was installed and no raster images were created. Existing
+structural comparisons do not establish visual appearance, clipping,
+readability, or owner approval. The package contains synthetic evidence only.
+
+### Acceptance and hold status
+
+No acceptance dispositions changed: the reported total remains `51/60` and
+physical qualification remains `0/32`. AC-027's synthetic startup recovery
+evidence now includes all supported reference families and failure-safe
+behavior. AC-011 remains incomplete. AC-051 and AC-056 remain structural-only
+until actual raster appearance inspection; AC-058 still requires explicit
+owner visual approval. S61 is unchanged.
+
+G00 remains blocked pending owner-provided target runtime identity and causal
+incident evidence. G01 final qualification, G02 appearance/owner review,
+supported recovery completion, target qualification, physical printing, and
+release acceptance remain unresolved. G03/G04 were not reopened; G05/G06 were
+not started. No PR, CI, deployment, production mutation, migration, restore,
+or service restart occurred.
