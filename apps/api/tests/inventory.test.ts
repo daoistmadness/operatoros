@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
@@ -330,6 +330,47 @@ describe("Inventory & Asset Labels V1", () => {
     }
   });
 
+  it("rejects unauthenticated direct label API requests and preserves staff view permissions", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const staffCookie = await login(app, "staff");
+      const created = await app.handle(request("POST", "/api/inventory/assets", adminCookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic authorization label",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string };
+      const labelRequest = { asset_ids: [asset.id], template_id: "103" };
+      const unauthorizedRequests = [
+        request("GET", "/api/inventory/labels/settings"),
+        request("GET", "/api/inventory/labels/templates"),
+        request("GET", "/api/inventory/labels/history"),
+        request("POST", "/api/inventory/labels/selection-manifest", undefined, { scope: "IDS", asset_ids: [asset.id] }),
+        request("POST", "/api/inventory/labels/preview", undefined, labelRequest),
+        request("POST", "/api/inventory/labels/preview-pdf", undefined, labelRequest),
+        request("POST", "/api/inventory/labels/pdf", undefined, labelRequest),
+        request("POST", "/api/inventory/labels/calibration-pdf", undefined, { template_id: "103" }),
+      ];
+      for (const unauthorized of unauthorizedRequests) {
+        expect((await app.handle(unauthorized)).status).toBe(401);
+      }
+
+      expect((await app.handle(request("GET", "/api/inventory/labels/settings", staffCookie))).status).toBe(200);
+      const staffPreview = await app.handle(request("POST", "/api/inventory/labels/preview", staffCookie, labelRequest));
+      expect(staffPreview.status).toBe(200);
+      expect(await staffPreview.json()).toMatchObject({ fits: true, total_assets: 1 });
+      expect((await app.handle(request("GET", "/api/inventory/labels/history", staffCookie))).status).toBe(200);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("renders each V2 header mode and keeps NAME_ONLY independent of logo storage", async () => {
     const { root, database, app } = setup();
     try {
@@ -594,6 +635,140 @@ describe("Inventory & Asset Labels V1", () => {
         forceModeForCorruptFixture(header_mode);
         expect((await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest))).status).toBe(503);
       }
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("uses a successful managed-logo replacement in the refreshed preview and next label PDF", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", adminCookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic asset after logo replacement",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string; asset_code: string };
+      const assetBefore = database.client.query("SELECT id,asset_code,item_name FROM inventory_assets WHERE id = ?").get(asset.id);
+      const brandingId = Number((database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number }).id);
+      const uploadLogo = (bytes: Uint8Array, name: string, type: string) => app.handle(uploadRequest(
+        `/api/report-builder/branding/${brandingId}/logo`,
+        adminCookie,
+        new File([bytes], name, { type }),
+      ));
+
+      const firstUpload = await uploadLogo(syntheticLogoPng(64, 32, true), "initial-transparent.png", "image/png");
+      expect(firstUpload.status).toBe(200);
+      const firstUploadBody = await firstUpload.json() as { sha256: string };
+      const setMode = await app.handle(request("PUT", "/api/inventory/labels/settings", adminCookie, {
+        layout_version: "institutional-v2",
+        header_mode: "LOGO_AND_NAME",
+      }));
+      expect(setMode.status).toBe(200);
+
+      const labelRequest = { asset_ids: [asset.id], template_id: "103" };
+      const firstGeneration = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(firstGeneration.status).toBe(200);
+      const firstGenerationId = firstGeneration.headers.get("x-inventory-label-generation-id")!;
+      const firstPdf = new Uint8Array(await firstGeneration.arrayBuffer());
+      expect(await extractPdfText(firstPdf)).toContain("Synthetic School");
+      expect(Buffer.from(firstPdf).toString("latin1")).toContain("/SMask");
+      const firstHistoryRow = database.client.query(
+        "SELECT output_sha256, asset_manifest_json FROM inventory_label_generations WHERE id = ?",
+      ).get(firstGenerationId);
+
+      const replacement = await uploadLogo(SYNTHETIC_LOGO_JPEG, "replacement.jpg", "image/jpeg");
+      expect(replacement.status).toBe(200);
+      const replacementBody = await replacement.json() as { sha256: string };
+      expect(replacementBody.sha256).not.toBe(firstUploadBody.sha256);
+      expect(existsSync(reportFilePath(root, firstUploadBody.sha256))).toBe(false);
+
+      const branding = await app.handle(request("GET", "/api/report-builder/branding", adminCookie));
+      expect(branding.status).toBe(200);
+      const resolved = (await branding.json() as { resolved_default: { id: number; logo_preview_url: string | null } }).resolved_default;
+      expect(resolved).toMatchObject({
+        id: brandingId,
+        logo_preview_url: `/api/report-builder/branding/${brandingId}/logo?v=${replacementBody.sha256}`,
+      });
+      const refreshedPreview = await app.handle(new Request(`http://local${resolved.logo_preview_url}`, {
+        headers: { cookie: adminCookie },
+      }));
+      expect(refreshedPreview.status).toBe(200);
+      expect(refreshedPreview.headers.get("content-type")).toBe("image/jpeg");
+      expect(new Uint8Array(await refreshedPreview.arrayBuffer())).toEqual(SYNTHETIC_LOGO_JPEG);
+
+      const nextGeneration = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(nextGeneration.status).toBe(200);
+      const nextGenerationId = nextGeneration.headers.get("x-inventory-label-generation-id")!;
+      const nextPdf = new Uint8Array(await nextGeneration.arrayBuffer());
+      expect(await extractPdfText(nextPdf)).toContain("Synthetic School");
+      expect(Buffer.from(nextPdf).toString("latin1")).toContain("/DCTDecode");
+      expect(database.client.query(
+        "SELECT output_sha256, asset_manifest_json FROM inventory_label_generations WHERE id = ?",
+      ).get(firstGenerationId)).toEqual(firstHistoryRow);
+      expect(database.client.query(
+        "SELECT layout_version FROM inventory_label_generations WHERE id = ?",
+      ).get(nextGenerationId)).toEqual({ layout_version: "institutional-v2" });
+      expect(database.client.query("SELECT id,asset_code,item_name FROM inventory_assets WHERE id = ?").get(asset.id)).toEqual(assetBefore);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("allows logo removal in V1 and nonrequired V2 modes but blocks V2 LOGO_ONLY", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const brandingId = Number((database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number }).id);
+      const uploadLogo = async () => {
+        const response = await app.handle(uploadRequest(
+          `/api/report-builder/branding/${brandingId}/logo`,
+          adminCookie,
+          new File([SYNTHETIC_LOGO_WIDE_PNG], "mode-matrix.png", { type: "image/png" }),
+        ));
+        expect(response.status).toBe(200);
+        return await response.json() as { sha256: string };
+      };
+      const saveMode = (layout_version: "institutional-v1" | "institutional-v2", header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY") =>
+        app.handle(request("PUT", "/api/inventory/labels/settings", adminCookie, { layout_version, header_mode }));
+      const remove = () => app.handle(request("DELETE", `/api/report-builder/branding/${brandingId}/logo`, adminCookie));
+
+      const logoOnly = await uploadLogo();
+      expect((await saveMode("institutional-v2", "LOGO_ONLY")).status).toBe(200);
+      const blocked = await remove();
+      expect(blocked.status).toBe(409);
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandingId)).toMatchObject({
+        logo_path: expect.stringContaining(logoOnly.sha256),
+      });
+      expect(existsSync(reportFilePath(root, logoOnly.sha256))).toBe(true);
+
+      const bothModeLogo = await uploadLogo();
+      expect((await saveMode("institutional-v2", "LOGO_AND_NAME")).status).toBe(200);
+      expect((await remove()).status).toBe(200);
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandingId)).toEqual({ logo_path: null });
+      expect(existsSync(reportFilePath(root, bothModeLogo.sha256))).toBe(false);
+
+      const nameOnlyLogo = await uploadLogo();
+      expect((await saveMode("institutional-v2", "NAME_ONLY")).status).toBe(200);
+      expect((await remove()).status).toBe(200);
+      expect(existsSync(reportFilePath(root, nameOnlyLogo.sha256))).toBe(false);
+
+      const legacyLogo = await uploadLogo();
+      expect((await saveMode("institutional-v1", "LOGO_AND_NAME")).status).toBe(200);
+      expect((await remove()).status).toBe(200);
+      expect(existsSync(reportFilePath(root, legacyLogo.sha256))).toBe(false);
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });

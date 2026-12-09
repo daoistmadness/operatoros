@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { deflateSync } from "node:zlib";
@@ -129,7 +129,10 @@ describe("school logo validation and persistence", () => {
       .rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(png, "image/jpeg")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(new Uint8Array(png.subarray(0, 20)), "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
+    await expect(validateSchoolLogo(Buffer.from("GIF89a\x01\x00\x01\x00"), "image/gif")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
+    await expect(validateSchoolLogo(Buffer.from("RIFF\x04\x00\x00\x00WEBP"), "image/webp")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(Buffer.from("<svg></svg>"), "image/svg+xml")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
+    await expect(validateSchoolLogo(Buffer.from("%PDF-1.7\nsynthetic"), "application/pdf")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(new Uint8Array(SCHOOL_LOGO_MAX_BYTES + 1), "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     await expect(validateSchoolLogo(new Uint8Array(0), "image/png")).rejects.toThrow("SCHOOL_LOGO_IMAGE_INVALID");
     const exactSizePng = pngAtExactSize(png, SCHOOL_LOGO_MAX_BYTES);
@@ -306,6 +309,7 @@ describe("school logo validation and persistence", () => {
       expect(await failedReplacement.json()).toMatchObject({ cleanup_pending: true });
       expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId)).toEqual(activeReference);
       expect(readFileSync(storedReportFile(dirname(databasePath), parseManagedSchoolLogo(activeReference.logo_path)!))).toEqual(png);
+      expect(readdirSync(dirname(rejectedTarget)).filter((name) => name.startsWith(".upload-"))).toEqual([]);
     } finally {
       if (rejectedTarget) rmSync(rejectedTarget, { recursive: true, force: true });
       database.close();
@@ -327,6 +331,11 @@ describe("school logo validation and persistence", () => {
       const adminCookie = await login(app, "golden-admin", "golden-admin-pass-1");
       const staffCookie = await login(app, "golden-staff", "golden-staff-pass-1");
       const brandId = Number((database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number }).id);
+
+      expect((await app.handle(new Request("http://local/api/report-builder/branding"))).status).toBe(401);
+      expect((await app.handle(new Request("http://local/api/report-builder/branding", {
+        headers: { cookie: staffCookie },
+      }))).status).toBe(200);
 
       const denied = await upload(app, brandId, staffCookie, png, "logo.png", "image/png");
       expect(denied.status).toBe(403);
@@ -351,6 +360,61 @@ describe("school logo validation and persistence", () => {
       const initialLogo = parseManagedSchoolLogo(initialReference.logo_path)!;
       const initialPath = reportFilePath(dirname(databasePath), initialLogo.sha256);
       expect(readFileSync(initialPath)).toEqual(png);
+
+      const rejectedReplacements: Array<[Uint8Array, string, string]> = [
+        [Buffer.from("GIF89a\x01\x00\x01\x00"), "spoofed.png", "image/png"],
+        [Buffer.from("GIF89a\x01\x00\x01\x00"), "animated.gif", "image/gif"],
+        [Buffer.from("RIFF\x04\x00\x00\x00WEBP"), "logo.webp", "image/webp"],
+        [Buffer.from("<svg></svg>"), "logo.svg", "image/svg+xml"],
+        [Buffer.from("%PDF-1.7\nsynthetic"), "logo.pdf", "application/pdf"],
+        [new Uint8Array(png.subarray(0, 20)), "truncated.png", "image/png"],
+        [Buffer.from(jpeg).fill(0, 108, 109), "corrupt.jpg", "image/jpeg"],
+        [png, "mismatched.jpg", "image/jpeg"],
+        [syntheticPng(4097, 1), "extreme.png", "image/png"],
+        [new Uint8Array(0), "empty.png", "image/png"],
+        [new Uint8Array(SCHOOL_LOGO_MAX_BYTES + 1), "oversized.png", "image/png"],
+      ];
+      for (const [bytes, name, type] of rejectedReplacements) {
+        const rejected = await upload(app, brandId, adminCookie, bytes, name, type);
+        expect(rejected.status).toBeGreaterThanOrEqual(400);
+        expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId)).toEqual(initialReference);
+        expect(readFileSync(initialPath)).toEqual(png);
+        const unchangedPreview = await app.handle(new Request(`http://local/api/report-builder/branding/${brandId}/logo`, {
+          headers: { cookie: adminCookie },
+        }));
+        expect(unchangedPreview.status).toBe(200);
+        expect(unchangedPreview.headers.get("content-type")).toBe("image/png");
+        expect(new Uint8Array(await unchangedPreview.arrayBuffer())).toEqual(png);
+      }
+
+      const staffPreview = await app.handle(new Request(`http://local/api/report-builder/branding/${brandId}/logo`, {
+        headers: { cookie: staffCookie },
+      }));
+      expect(staffPreview.status).toBe(200);
+      expect(new Uint8Array(await staffPreview.arrayBuffer())).toEqual(png);
+      const staffRemoval = await app.handle(new Request(`http://local/api/report-builder/branding/${brandId}/logo`, {
+        method: "DELETE",
+        headers: { cookie: staffCookie, origin: "http://localhost:5173" },
+      }));
+      expect(staffRemoval.status).toBe(403);
+      const staffUpdate = await app.handle(new Request(`http://local/api/report-builder/branding/${brandId}`, {
+        method: "PATCH",
+        headers: { cookie: staffCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({ school_name: "Unauthorized Change" }),
+      }));
+      expect(staffUpdate.status).toBe(403);
+      const staffCreate = await app.handle(new Request("http://local/api/report-builder/branding", {
+        method: "POST",
+        headers: { cookie: staffCookie, origin: "http://localhost:5173", "content-type": "application/json" },
+        body: JSON.stringify({
+          school_name: "Unauthorized Branding", report_header_title: "Unauthorized Branding", report_subtitle: "Synthetic",
+          primary_color: "#1E3A8A", secondary_color: "#0F172A", accent_color: "#F97316",
+          footer_text: "Synthetic", prepared_by: "Test", is_default: false,
+        }),
+      }));
+      expect(staffCreate.status).toBe(403);
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId)).toEqual(initialReference);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM report_branding_configs WHERE school_name = 'Unauthorized Branding'").get()).toEqual({ count: 0 });
 
       const managedClear = await app.handle(new Request(`http://local/api/report-builder/branding/${brandId}`, {
         method: "PATCH",
@@ -436,16 +500,6 @@ describe("school logo validation and persistence", () => {
       expect(new Uint8Array(await preview.arrayBuffer())).toEqual(png);
       const unauthorizedPreview = await app.handle(new Request(`http://local/api/report-builder/branding/${brandId}/logo`));
       expect(unauthorizedPreview.status).toBe(401);
-
-      const failedReplacement = await upload(app, brandId, adminCookie, Buffer.from("not an image"), "bad.png", "image/png");
-      expect(failedReplacement.status).toBe(400);
-      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId)).toEqual(initialReference);
-      expect(readFileSync(initialPath)).toEqual(png);
-
-      const oversizedReplacement = await upload(app, brandId, adminCookie, new Uint8Array(SCHOOL_LOGO_MAX_BYTES + 1), "large.png", "image/png");
-      expect(oversizedReplacement.status).toBeGreaterThanOrEqual(400);
-      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId)).toEqual(initialReference);
-      expect(readFileSync(initialPath)).toEqual(png);
 
       database.client.run(`CREATE TRIGGER fail_school_logo_audit BEFORE INSERT ON operations_audit_events
         WHEN NEW.entity_type = 'REPORT_BRANDING' BEGIN SELECT RAISE(FAIL, 'audit injection'); END`);
@@ -534,6 +588,59 @@ describe("school logo validation and persistence", () => {
       expect(database.client.query("SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type='REPORT_BRANDING'").get()).toEqual({ count: 2 });
       removeUnreferencedReportFiles(database.client, dirname(databasePath), [logo]);
       expect(existsSync(reportFilePath(dirname(databasePath), logo.sha256))).toBe(true);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  }, 30000);
+
+  it("keeps concurrent replacement and removal in a coherent managed-file state", async () => {
+    const root = mkdtempSync(join(tmpdir(), "operatoros-branding-logo-replace-remove-"));
+    const databasePath = join(root, "operatoros.sqlite");
+    createGoldenFixture(databasePath, "reports-with-defaults");
+    const database = openDatabase(databasePath);
+    const app = createApp({ databaseHandle: database, auth: { authCookieSecret: secret, auditDir: root } });
+    try {
+      const adminCookie = await login(app, "golden-admin", "golden-admin-pass-1");
+      const brandId = Number((database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number }).id);
+      const initial = await upload(app, brandId, adminCookie, png, "initial.png", "image/png");
+      expect(initial.status).toBe(200);
+      const initialBody = await initial.json() as { sha256: string };
+      const initialPath = reportFilePath(dirname(databasePath), initialBody.sha256);
+
+      const [replacement, removal] = await Promise.all([
+        upload(app, brandId, adminCookie, jpeg, "replacement.jpg", "image/jpeg"),
+        app.handle(new Request(`http://local/api/report-builder/branding/${brandId}/logo`, {
+          method: "DELETE",
+          headers: { cookie: adminCookie, origin: "http://localhost:5173" },
+        })),
+      ]);
+      expect(replacement.status).toBe(200);
+      expect(removal.status).toBe(200);
+      const replacementBody = await replacement.json() as { sha256: string };
+      const replacementPath = reportFilePath(dirname(databasePath), replacementBody.sha256);
+
+      const current = database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandId) as { logo_path: string | null };
+      if (current.logo_path === null) {
+        expect(existsSync(initialPath)).toBe(false);
+        expect(existsSync(replacementPath)).toBe(false);
+        const missingPreview = await app.handle(new Request(`http://local/api/report-builder/branding/${brandId}/logo`, {
+          headers: { cookie: adminCookie },
+        }));
+        expect(missingPreview.status).toBe(404);
+      } else {
+        const logo = parseManagedSchoolLogo(current.logo_path)!;
+        const bytes = readFileSync(storedReportFile(dirname(databasePath), logo));
+        expect(createHash("sha256").update(bytes).digest("hex")).toBe(logo.sha256);
+        expect(bytes.equals(png) || bytes.equals(jpeg)).toBe(true);
+        const activePreview = await app.handle(new Request(`http://local/api/report-builder/branding/${brandId}/logo`, {
+          headers: { cookie: adminCookie },
+        }));
+        expect(activePreview.status).toBe(200);
+        expect(new Uint8Array(await activePreview.arrayBuffer())).toEqual(bytes);
+      }
+      expect(database.client.query(`SELECT COUNT(*) AS count FROM operations_audit_events
+        WHERE entity_type = 'REPORT_BRANDING' AND operation IN ('SCHOOL_LOGO_UPLOAD', 'SCHOOL_LOGO_REMOVE')`).get()).toEqual({ count: 3 });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });
