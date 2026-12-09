@@ -35,7 +35,7 @@ export async function startServer(overrides: Partial<import("./config").BackendC
       cleanupInterruptedBackupScratch(dataPaths.databasePath, dataPaths.backupDir);
     }
     databaseHandle ??= config.databasePath ? openDatabase(config.databasePath) : undefined;
-    if (canonicalDatabase && dataPaths && operationLock && databaseHandle) {
+    if (canonicalDatabase && dataPaths && operationLock && databaseHandle?.path === dataPaths.databasePath) {
       cleanupInterruptedReportFileStorage(databaseHandle.client, dataPaths.dataDir);
     }
     app = createApp({ ...config, databaseHandle });
