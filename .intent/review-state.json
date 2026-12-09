@@ -487,15 +487,15 @@
       ]
     },
     "source:apps/web/src/generated/openapi/schema.ts": {
-      "fingerprint": "2dc8cd0867c5da97913008f8068a52206874ab088897d69cf49dd1c3e26b11bb",
+      "fingerprint": "f135293455fc65d55e66668e661f3d226aa142ffc114bf59f538d38858a1a7e9",
       "snapshot": {
-        "apps/web/src/generated/openapi/schema.ts": "7afaa7fe76b0a3881fb135683081c5352678c914d48b8bc39ab636945b811d4d"
+        "apps/web/src/generated/openapi/schema.ts": "3c7a06d783d6bd9076f01f36994531edc8087e0ad16353f8f24599d4e3d7cb13"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/generated/openapi/schema.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/web/src/generated/openapi/schema.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/pages/BackupManagement.test.tsx": {
@@ -511,15 +511,15 @@
       ]
     },
     "source:openapi/operatoros.openapi.json": {
-      "fingerprint": "5c2c512d7c1af1a5cddeced01e20b2bff18e08009ad55b1a55e860558aa30513",
+      "fingerprint": "6a2403b172899e717fc5bdd829a0897cfb4054c43015b996267609086d4211b4",
       "snapshot": {
-        "openapi/operatoros.openapi.json": "839045bfc7d12a072662ac0700c8e3bde1ecd49802a3b85a8bdb4a6fa98eacae"
+        "openapi/operatoros.openapi.json": "71aaf373d1555fd4306774a8f58b26fb2a32380718055afc4dac20ef3a1e5786"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: openapi/operatoros.openapi.json at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: openapi/operatoros.openapi.json at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/api/tests/backup-cli-migration.test.ts": {
@@ -712,15 +712,15 @@
       ]
     },
     "source:apps/api/src/server.ts": {
-      "fingerprint": "6f4638d28ab30d2e9a2ad0cc0876d87915dddc20e68cad0d5325fb3c74faa740",
+      "fingerprint": "e6b39251bf62e3a6ec68e2e47994331fa41276754203e5bcf41c6bcf3bd0c7e2",
       "snapshot": {
-        "apps/api/src/server.ts": "7cf9fa639be7d963afbfd6abc33509a1b6f7cf48c762ca86b101cc68e174d4d8"
+        "apps/api/src/server.ts": "1f2a4b8dfb72a11c5d1b667ba4a65c0161ad706eac9c955fe0d09a9bc97bc2ea"
       },
-      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/src/server.ts at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
+        "Changed: apps/api/src/server.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/api/tests/backup-operation-lock.test.ts": {
@@ -748,15 +748,15 @@
       ]
     },
     "source:apps/api/tests/lifecycle.test.ts": {
-      "fingerprint": "a0bad1a5da6924f7f93dad0b6fa4931a412432d1ea11ffd07aac38e2371bc408",
+      "fingerprint": "8b3817df9aeb4bf1694fb32478eddc1cabc3aef5c42bc374ac1c9d6552c3bdc2",
       "snapshot": {
-        "apps/api/tests/lifecycle.test.ts": "b60e9ddc746af4c24672f54da4e4091863c9195093f5a564af8482c5351bb789"
+        "apps/api/tests/lifecycle.test.ts": "58e8e640fdb17dcc6de8801a537dd2025266c51fc95531e6a9ad8c046b1525d8"
       },
-      "head": "0c6163efb030f50ccfc0b54ab578e119a694ed72",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "The review fix pins the documented local production-mode command to loopback, reports the configured server hostname, and tests the root start command under an inherited 0.0.0.0 value. The changelog records that safety behavior. These changes leave Elysia APIs, framework coverage, and skill/planning scope unchanged.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/tests/lifecycle.test.ts at 0c6163efb030f50ccfc0b54ab578e119a694ed72"
+        "Changed: apps/api/tests/lifecycle.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/hooks/useBackupQueries.ts": {
@@ -1172,15 +1172,15 @@
       ]
     },
     "source:apps/web/src/lib/api/client.ts": {
-      "fingerprint": "cf95618a06916c823683a1d919b5f4b4b73b3a6a8826260305a50c62a1cd3e0c",
+      "fingerprint": "c0535cf891ec2bfbe9c28ea462deba322438d86854a27cfe71e1ad226c922607",
       "snapshot": {
-        "apps/web/src/lib/api/client.ts": "dc3eb3f7bfe68b27830d53b6edb92eeaa94ff9d18e8ee3b23abe1065740bec33"
+        "apps/web/src/lib/api/client.ts": "0fb3a51d3723c7d350ee5648efaf9fa56a3eb40b432eef180a3537b874ab5048"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/lib/api/client.ts at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/lib/api/client.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/postcss.config.mjs": {
@@ -1715,15 +1715,15 @@
       ]
     },
     "source:docs/README.md": {
-      "fingerprint": "98ea733f1dcbf4f27305972d46dadd4c71a37c762c6d865f938d9e4d4c966fc0",
+      "fingerprint": "6fd7bbb0f09b86e339b42434906f4248321e46ed90a7286210b3fdcef49c0de3",
       "snapshot": {
-        "docs/README.md": "c6d582be4523277dabe65996912badddfb83c8e147f4b2d5cd8e1cb4b41a2af6"
+        "docs/README.md": "d2eb027e31d9e1e9a25122bb3aec91058c40185a48cda8b374495092fbdf95c2"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: docs/README.md at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: docs/README.md at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:docs/development/tailscale.md": {
@@ -2930,15 +2930,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "e1fc6db7ee29e8c4f0581603e458df394b2b7d906c6474599b44b408bceafe5a",
+      "fingerprint": "b4607a973dcc0dacdded970840f3b4e8a7905ea0dc3907f4ca9f28a707bfe51d",
       "snapshot": {
-        "CHANGELOG.md": "efdd75766a22a04c4559995c7599da9977ca6f6a0fb23012361ffce9867d7ae3"
+        "CHANGELOG.md": "5dc465f3f7c45af8e21355c48c1f883a8bc6028118a3f1bdb766b749b13e412f"
       },
-      "head": "67a6cf5a506a86101f08f1a8d1609a73d2050894",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "The Unreleased changelog entry adds the assigned PR link; the established package guidance and skill records do not need changes.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: CHANGELOG.md at 67a6cf5a506a86101f08f1a8d1609a73d2050894"
+        "Changed: CHANGELOG.md at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:COMMANDS.md": {
@@ -5183,15 +5183,15 @@
       ]
     },
     "source:apps/api/tests/openapi-contract.test.ts": {
-      "fingerprint": "bac2d2d2e208f1c719888093d7295cd3524dfe39480c42385d9da3abfe3f8b58",
+      "fingerprint": "d1bb0bc54f4b841d04cdeb87eff4932f9c05864e8623e7031896e52748952ade",
       "snapshot": {
-        "apps/api/tests/openapi-contract.test.ts": "08b66a802345ad0c36d4160cfcfdcec4bf1892aea598e58c0c35a1fe31492360"
+        "apps/api/tests/openapi-contract.test.ts": "8cf00721daf897df762359819ad82dfd62d95653283c78fef4b8391dc4707ef0"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/tests/openapi-contract.test.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/api/tests/openapi-contract.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/api/tests/staff-management.test.ts": {
@@ -5233,15 +5233,15 @@
       ]
     },
     "source:apps/web/src/lib/query/queryKeys.ts": {
-      "fingerprint": "a7bc8b47283caff5e4572243987692129edd2dc3fb2409a962b67ccda2e25ac0",
+      "fingerprint": "caa18368e7b45734d3b98f28a760ffb9b84046166594d81c637193dc6f2d6fea",
       "snapshot": {
-        "apps/web/src/lib/query/queryKeys.ts": "1fd18bdce7f459488995c009ddf636147b30c12aed8dd54696e49c94b7a21b14"
+        "apps/web/src/lib/query/queryKeys.ts": "7d28742be6e74cf645436e5b44b199d4918cd4deacfb22f5f30d35120f1bd3c7"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/lib/query/queryKeys.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/web/src/lib/query/queryKeys.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/contracts/src/staff.ts": {
@@ -5269,51 +5269,51 @@
       ]
     },
     "source:packages/db/src/bootstrap.ts": {
-      "fingerprint": "04f8e5540c9ec36acda69c393b47fcbf80e82faaaaed0c4951042bf60d2a0753",
+      "fingerprint": "d93cfa0d6afc6e1ce1cd381118e7ad71779ee7cc78633c1816eceb999a14b7df",
       "snapshot": {
-        "packages/db/src/bootstrap.ts": "8d2115f0402e8cc2fc32d6dbeddb832d74403d9774e9985453bcccb05f320042"
+        "packages/db/src/bootstrap.ts": "fe0f7935af37e63f0d84630960d42b9edf18cf2f0d5f2655a339c89d5a063dd9"
       },
-      "head": "a813404c021ce524c24701d954961c89976c1b85",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/src/bootstrap.ts at a813404c021ce524c24701d954961c89976c1b85"
+        "Changed: packages/db/src/bootstrap.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/src/index.ts": {
-      "fingerprint": "17786aff1f8d0bdff2f893e6fc35615ccbbda13645619e8185432a50dc14ace3",
+      "fingerprint": "098cd4ec3b05db24caa6a3b5d32043c7198b48a12e4f7f760d0d42d40104b0e1",
       "snapshot": {
-        "packages/db/src/index.ts": "63b5b1ebbfcc3a8c02b1e53606386d43cf1d10cbdde4e83d171a990344ec7bf7"
+        "packages/db/src/index.ts": "38048167a81b1bf578689db2ac054350f88fa6e1f127f58b807d8ef03f59e385"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/src/index.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: packages/db/src/index.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/src/manifest.ts": {
-      "fingerprint": "73d4cfa6b64da43654fad0964384c2389b7a2767ddbaabb2b1ec7d955a7aa6b7",
+      "fingerprint": "22817edc891e33c4d549997a208523e7b318c6978af707de5da3b05aee54acd5",
       "snapshot": {
-        "packages/db/src/manifest.ts": "941b2d35c8ccfaba92267e823515af8670360908f436223e77453d2ed5bfc31c"
+        "packages/db/src/manifest.ts": "1211bd8e3f88afbe527c591cdeb9348703f89a8bb49cc540188ea07769348923"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/src/manifest.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: packages/db/src/manifest.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/src/migrate-existing.ts": {
-      "fingerprint": "63ace18f3bfecf3bc884f4984c295fb233b72935c6c5ab72214511929af3425d",
+      "fingerprint": "188aec443f2cbf60db0f3c2d1abfb4af0454364a84c8e3f7886fb02e5190717f",
       "snapshot": {
-        "packages/db/src/migrate-existing.ts": "2abcf5595b9fb1814acf3fd9718f572a0d11e4d5c8e0175c19a3be37a9e58677"
+        "packages/db/src/migrate-existing.ts": "8982e642b637007a5440180a4de97526369914586497b825c1874e3007c49b3f"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/src/migrate-existing.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: packages/db/src/migrate-existing.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/src/s49-migration.sql": {
@@ -5329,51 +5329,51 @@
       ]
     },
     "source:packages/db/src/schema.ts": {
-      "fingerprint": "90c5acf28f86da759b00abe66c772d516903e2279e9804241c3361137968748f",
+      "fingerprint": "15a9ce5321e8c7c1cef0483d1a1f854bc97c22944f10559cd5997543d9442ec9",
       "snapshot": {
-        "packages/db/src/schema.ts": "19633d0ee6124ce50a8b563928ca9175405e47420e371242f36d576453e5de66"
+        "packages/db/src/schema.ts": "aa7dde2fa410a7cdcaebe028b2625ba7f2d65268c1593465e82c27cac5369d4a"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/src/schema.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: packages/db/src/schema.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/tests/bootstrap.test.ts": {
-      "fingerprint": "017072ab03a1325ef9a1a40288f9180be47e8ea10152a7d21db4f54f1d86b9f4",
+      "fingerprint": "4f00d32ff0574aad35d5de7b6fab997e328f68977beacbd98c78e417feb36fb7",
       "snapshot": {
-        "packages/db/tests/bootstrap.test.ts": "745f88282ef4ff3e5abc1e45916c50ee49f67100cc85520d202aab40f8c0b857"
+        "packages/db/tests/bootstrap.test.ts": "e918807e9a885c48630806391e7af0a234527c4a2b6234c7b2bbeb356659056a"
       },
-      "head": "e778e876785a384a86516ef3918d40039f951275",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/tests/bootstrap.test.ts at e778e876785a384a86516ef3918d40039f951275"
+        "Changed: packages/db/tests/bootstrap.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/tests/db.test.ts": {
-      "fingerprint": "4e0bd7a85112b78ee53fdf3361a2b18f233ff1d0461292ab6126e3aeb3233f47",
+      "fingerprint": "acc14614b1a6e881da566ef34964d7c02aa673a6e2afe66b2b77e284f8b01bba",
       "snapshot": {
-        "packages/db/tests/db.test.ts": "6e940af7178492afe890def5ded6f6c52a3b4cd54c005d9f91b8bb0fe1c9c5c3"
+        "packages/db/tests/db.test.ts": "fa23f7d30dc463827348dac5ec5cd6d95b56ba0cd4aaffafe0ab15797ca15b72"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/tests/db.test.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: packages/db/tests/db.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/tests/migrate-existing.test.ts": {
-      "fingerprint": "4438d78372c0c6826a4332457f79a9f024b3ca9a1a2fcf79e8d72bdd8f27e6d1",
+      "fingerprint": "da178ce8b5d2aee72dd8a073314fc2aa581c1d6d7dcd9e0cf32f31ba18d6af16",
       "snapshot": {
-        "packages/db/tests/migrate-existing.test.ts": "63e33e405fb698ded0b21f3e164e03a0397d4da41591b63d250a75ec5e0d85ac"
+        "packages/db/tests/migrate-existing.test.ts": "36a06be2fe7ca60fc5f61033d4d34a92b856d11d0c0f839874f81ddc45bbf34d"
       },
-      "head": "a813404c021ce524c24701d954961c89976c1b85",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/tests/migrate-existing.test.ts at a813404c021ce524c24701d954961c89976c1b85"
+        "Changed: packages/db/tests/migrate-existing.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/api/src/domains/staff-monthly-activities.ts": {
@@ -5621,18 +5621,15 @@
       ]
     },
     "source:apps/api/src/domains/upp-report-files.ts": {
-      "fingerprint": "e27a6f5c947cede19ce1cb4ace3ba73154edc801164d4b91aefe8e05018a6c9a",
+      "fingerprint": "73729de762000da173259a2346c1ca84be0903bc39026e90afb7ee13577cd1fb",
       "snapshot": {
-        "apps/api/src/domains/upp-report-files.ts": "6c132ab092e64cd3308da329a309afe8f2b36c318291c19b05f1a5777f688a72"
+        "apps/api/src/domains/upp-report-files.ts": "fd8437b9ead2bb1a7a13f1f183c7dafd63fcc0dcb95c9c144b45c5f343c7d07f"
       },
-      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed apps/api/src/domains/upp-report-files.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/src/domains/upp-report-files.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
-        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
-        "bun --filter @operatoros/api typecheck passed",
-        "mise run check:affected passed 14/14 tasks"
+        "Changed: apps/api/src/domains/upp-report-files.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/api/src/domains/upp-reports.ts": {
@@ -11344,15 +11341,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "2a69d843183c9e8dc85de73e9469933fb1ec299b45cb45f66489679a14fbab12",
+      "fingerprint": "d93c7482993a1f048b08b308e621d00fb47580615baf6cf64c44b997b8310373",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "efdb26bd8d9877876e02f2ee217274b825b84362f78c2334968f481820df576e"
+        "scripts/tests/test_docker_deploy.py": "29c0474107661d88788d5ef44ed735112cd82847db9928e78f8d3eff3e388c9c"
       },
-      "head": "cb6199efb70f6dea70587e1039855b605376f0f7",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Deployment shell logic and its Python regression do not use or change Elysia guidance; the installed Elysia v2 skill is not applicable to these files.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at cb6199efb70f6dea70587e1039855b605376f0f7"
+        "Changed: scripts/tests/test_docker_deploy.py at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {
@@ -11380,75 +11377,75 @@
       ]
     },
     "source:apps/api/src/domains/inventory-labels.ts": {
-      "fingerprint": "5c3e57214f67398373a380375b410bdf509aaacfef07a32a43e0b0dd9fe96a03",
+      "fingerprint": "f632849f04e3052c484abf1287da4016ae419886920a0fb2b661b8de3bed947e",
       "snapshot": {
-        "apps/api/src/domains/inventory-labels.ts": "3ddc8b65e0a525ba758a31716507b9bb054e7306a1dce9f8c473fc021dff8b2c"
+        "apps/api/src/domains/inventory-labels.ts": "8dbe508961deeb5ef8cb4629e542ce75f5a08a30c7704760134e1aeb0c5ef1f7"
       },
-      "head": "a813404c021ce524c24701d954961c89976c1b85",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory-labels.ts at a813404c021ce524c24701d954961c89976c1b85"
+        "Changed: apps/api/src/domains/inventory-labels.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "a1099ea4b7a278c15899c7e7497ec648152449310b8429ccf23dfc5453e3926d",
+      "fingerprint": "d9ef47dde8441bc50c36bd7ef332c1ba0eee79a04d6c24cc51976e84f2fd7125",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "59a1793553480bef8183b82a1aa8f5e8000d7cb9ad5eb761cc3a448bb8193699"
+        "apps/api/src/domains/inventory.ts": "414f96ef8ccb8bc56ac355a4bf3634e51041c60552d4c784bc126990205a7aed"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/api/src/domains/inventory.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
-      "fingerprint": "c3aa178d292e560a04895a5675d9811b7aabcecb3178bcee73eb88ea94af40fa",
+      "fingerprint": "fca316f6c9616001437ea73cd2d898f35f0b258009d00c890c8bc712a4a759bb",
       "snapshot": {
-        "apps/api/tests/inventory.test.ts": "69f49ed76f6baf60667b951c3118e8d0d6d5a0602ff342b3a53bc25efeec35dd"
+        "apps/api/tests/inventory.test.ts": "ccd21111b911f921a18459aaf8ab4e034844d716ac91595dacce28f0954457d0"
       },
-      "head": "a813404c021ce524c24701d954961c89976c1b85",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/tests/inventory.test.ts at a813404c021ce524c24701d954961c89976c1b85"
+        "Changed: apps/api/tests/inventory.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/api/inventory.ts": {
-      "fingerprint": "f25372bb93e582aa17f084501672fed74ba80f31d9806d490a42078e9560e265",
+      "fingerprint": "07bfad60e3bad7403aee21aac608086f43a30d633ea9af194ec142b41aeb954f",
       "snapshot": {
-        "apps/web/src/api/inventory.ts": "7929d5ff84ac2982ccd6b8d30bc57c991a3a4f1d8c41b62f43a8a73f3c10d051"
+        "apps/web/src/api/inventory.ts": "8bb1e2ba0092edb8cbb7eb3ca626ff49e24823b98c588fee59155f69c5552240"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/api/inventory.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/web/src/api/inventory.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.test.tsx": {
-      "fingerprint": "bd289134afab724851b2821a5e93052f6abf64cc57eb06f3f15e6c01dd996b22",
+      "fingerprint": "767809cb9ba96e1d23986bec52af02676c5975d3868191d5cf93ca2f029060f4",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.test.tsx": "cdee5bfe91b5abe1cc3b084e24cb4f536fd3b711e97c3cd0d68b8fbdde831aff"
+        "apps/web/src/pages/InventoryManagement.test.tsx": "bfee4f02e3905fc7b20742297b4b0fe599b46e8c654d0af1bb627d7b8cde61ef"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/web/src/pages/InventoryManagement.test.tsx at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/pages/InventoryManagement.tsx": {
-      "fingerprint": "9865e2fba3afe639f2e64e1af432cc43686ba07e27a6b6a1b3f0b31c57ef007e",
+      "fingerprint": "c9c2672de5576763b5bb003166af45d440cd2089e457d987dc023fef4bde5835",
       "snapshot": {
-        "apps/web/src/pages/InventoryManagement.tsx": "6bbd12bc00547431c7514998406a2bf2b9e05db73196359e97952405477886aa"
+        "apps/web/src/pages/InventoryManagement.tsx": "a5c902ed95328c90a028ab1dd4c2a275405a3b564d86a07363f1ca4f047d6cfe"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/pages/InventoryManagement.tsx at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/web/src/pages/InventoryManagement.tsx at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/routes/_authenticated/inventory.tsx": {
@@ -11464,15 +11461,15 @@
       ]
     },
     "source:packages/contracts/src/inventory.ts": {
-      "fingerprint": "fafb4aa82a070db216bf23b776ad343c4456d5a524a4149cbc3437aef1792fee",
+      "fingerprint": "6ba3c2e2f663d86f820529b994784b0936c5153182c09823671b6b5cf67e7c3c",
       "snapshot": {
-        "packages/contracts/src/inventory.ts": "7d379c23d6867a93b55d8bdaa430dd2ebcad3bb26dcef9e10a1af8de3d3c4496"
+        "packages/contracts/src/inventory.ts": "fa1000427cc6288b92afb9aa5c8cc44c68b2a8ff3a85163efccb95abb42c0c18"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/contracts/src/inventory.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: packages/contracts/src/inventory.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/src/s55-migration.sql": {
@@ -11488,15 +11485,15 @@
       ]
     },
     "source:packages/contracts/src/inventory-labels.ts": {
-      "fingerprint": "ba982cba86027d901f432e8150d4ce801ef64ca9ab27261b4afab66fec350907",
+      "fingerprint": "5e88a7bf0c5375073672c089d0a5b9bf16bd97d83c61e39fc80681712b39a442",
       "snapshot": {
-        "packages/contracts/src/inventory-labels.ts": "87b435f12448f357ecadd19df641dbfe8036dad18aee4d1a32385704db3af836"
+        "packages/contracts/src/inventory-labels.ts": "e85a6fedbde53b34e567d57ce94d02aad0dc58a2433702d0fcfbad54b64547c3"
       },
-      "head": "0a817ad556353c777314da99f39a7613e37afe4a",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Extensible label printing standards, official Labelindo geometry, A4 presets, and calibration PDF",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/contracts/src/inventory-labels.ts at 0a817ad556353c777314da99f39a7613e37afe4a"
+        "Changed: packages/contracts/src/inventory-labels.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/src/db-cli.ts": {
@@ -11944,15 +11941,15 @@
       ]
     },
     "source:apps/api/src/domains/report-builder.ts": {
-      "fingerprint": "7f075f2af7f5075092df015a8ed2f46ef614d910513ff0852d6be8ba9105d2c3",
+      "fingerprint": "79ca401667e93ee7d97a28b3669d53fee3316c26d9b67bb724da001eea198873",
       "snapshot": {
-        "apps/api/src/domains/report-builder.ts": "bd025301c0f881211593fe497c66bca3d46962fbe14e8eeb1a542f019d09dded"
+        "apps/api/src/domains/report-builder.ts": "142b9b2dbb68aa0f706ff5d273515ca585de415dc2234d1d39eba125ad3b3883"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/src/domains/report-builder.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/api/src/domains/report-builder.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/api/src/domains/student-attendance-export.ts": {
@@ -12340,15 +12337,15 @@
       ]
     },
     "source:apps/web/src/api/reportBuilder.test.ts": {
-      "fingerprint": "f45f6ab5f4b10d1cf85076513109c0de567689932bcde3d3bab315b18f594d62",
+      "fingerprint": "a0d5d4db2954f0858d4640f85e65b7c343caef1dae522c9a831125a6aecae0a0",
       "snapshot": {
-        "apps/web/src/api/reportBuilder.test.ts": "4bcefd0b5068ba02a00afb0fadc5205a82a5fde2f30bab6119f124cfc052b681"
+        "apps/web/src/api/reportBuilder.test.ts": "d02f359c59c2ba945fc145fe0d5ea478d746a83a70792ba70e4987764cd756c8"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/api/reportBuilder.test.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/web/src/api/reportBuilder.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/api/reports.test.ts": {
@@ -13168,15 +13165,15 @@
       ]
     },
     "source:apps/api/tests/golden-fixtures.test.ts": {
-      "fingerprint": "e1044250f7f15510512667f70c2a79cc8db526a5032a98135849bc7566d231e3",
+      "fingerprint": "e7a885b6d2edc79d0dbcd28df595f007a3e55a80f694d2c06a2c5b8bb0d8ee75",
       "snapshot": {
-        "apps/api/tests/golden-fixtures.test.ts": "9bdd88f68fef1d2991661ae0bd70844516185fcfe988ede56d56524198b22bec"
+        "apps/api/tests/golden-fixtures.test.ts": "99a8395f8f682f4c71cfdc47d92c3431c6dfdf4293a270e1505d7084020ce502"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/tests/golden-fixtures.test.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/api/tests/golden-fixtures.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/src/s59-migration.sql": {
@@ -13192,15 +13189,15 @@
       ]
     },
     "source:packages/db/tests/inventory-funding-classification.test.ts": {
-      "fingerprint": "7ba865d719002f2827145d8fa25cfce7cfc9a57ab5db0136d70786601a302b20",
+      "fingerprint": "0eaa4b494551a644315bc32566e9ba19e3e8df30b15eebd44dfa0d8c3160c643",
       "snapshot": {
-        "packages/db/tests/inventory-funding-classification.test.ts": "cf47e7429c4a2901c3cfc32346f262fa03017c0215c078fa891684e5178fd730"
+        "packages/db/tests/inventory-funding-classification.test.ts": "4fc8f743f9290abc9002c024b5c3b34ddd8c5f8ab9ad67ae872e307320572884"
       },
-      "head": "a813404c021ce524c24701d954961c89976c1b85",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/tests/inventory-funding-classification.test.ts at a813404c021ce524c24701d954961c89976c1b85"
+        "Changed: packages/db/tests/inventory-funding-classification.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:docs/decisions/inventory-s59-development-baseline.md": {
@@ -13216,18 +13213,15 @@
       ]
     },
     "source:apps/api/src/domains/report-branding-logo.ts": {
-      "fingerprint": "0a73e75bbce39267e0312c0d832a4ecaf8b7fc47b5d41457d0a91f3d05378a5d",
+      "fingerprint": "42514c2625e89f9d60c955a1d552b59a07250bd7e6b2c340bb3002c8130245d2",
       "snapshot": {
-        "apps/api/src/domains/report-branding-logo.ts": "a2bcc57a9727e0de80ced01a36a7c72eae8ce188090c166c368c2bf0299f02e6"
+        "apps/api/src/domains/report-branding-logo.ts": "913b4167389663ebbdf9b028dd3c89be20c0027d58e96b4720137aca1a1e947d"
       },
-      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed apps/api/src/domains/report-branding-logo.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/src/domains/report-branding-logo.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
-        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
-        "bun --filter @operatoros/api typecheck passed",
-        "mise run check:affected passed 14/14 tasks"
+        "Changed: apps/api/src/domains/report-branding-logo.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/api/tests/fixtures/school-logo.synthetic.jpg": {
@@ -13255,54 +13249,51 @@
       ]
     },
     "source:apps/api/tests/report-branding-logo.test.ts": {
-      "fingerprint": "095b642560e5f890602f07e61e2d202c3ce95d17941a9fc8c3795dc9a04b2b8c",
+      "fingerprint": "cb4bd0adcbc5e7d018a72ee81e6c5f2614186db89e68eaa0fdef4eb21cc1ec1b",
       "snapshot": {
-        "apps/api/tests/report-branding-logo.test.ts": "d41a835ebe5dd2248973e64444cd47abd9a62c3813b246a67071fec69270fbcb"
+        "apps/api/tests/report-branding-logo.test.ts": "b932e063bb733cd430bb2ca6cf4ad2744cccd423ac9ee108269bab7f1108b87a"
       },
-      "head": "22cc8573163abc9d8de86de02a9775631990e3fc",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed apps/api/tests/report-branding-logo.test.ts as an application/API-contract change. It changes inventory label branding, image verification, or regression coverage; it introduces no Elysia-specific behavior or reusable agent instruction, so no registered skill guidance change is warranted.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/api/tests/report-branding-logo.test.ts at 22cc8573163abc9d8de86de02a9775631990e3fc",
-        "bun test apps/api/tests/inventory.test.ts apps/api/tests/report-branding-logo.test.ts apps/api/tests/upp-reports.test.ts apps/api/tests/openapi-contract.test.ts passed 42/42",
-        "bun --filter @operatoros/api typecheck passed",
-        "mise run check:affected passed 14/14 tasks"
+        "Changed: apps/api/tests/report-branding-logo.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/api/reportBuilder.ts": {
-      "fingerprint": "3a1f9b671ba6731eb4245b6697102359fd05d425d2cd8f78a194c6174d6f3316",
+      "fingerprint": "395af20639558c05989fd66de88ea481de24d2a394cae396d727e5197796b1e0",
       "snapshot": {
-        "apps/web/src/api/reportBuilder.ts": "b8bd6a96b1bf1352a237a28eaf2a57f6a0eb0151647de52597d8fe6bd14c8dd6"
+        "apps/web/src/api/reportBuilder.ts": "d0d159517d414a283399b2e98169352eff00bab7d7da4a1eaae3be4abe2c11b3"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/api/reportBuilder.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
+        "Changed: apps/web/src/api/reportBuilder.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx": {
-      "fingerprint": "8b6f264ef61dd7ce1caac1c1e21041e0777413892a5beb2854864536eab28240",
+      "fingerprint": "06df138a82cba664086c203837c22e0984ea4b8f4ea6e4c8b983bd932632ee4a",
       "snapshot": {
-        "apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx": "d34de442ef07cc5773c4b6ea0534c3a15da0071fc84048a4122690c4c8e296de"
+        "apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx": "019283301643d17965bbe878f6f8f9175258c05fc58cfc6e3f0541ab57584ee4"
       },
-      "head": "e583ca18f6556e8cf1c9ea7167465ef552083e61",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Removed the browser-selected local file from image preview to eliminate the unvalidated file-to-DOM URL flow; the server-validated managed logo preview remains. This UI-only change does not alter the Elysia API skill guidance.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx at e583ca18f6556e8cf1c9ea7167465ef552083e61"
+        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": {
-      "fingerprint": "a492914b0c72a44a502db23690be8fd59c33267d0db39925f1fa4e38ef660452",
+      "fingerprint": "a3b04f2e46d8cacdfe5e990512528d54fe1b9562a805d313166025c1e0556da2",
       "snapshot": {
-        "apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": "3d193e423289c65d3c8f86c21a16c12e67601b6ba61f1d562dd2526ca3dc371d"
+        "apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": "12b5b319307892c135edd6d9ccaba6a506183a5b8035f3d4c3353369ce809c6e"
       },
-      "head": "e583ca18f6556e8cf1c9ea7167465ef552083e61",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Removed the browser-selected local file from image preview to eliminate the unvalidated file-to-DOM URL flow; the server-validated managed logo preview remains. This UI-only change does not alter the Elysia API skill guidance.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx at e583ca18f6556e8cf1c9ea7167465ef552083e61"
+        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:decisions.tsv": {
@@ -13330,15 +13321,15 @@
       ]
     },
     "source:e2e/smoke/web/inventory-label-history.spec.ts": {
-      "fingerprint": "d7d36332f2f674d78c3cc08119278ae711a2ec7411f10700017bc306de384c20",
+      "fingerprint": "7e8c8e669936d28f4e57bb2516ff1b7aaeddfb476b3f6e0f89e7f230271cd041",
       "snapshot": {
-        "e2e/smoke/web/inventory-label-history.spec.ts": "036a5f1d969fae1f9181f8fa272715a6b447665cf071449f6abd47afd42aa28b"
+        "e2e/smoke/web/inventory-label-history.spec.ts": "697d47358e0f3d7230f1a04d29410df729b9a6d9b328f0ae5cd65fbc41fc655a"
       },
-      "head": "f6ebdca9a2bc4c0e385deb33b72be84506513cd7",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "Reviewed Step 6 print-history changes and applicable inventory guidance; independent contract, integrity, and maintainability reviews found no documentation or skill guidance changes required.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: e2e/smoke/web/inventory-label-history.spec.ts at f6ebdca9a2bc4c0e385deb33b72be84506513cd7"
+        "Changed: e2e/smoke/web/inventory-label-history.spec.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/src/s60-migration.sql": {
@@ -13678,15 +13669,135 @@
       ]
     },
     "source:packages/db/tests/inventory-label-history-constraint.test.ts": {
-      "fingerprint": "03f2eb0b4685a309095693234b970dac2d0beaf004ab045f65e19ceed69e3ec8",
+      "fingerprint": "eecb7e088a2e38d8b0ba43196770a40623a7c298770d2a8fb79351602b4eacd8",
       "snapshot": {
-        "packages/db/tests/inventory-label-history-constraint.test.ts": "062175c9ebca2f37835474e2f50d802d538852d96a21fba3b7901d804899e474"
+        "packages/db/tests/inventory-label-history-constraint.test.ts": "ec7d8c473928d18a21a401684ce7223c4af6353d120d55f10ab7690084ce4752"
       },
-      "head": "846155c8fd1aa5c2c93f003f2b4d99c233b973dd",
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
       "outcome": "no-change",
-      "reason": "No skill guidance change is warranted: the changed database constraint, fingerprint, tests, changelog and session evidence do not alter the installed Elysia v2 guidance; no relevant database skill is listed.",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
-        "Changed: packages/db/tests/inventory-label-history-constraint.test.ts at 846155c8fd1aa5c2c93f003f2b4d99c233b973dd"
+        "Changed: packages/db/tests/inventory-label-history-constraint.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:apps/api/tests/inventory-label-v2-recovery.test.ts": {
+      "fingerprint": "e38ff23c7f2f8c1636cfbedcfe174f25f32483847a89b93df21291da6860abe1",
+      "snapshot": {
+        "apps/api/tests/inventory-label-v2-recovery.test.ts": "2604f4f350a5a4eca5efdc203eac81b7bfe30d39e5592f2c0058ba2e490fbf0b"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "evidence": [
+        "Changed: apps/api/tests/inventory-label-v2-recovery.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:apps/web/src/lib/inventory/label-batching.test.ts": {
+      "fingerprint": "b28d02115cef9e41329a5d743aa2dc343fad1ea2aafef3ce562b31a4e098e89b",
+      "snapshot": {
+        "apps/web/src/lib/inventory/label-batching.test.ts": "8f041293c41d1f6ed2e3b99ce039606b1bd4bfeaf0ddb70c3294e6c148459e29"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "evidence": [
+        "Changed: apps/web/src/lib/inventory/label-batching.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:apps/web/src/lib/inventory/label-batching.ts": {
+      "fingerprint": "e8fbab28f79b46b0ba3ad34cc1603a35bd0e3d99c2bf052a6be3e88da94e1b0d",
+      "snapshot": {
+        "apps/web/src/lib/inventory/label-batching.ts": "2ec8eb44aabd554f7e14d91b8552ed8fbad06c8886c71dfcc9b18042078315fe"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "evidence": [
+        "Changed: apps/web/src/lib/inventory/label-batching.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:docs/session/2026-12-08-inventory-label-v2-progress.md": {
+      "fingerprint": "6430c0b73b551abfef4cbb235df62cd1ce5cc6dd1dabb870dc2ba1134885786a",
+      "snapshot": {
+        "docs/session/2026-12-08-inventory-label-v2-progress.md": "3b6364d5bf044d3f5262c37fcdef70d3c6c262b630717c8328cf8d69503b0300"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Loop 12 execution-ledger closeout records owner decisions and G05 evidence only; it does not alter installed Elysia guidance or define library behavior.",
+      "evidence": [
+        "Changed: docs/session/2026-12-08-inventory-label-v2-progress.md at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:e2e/fixtures/uploads/school-logo-transparent.synthetic.png": {
+      "fingerprint": "f06cee20144fa83fc48ffb5b83e9c8722fae91f0c7aa988aac38ef4fcbf1ce74",
+      "snapshot": {
+        "e2e/fixtures/uploads/school-logo-transparent.synthetic.png": "5104dd4933e377bebd6a81af9c5be17e6cde77471dbc70dba965859c653e9911"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "evidence": [
+        "Changed: e2e/fixtures/uploads/school-logo-transparent.synthetic.png at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:e2e/smoke/web/inventory-label-loop07.spec.ts": {
+      "fingerprint": "e67a931eb4c38d41016336d10333cc418ed4aab4efeefa116262d1ab912fdbf3",
+      "snapshot": {
+        "e2e/smoke/web/inventory-label-loop07.spec.ts": "8f7145a853278813d5e0483d96ec1fb2295847167f37674c72e2ea8b16e0cc81"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "evidence": [
+        "Changed: e2e/smoke/web/inventory-label-loop07.spec.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:e2e/smoke/web/inventory-label-printing.spec.ts": {
+      "fingerprint": "c9b18763570dc78ca8329067c175c8b18319bd9b9640786ca6b1b6457d2234d8",
+      "snapshot": {
+        "e2e/smoke/web/inventory-label-printing.spec.ts": "05e1bd4a6f0fb0020729a8747901726c03a431e37e8f4c135008e0ef20d3ba96"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "evidence": [
+        "Changed: e2e/smoke/web/inventory-label-printing.spec.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:e2e/smoke/web/settings-logo-transparency.spec.ts": {
+      "fingerprint": "a5b92c29d634ad9dc68d5619b144ccb28a1d8cd3a2b5c1f45df2c65aa120598e",
+      "snapshot": {
+        "e2e/smoke/web/settings-logo-transparency.spec.ts": "bd2c4d0cebd226f9aca7b54d072da224d780f725068c07aa60c7256c9f38ddff"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "evidence": [
+        "Changed: e2e/smoke/web/settings-logo-transparency.spec.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:packages/db/src/s61-migration.sql": {
+      "fingerprint": "b2ce4811d25c8f5f0815df3c590012d0e4ff45302263584978e95c86952574a9",
+      "snapshot": {
+        "packages/db/src/s61-migration.sql": "45739eb33b1984969d8d4ac531c5d26039caa22f626af690d769b41ab79e8a98"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "evidence": [
+        "Changed: packages/db/src/s61-migration.sql at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:packages/db/tests/inventory-label-settings-migration.test.ts": {
+      "fingerprint": "fe5efb29974c1d80909e9acff173c2f129a14ddd7fd39727acf05b515fc2cbb0",
+      "snapshot": {
+        "packages/db/tests/inventory-label-settings-migration.test.ts": "72a0c9398c61efaf6de62e7d30eaa45e991da55a6859d061c827331b537fb6e5"
+      },
+      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "outcome": "no-change",
+      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "evidence": [
+        "Changed: packages/db/tests/inventory-label-settings-migration.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     }
   }

@@ -5,11 +5,11 @@ last_reviewed: 2026-12-09
 
 # Inventory Label V2 execution ledger
 
-- Latest work: Loop 11 development freeze and integration-entry reconciliation / 2026-12-09 / Codex / `codex/inventory-label-v2-loop01`. Product source is frozen at `826533e9bfc68668ab64d0b16dc3fd1346fea8f0`; no product changes were made. Independent Loop 10 appearance and AC-051 evidence digests were verified and reconciled.
+- Latest work: Loop 12 owner acceptance reconciliation and conditional G05 integration / 2026-12-09 / Codex / `codex/inventory-label-v2-loop01`. Frozen product source remains `826533e9bfc68668ab64d0b16dc3fd1346fea8f0`; the owner-approved historical amendment and appearance decisions are recorded. G05 entry is eligible; protected-PR checks are pending.
 - Repository identity: Fresh remote `main` and execution base are `50d4ef83ef1762db015a5009b1adae8a2043b77`. Product source is `826533e9bfc68668ab64d0b16dc3fd1346fea8f0` (tree `f87ea160b575a7472f0cf1763624786a0431b19a`). The exact tested tree is `ad8baff0d675a25a11b25b57a6d7691613355dfd` (tree `a93435832a4defb6e4c1e7b4f027c6185e98596f`); the documentation closeout follows it. The shared checkout remains `aae607db51ffb6f18e94c529fd1217675c45a81e`; its unrelated untracked `documents.md` remains untouched.
-- Current qualification: `AC_PASS=50/60; AC_NOT_RUN_PARTIAL=2/60 (AC-011, AC-056); AC_NOT_RUN_UNEXECUTED=1/60 (AC-084); AC_BLOCKED=7/60`. These categories total 60 and are not a production-readiness percentage. AC-051 remains `PASS_SYNTHETIC`; AC-082 remains `PASS_SYNTHETIC` from Loop 08 forward-only recovery evidence. Physical qualification remains `0/32`; schema remains S61. G03/G04 remain `PASS_SYNTHETIC`; G00, final G01/G02, G05, and G06 remain blocked.
-- Appearance evidence: The Loop 10 independent review of the 25-PDF corrected package is supplied external raster evidence, not a local test. It reports right-aligned headings, no observed clipping/overlap, preserved transparency and monochrome behavior, and identical preview/final output. AC-011 retains prior authenticated-browser evidence and supplied PDF-transparency review, but its G06 physical requirement remains incomplete. AC-056 digital subparts are reconciled; provisional readability exceptions remain documented and its full disposition stays partial. AC-058 remains blocked pending owner approval.
-- Open owner decisions: Provide causal evidence for the original G00 runtime incident or, only if the evidence is confirmed irretrievable, explicitly decide whether to consider a narrowly stated acceptance-scope amendment. Review the corrected synthetic PDFs and separately decide on actual institution-logo appearance as applicable. G05 requires separate authorization; deployment and physical acceptance remain later, distinct decisions.
+- Current qualification: `AC_PASS=52/60; AC_OWNER_APPROVED_DEFERRED=2/60 (AC-001, AC-002; NOT_RUN, not PASS); AC_NOT_RUN_PARTIAL=1/60 (AC-011); AC_NOT_RUN_UNEXECUTED=1/60 (AC-084); AC_BLOCKED=4/60 (AC-003, AC-085, AC-086, AC-087)`. These categories total 60 and are not a production-readiness percentage. AC-051 and AC-056 are `PASS_SYNTHETIC`; AC-058 is `PASS` on owner digital approval; AC-082 remains `PASS_SYNTHETIC`. Physical qualification remains `0/32`; schema remains S61. G03/G04 remain `PASS_SYNTHETIC`; G00 is satisfied for G05 dependency purposes only under the approved amendment; G01/G02 development requirements are complete; G05 is in progress; G06 is not authorized.
+- Appearance evidence: The Loop 10 independent review and owner approval apply only to the frozen 25-PDF synthetic package and tested source. AC-056 passes its digital requirement under the approved provisional nonblocking readability policy; actual institution-logo readability and physical output remain G06 work. AC-011 remains partial because its G06 physical check is outstanding. AC-058 has owner approval for Standard and Compact digital appearance, not actual logo, physical, deployment, or release acceptance.
+- Remaining owner-dependent/release items: AC-003 target verification, AC-011 physical verification, actual institution-logo evaluation during target qualification, AC-085–087, G06 deployment authority, physical matrix, and final release sign-off. No G06 authorization is granted.
 - The shared checkout and its `documents.md` remain untouched. No production access or mutation, push, PR, CI workflow, deployment, migration, or service restart occurred. The Loop 10 archive is a local synthetic owner-transfer package, not a release artifact.
 
 This ledger tracks qualification for the Inventory Label V2 plan. It records
@@ -2293,3 +2293,86 @@ The sequencing is not circular: the plan explicitly assigns G05 development qual
 No product tests were rerun because Loop 11 changed no product or test input. Existing exact tested-tree evidence remains the Loop 10 `mise run check:affected` result: exit 0, 14/14 Turbo tasks, API 569 tests/23,337 assertions, web 620 tests/2,389 assertions plus four bundle-report tests, DB 82, Excel 19, contracts 9/49 assertions, UI 8/17 assertions. These are inherited Loop 10 results, not new Loop 11 executions. The AC-051 and Loop 10 JSON attachment digests and both local archive hashes were checked in Loop 11; independent raster work remains attributed to its reviewer. Documentation-only checks and `git diff --check` are recorded with this closeout revision. No CI workflow, PR, merge, push, production access/mutation, migration, deployment or physical test occurred.
 
 This supersedes Loop 10's pending independent-raster handoff: that review is now recorded above, while owner appearance approval remains pending. **Next action belongs to the owner:** review and decide the corrected synthetic appearance; provide historical G00 evidence or confirm its irretrievability and decide whether to approve a narrowly scoped amendment; then separately authorize G05 only when its entry requirements are satisfied. No further development loop is authorized by this closeout.
+
+## Loop 12: Owner acceptance reconciliation and conditional G05 integration
+
+### Entry identities and authorization
+
+```text
+LOOP_DISPOSITION = OWNER_DECISIONS_RECONCILED; G05_IN_PROGRESS
+REMOTE_MAIN_SHA = EXECUTION_BASE_SHA = 50d4ef83ef1762db015a5009b1adae8a2043b77
+FROZEN_PRODUCT_SOURCE = 826533e9bfc68668ab64d0b16dc3fd1346fea8f0
+FROZEN_PRODUCT_TREE = f87ea160b575a7472f0cf1763624786a0431b19a
+ACCEPTED_TEST_COMMIT = ad8baff0d675a25a11b25b57a6d7691613355dfd
+ACCEPTED_TEST_TREE = a93435832a4defb6e4c1e7b4f027c6185e98596f
+ENTRY_HEAD = 76f4b43247633a75672a60f4b88b6bb93f97888c
+G05_ENTRY = ELIGIBLE
+G05_STATUS = IN_PROGRESS; PR_AND_REQUIRED_CHECKS_PENDING
+G06 = NOT_AUTHORIZED; NOT_STARTED
+PRODUCT_SOURCE_CHANGES = NONE
+PHYSICAL_QUALIFICATION = 0/32
+PRODUCTION_MUTATIONS = NONE
+FINAL_RELEASE_ACCEPTANCE = PENDING
+```
+
+At entry the feature worktree was clean, branch `codex/inventory-label-v2-loop01` was 31 commits ahead and zero behind, and fresh `git ls-remote origin refs/heads/main` matched `origin/main` at `50d4ef83ef1762db015a5009b1adae8a2043b77`. The frozen source and accepted tested tree are unchanged. Since the tested commit, the only changes are documentation closeout; the earlier test-only fixture correction is included in the accepted tested tree. Shared checkout `main` remains at `aae607db51ffb6f18e94c529fd1217675c45a81e` with untracked `documents.md` untouched.
+
+The supplied owner decisions authorize the specified historical-scope amendment and Standard/Compact review for the corrected synthetic appearance package only. They retain the development freeze, condition G05 authorization on mandatory entry, and explicitly withhold G06 authorization.
+
+### Owner-approved historical-scope amendment
+
+The owner confirms original G00 evidence is irretrievable and authorizes a narrow amendment to the project acceptance scope. This ledger records the amendment as the status authority for the historical planning attachment; it does not alter repository security, data-integrity, recovery, release, or deployment controls.
+
+| Criterion / gate | Amended disposition | Preserved obligation |
+| --- | --- | --- |
+| AC-001 | `NOT_RUN — OWNER_APPROVED_HISTORICAL_SCOPE_DEFERRED`; not PASS. Historical incident reproduction and historical runtime/source correlation are deferred. | Preserve the unreproduced incident and all historical observations; do not claim a fix. |
+| AC-002 | `NOT_RUN — OWNER_APPROVED_HISTORICAL_SCOPE_DEFERRED`; not PASS. Historical causal identification is deferred. | Retain regression requirements for every demonstrated current-source defect; do not attribute later JPEG, storage, cleanup, concurrency, or renderer fixes to the original incident. |
+| AC-003 | `BLOCKED` until its designated G06 target verification. | Verify deployed upload/retrieval behavior and actual runtime identity; no synthetic result substitutes. |
+| G00 dependency | Satisfied for G05 integration purposes under this owner-approved scope amendment, subject to the remaining G01/G02 development requirements below. The incident remains causally unresolved. | Target, physical, security, migration/recovery, and release obligations remain in their assigned phases. |
+
+This applies the controlling plan's authorized owner resolution for an unreproducible original incident. It changes no mandatory repository/security rule and grants no target or production access.
+
+### Appearance and acceptance reconciliation
+
+The owner approved Standard and Compact digital appearance and accepted the provisional readability policy as nonblocking. Approval applies to frozen source `826533e9bfc68668ab64d0b16dc3fd1346fea8f0`, Loop 10 archive SHA-256 `666f17dfc7cd81026bd38f96167c8fc6b7bf473e307d3c4c03beed361791fe47`, and independent review JSON SHA-256 `816f7d33cf05b28443ab815cefe7b7ab4dc50fdedb3d904aff9311b56f34cdb3`. It covers the reviewed Standard/Compact synthetic samples, all three V2 modes and the corrected top-right school-unit heading. The independent raster findings remain attributed to that reviewer.
+
+- **AC-056: `NOT_RUN` → `PASS_SYNTHETIC`.** The complete digital criterion is supported by measured renderer checks and the independent raster review. The owner accepts the documented below-threshold synthetic cases under the provisional policy: standard/compact minimum placed-image short sides of 3/2 mm, preferred 300 PPI, review below 150 PPI, and existing maximum allocation boxes. Below-threshold results remain measured exceptions; no claim says every synthetic logo meets the thresholds. No upload restriction or hard runtime rejection was added. Actual institution-logo readability is deferred to target qualification, and physical printing remains separate.
+- **AC-058: `BLOCKED` → `PASS` (owner-approved digital appearance).** The owner explicitly approves both Standard and Compact corrected digital appearance. The review concerns synthetic-logo samples; actual institution-logo review, physical output, deployment authorization, and final release acceptance are not implied.
+- **AC-011 remains `NOT_RUN` with partial evidence.** Authenticated synthetic Settings/PDF transparency evidence is retained; the plan assigns physical verification to G06.
+- **AC-051 remains `PASS_SYNTHETIC`; AC-082 remains `PASS_SYNTHETIC`; G03/G04 remain `PASS_SYNTHETIC`.** No contradictory evidence was found.
+
+Current acceptance arithmetic is `52 PASS + 2 OWNER_APPROVED_DEFERRED (AC-001/002; underlying disposition NOT_RUN) + 1 NOT_RUN_PARTIAL (AC-011) + 1 NOT_RUN_UNEXECUTED (AC-084) + 4 BLOCKED (AC-003/085/086/087) = 60`. Deferred historical criteria are reported separately and are not counted as passing tests or removed from the denominator. Physical qualification remains `0/32`.
+
+### G01/G02 development qualification
+
+**G01 development: COMPLETE for the amended development scope; synthetic evidence retained.** The Loop 08/09 accepted evidence covers valid and rejected PNG/JPEG admission, boundaries and EXIF, preservation of prior configuration, deduplication and stored-byte integrity, database/storage failures, concurrent replacement/removal, default-branding protection, interrupted-write cleanup and canonical DB-handle protection, direct API role checks, restart, encrypted backup/disposable restore, and supported forward-only recovery. No source change or new defect was identified in Loop 12. Historical AC-001/002 are deferred as above; AC-003 target verification remains in G06. G01 target/final deployment qualification is therefore still pending G06.
+
+**G02 development qualification: COMPLETE; owner-approved digital appearance.** The accepted S61/V1-default/V2-opt-in implementation, three modes, four geometries, measured renderer, corrected V2 alignment and fit behavior remain unchanged. AC-056 and AC-058 now have their applicable digital dispositions. Actual institution-logo evaluation remains G06; this is not production activation or final release acceptance.
+
+### Mandatory G05 entry checkpoint
+
+| Requirement | Evidence / disposition |
+| --- | --- |
+| Repository instructions, branch, ancestry, remote and branch rules | VERIFIED: root instructions and current `COMMANDS.md`/CI/docs inspected; branch is current with remote main; active repository `main` ruleset is strict and up-to-date. |
+| Frozen product and applicable tests | VERIFIED: product `826533e9` / tree `f87ea160`; tested commit `ad8baff0` / tree `a9343583`; no product/test drift after that tested tree. |
+| Historical amendment | VERIFIED: explicitly authorized and recorded above; AC-001/002 remain deferred, AC-003 remains G06. |
+| G00 dependency for integration | SATISFIED FOR G05 ONLY under amendment; root cause remains unverified. |
+| G01 and G02 development requirements | COMPLETE under amended scope; owner appearance decisions reconciled. |
+| G03/G04 technical acceptance | PASS_SYNTHETIC retained. |
+| Migration/recovery evidence | PASS_SYNTHETIC retained for S60→S61, restart, encrypted backup/disposable restore, and forward-only fail-closed recovery. No S60-on-S61 downgrade is claimed. |
+| Known critical/high integration defect | NONE IDENTIFIED in the focused source/test/contract review; required exact-head CI and CodeQL remain mandatory before merge. |
+| Acceptance traceability | VERIFIED: all 60 IDs retained; AC-001/002 deferrals, AC-003 target block, and AC-084 release/CI state are distinct. |
+| Owner authorization | VERIFIED: conditional G05 authority applies after this checkpoint; G06 is explicitly not authorized. |
+| Security/repository-policy conflict | NONE IDENTIFIED. The historical amendment does not waive mandatory controls. |
+
+`G05_ENTRY = ELIGIBLE`. Eligibility does not claim PR, CI, review, merge, artifact qualification, deployment, or release acceptance has occurred.
+
+### Integration review and repository process
+
+The focused cumulative-diff review checked the S61 additive migration/schema authority, legacy V1 defaults and opt-in V2 settings, managed-logo validation/storage and mutation guards, renderer/preflight/preview/final consistency, selection/batching and history interfaces, generated API/OpenAPI contracts, backup/recovery coverage, existing inventory lifecycle regression coverage, documentation and changelog. No source mismatch or known mandatory critical/high defect was identified. Existing exact-tree evidence is reused: Loop 10 `mise run check:affected` passed 14/14 Turbo tasks (API 569 tests/23,337 assertions; web 620/2,389 plus 4 bundle-report tests; DB 82; Excel 19; contracts 9/49 assertions; UI 8/17). Loop 11 documentation-only checks passed. These are inherited local results, not exact-head PR CI.
+
+Local G05 validation: `bun run check:pre-push` from the feature worktree first stopped because the repository Intent maintainer review had 48 pending cumulative-path items. The applicable maintainer procedure was completed with `intent maintainer review --unchanged` and a recorded reason that the accepted feature changes do not require updates to the installed Elysia guidance. A second `bun run check:pre-push` completed with exit 0; it fetched `main` and used base `50d4ef83ef1762db015a5009b1adae8a2043b77` and entry head `76f4b43247633a75672a60f4b88b6bb93f97888c`. Markdown links, Markdown organization, Intent validation/maintainer checks, changelog validation, architecture validation, and the changed-path `test:fast` tier all passed. Product and test files remain unchanged. This is local integration evidence only; PR CI and exact reviewed-head checks remain required.
+
+Read-only GitHub inspection found no existing PR or remote feature branch. The active `main` repository ruleset (ID `24918867`) requires pull requests, strict/up-to-date status checks, and squash-only merge; it requires zero approving reviews, has no code-owner/last-push approval requirement, and has no bypass actors (`current_user_can_bypass=never`). The classic branch-protection endpoint returns 404 because these rules are provided by the active ruleset. Required exact-head checks are `preflight`, `api`, `frontend`, `Select E2E scope`, `E2E full regression`, `E2E regression result`, and `CodeQL`. G05 may use ordinary protected-branch integration; it does not include the separate release-only Docker qualification campaign. No remote write or CI invocation has occurred at this entry checkpoint.
+
+G05 is now authorized within the owner's conditional scope. The next G05 actions are local pre-push validation, normal feature-branch push and PR creation, required exact-head checks, correction of any findings within repository limits, and squash merge with exact-head protection only after all required checks pass. Any applicable release artifact provenance not required for development integration remains for G06. G06 remains not authorized; no production, target, migration, physical-print, deployment, or final-release action may be taken.
