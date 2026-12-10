@@ -1,15 +1,25 @@
 min_version = "2026.10.19"
 
 [settings]
+experimental = true
 lockfile = true
 
 [tools]
 bun = "1.4.5"
-hk = "2.8.1"
+hk = { version = "2.8.1", os = ["linux", "windows", "macos/arm64"] }
 node = "24.19.0"
+
+[deps.bun]
+auto = true
+sources = ["bun.lock", "package.json", "apps/*/package.json", "packages/*/package.json"]
+run = "bun install --frozen-lockfile"
 
 [env]
 HK_MISE = "1"
+
+[tasks.install]
+description = "Install the locked Bun workspace dependencies"
+run = "bun install --frozen-lockfile"
 
 [tasks.doctor]
 description = "Check the local toolchain, workspace install, Git base, and development data"

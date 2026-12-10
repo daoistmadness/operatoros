@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Restore frozen Bun workspace dependencies on demand through mise, and skip unsupported macOS x64 hk platforms.
+
 - Simplify Inventory label printing with explicit selection scopes, bounded sheet-aligned batches, and separate history and calibration views ([#472](https://github.com/daoistmadness/operatoros/pull/472)).
 
 - Add an authoritative Inventory label PDF preview and reject final generation when its signed preview snapshot is stale ([#472](https://github.com/daoistmadness/operatoros/pull/472)).

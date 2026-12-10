@@ -1402,15 +1402,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "0a5253f0c62acb58081aba4189cf82e99ae23c2df56ae838b2aef99f58d94cf5",
+      "fingerprint": "af3f301b9a5e2e58b7ccb74ca244e56769677da3834a45adefdc5fb8a72b4656",
       "snapshot": {
-        "mise.toml": "ef56246b36f59a9f0d5ed1468689fc75ce43ea9b2bca6fd003e5a62ada973676"
+        "mise.toml": "1ab83ea63b3470f264a7c08fbabbfc9d0865f624e72cfa087d34c3cccc7f43a2"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "878c660106f93e841a3e0d7e0c306f84af17dae3",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "mise tool and dependency configuration only; no agent skill guidance or package metadata is affected",
       "evidence": [
-        "Changed: mise.toml at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: mise.toml at 878c660106f93e841a3e0d7e0c306f84af17dae3"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2930,15 +2930,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "ad24149cde7b324a759adbf5d9ee2d22f1abd45cde706c4753d3869284509ee4",
+      "fingerprint": "4a96c09397fc567bdc75541ef88719eecec889b8ca0e35969e68be3a62e05986",
       "snapshot": {
-        "CHANGELOG.md": "282e8d116b1c6026fdbf031b8b9007c891e4054bb63af15e8932bafa4467821c"
+        "CHANGELOG.md": "19f3306bafdef814086797532c710d452bf47e00eddc05414c527453036aceea"
       },
-      "head": "aeb4f657b7291c547f4243267ba772d6a5a5d12b",
+      "head": "4385f76c6c922477a4528628be87b479ee05f0f9",
       "outcome": "no-change",
-      "reason": "Loop 12 PR bookkeeping adds the assigned PR #472 links to existing Inventory V2 Unreleased bullets and records the PR head in the execution ledger; it introduces no product behavior or installed-skill guidance changes.",
+      "reason": "mise config and changelog only; no skill guidance or package metadata is affected",
       "evidence": [
-        "Changed: CHANGELOG.md at aeb4f657b7291c547f4243267ba772d6a5a5d12b"
+        "Changed: CHANGELOG.md at 4385f76c6c922477a4528628be87b479ee05f0f9"
       ]
     },
     "source:COMMANDS.md": {
