@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "63045dba8718ca9a896bb826bf06120bafef4b8a1ab2615759df4961ea2a2a43",
+      "fingerprint": "70b335717db17ccf1ad5821dfe588c756e00513a7a2e6bed7c9edf550aed13e5",
       "snapshot": {
-        "CHANGELOG.md": "c17bdeabcf1514732436b690a47a2b067274796643135702bca05ab08e810053"
+        "CHANGELOG.md": "4455a8bca8e8e9d7921efbc4e3a576d91e6af8cbd15f6b9185f5bff2a2d7f48e"
       },
-      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
+      "head": "5779a9e69b56fcfacd0dbfe30dd51cc88d822115",
       "outcome": "no-change",
-      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
+      "reason": "The assigned PR number was added to the existing changelog entry; no installed skill guidance is affected.",
       "evidence": [
-        "Changed: CHANGELOG.md at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
+        "Changed: CHANGELOG.md at 5779a9e69b56fcfacd0dbfe30dd51cc88d822115"
       ]
     },
     "source:COMMANDS.md": {
