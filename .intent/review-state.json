@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "81f67b6ff2b7cbd095dcc88645f2136c263ef93b22f54e6bd400b57a322f62fa",
+      "fingerprint": "1f7c5a2bb855810c3c1dffdf5b29bd392a58486bd26910b861579b0dc413ebf8",
       "snapshot": {
-        "CHANGELOG.md": "2d71e66b909838a37d90b91d998c8ce2c2ac3575a93adb69a4c9167b4be8911f"
+        "CHANGELOG.md": "2315e4bc30278cffe730de2ab938919c8696e483c8efc15b8ff3ca93f7657374"
       },
-      "head": "9af88e5f6a9faefd895d11f095b4c83a29166fe5",
+      "head": "cadfdc6f7d0af6c7d3e7eaeceab3083f367d2f59",
       "outcome": "no-change",
-      "reason": "Mise toolchain alignment changes do not alter Elysia skill guidance or planning records; existing guidance remains applicable.",
+      "reason": "PR-number bookkeeping only; Mise toolchain alignment does not alter Elysia skill guidance or planning records.",
       "evidence": [
-        "Changed: CHANGELOG.md at 9af88e5f6a9faefd895d11f095b4c83a29166fe5"
+        "Changed: CHANGELOG.md at cadfdc6f7d0af6c7d3e7eaeceab3083f367d2f59"
       ]
     },
     "source:COMMANDS.md": {
