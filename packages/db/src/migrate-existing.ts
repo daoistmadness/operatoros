@@ -1,9 +1,9 @@
 import { chmodSync, closeSync, existsSync, fsyncSync, mkdtempSync, openSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { assertDatabasePath, assertMigrationLedgerShape, assertOrdinarySchemaObjects, schemaFingerprint, validateDatabase } from "./connection";
-import { installS47Schema, installS47Triggers, installS48EmployeeSchema, installS49SchoolUnitSchema, installS49SchoolUnitTriggers, installS50StaffMonthlyActivitySchema, installS51UppReportsSchema, installS52StudentAdminSchema, installS53StudentVerificationSchema, installS54BospReminderSchema, installS55InventorySchema, installS56StaffPtkSchema, installS57InventoryMasterDataSchema, installS58InventoryFoundationSchema, installS59InventoryFundingSources, installS60InventoryLabelHistory } from "./bootstrap";
+import { installS47Schema, installS47Triggers, installS48EmployeeSchema, installS49SchoolUnitSchema, installS49SchoolUnitTriggers, installS50StaffMonthlyActivitySchema, installS51UppReportsSchema, installS52StudentAdminSchema, installS53StudentVerificationSchema, installS54BospReminderSchema, installS55InventorySchema, installS56StaffPtkSchema, installS57InventoryMasterDataSchema, installS58InventoryFoundationSchema, installS59InventoryFundingSources, installS60InventoryLabelHistory, installS61InventoryLabelSettings } from "./bootstrap";
 import { legacySchemaFingerprint } from "./legacy-fingerprint";
-import { CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, SCHEMA_MIGRATIONS, S46_SOURCE_VARIANTS, S47_SCHEMA_FINGERPRINT, S48_SCHEMA_FINGERPRINT, S49_SCHEMA_FINGERPRINT, S50_SCHEMA_FINGERPRINT, S51_SCHEMA_FINGERPRINT, S52_SCHEMA_FINGERPRINT, S53_SCHEMA_FINGERPRINT, S54_SCHEMA_FINGERPRINT, S55_SCHEMA_FINGERPRINT, S56_SCHEMA_FINGERPRINT, S57_SCHEMA_FINGERPRINT, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION, S59_SCHEMA_FINGERPRINT, S59_SCHEMA_VERSION, S60_SCHEMA_VERSION } from "./manifest";
+import { CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, SCHEMA_MIGRATIONS, S46_SOURCE_VARIANTS, S47_SCHEMA_FINGERPRINT, S48_SCHEMA_FINGERPRINT, S49_SCHEMA_FINGERPRINT, S50_SCHEMA_FINGERPRINT, S51_SCHEMA_FINGERPRINT, S52_SCHEMA_FINGERPRINT, S53_SCHEMA_FINGERPRINT, S54_SCHEMA_FINGERPRINT, S55_SCHEMA_FINGERPRINT, S56_SCHEMA_FINGERPRINT, S57_SCHEMA_FINGERPRINT, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION, S59_SCHEMA_FINGERPRINT, S59_SCHEMA_VERSION, S60_SCHEMA_FINGERPRINT, S60_SCHEMA_VERSION, S61_SCHEMA_FINGERPRINT, S61_SCHEMA_VERSION } from "./manifest";
 import { openSqliteConnection, type SqliteClient } from "./sqlite-client";
 
 const SOURCE_VERSION = "20260901_s46";
@@ -26,7 +26,7 @@ function date(value: unknown): string {
   return text;
 }
 
-function sourceVariant(client: SqliteClient): SourceVariant | "S47" | "S48" | "S49" | "S50" | "S51" | "S52" | "S53" | "S54" | "S55" | "S56" | "S57" | "S58" | "S59" | "CURRENT" {
+function sourceVariant(client: SqliteClient): SourceVariant | "S47" | "S48" | "S49" | "S50" | "S51" | "S52" | "S53" | "S54" | "S55" | "S56" | "S57" | "S58" | "S59" | "S60" | "CURRENT" {
   assertOrdinarySchemaObjects(client);
 
   const integrity = client.query("PRAGMA integrity_check").get() as { integrity_check: string };
@@ -42,6 +42,13 @@ function sourceVariant(client: SqliteClient): SourceVariant | "S47" | "S48" | "S
   if (current) {
     validateDatabase(client);
     return "CURRENT";
+  }
+  const s60 = rows.find((row) => row.version === S60_SCHEMA_VERSION);
+  if (s60) {
+    if (s60.schema_fingerprint !== S60_SCHEMA_FINGERPRINT || schemaFingerprint(client) !== S60_SCHEMA_FINGERPRINT) {
+      throw new Error("DATABASE_MIGRATION_CHECKSUM_MISMATCH");
+    }
+    return "S60";
   }
   const s59 = rows.find((row) => row.version === S59_SCHEMA_VERSION);
   if (s59) {
@@ -234,10 +241,21 @@ function installS60LabelHistoryMigration(client: SqliteClient): void {
   const s59 = client.query("SELECT 1 FROM operatoros_schema_migrations WHERE version = ?").get(S59_SCHEMA_VERSION);
   if (!s59 || schemaFingerprint(client) !== S59_SCHEMA_FINGERPRINT) throw new Error("MIGRATION_SCHEMA_MISMATCH");
   installS60InventoryLabelHistory(client);
-  if (schemaFingerprint(client) !== CURRENT_SCHEMA_FINGERPRINT) throw new Error("MIGRATION_SCHEMA_MISMATCH");
+  if (schemaFingerprint(client) !== S60_SCHEMA_FINGERPRINT) throw new Error("MIGRATION_SCHEMA_MISMATCH");
   client.run(
     "INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES (?, ?, ?, '{}', 'S60_TS_MIGRATION', ?)",
-    [S60_SCHEMA_VERSION, S59_SCHEMA_VERSION, CURRENT_SCHEMA_FINGERPRINT, new Date().toISOString()],
+    [S60_SCHEMA_VERSION, S59_SCHEMA_VERSION, S60_SCHEMA_FINGERPRINT, new Date().toISOString()],
+  );
+}
+
+function installS61InventoryLabelSettingsMigration(client: SqliteClient): void {
+  const s60 = client.query("SELECT 1 FROM operatoros_schema_migrations WHERE version = ?").get(S60_SCHEMA_VERSION);
+  if (!s60 || schemaFingerprint(client) !== S60_SCHEMA_FINGERPRINT) throw new Error("MIGRATION_SCHEMA_MISMATCH");
+  installS61InventoryLabelSettings(client);
+  if (schemaFingerprint(client) !== S61_SCHEMA_FINGERPRINT) throw new Error("MIGRATION_SCHEMA_MISMATCH");
+  client.run(
+    "INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES (?, ?, ?, '{}', 'S61_TS_MIGRATION', ?)",
+    [S61_SCHEMA_VERSION, S60_SCHEMA_VERSION, S61_SCHEMA_FINGERPRINT, new Date().toISOString()],
   );
 }
 
@@ -252,6 +270,12 @@ export function migrateExistingDatabase(path: string): "MIGRATED" | "NOOP" {
     source.exec("BEGIN EXCLUSIVE");
     const variant = sourceVariant(source);
     if (variant === "CURRENT") { source.exec("ROLLBACK"); return "NOOP"; }
+    if (variant === "S60") {
+      installS61InventoryLabelSettingsMigration(source);
+      validateDatabase(source);
+      source.exec("COMMIT");
+      return "MIGRATED";
+    }
     if (variant === "S55") {
       installS56StaffPtkSchema(source);
       source.run("INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES ('20261126_s56', ?, ?, '{}', 'S56_TS_MIGRATION', ?)", ["20261125_s55", S56_SCHEMA_FINGERPRINT, new Date().toISOString()]);
@@ -260,6 +284,7 @@ export function migrateExistingDatabase(path: string): "MIGRATED" | "NOOP" {
       installS58InventoryFoundationSchema(source);
       installS59FundingSourcesMigration(source, { predecessor: "20261127_s57" });
       installS60LabelHistoryMigration(source);
+      installS61InventoryLabelSettingsMigration(source);
       validateDatabase(source);
       source.exec("COMMIT");
       return "MIGRATED";
@@ -270,6 +295,7 @@ export function migrateExistingDatabase(path: string): "MIGRATED" | "NOOP" {
       installS58InventoryFoundationSchema(source);
       installS59FundingSourcesMigration(source, { predecessor: "20261127_s57" });
       installS60LabelHistoryMigration(source);
+      installS61InventoryLabelSettingsMigration(source);
       validateDatabase(source);
       source.exec("COMMIT");
       return "MIGRATED";
@@ -278,6 +304,7 @@ export function migrateExistingDatabase(path: string): "MIGRATED" | "NOOP" {
       installS58InventoryFoundationSchema(source);
       installS59FundingSourcesMigration(source, { predecessor: "20261127_s57" });
       installS60LabelHistoryMigration(source);
+      installS61InventoryLabelSettingsMigration(source);
       validateDatabase(source);
       source.exec("COMMIT");
       return "MIGRATED";
@@ -285,12 +312,14 @@ export function migrateExistingDatabase(path: string): "MIGRATED" | "NOOP" {
     if (variant === "S58") {
       installS59FundingSourcesMigration(source);
       installS60LabelHistoryMigration(source);
+      installS61InventoryLabelSettingsMigration(source);
       validateDatabase(source);
       source.exec("COMMIT");
       return "MIGRATED";
     }
     if (variant === "S59") {
       installS60LabelHistoryMigration(source);
+      installS61InventoryLabelSettingsMigration(source);
       validateDatabase(source);
       source.exec("COMMIT");
       return "MIGRATED";
@@ -356,6 +385,7 @@ export function migrateExistingDatabase(path: string): "MIGRATED" | "NOOP" {
           approvedBy: "S56_TS_MIGRATION",
         });
         installS60LabelHistoryMigration(target);
+        installS61InventoryLabelSettingsMigration(target);
         validateDatabase(target);
       }).immediate();
       target.run("DETACH DATABASE previous");

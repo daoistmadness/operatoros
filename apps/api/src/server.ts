@@ -4,6 +4,7 @@ import { loadConfig } from "./config";
 import { assertDatabaseMigrationSafe, ensureOperatorOSDirectories, openDatabase, type OperatorOSPaths } from "@operatoros/db";
 import { acquireBackupOperationLock } from "./domains/backup-operation-lock";
 import { cleanupInterruptedBackupScratch } from "./domains/backup-scratch";
+import { cleanupInterruptedReportFileStorage } from "./domains/upp-report-files";
 
 export interface RunningServer {
   port: number;
@@ -34,6 +35,9 @@ export async function startServer(overrides: Partial<import("./config").BackendC
       cleanupInterruptedBackupScratch(dataPaths.databasePath, dataPaths.backupDir);
     }
     databaseHandle ??= config.databasePath ? openDatabase(config.databasePath) : undefined;
+    if (canonicalDatabase && dataPaths && operationLock && databaseHandle?.path === dataPaths.databasePath) {
+      cleanupInterruptedReportFileStorage(databaseHandle.client, dataPaths.dataDir);
+    }
     app = createApp({ ...config, databaseHandle });
     app.listen({ hostname: config.hostname, port: config.port === 0 ? 0 : config.port });
     const bunServer = app.server as unknown as { port: number };

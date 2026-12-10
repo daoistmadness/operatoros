@@ -1,6 +1,7 @@
 export const S58_SCHEMA_VERSION = "20261203_s58";
 export const S59_SCHEMA_VERSION = "20261203_s59";
 export const S60_SCHEMA_VERSION = "20261204_s60";
+export const S61_SCHEMA_VERSION = "20261208_s61";
 
 // The current schema head is derived from canonical migration order. Consumers
 // must import or query this value instead of redeclaring it.
@@ -28,6 +29,7 @@ export const SCHEMA_MIGRATIONS = [
   S58_SCHEMA_VERSION,
   S59_SCHEMA_VERSION,
   S60_SCHEMA_VERSION,
+  S61_SCHEMA_VERSION,
 ] as const;
 
 export const S47_SCHEMA_FINGERPRINT =
@@ -78,7 +80,8 @@ export const S57_SCHEMA_FINGERPRINT = "c3be114da9dde6586e6a59c23e89266f32a311612
 export const S58_SCHEMA_FINGERPRINT = "3b4bd1a58778c3c8682ea287696eff0ae88db2a9eca23f07a33b899c26c1ce0c";
 export const S59_SCHEMA_FINGERPRINT = S58_SCHEMA_FINGERPRINT;
 export const S60_SCHEMA_FINGERPRINT = "ee5d1727e9a83b3cdd6afdc752c8bec912e69544433819be2654ed63f1a6deee";
-export const CURRENT_SCHEMA_FINGERPRINT = S60_SCHEMA_FINGERPRINT;
+export const S61_SCHEMA_FINGERPRINT = "875e5834841df6b481d5ebd7bbee1f35900bdd6e3c067aab14ddb8373ee83a6d";
+export const CURRENT_SCHEMA_FINGERPRINT = S61_SCHEMA_FINGERPRINT;
 
 export const REQUIRED_TRIGGERS = [
   "trg_academic_roster_batch_session_type",

@@ -344,6 +344,49 @@ class TestRollbackComposeResolution(unittest.TestCase):
         # Symlink must NOT be modified
         self.assertEqual(self.current_link.resolve(), self.curr_release.resolve())
 
+    def test_s61_database_rejects_s60_rollback_without_mutating_database_or_pointer(self):
+        schema_result = subprocess.run(
+            ["bun", str(SCHEMA_CLI), "--format", "order"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        versions = json.loads(schema_result.stdout)
+        self.assertEqual(versions[-2:], ["20261204_s60", "20261208_s61"])
+
+        compose_dir = self.prev_release / "deploy/docker"
+        compose_dir.mkdir(parents=True)
+        (compose_dir / "docker-compose.yml").write_text("name: operatoros\n")
+        (self.prev_release / "manifest.json").write_text(json.dumps({
+            "api_image": {"reference": "localhost/operatoros-api:s60"},
+            "caddy_image": {"reference": "localhost/operatoros-caddy:s60"},
+        }))
+        (self.prev_release / ".schema_version").write_text("20261204_s60\n")
+
+        db_path = self.data_dir / "operatoros.sqlite"
+        create_synthetic_database(db_path, versions)
+        database_before = db_path.read_bytes()
+        env = {
+            **os.environ,
+            "OPERATOROS_DEPLOY_DIR": str(self.deploy_dir),
+            "OPERATOROS_DATA_DIR": str(self.data_dir),
+            "OPERATOROS_COMPOSE_FALLBACK_FILE": str(self.work / "nonexistent-compose.yml"),
+        }
+
+        result = subprocess.run(
+            ["bash", str(DEPLOY_SCRIPT), "rollback", str(self.deploy_dir)],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("20261208_s61", result.stderr)
+        self.assertIn("20261204_s60", result.stderr)
+        self.assertIn("Rollback rejected", result.stderr)
+        self.assertEqual(self.current_link.resolve(), self.curr_release.resolve())
+        self.assertEqual(db_path.read_bytes(), database_before)
+
     def test_rollback_validates_the_previous_application_before_mutating_release_state(self):
         compose_dir = self.prev_release / "deploy/docker"
         compose_dir.mkdir(parents=True)

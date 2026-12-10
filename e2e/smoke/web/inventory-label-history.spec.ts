@@ -37,6 +37,13 @@ test("@inventory-label-history @release records PDF generation, physical confirm
   const records: Array<Record<string, any>> = [];
   await page.route("**/api/inventory/school-units", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/inventory/assets*", (route) => route.fulfill({ json: { items: [asset], total: 1, limit: 50, offset: 0 } }));
+  await page.route("**/api/inventory/labels/selection-manifest", async (route) => {
+    const body = route.request().postDataJSON() as any;
+    return route.fulfill({ json: {
+      items: (body.scope === "IDS" ? body.asset_ids : [asset.id]).map((id: string) => ({ id, asset_code: asset.asset_code })),
+      missing_asset_ids: [],
+    } });
+  });
   await page.route("**/api/inventory/master-data", (route) => route.fulfill({ json: {
     categories: [{ code: "IT", name: "Peralatan TI", is_active: true, sort_order: 0, can_delete: false }],
     funding_sources: [{ code: "BOS", name: "BOS (ARKAS)", is_active: true, sort_order: 0, can_delete: false }],
@@ -52,7 +59,17 @@ test("@inventory-label-history @release records PDF generation, physical confirm
     by_unit: [{ unit_id: 1, unit_name: "Synthetic Browser Unit", count: 1 }],
   } }));
   await page.route("**/api/inventory/labels/templates", (route) => route.fulfill({ json: { items: getRegisteredLabelTemplates() } }));
-  await page.route("**/api/inventory/labels/preview", (route) => route.fulfill({ json: { fits: true, diagnostics: [] } }));
+  await page.route("**/api/inventory/labels/settings", (route) => route.fulfill({ json: {
+    layout_version: "institutional-v1",
+    header_mode: "LOGO_AND_NAME",
+    updated_at: "2026-12-08T00:00:00.000Z",
+  } }));
+  await page.route("**/api/inventory/labels/preview", (route) => route.fulfill({ json: { fits: true, diagnostics: [], preview_token: "synthetic-preview-token" } }));
+  await page.route("**/api/inventory/labels/preview-pdf", (route) => route.fulfill({
+    status: 200,
+    body: "%PDF-1.4 synthetic visual preview",
+    headers: { "content-type": "application/pdf", "cache-control": "no-store" },
+  }));
   await page.route("**/api/inventory/labels/history**", async (route) => {
     const request = route.request();
     if (request.method() === "GET") return route.fulfill({ json: { items: records, next_cursor: null } });
@@ -103,15 +120,23 @@ test("@inventory-label-history @release records PDF generation, physical confirm
   const dialog = page.getByRole("dialog", { name: "Cetak Label Stiker Presisi" });
   const history = dialog.getByRole("region", { name: "Riwayat pembuatan label PDF" });
 
+  const firstPreviewResponse = page.waitForResponse((response) =>
+    response.url().endsWith("/api/inventory/labels/preview-pdf") && response.request().method() === "POST",
+  );
+  await dialog.getByRole("button", { name: "Pratinjau batch 1" }).click();
+  expect((await firstPreviewResponse).status()).toBe(200);
+  await expect(dialog.getByTitle("Pratinjau visual PDF label")).toBeVisible();
+
   const firstPdfResponse = page.waitForResponse((response) =>
     response.url().endsWith("/api/inventory/labels/pdf") && response.request().method() === "POST",
   );
-  await dialog.getByRole("button", { name: "Cetak Dokumen PDF" }).click();
+  await dialog.getByRole("button", { name: "Buat & unduh batch 1" }).click();
   const firstPdf = await firstPdfResponse;
   expect(firstPdf.status()).toBe(200);
   expect(firstPdf.headers()["content-type"]).toContain("application/pdf");
   expect((await firstPdf.body()).subarray(0, 4).toString()).toBe("%PDF");
   const originalId = firstPdf.headers()["x-inventory-label-generation-id"]!;
+  await dialog.getByRole("button", { name: "Riwayat" }).click();
   await expect(history.getByText("Belum dikonfirmasi sebagai cetak fisik")).toBeVisible();
 
   const confirmationResponse = page.waitForResponse((response) =>
@@ -122,11 +147,17 @@ test("@inventory-label-history @release records PDF generation, physical confirm
   await expect(history.getByText(/Cetak fisik dikonfirmasi oleh/)).toBeVisible();
 
   await history.getByRole("button", { name: "Buat label pengganti" }).click();
+  await dialog.getByRole("button", { name: "Cetak label" }).click();
   await dialog.getByLabel("Alasan penggantian (wajib)").fill("Label rusak saat pemasangan");
+  const replacementPreviewResponse = page.waitForResponse((response) =>
+    response.url().endsWith("/api/inventory/labels/preview-pdf") && response.request().method() === "POST",
+  );
+  await dialog.getByRole("button", { name: "Pratinjau batch 1" }).click();
+  expect((await replacementPreviewResponse).status()).toBe(200);
   const replacementPdfResponse = page.waitForResponse((response) =>
     response.url().endsWith("/api/inventory/labels/pdf") && response.request().method() === "POST",
   );
-  await dialog.getByRole("button", { name: "Cetak Dokumen PDF" }).click();
+  await dialog.getByRole("button", { name: "Buat & unduh batch 1" }).click();
   const replacementPdf = await replacementPdfResponse;
   expect(replacementPdf.status()).toBe(200);
   expect((await replacementPdf.body()).subarray(0, 4).toString()).toBe("%PDF");
@@ -138,6 +169,7 @@ test("@inventory-label-history @release records PDF generation, physical confirm
   });
   const replacementId = replacementPdf.headers()["x-inventory-label-generation-id"]!;
   expect(replacementId).not.toBe(originalId);
+  await dialog.getByRole("button", { name: "Riwayat" }).click();
   await expect(history.getByText("PDF label pengganti dibuat")).toBeVisible();
 
   expect(records.find((record) => record.id === originalId)).toMatchObject({

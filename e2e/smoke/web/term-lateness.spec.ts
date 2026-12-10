@@ -32,6 +32,18 @@ test("@lateness @critical canonical cutoff classifies arrivals and drives the ta
   // Consume the body so the shared request connection is released for reuse.
   await weekdays.json();
 
+  // Other shared-disposable suites record fixed-date calendar exceptions that can
+  // fall inside this computed range. Assert this scenario's own expectation
+  // explicitly instead of depending on suite order.
+  for (const date of [targetDate, nextDate, laterDate]) {
+    const exception = await page.request.put("/api/attendance/calendar/exception", {
+      headers: { origin: process.env.OPERATOROS_E2E_FRONTEND_URL! },
+      data: { academic_year_id: 1, jenjang_id: 1, date, expectation: "EXPECTED", reason: "SPECIAL_INSTRUCTIONAL_DAY" },
+    });
+    expect(exception.status()).toBe(200);
+    await exception.json();
+  }
+
   // Only E2E Ada is enrolled in class 1, so two boundary arrivals are recorded
   // for Ada across expected school days.
   const rosterResponse = await page.request.get(`/api/attendance/classes/1/dates/${targetDate}`);

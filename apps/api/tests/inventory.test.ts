@@ -1,8 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateSync, inflateSync } from "node:zlib";
+import { decode as decodeJpeg, encode as encodeJpeg } from "jpeg-js";
+import UPNGModule from "@pdf-lib/upng";
 import { PDFDocument } from "pdf-lib";
 import { createHash } from "node:crypto";
 import { openDatabase } from "@operatoros/db";
@@ -15,18 +17,24 @@ import {
   XLSX_MIME_TYPE,
 } from "@operatoros/excel";
 import {
+  INVENTORY_LABEL_SELECTION_MAX_ITEMS,
   getLabelTemplate,
   getRegisteredLabelTemplates,
   resolveLabelTemplate,
 } from "@operatoros/contracts/inventory";
-import { generateAssetLabelsPdf, INVENTORY_LABEL_MAX_TEXT_CODE_POINTS, LabelContentFitError, preflightAssetLabels, type LabelAssetItem } from "../src/domains/inventory-labels";
-import { managedSchoolLogoReference, validateSchoolLogo } from "../src/domains/report-branding-logo";
+import { generateAssetLabelsPdf, INVENTORY_LABEL_MAX_TEXT_CODE_POINTS, INVENTORY_LABEL_RENDERER_VERSION, LabelContentFitError, preflightAssetLabels, type LabelAssetItem } from "../src/domains/inventory-labels";
+import { managedSchoolLogoReference, normalizeJpegOrientation, validateSchoolLogo } from "../src/domains/report-branding-logo";
 import { reportFilePath, storeReportFile } from "../src/domains/upp-report-files";
 import { createApp } from "../src/app";
+import { INVENTORY_LABEL_PDF_MAX_BYTES, inventoryLabelPdfSizeIsAdmissible } from "../src/domains/inventory";
 import { createAccountFixture } from "./fixtures/accounts";
 import { testPasswordHash } from "./fixtures/password-hash";
 
 const secret = "synthetic-inventory-cookie-secret-1234567890";
+const UPNG = UPNGModule as unknown as {
+  decode(buffer: ArrayBuffer): { width: number; height: number };
+  toRGBA8(image: unknown): ArrayBuffer[];
+};
 
 function request(method: string, path: string, cookie?: string, body?: any, extraHeaders?: Record<string, string>): Request {
   const headers = new Headers(extraHeaders);
@@ -69,10 +77,14 @@ async function createInventoryImportFile(rows: unknown[][], filename = "inventor
 }
 
 async function extractPdfText(pdfBytes: Uint8Array): Promise<string> {
+  return (await extractPdfPageTexts(pdfBytes)).join(" ").replace(/\s+/gu, " ").trim();
+}
+
+async function extractPdfPageTexts(pdfBytes: Uint8Array): Promise<string[]> {
   const document = await PDFDocument.load(pdfBytes);
-  const text: string[] = [];
-  for (const page of document.getPages()) {
+  return document.getPages().map((page) => {
     const contents = page.node.Contents() as any;
+    const text: string[] = [];
     for (let index = 0; index < contents.size(); index++) {
       const stream = document.context.lookup(contents.lookup(index)) as any;
       const source = inflateSync(stream.getContents()).toString("latin1");
@@ -80,8 +92,21 @@ async function extractPdfText(pdfBytes: Uint8Array): Promise<string> {
         text.push(new TextDecoder("windows-1252").decode(Buffer.from(encoded!, "hex")));
       }
     }
-  }
-  return text.join(" ").replace(/\s+/gu, " ").trim();
+    return text.join(" ").replace(/\s+/gu, " ").trim();
+  });
+}
+
+async function extractPdfPageCommands(pdfBytes: Uint8Array): Promise<string[]> {
+  const document = await PDFDocument.load(pdfBytes);
+  return document.getPages().map((page) => {
+    const contents = page.node.Contents() as any;
+    const streams: string[] = [];
+    for (let index = 0; index < contents.size(); index++) {
+      const stream = document.context.lookup(contents.lookup(index)) as any;
+      streams.push(inflateSync(stream.getContents()).toString("latin1").replace(/\s+/gu, " ").trim());
+    }
+    return streams.join("\n");
+  });
 }
 
 const LABEL_ASSET_FIXTURE: LabelAssetItem = {
@@ -98,7 +123,7 @@ const LABEL_ASSET_FIXTURE: LabelAssetItem = {
   condition: "BAIK",
 };
 
-function syntheticLogoPng(width: number, height: number): Uint8Array {
+function syntheticLogoPng(width: number, height: number, transparentInterior = false, transparentMargin = false): Uint8Array {
   const checksum = (bytes: Uint8Array) => {
     let crc = 0xffffffff;
     for (const byte of bytes) {
@@ -128,7 +153,10 @@ function syntheticLogoPng(width: number, height: number): Uint8Array {
     for (let x = 0; x < width; x++) {
       const border = x < 2 || y < 2 || x >= width - 2 || y >= height - 2;
       const stripe = y >= Math.floor(height / 2) - 1 && y <= Math.floor(height / 2) + 1;
-      const color = stripe ? [190, 145, 22, 255] : border ? [31, 54, 112, 255] : [255, 255, 255, 255];
+      const color = stripe ? [190, 145, 22, 255] : border ? [31, 54, 112, 255] : [255, 255, 255, transparentInterior ? 0 : 255];
+      if (transparentMargin && (x < width / 10 || x >= width * 0.9 || y < height / 10 || y >= height * 0.9)) {
+        color[3] = 0;
+      }
       const pixel = row + 1 + x * 4;
       rows.set(color, pixel);
     }
@@ -139,6 +167,70 @@ function syntheticLogoPng(width: number, height: number): Uint8Array {
     chunk("IDAT", deflateSync(rows)),
     chunk("IEND", new Uint8Array()),
   ]));
+}
+
+function pngVisibleAlphaBounds(bytes: Uint8Array) {
+  const decoded = UPNG.decode(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+  const pixels = new Uint8Array(UPNG.toRGBA8(decoded)[0]!);
+  let left = decoded.width;
+  let top = decoded.height;
+  let right = -1;
+  let bottom = -1;
+  for (let y = 0; y < decoded.height; y++) {
+    for (let x = 0; x < decoded.width; x++) {
+      if (pixels[(y * decoded.width + x) * 4 + 3]! === 0) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x);
+      bottom = Math.max(bottom, y);
+    }
+  }
+  return { left, top, width: right - left + 1, height: bottom - top + 1 };
+}
+
+function saveLoop05PreviewArtifact(templateId: string, mode: string, bytes: Uint8Array): void {
+  const artifactDirectory = process.env.OPERATOROS_LABEL_PREVIEW_ARTIFACT_DIR;
+  if (!artifactDirectory) return;
+  mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
+  writeFileSync(join(artifactDirectory, `${mode}-${templateId}.pdf`), bytes);
+}
+
+function saveLoop10AppearanceArtifact(fileName: string, bytes: Uint8Array | string): void {
+  const artifactDirectory = process.env.OPERATOROS_LABEL_APPEARANCE_ARTIFACT_DIR;
+  if (!artifactDirectory) return;
+  mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
+  writeFileSync(join(artifactDirectory, fileName), bytes);
+}
+
+function jpegWithExifOrientation(width: number, height: number, orientation: number): Uint8Array {
+  const rgba = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const pixel = (y * width + x) * 4;
+      const top = y < height / 2;
+      const left = x < width / 2;
+      const color = top ? (left ? [230, 30, 30, 255] : [30, 210, 30, 255])
+        : (left ? [30, 30, 230, 255] : [220, 190, 20, 255]);
+      rgba.set(color, pixel);
+    }
+  }
+  const jpeg = Buffer.from(encodeJpeg({ data: rgba, width, height }, 100).data);
+  const exif = Buffer.alloc(32);
+  exif.write("Exif\0\0", 0, "binary");
+  exif.write("II", 6, "ascii");
+  exif.writeUInt16LE(42, 8);
+  exif.writeUInt32LE(8, 10);
+  exif.writeUInt16LE(1, 14);
+  exif.writeUInt16LE(0x0112, 16);
+  exif.writeUInt16LE(3, 18);
+  exif.writeUInt32LE(1, 20);
+  exif.writeUInt16LE(orientation, 24);
+  exif.writeUInt32LE(0, 28);
+  const app1 = Buffer.alloc(4 + exif.length);
+  app1.set([0xff, 0xe1], 0);
+  app1.writeUInt16BE(exif.length + 2, 2);
+  exif.copy(app1, 4);
+  return new Uint8Array(Buffer.concat([jpeg.subarray(0, 2), app1, jpeg.subarray(2)]));
 }
 
 const SYNTHETIC_LOGO_WIDE_PNG = syntheticLogoPng(64, 24);
@@ -189,6 +281,18 @@ async function login(app: ReturnType<typeof createApp>, role = "admin"): Promise
   return loginAs(app, `golden-${role}`, `golden-${role}-pass-1`);
 }
 
+async function previewToken(
+  app: ReturnType<typeof createApp>,
+  cookie: string,
+  body: Record<string, unknown>,
+): Promise<string> {
+  const response = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, body));
+  if (response.status !== 200) throw new Error(`Label preflight failed with ${response.status}`);
+  const result = await response.json() as { fits: boolean; preview_token?: string };
+  if (!result.fits || !result.preview_token) throw new Error("Label preflight did not issue a usable preview token");
+  return result.preview_token;
+}
+
 function setup() {
   const root = mkdtempSync(join(tmpdir(), "operatoros-inventory-test-"));
   const databasePath = join(root, "operatoros.sqlite");
@@ -213,6 +317,1069 @@ function setup() {
 }
 
 describe("Inventory & Asset Labels V1", () => {
+  it("keeps V2 opt-in and persists audited header settings for administrators", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const staffCookie = await login(app, "staff");
+      const sharedBrandingBefore = database.client.query("SELECT * FROM report_branding_configs ORDER BY id").all();
+      const reportTemplatesBefore = database.client.query("SELECT * FROM report_templates ORDER BY id").all();
+
+      const initial = await app.handle(request("GET", "/api/inventory/labels/settings", adminCookie));
+      expect(initial.status).toBe(200);
+      expect(await initial.json()).toMatchObject({
+        layout_version: "institutional-v1",
+        header_mode: "LOGO_AND_NAME",
+      });
+
+      const denied = await app.handle(request("PUT", "/api/inventory/labels/settings", staffCookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      expect(denied.status).not.toBe(200);
+
+      const enabled = await app.handle(request("PUT", "/api/inventory/labels/settings", adminCookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      expect(enabled.status).toBe(200);
+      expect(await enabled.json()).toMatchObject({
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      });
+
+      const persisted = await app.handle(request("GET", "/api/inventory/labels/settings", adminCookie));
+      expect(persisted.status).toBe(200);
+      expect(await persisted.json()).toMatchObject({
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      });
+      expect(database.client.query(`SELECT operation, entity_type, entity_reference
+        FROM operations_audit_events WHERE operation='UPDATE_INVENTORY_LABEL_SETTINGS'`).all()).toHaveLength(1);
+      expect(database.client.query("SELECT * FROM report_branding_configs ORDER BY id").all()).toEqual(sharedBrandingBefore);
+      expect(database.client.query("SELECT * FROM report_templates ORDER BY id").all()).toEqual(reportTemplatesBefore);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects unauthenticated direct label API requests and preserves staff view permissions", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const staffCookie = await login(app, "staff");
+      const created = await app.handle(request("POST", "/api/inventory/assets", adminCookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic authorization label",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string };
+      const labelRequest = { asset_ids: [asset.id], template_id: "103" };
+      const unauthorizedRequests = [
+        request("GET", "/api/inventory/labels/settings"),
+        request("GET", "/api/inventory/labels/templates"),
+        request("GET", "/api/inventory/labels/history"),
+        request("POST", "/api/inventory/labels/selection-manifest", undefined, { scope: "IDS", asset_ids: [asset.id] }),
+        request("POST", "/api/inventory/labels/preview", undefined, labelRequest),
+        request("POST", "/api/inventory/labels/preview-pdf", undefined, labelRequest),
+        request("POST", "/api/inventory/labels/pdf", undefined, labelRequest),
+        request("POST", "/api/inventory/labels/calibration-pdf", undefined, { template_id: "103" }),
+      ];
+      for (const unauthorized of unauthorizedRequests) {
+        expect((await app.handle(unauthorized)).status).toBe(401);
+      }
+
+      expect((await app.handle(request("GET", "/api/inventory/labels/settings", staffCookie))).status).toBe(200);
+      const staffPreview = await app.handle(request("POST", "/api/inventory/labels/preview", staffCookie, labelRequest));
+      expect(staffPreview.status).toBe(200);
+      expect(await staffPreview.json()).toMatchObject({ fits: true, total_assets: 1 });
+      expect((await app.handle(request("GET", "/api/inventory/labels/history", staffCookie))).status).toBe(200);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("renders each V2 header mode and keeps NAME_ONLY independent of logo storage", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const assetResponse = await app.handle(request("POST", "/api/inventory/assets", adminCookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Long realistic synthetic laboratory laptop asset with optional details",
+        brand: "Synthetic Brand",
+        location: "Synthetic laboratory room",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(assetResponse.status).toBe(201);
+      const asset = await assetResponse.json() as { id: string };
+      const assetBefore = database.client.query("SELECT id,asset_code,item_name FROM inventory_assets WHERE id = ?").get(asset.id);
+      const brandingRow = database.client.query(
+        "SELECT id FROM report_branding_configs WHERE is_default = 1 ORDER BY id ASC LIMIT 1",
+      ).get() as { id: number };
+      const brandingId = brandingRow.id;
+      const upload = await validateSchoolLogo(syntheticLogoPng(64, 32), "image/png");
+      storeReportFile(root, syntheticLogoPng(64, 32));
+      const logoReference = managedSchoolLogoReference(upload);
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE id = ?", [
+        logoReference,
+        brandingId,
+      ]);
+
+      const labelRequest = { asset_ids: [asset.id], template_id: "103", monochrome: false };
+      const legacyResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(legacyResponse.status).toBe(200);
+      const legacyBytes = new Uint8Array(await legacyResponse.arrayBuffer());
+      expect(await extractPdfText(legacyBytes)).toContain("Synthetic School");
+      expect(database.client.query("SELECT layout_version FROM inventory_label_generations ORDER BY sequence DESC LIMIT 1").get()).toEqual({
+        layout_version: "institutional-v1",
+      });
+
+      const setMode = (header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY") => app.handle(
+        request("PUT", "/api/inventory/labels/settings", adminCookie, {
+          layout_version: "institutional-v2",
+          header_mode,
+        }),
+      );
+      const logoOnlySetting = await setMode("LOGO_ONLY");
+      expect(logoOnlySetting.status).toBe(200);
+      const logoOnlyResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(logoOnlyResponse.status).toBe(200);
+      const logoOnlyBytes = new Uint8Array(await logoOnlyResponse.arrayBuffer());
+      const logoOnlyText = await extractPdfText(logoOnlyBytes);
+      expect(logoOnlyText).not.toContain("Synthetic School");
+      expect(logoOnlyText).toContain("SD Edelweiss");
+      expect(Buffer.from(logoOnlyBytes).toString("latin1")).toContain("/Subtype /Image");
+      const blockedLogoRemoval = await app.handle(request(
+        "DELETE",
+        `/api/report-builder/branding/${brandingId}/logo`,
+        adminCookie,
+      ));
+      expect(blockedLogoRemoval.status).toBe(409);
+      expect(await blockedLogoRemoval.json()).toMatchObject({ detail: expect.stringContaining("Switch inventory labels away") });
+      expect(database.client.query("SELECT layout_version FROM inventory_label_generations ORDER BY sequence DESC LIMIT 1").get()).toEqual({
+        layout_version: "institutional-v2",
+      });
+
+      expect((await setMode("LOGO_AND_NAME")).status).toBe(200);
+      const bothResponse = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(bothResponse.status).toBe(200);
+      const bothBytes = new Uint8Array(await bothResponse.arrayBuffer());
+      expect(await extractPdfText(bothBytes)).toContain("Synthetic School");
+      expect(Buffer.from(bothBytes).toString("latin1")).toContain("/Subtype /Image");
+
+      const removedLogo = await app.handle(request(
+        "DELETE",
+        `/api/report-builder/branding/${brandingId}/logo`,
+        adminCookie,
+      ));
+      expect(removedLogo.status).toBe(200);
+      const nameFallback = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(nameFallback.status).toBe(200);
+      const nameFallbackBytes = new Uint8Array(await nameFallback.arrayBuffer());
+      expect(await extractPdfText(nameFallbackBytes)).toContain("Synthetic School");
+      expect(Buffer.from(nameFallbackBytes).toString("latin1")).not.toContain("/Subtype /Image");
+
+      const logoRequired = await setMode("LOGO_ONLY");
+      expect(logoRequired.status).toBe(409);
+      expect(await (await app.handle(request("GET", "/api/inventory/labels/settings", adminCookie))).json()).toMatchObject({
+        layout_version: "institutional-v2",
+        header_mode: "LOGO_AND_NAME",
+      });
+
+      const unavailableReference = managedSchoolLogoReference({
+        mimeType: "image/png",
+        sha256: "a".repeat(64),
+        sizeBytes: 1,
+      });
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE id = ?", [unavailableReference, brandingId]);
+      const unavailable = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(unavailable.status).toBe(503);
+
+      expect((await setMode("NAME_ONLY")).status).toBe(200);
+      const nameOnly = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(nameOnly.status).toBe(200);
+      const nameOnlyBytes = new Uint8Array(await nameOnly.arrayBuffer());
+      expect(await extractPdfText(nameOnlyBytes)).toContain("Synthetic School");
+      expect(Buffer.from(nameOnlyBytes).toString("latin1")).not.toContain("/Subtype /Image");
+      expect(database.client.query("SELECT id,asset_code,item_name FROM inventory_assets WHERE id = ?").get(asset.id)).toEqual(assetBefore);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects LOGO_ONLY activation when concurrent default-logo removal wins", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const brandingRow = database.client.query(
+        "SELECT id FROM report_branding_configs WHERE is_default = 1 ORDER BY id ASC LIMIT 1",
+      ).get() as { id: number };
+      const bytes = syntheticLogoPng(64, 32);
+      const upload = await validateSchoolLogo(bytes, "image/png");
+      storeReportFile(root, bytes);
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE id = ?", [
+        managedSchoolLogoReference(upload), brandingRow.id,
+      ]);
+
+      const activate = app.handle(request("PUT", "/api/inventory/labels/settings", adminCookie, {
+        layout_version: "institutional-v2",
+        header_mode: "LOGO_ONLY",
+      }));
+      const remove = app.handle(request("DELETE", `/api/report-builder/branding/${brandingRow.id}/logo`, adminCookie));
+      const [activationResponse, removalResponse] = await Promise.all([activate, remove]);
+
+      expect(removalResponse.status).toBe(200);
+      expect(activationResponse.status).toBe(409);
+      expect(await activationResponse.json()).toMatchObject({
+        detail: expect.stringContaining("Branding changed"),
+      });
+      expect(database.client.query("SELECT layout_version,header_mode FROM inventory_label_settings WHERE id=1").get()).toEqual({
+        layout_version: "institutional-v1",
+        header_mode: "LOGO_AND_NAME",
+      });
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id=?").get(brandingRow.id)).toEqual({
+        logo_path: null,
+      });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps V1 and all V2 branding failure states explicit and resolves the same default record", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const assetResponse = await app.handle(request("POST", "/api/inventory/assets", adminCookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic school laboratory laptop",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(assetResponse.status).toBe(201);
+      const asset = await assetResponse.json() as { id: string };
+      const labelRequest = { asset_ids: [asset.id], template_id: "103" };
+      const setMode = (header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY") => app.handle(
+        request("PUT", "/api/inventory/labels/settings", adminCookie, {
+          layout_version: "institutional-v2",
+          header_mode,
+        }),
+      );
+      const forceModeForCorruptFixture = (header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY") => database.client.run(
+        "UPDATE inventory_label_settings SET layout_version = 'institutional-v2', header_mode = ? WHERE id = 1",
+        [header_mode],
+      );
+
+      database.client.run("DELETE FROM report_branding_configs");
+      const legacyWithoutBranding = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(legacyWithoutBranding.status).toBe(200);
+      const legacyText = await extractPdfText(new Uint8Array(await legacyWithoutBranding.arrayBuffer()));
+      expect(legacyText).toContain("SD Edelweiss");
+
+      forceModeForCorruptFixture("LOGO_ONLY");
+      const noBrandLogoOnly = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(noBrandLogoOnly.status).toBe(409);
+      expect(await noBrandLogoOnly.json()).toMatchObject({ detail: expect.stringContaining("requires a valid managed school logo") });
+      forceModeForCorruptFixture("LOGO_AND_NAME");
+      expect((await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest))).status).toBe(503);
+      forceModeForCorruptFixture("NAME_ONLY");
+      expect((await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest))).status).toBe(503);
+
+      database.client.run(`INSERT INTO report_branding_configs
+        (school_name, report_header_title, report_subtitle, primary_color, secondary_color, accent_color, footer_text, prepared_by, is_default)
+        VALUES ('Synthetic Old School', 'Synthetic Report', 'Test', '#1E3A8A', '#0F172A', '#F97316', 'Synthetic footer', 'Test admin', 0)`);
+      const oldId = Number((database.client.query("SELECT id FROM report_branding_configs").get() as { id: number }).id);
+      database.client.run(`INSERT INTO report_branding_configs
+        (school_name, report_header_title, report_subtitle, primary_color, secondary_color, accent_color, footer_text, prepared_by, is_default)
+        VALUES ('Synthetic Current School', 'Synthetic Report', 'Test', '#1E3A8A', '#0F172A', '#F97316', 'Synthetic footer', 'Test admin', 1)`);
+      const resolved = await (await app.handle(request("GET", "/api/report-builder/branding", adminCookie))).json() as {
+        resolved_default: { id: number; school_name: string };
+      };
+      expect(resolved.resolved_default.school_name).toBe("Synthetic Current School");
+      const currentId = Number((database.client.query("SELECT id FROM report_branding_configs WHERE school_name = 'Synthetic Current School'").get() as { id: number }).id);
+      expect(resolved.resolved_default.id).toBe(currentId);
+      expect(database.client.query("SELECT is_default FROM report_branding_configs WHERE id = ?").get(oldId)).toEqual({ is_default: 0 });
+
+      expect((await setMode("LOGO_AND_NAME")).status).toBe(200);
+      const sameDefault = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(sameDefault.status).toBe(200);
+      const sameDefaultText = await extractPdfText(new Uint8Array(await sameDefault.arrayBuffer()));
+      expect(sameDefaultText).toContain("Synthetic Current School");
+      expect(sameDefaultText).not.toContain("Synthetic Old School");
+
+      database.client.run("UPDATE report_branding_configs SET logo_path = 'legacy/school-logo.png' WHERE is_default = 1");
+      forceModeForCorruptFixture("LOGO_AND_NAME");
+      const legacyLogoReference = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+      expect(legacyLogoReference.status).toBe(503);
+      forceModeForCorruptFixture("NAME_ONLY");
+      const nameOnlyWithLegacyReference = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(nameOnlyWithLegacyReference.status).toBe(200);
+      expect(Buffer.from(await nameOnlyWithLegacyReference.arrayBuffer()).toString("latin1")).not.toContain("/Subtype /Image");
+      database.client.run("UPDATE report_branding_configs SET logo_path = NULL WHERE is_default = 1");
+
+      const logoBytes = syntheticLogoPng(64, 32);
+      const stored = storeReportFile(root, logoBytes);
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE is_default = 1", [
+        managedSchoolLogoReference({ mimeType: "image/png", ...stored }),
+      ]);
+      writeFileSync(reportFilePath(root, stored.sha256), Buffer.from("corrupt managed logo"));
+      for (const header_mode of ["LOGO_ONLY", "LOGO_AND_NAME"] as const) {
+        forceModeForCorruptFixture(header_mode);
+        const corruptLogo = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest));
+        expect(corruptLogo.status).toBe(503);
+      }
+      expect((await setMode("NAME_ONLY")).status).toBe(200);
+      const nameOnlyWithCorruptLogo = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(nameOnlyWithCorruptLogo.status).toBe(200);
+      expect(Buffer.from(await nameOnlyWithCorruptLogo.arrayBuffer()).toString("latin1")).not.toContain("/Subtype /Image");
+
+      database.client.run("UPDATE report_branding_configs SET school_name = '' WHERE is_default = 1");
+      for (const header_mode of ["LOGO_AND_NAME", "NAME_ONLY"] as const) {
+        forceModeForCorruptFixture(header_mode);
+        expect((await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, labelRequest))).status).toBe(503);
+      }
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("uses a successful managed-logo replacement in the refreshed preview and next label PDF", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", adminCookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic asset after logo replacement",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string; asset_code: string };
+      const assetBefore = database.client.query("SELECT id,asset_code,item_name FROM inventory_assets WHERE id = ?").get(asset.id);
+      const brandingId = Number((database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number }).id);
+      const uploadLogo = (bytes: Uint8Array, name: string, type: string) => app.handle(uploadRequest(
+        `/api/report-builder/branding/${brandingId}/logo`,
+        adminCookie,
+        new File([bytes], name, { type }),
+      ));
+
+      const firstUpload = await uploadLogo(syntheticLogoPng(64, 32, true), "initial-transparent.png", "image/png");
+      expect(firstUpload.status).toBe(200);
+      const firstUploadBody = await firstUpload.json() as { sha256: string };
+      const setMode = await app.handle(request("PUT", "/api/inventory/labels/settings", adminCookie, {
+        layout_version: "institutional-v2",
+        header_mode: "LOGO_AND_NAME",
+      }));
+      expect(setMode.status).toBe(200);
+
+      const labelRequest = { asset_ids: [asset.id], template_id: "103" };
+      const firstGeneration = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(firstGeneration.status).toBe(200);
+      const firstGenerationId = firstGeneration.headers.get("x-inventory-label-generation-id")!;
+      const firstPdf = new Uint8Array(await firstGeneration.arrayBuffer());
+      expect(await extractPdfText(firstPdf)).toContain("Synthetic School");
+      expect(Buffer.from(firstPdf).toString("latin1")).toContain("/SMask");
+      const firstHistoryRow = database.client.query(
+        "SELECT output_sha256, asset_manifest_json FROM inventory_label_generations WHERE id = ?",
+      ).get(firstGenerationId);
+
+      const replacement = await uploadLogo(SYNTHETIC_LOGO_JPEG, "replacement.jpg", "image/jpeg");
+      expect(replacement.status).toBe(200);
+      const replacementBody = await replacement.json() as { sha256: string };
+      expect(replacementBody.sha256).not.toBe(firstUploadBody.sha256);
+      expect(existsSync(reportFilePath(root, firstUploadBody.sha256))).toBe(false);
+
+      const branding = await app.handle(request("GET", "/api/report-builder/branding", adminCookie));
+      expect(branding.status).toBe(200);
+      const resolved = (await branding.json() as { resolved_default: { id: number; logo_preview_url: string | null } }).resolved_default;
+      expect(resolved).toMatchObject({
+        id: brandingId,
+        logo_preview_url: `/api/report-builder/branding/${brandingId}/logo?v=${replacementBody.sha256}`,
+      });
+      const refreshedPreview = await app.handle(new Request(`http://local${resolved.logo_preview_url}`, {
+        headers: { cookie: adminCookie },
+      }));
+      expect(refreshedPreview.status).toBe(200);
+      expect(refreshedPreview.headers.get("content-type")).toBe("image/jpeg");
+      expect(new Uint8Array(await refreshedPreview.arrayBuffer())).toEqual(SYNTHETIC_LOGO_JPEG);
+
+      const nextGeneration = await app.handle(request("POST", "/api/inventory/labels/pdf", adminCookie, {
+        ...labelRequest,
+        preview_token: await previewToken(app, adminCookie, labelRequest),
+      }));
+      expect(nextGeneration.status).toBe(200);
+      const nextGenerationId = nextGeneration.headers.get("x-inventory-label-generation-id")!;
+      const nextPdf = new Uint8Array(await nextGeneration.arrayBuffer());
+      expect(await extractPdfText(nextPdf)).toContain("Synthetic School");
+      expect(Buffer.from(nextPdf).toString("latin1")).toContain("/DCTDecode");
+      expect(database.client.query(
+        "SELECT output_sha256, asset_manifest_json FROM inventory_label_generations WHERE id = ?",
+      ).get(firstGenerationId)).toEqual(firstHistoryRow);
+      expect(database.client.query(
+        "SELECT layout_version FROM inventory_label_generations WHERE id = ?",
+      ).get(nextGenerationId)).toEqual({ layout_version: "institutional-v2" });
+      expect(database.client.query("SELECT id,asset_code,item_name FROM inventory_assets WHERE id = ?").get(asset.id)).toEqual(assetBefore);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("allows logo removal in V1 and nonrequired V2 modes but blocks V2 LOGO_ONLY", async () => {
+    const { root, database, app } = setup();
+    try {
+      const adminCookie = await login(app, "admin");
+      const brandingId = Number((database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number }).id);
+      const uploadLogo = async () => {
+        const response = await app.handle(uploadRequest(
+          `/api/report-builder/branding/${brandingId}/logo`,
+          adminCookie,
+          new File([SYNTHETIC_LOGO_WIDE_PNG], "mode-matrix.png", { type: "image/png" }),
+        ));
+        expect(response.status).toBe(200);
+        return await response.json() as { sha256: string };
+      };
+      const saveMode = (layout_version: "institutional-v1" | "institutional-v2", header_mode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY") =>
+        app.handle(request("PUT", "/api/inventory/labels/settings", adminCookie, { layout_version, header_mode }));
+      const remove = () => app.handle(request("DELETE", `/api/report-builder/branding/${brandingId}/logo`, adminCookie));
+
+      const logoOnly = await uploadLogo();
+      expect((await saveMode("institutional-v2", "LOGO_ONLY")).status).toBe(200);
+      const blocked = await remove();
+      expect(blocked.status).toBe(409);
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandingId)).toMatchObject({
+        logo_path: expect.stringContaining(logoOnly.sha256),
+      });
+      expect(existsSync(reportFilePath(root, logoOnly.sha256))).toBe(true);
+
+      const bothModeLogo = await uploadLogo();
+      expect((await saveMode("institutional-v2", "LOGO_AND_NAME")).status).toBe(200);
+      expect((await remove()).status).toBe(200);
+      expect(database.client.query("SELECT logo_path FROM report_branding_configs WHERE id = ?").get(brandingId)).toEqual({ logo_path: null });
+      expect(existsSync(reportFilePath(root, bothModeLogo.sha256))).toBe(false);
+
+      const nameOnlyLogo = await uploadLogo();
+      expect((await saveMode("institutional-v2", "NAME_ONLY")).status).toBe(200);
+      expect((await remove()).status).toBe(200);
+      expect(existsSync(reportFilePath(root, nameOnlyLogo.sha256))).toBe(false);
+
+      const legacyLogo = await uploadLogo();
+      expect((await saveMode("institutional-v1", "LOGO_AND_NAME")).status).toBe(200);
+      expect((await remove()).status).toBe(200);
+      expect(existsSync(reportFilePath(root, legacyLogo.sha256))).toBe(false);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps registered template geometry and increases V2 asset-code prominence", async () => {
+    const templates = getRegisteredLabelTemplates();
+    expect(templates.map(({ id, pageWidthMm, pageHeightMm, labelWidthMm, labelHeightMm, columns, rows, slotsPerPage, orientation, slots }) => ({
+      id, pageWidthMm, pageHeightMm, labelWidthMm, labelHeightMm, columns, rows, slotsPerPage, orientation,
+      first: [slots[0]!.xMm, slots[0]!.yTopMm, slots[0]!.widthMm, slots[0]!.heightMm],
+      last: [slots.at(-1)!.xMm, slots.at(-1)!.yTopMm, slots.at(-1)!.widthMm, slots.at(-1)!.heightMm],
+    }))).toEqual([
+      { id: "103", pageWidthMm: 215.138, pageHeightMm: 296.926, labelWidthMm: 64, labelHeightMm: 32, columns: 3, rows: 4, slotsPerPage: 12, orientation: "portrait", first: [5.84, 14.14, 64, 32], last: [144.25, 124.82, 64, 32] },
+      { id: "107", pageWidthMm: 296.926, pageHeightMm: 254, labelWidthMm: 50, labelHeightMm: 18, columns: 3, rows: 10, slotsPerPage: 30, orientation: "landscape", first: [10.84, 50.82, 50, 18], last: [119.16, 229.2, 50, 18] },
+      { id: "a4-standard", pageWidthMm: 210, pageHeightMm: 297, labelWidthMm: 64, labelHeightMm: 32, columns: 3, rows: 8, slotsPerPage: 24, orientation: "portrait", first: [6, 10, 64, 32], last: [140, 255, 64, 32] },
+      { id: "a4-compact", pageWidthMm: 210, pageHeightMm: 297, labelWidthMm: 50, labelHeightMm: 18, columns: 3, rows: 13, slotsPerPage: 39, orientation: "portrait", first: [27, 16.5, 50, 18], last: [133, 262.5, 50, 18] },
+    ]);
+
+    for (const template of templates) {
+      const legacy = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: template.id,
+        layoutVersion: "institutional-v1",
+      });
+      const v2 = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: template.id,
+        layoutVersion: "institutional-v2",
+        headerMode: "NAME_ONLY",
+      });
+      expect(legacy.fits).toBe(true);
+      expect(v2.fits).toBe(true);
+      expect(v2.template).toEqual(legacy.template);
+      const legacyCode = legacy.layouts[0]!.textRuns.find((run) => run.field === "asset_code")!;
+      const v2Code = v2.layouts[0]!.textRuns.find((run) => run.field === "asset_code")!;
+      expect(v2Code.fontSize).toBeGreaterThan(legacyCode.fontSize);
+    }
+  });
+
+  it("right-aligns every V2 school-unit text line to the content edge", async () => {
+    const schoolUnitNames = [
+      "SD Utara",
+      "Satuan Pendidikan Cendrawasih Utara",
+    ];
+    const modes = ["LOGO_ONLY", "LOGO_AND_NAME", "NAME_ONLY"] as const;
+
+    for (const template of getRegisteredLabelTemplates()) {
+      for (const headerMode of modes) {
+        const assets = schoolUnitNames.map((school_unit_name, index) => ({
+          ...LABEL_ASSET_FIXTURE,
+          id: `${LABEL_ASSET_FIXTURE.id}_${template.id}_${headerMode}_${index}`,
+          school_unit_name,
+        }));
+        if (headerMode === "LOGO_ONLY") {
+          assets.push({
+            ...LABEL_ASSET_FIXTURE,
+            id: `${LABEL_ASSET_FIXTURE.id}_${template.id}_${headerMode}_wrapped`,
+            school_unit_name: "Satuan Pendidikan Negeri Cendrawasih Utara",
+          });
+        }
+        const result = await preflightAssetLabels(assets, {
+          templateId: template.id,
+          layoutVersion: "institutional-v2",
+          headerMode,
+          branding: {
+            institutionName: "Yayasan Sinar Putih Edelweiss",
+            logo: {
+              format: "png",
+              // NAME_ONLY must not parse or depend on logo bytes.
+              bytes: headerMode === "NAME_ONLY" ? new Uint8Array([0]) : SYNTHETIC_LOGO_WIDE_PNG,
+            },
+          },
+        });
+
+        expect(result.fits, `${template.id} ${headerMode}: ${JSON.stringify(result.diagnostics)}`).toBe(true);
+        for (const layout of result.layouts) {
+          const schoolUnitRuns = layout.textRuns.filter((run) => run.field === "school_unit_name");
+          expect(schoolUnitRuns.length).toBeGreaterThan(0);
+          if (layout.assetId.endsWith("_1") && headerMode !== "LOGO_ONLY") {
+            expect(schoolUnitRuns.length).toBeGreaterThan(1);
+          }
+          if (layout.assetId.endsWith("_wrapped")) expect(schoolUnitRuns.length).toBeGreaterThan(1);
+          const contentRight = layout.contentBounds.x + layout.contentBounds.width;
+          for (const run of schoolUnitRuns) {
+            expect(run.x + run.width).toBeCloseTo(contentRight, 6);
+          }
+        }
+      }
+    }
+  });
+
+  it("preserves measured institutional-v1 header placement across registered templates", async () => {
+    const expectedBrandedSchoolUnitX: Record<string, number> = {
+      "103": 140.34469291338584,
+      "107": 126.46274015748031,
+      "a4-standard": 140.79823622047246,
+      "a4-compact": 172.27061417322835,
+    };
+    for (const template of getRegisteredLabelTemplates()) {
+      const unbranded = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: template.id,
+        layoutVersion: "institutional-v1",
+      });
+      expect(unbranded.fits).toBe(true);
+      const unbrandedLayout = unbranded.layouts[0]!;
+      const unbrandedUnit = unbrandedLayout.textRuns.find((run) => run.field === "school_unit_name")!;
+      expect(unbrandedUnit.x).toBeCloseTo(unbrandedLayout.contentBounds.x, 6);
+
+      const branded = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: template.id,
+        layoutVersion: "institutional-v1",
+        branding: {
+          institutionName: "Synthetic School",
+          logo: { format: "png", bytes: SYNTHETIC_LOGO_WIDE_PNG },
+        },
+      });
+      expect(branded.fits).toBe(true);
+      const schoolUnit = branded.layouts[0]!.textRuns.find((run) => run.field === "school_unit_name")!;
+      const institution = branded.layouts[0]!.textRuns.find((run) => run.field === "institution_name")!;
+      expect(schoolUnit.x).toBeCloseTo(expectedBrandedSchoolUnitX[template.id]!, 6);
+      expect(institution.text).toBe("Synthetic School");
+    }
+  });
+
+  it("measures the provisional V2 logo policy without rejecting low-footprint or low-resolution images", async () => {
+    const logoFixtures = [
+      { name: "wide-transparent-margin", bytes: syntheticLogoPng(96, 32, false, true), format: "png" as const, width: 96, height: 32 },
+      { name: "square", bytes: syntheticLogoPng(64, 64), format: "png" as const, width: 64, height: 64 },
+      { name: "tall", bytes: syntheticLogoPng(32, 96), format: "png" as const, width: 32, height: 96 },
+      { name: "low-resolution-wide", bytes: syntheticLogoPng(24, 8), format: "png" as const, width: 24, height: 8 },
+      { name: "jpeg-exif-6-normalized-tall", bytes: jpegWithExifOrientation(96, 32, 6), format: "jpg" as const, width: 32, height: 96 },
+    ];
+    const maximumByPreset = {
+      standard: { widthMm: 11.5, heightMm: 6.325, minimumShortSideMm: 3 },
+      compact: { widthMm: 8.05, heightMm: 4.37, minimumShortSideMm: 2 },
+    } as const;
+
+    for (const template of getRegisteredLabelTemplates()) {
+      const limits = maximumByPreset[template.contentPreset];
+      for (const fixture of logoFixtures) {
+        const result = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+          templateId: template.id,
+          layoutVersion: "institutional-v2",
+          headerMode: "LOGO_ONLY",
+          branding: { logo: { format: fixture.format, bytes: fixture.bytes } },
+        });
+        expect(result.fits, `${template.id} ${fixture.name}`).toBe(true);
+        const logo = result.layouts[0]!.logo!;
+        const widthMm = logo.bounds.width * 25.4 / 72;
+        const heightMm = logo.bounds.height * 25.4 / 72;
+        const shortSideMm = Math.min(widthMm, heightMm);
+        const effectivePpi = Math.min(fixture.width * 25.4 / widthMm, fixture.height * 25.4 / heightMm);
+
+        expect(widthMm).toBeLessThanOrEqual(limits.widthMm + 0.001);
+        expect(heightMm).toBeLessThanOrEqual(limits.heightMm + 0.001);
+        expect(widthMm / heightMm).toBeCloseTo(fixture.width / fixture.height, 6);
+        expect(logo.image.width).toBe(fixture.width);
+        expect(logo.image.height).toBe(fixture.height);
+        expect(effectivePpi).toBeGreaterThan(0);
+        if (fixture.name === "tall") expect(shortSideMm).toBeLessThan(limits.minimumShortSideMm);
+        if (fixture.name === "low-resolution-wide") expect(effectivePpi).toBeLessThan(150);
+        if (fixture.name === "wide-transparent-margin") {
+          const visible = pngVisibleAlphaBounds(fixture.bytes);
+          expect(visible.width).toBeLessThan(fixture.width);
+          expect(visible.height).toBeLessThan(fixture.height);
+          expect(widthMm * visible.width / fixture.width).toBeGreaterThan(0);
+          expect(heightMm * visible.height / fixture.height).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("generates measured V2 appearance samples for owner review", async () => {
+    expect(INVENTORY_LABEL_RENDERER_VERSION).toBe("2");
+    const logos = {
+      wideTransparent: { name: "wide-transparent", bytes: syntheticLogoPng(96, 32, false, true), format: "png" as const },
+      square: { name: "square", bytes: syntheticLogoPng(64, 64), format: "png" as const },
+      tall: { name: "tall", bytes: syntheticLogoPng(32, 96), format: "png" as const },
+      jpegExif6: { name: "jpeg-exif-6", bytes: jpegWithExifOrientation(96, 32, 6), format: "jpg" as const },
+      lowResolution: { name: "low-resolution-wide", bytes: syntheticLogoPng(24, 8), format: "png" as const },
+    };
+    const logoByTemplate: Record<string, typeof logos[keyof typeof logos] | undefined> = {
+      "103": logos.wideTransparent,
+      "107": logos.square,
+      "a4-standard": logos.tall,
+      "a4-compact": logos.jpegExif6,
+    } as const;
+    const limitsByPreset = {
+      standard: { maximumWidthMm: 11.5, maximumHeightMm: 6.325, minimumShortSideMm: 3 },
+      compact: { maximumWidthMm: 8.05, maximumHeightMm: 4.37, minimumShortSideMm: 2 },
+    } as const;
+    const measurements: Record<string, unknown>[] = [];
+    let wrappedHeadingSamples = 0;
+    const artifactDirectory = process.env.OPERATOROS_LABEL_APPEARANCE_ARTIFACT_DIR;
+    if (artifactDirectory) {
+      for (const logo of Object.values(logos)) {
+        saveLoop10AppearanceArtifact(`${logo.name}.${logo.format === "jpg" ? "jpg" : "png"}`, logo.bytes);
+      }
+    }
+
+    const generateSample = async (args: {
+      fileName: string;
+      templateId: string;
+      headerMode: "LOGO_ONLY" | "LOGO_AND_NAME" | "NAME_ONLY";
+      schoolUnitName: string;
+      institutionName?: string;
+      itemName?: string;
+      logo?: typeof logos[keyof typeof logos];
+      monochrome?: boolean;
+      startingIndex?: number;
+      offsetXmm?: number;
+      offsetYmm?: number;
+    }) => {
+      const template = getLabelTemplate(args.templateId)!;
+      const asset = {
+        ...LABEL_ASSET_FIXTURE,
+        id: `appearance-${args.fileName}`,
+        school_unit_name: args.schoolUnitName,
+        item_name: args.itemName ?? LABEL_ASSET_FIXTURE.item_name,
+      };
+      const options = {
+        templateId: args.templateId,
+        layoutVersion: "institutional-v2" as const,
+        headerMode: args.headerMode,
+        monochrome: args.monochrome ?? false,
+        startingIndex: args.startingIndex ?? 0,
+        offsetXmm: args.offsetXmm,
+        offsetYmm: args.offsetYmm,
+        branding: {
+          institutionName: args.institutionName ?? "Yayasan Sinar Putih Edelweiss",
+          ...(args.logo ? { logo: { format: args.logo.format, bytes: args.logo.bytes } } : {}),
+        },
+      };
+      const preflight = await preflightAssetLabels([asset], options);
+      expect(preflight.fits, `${args.fileName}: ${JSON.stringify(preflight.diagnostics)}`).toBe(true);
+      const layout = preflight.layouts[0]!;
+      const schoolUnitRuns = layout.textRuns.filter((run) => run.field === "school_unit_name");
+      expect(schoolUnitRuns.length).toBeGreaterThan(0);
+      if (schoolUnitRuns.length > 1) wrappedHeadingSamples++;
+      for (const run of schoolUnitRuns) {
+        expect(run.x + run.width).toBeCloseTo(layout.contentBounds.x + layout.contentBounds.width, 6);
+      }
+      const pdfBytes = await generateAssetLabelsPdf([asset], options);
+      const pdfText = await extractPdfText(pdfBytes);
+      for (const value of [asset.asset_code, asset.item_name, asset.school_unit_name, asset.funding_source, String(asset.budget_year)]) {
+        expect(pdfText).toContain(value);
+      }
+      if (template.contentPreset === "standard" && asset.brand) expect(pdfText).toContain(asset.brand);
+      if (asset.location) expect(pdfText).toContain(asset.location);
+      if (args.headerMode === "LOGO_ONLY") expect(pdfText).not.toContain(options.branding.institutionName);
+      else expect(pdfText).toContain(options.branding.institutionName);
+
+      const document = await PDFDocument.load(pdfBytes);
+      const page = document.getPage(0)!;
+      expect(page.getWidth()).toBeCloseTo(template.pageWidthMm * 72 / 25.4, 2);
+      expect(page.getHeight()).toBeCloseTo(template.pageHeightMm * 72 / 25.4, 2);
+      saveLoop10AppearanceArtifact(args.fileName, pdfBytes);
+
+      const logo = layout.logo;
+      let logoMeasurement: Record<string, unknown> | null = null;
+      if (logo && args.logo) {
+        const limits = limitsByPreset[template.contentPreset];
+        const widthMm = logo.bounds.width * 25.4 / 72;
+        const heightMm = logo.bounds.height * 25.4 / 72;
+        const shortSideMm = Math.min(widthMm, heightMm);
+        const effectivePpi = Math.min(logo.image.width * 25.4 / widthMm, logo.image.height * 25.4 / heightMm);
+        const visibleAlphaPixels = args.logo.format === "png" ? pngVisibleAlphaBounds(args.logo.bytes) : null;
+        expect(widthMm).toBeLessThanOrEqual(limits.maximumWidthMm + 0.001);
+        expect(heightMm).toBeLessThanOrEqual(limits.maximumHeightMm + 0.001);
+        expect(widthMm / heightMm).toBeCloseTo(logo.image.width / logo.image.height, 6);
+        logoMeasurement = {
+          fixture: args.logo.name,
+          sha256: createHash("sha256").update(args.logo.bytes).digest("hex"),
+          normalizedPixels: { width: logo.image.width, height: logo.image.height },
+          maximumAllocationMm: { width: limits.maximumWidthMm, height: limits.maximumHeightMm },
+          placedMm: { width: widthMm, height: heightMm },
+          shortSideMm,
+          minimumShortSideMm: limits.minimumShortSideMm,
+          shortSideMeetsProvisionalThreshold: shortSideMm >= limits.minimumShortSideMm,
+          effectivePpi,
+          preferredPpi: 300,
+          belowLowResolutionReviewThreshold: effectivePpi < 150,
+          visibleArtworkAlphaBoundsPixels: visibleAlphaPixels,
+          visibleArtworkAlphaBoundsMm: visibleAlphaPixels
+            ? { width: widthMm * visibleAlphaPixels.width / logo.image.width, height: heightMm * visibleAlphaPixels.height / logo.image.height }
+            : null,
+        };
+      }
+      measurements.push({
+        file: args.fileName,
+        sha256: createHash("sha256").update(pdfBytes).digest("hex"),
+        template: {
+          id: template.id,
+          pageWidthMm: template.pageWidthMm,
+          pageHeightMm: template.pageHeightMm,
+          labelWidthMm: template.labelWidthMm,
+          labelHeightMm: template.labelHeightMm,
+          slotsPerPage: template.slotsPerPage,
+          orientation: template.orientation,
+        },
+        layoutVersion: "institutional-v2",
+        rendererVersion: INVENTORY_LABEL_RENDERER_VERSION,
+        headerMode: args.headerMode,
+        monochrome: args.monochrome ?? false,
+        schoolUnitName: asset.school_unit_name,
+        schoolUnitLines: schoolUnitRuns.map(({ text, x, width, fontSize }) => ({ text, x, width, fontSize, rightEdgePt: x + width })),
+        contentRightPt: layout.contentBounds.x + layout.contentBounds.width,
+        pageCount: document.getPageCount(),
+        logo: logoMeasurement,
+      });
+    };
+
+    const templates = getRegisteredLabelTemplates();
+    for (const template of templates) {
+      const templateLogo = logoByTemplate[template.id];
+      if (!templateLogo) throw new Error(`Missing synthetic logo fixture for template '${template.id}'`);
+      for (const headerMode of ["LOGO_ONLY", "LOGO_AND_NAME", "NAME_ONLY"] as const) {
+        await generateSample({
+          fileName: `v2-${template.id}-${headerMode.toLowerCase()}-color.pdf`,
+          templateId: template.id,
+          headerMode,
+          schoolUnitName: "Satuan Pendidikan Cendrawasih Utara",
+          institutionName: "Yayasan Sinar Putih Edelweiss",
+          logo: headerMode === "NAME_ONLY" ? undefined : templateLogo,
+        });
+      }
+      await generateSample({
+        fileName: `v2-${template.id}-name-only-short-school-unit.pdf`,
+        templateId: template.id,
+        headerMode: "NAME_ONLY",
+        schoolUnitName: "SD Utara",
+        institutionName: "Yayasan Sinar Putih Edelweiss",
+      });
+    }
+    expect(wrappedHeadingSamples).toBeGreaterThan(0);
+
+    for (const [templateId, headerMode, logo] of [
+      ["103", "LOGO_ONLY", logos.wideTransparent],
+      ["103", "LOGO_AND_NAME", logos.wideTransparent],
+      ["103", "NAME_ONLY", undefined],
+      ["107", "LOGO_ONLY", logos.square],
+    ] as const) {
+      await generateSample({
+        fileName: `v2-${templateId}-${headerMode.toLowerCase()}-monochrome.pdf`,
+        templateId,
+        headerMode,
+        schoolUnitName: "Satuan Pendidikan Cendrawasih Utara",
+        institutionName: "Yayasan Sinar Putih Edelweiss",
+        logo,
+        monochrome: true,
+      });
+    }
+
+    const longInstitution = await preflightAssetLabels([{
+      ...LABEL_ASSET_FIXTURE,
+      school_unit_name: "SD Utara",
+    }], {
+      templateId: "103",
+      layoutVersion: "institutional-v2",
+      headerMode: "LOGO_AND_NAME",
+      branding: {
+        institutionName: "Yayasan Pendidikan Sinar Putih Edelweiss Indonesia",
+        logo: { format: "png", bytes: logos.wideTransparent.bytes },
+      },
+    });
+    expect(longInstitution.fits).toBe(false);
+    expect(longInstitution.diagnostics.some((diagnostic) => diagnostic.field === "institution_name")).toBe(true);
+    saveLoop10AppearanceArtifact("v2-103-long-institution-fit-diagnostic.json", JSON.stringify(longInstitution.diagnostics, null, 2));
+    await generateSample({
+      fileName: "v2-103-name-only-long-item.pdf",
+      templateId: "103",
+      headerMode: "NAME_ONLY",
+      schoolUnitName: "SD Utara",
+      itemName: "Laptop laboratorium sains dan teknologi untuk pembelajaran terpadu kelas delapan",
+      institutionName: "Yayasan Sinar Putih Edelweiss",
+    });
+    await generateSample({
+      fileName: "v2-103-logo-only-low-resolution-logo.pdf",
+      templateId: "103",
+      headerMode: "LOGO_ONLY",
+      schoolUnitName: "SD Utara",
+      logo: logos.lowResolution,
+    });
+    await generateSample({
+      fileName: "v2-103-logo-and-name-partial-slot-calibrated.pdf",
+      templateId: "103",
+      headerMode: "LOGO_AND_NAME",
+      schoolUnitName: "Satuan Pendidikan Cendrawasih Utara",
+      logo: logos.wideTransparent,
+      startingIndex: 2,
+      offsetXmm: 1.5,
+      offsetYmm: -0.5,
+    });
+
+    const compactLongItem = await preflightAssetLabels([{
+      ...LABEL_ASSET_FIXTURE,
+      school_unit_name: "SD Utara",
+      item_name: "Laptop laboratorium sains dan teknologi untuk pembelajaran terpadu kelas delapan",
+    }], {
+      templateId: "107",
+      layoutVersion: "institutional-v2",
+      headerMode: "NAME_ONLY",
+      branding: { institutionName: "Yayasan Sinar Putih Edelweiss" },
+    });
+    expect(compactLongItem.fits).toBe(false);
+    expect(compactLongItem.diagnostics.some((diagnostic) => diagnostic.field === "item_name")).toBe(true);
+    saveLoop10AppearanceArtifact("v2-107-long-item-fit-diagnostic.json", JSON.stringify(compactLongItem.diagnostics, null, 2));
+    saveLoop10AppearanceArtifact("appearance-measurements.json", JSON.stringify({ rendererVersion: INVENTORY_LABEL_RENDERER_VERSION, samples: measurements }, null, 2));
+  });
+
+  it("returns a school-unit fit diagnostic instead of truncating text that exceeds the right region", async () => {
+    for (const template of getRegisteredLabelTemplates()) {
+      const result = await preflightAssetLabels([{
+        ...LABEL_ASSET_FIXTURE,
+        school_unit_name: "Satuan Pendidikan Negeri Cendrawasih Utara",
+      }], {
+        templateId: template.id,
+        layoutVersion: "institutional-v2",
+        headerMode: "LOGO_AND_NAME",
+        branding: {
+          institutionName: "Yayasan Sinar Putih Edelweiss",
+          logo: { format: "png", bytes: SYNTHETIC_LOGO_WIDE_PNG },
+        },
+      });
+      expect(result.fits).toBe(false);
+      expect(result.diagnostics.some((diagnostic) => diagnostic.field === "school_unit_name")).toBe(true);
+    }
+  });
+
+  it("leaves skipped slots empty in the authoritative PDF while placing the requested label and logo at its calibrated slot", async () => {
+    const template = getLabelTemplate("103")!;
+    const options = {
+      templateId: template.id,
+      layoutVersion: "institutional-v2" as const,
+      headerMode: "LOGO_AND_NAME" as const,
+      startingIndex: 2,
+      offsetXmm: 1.5,
+      offsetYmm: -0.5,
+      branding: {
+        institutionName: "Synthetic Qualification School",
+        logo: { format: "png" as const, bytes: syntheticLogoPng(64, 32, true) },
+      },
+    };
+    const planned = await preflightAssetLabels([LABEL_ASSET_FIXTURE], options);
+    expect(planned.fits, JSON.stringify(planned.diagnostics)).toBe(true);
+    expect(planned.layouts).toHaveLength(1);
+    expect(planned.layouts[0]!.slot.index).toBe(2);
+
+    const pdfBytes = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], options);
+    const pageCommands = (await extractPdfPageCommands(pdfBytes))[0]!;
+    const borderPath = pageCommands.match(/1 0 0 1 ([\d.]+) ([\d.]+) cm(?: 1 0 0 1 0 0 cm)+ 0 0 m 0 ([\d.]+) l ([\d.]+) ([\d.]+) l/);
+    expect(borderPath).not.toBeNull();
+    expect(pageCommands.match(/0 0 m 0 [\d.]+ l [\d.]+ [\d.]+ l/g)).toHaveLength(1);
+    const slot = template.slots[2]!;
+    const mmToPt = 72 / 25.4;
+    const expected = [
+      (slot.xMm + options.offsetXmm) * mmToPt,
+      (template.pageHeightMm - slot.yTopMm - slot.heightMm + options.offsetYmm) * mmToPt,
+      slot.widthMm * mmToPt,
+      slot.heightMm * mmToPt,
+    ];
+    const actual = borderPath!.slice(1).map(Number);
+    for (const [index, value] of [actual[0]!, actual[1]!, actual[3]!, actual[2]!].entries()) {
+      expect(value).toBeCloseTo(expected[index]!, 3);
+    }
+    expect(pageCommands.match(/\bDo\b/g)).toHaveLength(1);
+    expect(pageCommands.match(/\bTj\b/g)?.length).toBe(planned.layouts[0]!.textRuns.length);
+
+    const artifactDirectory = process.env.OPERATOROS_LABEL_QUALIFICATION_ARTIFACT_DIR;
+    if (artifactDirectory) {
+      mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
+      writeFileSync(join(artifactDirectory, "partially-used-sheet-labelindo-103.pdf"), pdfBytes);
+    }
+  });
+
+  it("honors all eight JPEG EXIF orientations when measuring and embedding logos", async () => {
+    const expectedCorners = [
+      [[230, 30, 30], [30, 210, 30], [30, 30, 230], [220, 190, 20]],
+      [[30, 210, 30], [230, 30, 30], [220, 190, 20], [30, 30, 230]],
+      [[220, 190, 20], [30, 30, 230], [30, 210, 30], [230, 30, 30]],
+      [[30, 30, 230], [220, 190, 20], [230, 30, 30], [30, 210, 30]],
+      [[230, 30, 30], [30, 30, 230], [30, 210, 30], [220, 190, 20]],
+      [[30, 30, 230], [230, 30, 30], [220, 190, 20], [30, 210, 30]],
+      [[220, 190, 20], [30, 210, 30], [30, 30, 230], [230, 30, 30]],
+      [[30, 210, 30], [220, 190, 20], [230, 30, 30], [30, 30, 230]],
+    ];
+    for (const orientation of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const bytes = jpegWithExifOrientation(16, 8, orientation);
+      const normalized = normalizeJpegOrientation(bytes);
+      const decoded = decodeJpeg(normalized, { useTArray: true, tolerantDecoding: false });
+      expect(decoded.width).toBe(orientation >= 5 ? 8 : 16);
+      expect(decoded.height).toBe(orientation >= 5 ? 16 : 8);
+      const cornerPixels = [
+        [Math.floor(decoded.width / 4), Math.floor(decoded.height / 4)],
+        [Math.floor(decoded.width * 3 / 4), Math.floor(decoded.height / 4)],
+        [Math.floor(decoded.width / 4), Math.floor(decoded.height * 3 / 4)],
+        [Math.floor(decoded.width * 3 / 4), Math.floor(decoded.height * 3 / 4)],
+      ];
+      const colorDistance = (actual: Uint8Array, expected: number[]) => Math.max(
+        Math.abs(actual[0]! - expected[0]!), Math.abs(actual[1]! - expected[1]!), Math.abs(actual[2]! - expected[2]!),
+      );
+      for (const [index, [x, y]] of cornerPixels.entries()) {
+        const pixel = decoded.data.subarray((y! * decoded.width + x!) * 4, (y! * decoded.width + x!) * 4 + 3);
+        expect(colorDistance(pixel, expectedCorners[orientation - 1]![index]!)).toBeLessThan(55);
+      }
+      const result = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        templateId: "a4-standard",
+        layoutVersion: "institutional-v2",
+        headerMode: "LOGO_AND_NAME",
+        branding: { institutionName: "Synthetic Institution", logo: { format: "jpg", bytes } },
+      });
+      expect(result.fits, `EXIF orientation ${orientation}: ${JSON.stringify(result.diagnostics)}`).toBe(true);
+      const logo = result.layouts[0]!.logo!;
+      const expectedRatio = orientation >= 5 ? 8 / 16 : 16 / 8;
+      expect(logo.bounds.width / logo.bounds.height).toBeCloseTo(expectedRatio, 5);
+    }
+  });
+
+  it("keeps the same complete item name for standard and compact fit decisions", async () => {
+    const itemName = "High resolution ceiling mounted interactive display for the science laboratory and collaborative classroom instruction station with integrated wireless presentation and shared device control";
+    const asset = { ...LABEL_ASSET_FIXTURE, item_name: itemName };
+    const standard = await preflightAssetLabels([asset], {
+      templateId: "a4-standard",
+      layoutVersion: "institutional-v2",
+      headerMode: "NAME_ONLY",
+    });
+    expect(standard.fits, JSON.stringify(standard.diagnostics)).toBe(true);
+    const standardName = standard.layouts[0]!.textRuns
+      .filter((run) => run.field === "item_name")
+      .map((run) => run.text)
+      .join(" ")
+      .replace(/\s+/gu, " ");
+    expect(standardName).toBe(itemName);
+
+    const compact = await preflightAssetLabels([asset], {
+      templateId: "a4-compact",
+      layoutVersion: "institutional-v2",
+      headerMode: "NAME_ONLY",
+    });
+    if (compact.fits) {
+      const compactName = compact.layouts[0]!.textRuns
+        .filter((run) => run.field === "item_name")
+        .map((run) => run.text)
+        .join(" ")
+        .replace(/\s+/gu, " ");
+      expect(compactName).toBe(itemName);
+    } else {
+      expect(compact.diagnostics).toContainEqual(expect.objectContaining({
+        asset_id: asset.id,
+        field: "item_name",
+        template_id: "a4-compact",
+        code: "TEXT_DOES_NOT_FIT",
+      }));
+    }
+  });
+
+  it("accepts the final registered slot and enforces calibration and page-boundary limits", async () => {
+    const template = getLabelTemplate("103")!;
+    const lastSlot = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+      templateId: template.id,
+      startingIndex: template.slotsPerPage - 1,
+    });
+    expect(lastSlot.fits).toBe(true);
+    expect(lastSlot.pages[0]?.startSlot).toBe(template.slotsPerPage - 1);
+    await expect(preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+      templateId: template.id,
+      startingIndex: template.slotsPerPage,
+    })).rejects.toThrow("Invalid starting_index");
+    await expect(preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+      templateId: template.id,
+      offsetXmm: 25,
+    })).rejects.toThrow("pushes slot");
+    await expect(preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+      templateId: template.id,
+      offsetXmm: 25.01,
+    })).rejects.toThrow("between -25 mm and +25 mm");
+  });
+
   it("lists organizational school units through Inventory permissions without widening Staff access", async () => {
     const { root, database, app } = setup();
     try {
@@ -1398,6 +2565,18 @@ describe("Inventory & Asset Labels V1", () => {
       ).get(sourceId) as { count: number }).count).toBe(confirmationAuditCount);
       expect(confirmationAuditCount).toBe(1);
 
+      const historyCountBeforeInvalidReplacement = (database.client.query(
+        "SELECT COUNT(*) AS count FROM inventory_label_generations",
+      ).get() as { count: number }).count;
+      const blankReasonReplacement = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        asset_ids: [first.id],
+        template_id: "103",
+        replacement: { generation_id: sourceId, reason: "   " },
+      }));
+      expect(blankReasonReplacement.status).toBe(400);
+      expect((database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get() as { count: number }).count)
+        .toBe(historyCountBeforeInvalidReplacement);
+
       const unrelatedReplacement = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
         asset_ids: [second.id],
         template_id: "103",
@@ -1426,12 +2605,24 @@ describe("Inventory & Asset Labels V1", () => {
         "SELECT id, asset_code, price, budget_year FROM inventory_assets WHERE id IN (?, ?) ORDER BY id",
       ).all(first.id, second.id)).toEqual(assetStateBefore);
       const idsBeforeFailedPersistence = database.client.query("SELECT id FROM inventory_label_generations ORDER BY id").all();
+      const activatedV2 = await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      expect(activatedV2.status).toBe(200);
+      const failedGenerationRequest = { asset_ids: [first.id], template_id: "103" };
+      const failedGenerationPreflight = await app.handle(request(
+        "POST", "/api/inventory/labels/preview", cookie, failedGenerationRequest,
+      ));
+      expect(failedGenerationPreflight.status).toBe(200);
+      const failedGenerationToken = (await failedGenerationPreflight.json() as { preview_token?: string }).preview_token;
+      expect(typeof failedGenerationToken).toBe("string");
       database.client.run(`CREATE TRIGGER fail_inventory_label_audit BEFORE INSERT ON operations_audit_events
         WHEN NEW.operation = 'GENERATE_INVENTORY_LABEL_PDF'
         BEGIN SELECT RAISE(ABORT, 'synthetic audit failure'); END`);
       const failed = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
-        asset_ids: [first.id],
-        template_id: "103",
+        ...failedGenerationRequest,
+        preview_token: failedGenerationToken,
       }));
       expect(failed.status).toBe(500);
       expect(failed.headers.get("content-type")).not.toContain("application/pdf");
@@ -1739,7 +2930,8 @@ describe("Inventory & Asset Labels V1", () => {
       expect(rendered).toContain(LABEL_ASSET_FIXTURE.asset_code);
       expect(rendered).toContain("BOS (ARKAS)");
 
-      const logoFixtures = [SYNTHETIC_LOGO_WIDE_PNG, SYNTHETIC_LOGO_TALL_PNG];
+      const squareLogo = syntheticLogoPng(32, 32);
+      const logoFixtures = [SYNTHETIC_LOGO_WIDE_PNG, squareLogo, SYNTHETIC_LOGO_TALL_PNG];
       for (const logoBytes of logoFixtures) {
         const logoResult = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
           ...options,
@@ -1756,9 +2948,18 @@ describe("Inventory & Asset Labels V1", () => {
         );
         expect(logoLayout.textRuns.find((run) => run.field === "item_name")!.x)
           .toBeCloseTo(layout.textRuns.find((run) => run.field === "item_name")!.x, 5);
-        const expectedRatio = logoBytes === SYNTHETIC_LOGO_WIDE_PNG ? 64 / 24 : 24 / 48;
+        const expectedRatio = logoBytes === SYNTHETIC_LOGO_WIDE_PNG ? 64 / 24 : logoBytes === SYNTHETIC_LOGO_TALL_PNG ? 24 / 48 : 1;
         expect(logoLayout.logo!.bounds.width / logoLayout.logo!.bounds.height).toBeCloseTo(expectedRatio, 5);
       }
+
+      const jpegLogo = readFileSync(join(import.meta.dir, "fixtures", "school-logo.synthetic.jpg"));
+      const jpegResult = await preflightAssetLabels([LABEL_ASSET_FIXTURE], {
+        ...options,
+        monochrome: false,
+        branding: { ...options.branding, logo: { format: "jpg", bytes: jpegLogo } },
+      });
+      expect(jpegResult.fits).toBe(true);
+      expect(jpegResult.layouts[0]!.logo).not.toBeNull();
       const logoPdf = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], {
         ...options,
         monochrome: false,
@@ -1767,6 +2968,20 @@ describe("Inventory & Asset Labels V1", () => {
       expect(await extractPdfText(logoPdf)).toContain(LABEL_ASSET_FIXTURE.item_name);
       expect(await extractPdfText(logoPdf)).toContain("Yayasan Edelweiss");
     }
+
+    const transparentLogo = syntheticLogoPng(64, 32, true);
+    await expect(validateSchoolLogo(transparentLogo, "image/png")).resolves.toMatchObject({ width: 64, height: 32 });
+    const transparentColorPdf = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], {
+      templateId: "103",
+      branding: { institutionName: "Synthetic Institution", logo: { format: "png", bytes: transparentLogo } },
+    });
+    expect(Buffer.from(transparentColorPdf).toString("latin1")).toContain("/SMask");
+    const transparentMonoPdf = await generateAssetLabelsPdf([LABEL_ASSET_FIXTURE], {
+      templateId: "103",
+      monochrome: true,
+      branding: { institutionName: "Synthetic Institution", logo: { format: "png", bytes: transparentLogo } },
+    });
+    expect(Buffer.from(transparentMonoPdf).toString("latin1")).not.toContain("/SMask");
   });
 
   it("blocks unfit and unsupported mandatory text with actionable preset diagnostics", async () => {
@@ -2703,6 +3918,871 @@ describe("Inventory & Asset Labels V1", () => {
       expect(database.client.query("SELECT COUNT(*) AS count FROM operations_audit_events WHERE operation = 'CREATE_ASSET'").get()).toEqual({ count: 0 });
       expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_idempotency_keys").get()).toEqual({ count: 512 });
       expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_prefix_sequences").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("Inventory label preview consistency", () => {
+  it("accepts the configured PDF byte limit and rejects the first byte over it", () => {
+    expect(inventoryLabelPdfSizeIsAdmissible(INVENTORY_LABEL_PDF_MAX_BYTES)).toBe(true);
+    expect(inventoryLabelPdfSizeIsAdmissible(INVENTORY_LABEL_PDF_MAX_BYTES + 1)).toBe(false);
+    expect(inventoryLabelPdfSizeIsAdmissible(-1)).toBe(false);
+  });
+
+  it("returns authoritative V2 PDF previews for every registered template", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic Loop 05 visual preview sample asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string };
+      const activated = await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      expect(activated.status).toBe(200);
+
+      const historyBefore = database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get();
+      const auditBefore = database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type = 'INVENTORY_LABEL_GENERATION'",
+      ).get();
+      for (const templateId of ["103", "107", "a4-standard", "a4-compact"]) {
+        const body = { asset_ids: [asset.id], template_id: templateId };
+        const preflightResponse = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, body));
+        expect(preflightResponse.status).toBe(200);
+        const preflight = await preflightResponse.json() as { fits: boolean; preview_token?: string };
+        expect(preflight.fits).toBe(true);
+        expect(typeof preflight.preview_token).toBe("string");
+
+        const visualPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+          ...body,
+          preview_token: preflight.preview_token,
+        }));
+        expect(visualPreview.status).toBe(200);
+        expect(visualPreview.headers.get("content-type")).toContain("application/pdf");
+        expect(visualPreview.headers.get("cache-control")).toContain("no-store");
+        const pdfBytes = new Uint8Array(await visualPreview.arrayBuffer());
+        const document = await PDFDocument.load(pdfBytes);
+        const template = getLabelTemplate(templateId)!;
+        expect(document.getPageCount()).toBe(1);
+        expect(document.getPage(0).getWidth()).toBeCloseTo(template.pageWidthMm * 72 / 25.4, 4);
+        expect(document.getPage(0).getHeight()).toBeCloseTo(template.pageHeightMm * 72 / 25.4, 4);
+        expect(await extractPdfText(pdfBytes)).toContain("Synthetic Loop 05 visual preview sample asset");
+        saveLoop05PreviewArtifact(templateId, "name-only", pdfBytes);
+      }
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual(historyBefore);
+      expect(database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type = 'INVENTORY_LABEL_GENERATION'",
+      ).get()).toEqual(auditBefore);
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("issues a verifiable V2 visual preview without history and records only its matching final PDF", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic preview-to-generation asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      expect(created.status).toBe(201);
+      const asset = await created.json() as { id: string };
+      const activated = await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      expect(activated.status).toBe(200);
+
+      const body = { asset_ids: [asset.id, asset.id], template_id: "103", starting_index: 1, monochrome: true };
+      const preflightResponse = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, body));
+      expect(preflightResponse.status).toBe(200);
+      const preflight = await preflightResponse.json() as { fits: boolean; preview_token?: string };
+      expect(preflight.fits).toBe(true);
+      expect(typeof preflight.preview_token).toBe("string");
+
+      const beforePreviewHistory = database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get();
+      const beforePreviewAudit = database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type = 'INVENTORY_LABEL_GENERATION'",
+      ).get();
+      const visualPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...body,
+        preview_token: preflight.preview_token,
+      }));
+      expect(visualPreview.status).toBe(200);
+      expect(visualPreview.headers.get("content-type")).toContain("application/pdf");
+      expect(visualPreview.headers.get("cache-control")).toContain("no-store");
+      const previewBytes = new Uint8Array(await visualPreview.arrayBuffer());
+      expect(await extractPdfText(previewBytes)).toContain("Synthetic preview-to-generation asset");
+      saveLoop10AppearanceArtifact("v2-103-name-only-api-preview.pdf", previewBytes);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual(beforePreviewHistory);
+      expect(database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type = 'INVENTORY_LABEL_GENERATION'",
+      ).get()).toEqual(beforePreviewAudit);
+
+      const missingToken = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, body));
+      expect(missingToken.status).toBe(409);
+      expect(await missingToken.json()).toMatchObject({ code: "LABEL_PREVIEW_REQUIRED" });
+
+      const finalPdf = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        ...body,
+        preview_token: preflight.preview_token,
+      }));
+      expect(finalPdf.status).toBe(200);
+      const finalBytes = new Uint8Array(await finalPdf.arrayBuffer());
+      expect(await extractPdfText(finalBytes)).toBe(await extractPdfText(previewBytes));
+      saveLoop10AppearanceArtifact("v2-103-name-only-api-final.pdf", finalBytes);
+      const [previewDocument, finalDocument] = await Promise.all([PDFDocument.load(previewBytes), PDFDocument.load(finalBytes)]);
+      expect(finalDocument.getPages().map((page) => page.getSize())).toEqual(previewDocument.getPages().map((page) => page.getSize()));
+      expect(await extractPdfPageCommands(finalBytes)).toEqual(await extractPdfPageCommands(previewBytes));
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 1 });
+      expect(database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type = 'INVENTORY_LABEL_GENERATION'",
+      ).get()).toEqual({ count: 1 });
+      expect(database.client.query("SELECT physical_print_confirmed_at FROM inventory_label_generations").get()).toEqual({ physical_print_confirmed_at: null });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects tampered and stale V2 preview tokens with actionable machine codes", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic stale preview asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const asset = await created.json() as { id: string };
+      await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      const body = { asset_ids: [asset.id], template_id: "103" };
+      const preflight = await (await app.handle(request("POST", "/api/inventory/labels/preview", cookie, body))).json() as { preview_token?: string };
+      expect(typeof preflight.preview_token).toBe("string");
+
+      const tampered = `${preflight.preview_token}x`;
+      const invalid = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...body,
+        preview_token: tampered,
+      }));
+      expect(invalid.status).toBe(409);
+      expect(await invalid.json()).toMatchObject({ code: "LABEL_PREVIEW_INVALID" });
+
+      database.client.run("UPDATE inventory_assets SET item_name = ? WHERE id = ?", ["Changed after visual preview", asset.id]);
+      const stale = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        ...body,
+        preview_token: preflight.preview_token,
+      }));
+      expect(stale.status).toBe(409);
+      expect(await stale.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("invalidates previews when rendered options, branding, or settings change", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic snapshot fields asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const asset = await created.json() as { id: string };
+      await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      const body = { asset_ids: [asset.id], template_id: "103", monochrome: true };
+      const tokenFor = () => previewToken(app, cookie, body);
+
+      const optionToken = await tokenFor();
+      const changedOption = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...body,
+        offset_x_mm: 1,
+        preview_token: optionToken,
+      }));
+      expect(changedOption.status).toBe(409);
+      expect(await changedOption.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+
+      const changedTemplateToken = await tokenFor();
+      const changedTemplate = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...body,
+        template_id: "107",
+        preview_token: changedTemplateToken,
+      }));
+      expect(changedTemplate.status).toBe(409);
+      expect(await changedTemplate.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+
+      const changedSlotToken = await tokenFor();
+      const changedSlot = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...body,
+        starting_index: 1,
+        preview_token: changedSlotToken,
+      }));
+      expect(changedSlot.status).toBe(409);
+      expect(await changedSlot.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+
+      const changedOutputOptionToken = await tokenFor();
+      const changedOutputOption = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...body,
+        monochrome: false,
+        preview_token: changedOutputOptionToken,
+      }));
+      expect(changedOutputOption.status).toBe(409);
+      expect(await changedOutputOption.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+
+      const secondCreated = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Second synthetic ordering asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const secondAsset = await secondCreated.json() as { id: string };
+      const orderedBody = { ...body, asset_ids: [asset.id, secondAsset.id] };
+      const orderedToken = await previewToken(app, cookie, orderedBody);
+      const changedOrder = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...orderedBody,
+        asset_ids: [...orderedBody.asset_ids].reverse(),
+        preview_token: orderedToken,
+      }));
+      expect(changedOrder.status).toBe(409);
+      expect(await changedOrder.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+
+      const masterDataToken = await tokenFor();
+      database.client.run("UPDATE school_units SET name = 'Renamed synthetic origin unit' WHERE id = 1");
+      const changedMasterData = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        ...body,
+        preview_token: masterDataToken,
+      }));
+      expect(changedMasterData.status).toBe(409);
+      expect(await changedMasterData.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+
+      const brandingToken = await tokenFor();
+      database.client.run("UPDATE report_branding_configs SET school_name = 'Renamed Synthetic School' WHERE is_default = 1");
+      const changedBranding = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        ...body,
+        preview_token: brandingToken,
+      }));
+      expect(changedBranding.status).toBe(409);
+      expect(await changedBranding.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+
+      const brandingIdentityToken = await tokenFor();
+      const branding = database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number };
+      database.client.run("UPDATE report_branding_configs SET id = id + 100 WHERE id = ?", [branding.id]);
+      const changedBrandingIdentity = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        ...body,
+        preview_token: brandingIdentityToken,
+      }));
+      expect(changedBrandingIdentity.status).toBe(409);
+      expect(await changedBrandingIdentity.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+
+      const settingsToken = await tokenFor();
+      database.client.run(
+        "UPDATE inventory_label_settings SET layout_version = 'institutional-v1', header_mode = 'LOGO_AND_NAME', updated_at = '2099-01-01T00:00:00.000Z' WHERE id = 1",
+      );
+      const changedSettings = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        ...body,
+        preview_token: settingsToken,
+      }));
+      expect(changedSettings.status).toBe(409);
+      expect(await changedSettings.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps NAME_ONLY previews independent of an unavailable logo and rejects unauthenticated preview calls", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Name-only preview asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const asset = await created.json() as { id: string };
+      database.client.run("UPDATE report_branding_configs SET logo_path = 'legacy/missing-school-logo.png' WHERE is_default = 1");
+      await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      const body = { asset_ids: [asset.id], template_id: "103" };
+      const token = await previewToken(app, cookie, body);
+      database.client.run("UPDATE report_branding_configs SET logo_path = NULL WHERE is_default = 1");
+      const visualPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...body,
+        preview_token: token,
+      }));
+      expect(visualPreview.status).toBe(200);
+      const pdfBytes = new Uint8Array(await visualPreview.arrayBuffer());
+      expect(Buffer.from(pdfBytes).toString("latin1")).not.toContain("/Subtype /Image");
+      expect(await extractPdfText(pdfBytes)).toContain("Synthetic School");
+
+      const unauthorized = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", undefined, {
+        ...body,
+        preview_token: token,
+      }));
+      expect(unauthorized.status).toBe(401);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("binds LOGO_ONLY previews to the actual managed-logo content", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic managed-logo snapshot asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const asset = await created.json() as { id: string };
+      const branding = database.client.query("SELECT id FROM report_branding_configs WHERE is_default = 1").get() as { id: number };
+      const originalBytes = syntheticLogoPng(64, 32);
+      const originalInfo = await validateSchoolLogo(originalBytes, "image/png");
+      storeReportFile(root, originalBytes);
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE id = ?", [
+        managedSchoolLogoReference(originalInfo), branding.id,
+      ]);
+      await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "LOGO_ONLY",
+      }));
+
+      for (const templateId of ["103", "107", "a4-standard", "a4-compact"]) {
+        const body = { asset_ids: [asset.id], template_id: templateId };
+        const token = await previewToken(app, cookie, body);
+        const visualPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+          ...body,
+          preview_token: token,
+        }));
+        expect(visualPreview.status).toBe(200);
+        const visualPreviewBytes = new Uint8Array(await visualPreview.arrayBuffer());
+        const document = await PDFDocument.load(visualPreviewBytes);
+        const template = getLabelTemplate(templateId)!;
+        expect(document.getPageCount()).toBe(1);
+        expect(document.getPage(0).getWidth()).toBeCloseTo(template.pageWidthMm * 72 / 25.4, 4);
+        expect(document.getPage(0).getHeight()).toBeCloseTo(template.pageHeightMm * 72 / 25.4, 4);
+        expect(Buffer.from(visualPreviewBytes).toString("latin1")).toContain("/Subtype /Image");
+        expect(await extractPdfText(visualPreviewBytes)).toContain("Synthetic managed-logo snapshot asset");
+        saveLoop05PreviewArtifact(templateId, "logo-only", visualPreviewBytes);
+      }
+
+      const monochromeBody = { asset_ids: [asset.id], template_id: "103", monochrome: true };
+      const monochromeToken = await previewToken(app, cookie, monochromeBody);
+      const monochromePreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...monochromeBody,
+        preview_token: monochromeToken,
+      }));
+      expect(monochromePreview.status).toBe(200);
+      const monochromeBytes = new Uint8Array(await monochromePreview.arrayBuffer());
+      expect(await extractPdfText(monochromeBytes)).toContain("Synthetic managed-logo snapshot asset");
+      saveLoop05PreviewArtifact("103", "logo-only-monochrome", monochromeBytes);
+
+      const secondAssetResponse = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Second ordered managed-logo sample asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const secondAsset = await secondAssetResponse.json() as { id: string };
+      const multiPageBody = {
+        asset_ids: [...Array.from({ length: 12 }, () => asset.id), secondAsset.id],
+        template_id: "103",
+      };
+      const multiPageToken = await previewToken(app, cookie, multiPageBody);
+      const multiPagePreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...multiPageBody,
+        preview_token: multiPageToken,
+      }));
+      expect(multiPagePreview.status).toBe(200);
+      const multiPageBytes = new Uint8Array(await multiPagePreview.arrayBuffer());
+      const multiPageCommands = await extractPdfPageCommands(multiPageBytes);
+      const multiPageTexts = await extractPdfPageTexts(multiPageBytes);
+      expect(multiPageCommands).toHaveLength(2);
+      expect(multiPageCommands.every((commands) => /\/Image-[^\s]+ Do/u.test(commands))).toBe(true);
+      expect(multiPageTexts[0]).toContain("Synthetic managed-logo snapshot asset");
+      expect(multiPageTexts[0]).not.toContain("Second ordered managed-logo sample asset");
+      expect(multiPageTexts[1]).toContain("Second ordered managed-logo sample asset");
+      saveLoop05PreviewArtifact("103", "logo-only-multipage", multiPageBytes);
+
+      const body = { asset_ids: [asset.id], template_id: "103" };
+      const token = await previewToken(app, cookie, body);
+      const changedBytes = syntheticLogoPng(32, 64);
+      const changedInfo = await validateSchoolLogo(changedBytes, "image/png");
+      storeReportFile(root, changedBytes);
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE id = ?", [
+        managedSchoolLogoReference(changedInfo), branding.id,
+      ]);
+
+      const stale = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        ...body,
+        preview_token: token,
+      }));
+      expect(stale.status).toBe(409);
+      expect(await stale.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects database changes that land between asynchronous snapshot validation and PDF rendering", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Preflight race asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const asset = await created.json() as { id: string };
+      await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+
+      const body = { asset_ids: [asset.id], template_id: "103" };
+      const token = await previewToken(app, cookie, body);
+      const originalTransaction = database.client.transaction.bind(database.client);
+      let deferredReads = 0;
+      database.client.transaction = ((callback: () => unknown) => {
+        const transaction = originalTransaction(callback);
+        return Object.assign(() => transaction(), {
+          deferred: () => {
+            const result = transaction.deferred();
+            deferredReads++;
+            if (deferredReads === 2) {
+              database.client.run("UPDATE inventory_assets SET item_name = 'Changed during PDF rendering' WHERE id = ?", [asset.id]);
+            }
+            return result;
+          },
+          immediate: () => transaction.immediate(),
+          exclusive: () => transaction.exclusive(),
+        });
+      }) as typeof database.client.transaction;
+
+      const response = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...body,
+        preview_token: token,
+      }));
+      expect(response.status).toBe(409);
+      expect(await response.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rechecks the preview snapshot inside the atomic history and audit transaction", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Atomic label generation race asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const asset = await created.json() as { id: string };
+      await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      const body = { asset_ids: [asset.id], template_id: "103" };
+      const token = await previewToken(app, cookie, body);
+
+      const originalTransaction = database.client.transaction.bind(database.client);
+      let injected = false;
+      database.client.transaction = ((callback: () => unknown) => {
+        const transaction = originalTransaction(callback);
+        return Object.assign(() => transaction(), {
+          deferred: () => transaction.deferred(),
+          immediate: () => {
+            if (!injected) {
+              injected = true;
+              database.client.run("UPDATE inventory_assets SET item_name = 'Changed before generation commit' WHERE id = ?", [asset.id]);
+            }
+            return transaction.immediate();
+          },
+          exclusive: () => transaction.exclusive(),
+        });
+      }) as typeof database.client.transaction;
+
+      const finalPdf = await app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+        ...body,
+        preview_token: token,
+      }));
+      expect(finalPdf.status).toBe(409);
+      expect(await finalPdf.json()).toMatchObject({ code: "LABEL_PREVIEW_STALE" });
+      expect(finalPdf.headers.get("content-type")).not.toContain("application/pdf");
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+      expect(database.client.query(
+        "SELECT COUNT(*) AS count FROM operations_audit_events WHERE entity_type = 'INVENTORY_LABEL_GENERATION'",
+      ).get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("supports repeated IDs across label pages without creating history for the preview", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic multi-page label asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const asset = await created.json() as { id: string };
+      await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+      const body = { asset_ids: Array.from({ length: 13 }, () => asset.id), template_id: "103", starting_index: 11 };
+      const preflightResponse = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, body));
+      const preflight = await preflightResponse.json() as { fits: boolean; preview_token?: string; total_pages: number; pages: Array<{ labels_on_page: number }> };
+      expect(preflightResponse.status).toBe(200);
+      expect(preflight.fits).toBe(true);
+      expect(preflight.total_pages).toBe(2);
+      expect(preflight.pages.map((page) => page.labels_on_page)).toEqual([1, 12]);
+      const preview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...body,
+        preview_token: preflight.preview_token,
+      }));
+      expect(preview.status).toBe(200);
+      const previewBytes = new Uint8Array(await preview.arrayBuffer());
+      const previewDocument = await PDFDocument.load(previewBytes);
+      expect(previewDocument.getPages()).toHaveLength(2);
+      expect(await extractPdfText(previewBytes)).toContain("Synthetic multi-page label asset");
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 0 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps preview asset, manifest, PDF, and concurrent-render bounds", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const created = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+        school_unit_id: 1,
+        category: "IT",
+        item_name: "Synthetic bounded preview asset",
+        funding_source: "BOS",
+        budget_year: 2026,
+      }));
+      const asset = await created.json() as { id: string };
+      await app.handle(request("PUT", "/api/inventory/labels/settings", cookie, {
+        layout_version: "institutional-v2",
+        header_mode: "NAME_ONLY",
+      }));
+
+      const emptyIdsPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: [],
+        template_id: "103",
+      }));
+      expect(emptyIdsPreflight.status).toBe(400);
+
+      const oneIdRequest = { asset_ids: [asset.id], template_id: "103" };
+      const oneIdPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, oneIdRequest));
+      expect(oneIdPreflight.status).toBe(200);
+      const oneIdResult = await oneIdPreflight.json() as { fits: boolean; total_assets: number; total_pages: number; preview_token?: string };
+      expect(oneIdResult).toMatchObject({ fits: true, total_assets: 1, total_pages: 1 });
+      const oneIdPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...oneIdRequest,
+        preview_token: oneIdResult.preview_token,
+      }));
+      expect(oneIdPreview.status).toBe(200);
+
+      const request299Ids = {
+        asset_ids: Array.from({ length: 299 }, () => asset.id),
+        template_id: "103",
+      };
+      const preflight299Ids = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, request299Ids));
+      expect(preflight299Ids.status).toBe(200);
+      const result299Ids = await preflight299Ids.json() as { fits: boolean; total_assets: number; total_pages: number; preview_token?: string };
+      expect(result299Ids).toMatchObject({ fits: true, total_assets: 299, total_pages: 25 });
+      const preview299Ids = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...request299Ids,
+        preview_token: result299Ids.preview_token,
+      }));
+      expect(preview299Ids.status).toBe(200);
+
+      const maxRequest = {
+        asset_ids: Array.from({ length: 300 }, () => asset.id),
+        template_id: "103",
+      };
+      const maxPreflightResponse = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, maxRequest));
+      expect(maxPreflightResponse.status).toBe(200);
+      const maxPreflight = await maxPreflightResponse.json() as { fits: boolean; total_assets: number; total_pages: number; preview_token?: string };
+      expect(maxPreflight).toMatchObject({ fits: true, total_assets: 300, total_pages: 25 });
+      expect(typeof maxPreflight.preview_token).toBe("string");
+      const maxPdfResponse = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...maxRequest,
+        preview_token: maxPreflight.preview_token,
+      }));
+      expect(maxPdfResponse.status).toBe(200);
+      const maxPdf = new Uint8Array(await maxPdfResponse.arrayBuffer());
+      expect(maxPdf.byteLength).toBeGreaterThan(0);
+      expect(maxPdf.byteLength).toBeLessThanOrEqual(10 * 1024 * 1024);
+      expect(await PDFDocument.load(maxPdf).then((document) => document.getPageCount())).toBe(25);
+
+      const tooManyIds = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        asset_ids: Array.from({ length: 301 }, () => asset.id),
+        template_id: "103",
+        preview_token: maxPreflight.preview_token,
+      }));
+      expect(tooManyIds.status).toBe(400);
+      const tooManyIdsPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, {
+        asset_ids: Array.from({ length: 301 }, () => asset.id),
+        template_id: "103",
+      }));
+      expect(tooManyIdsPreflight.status).toBe(400);
+
+      const assetCode = (database.client.query("SELECT asset_code FROM inventory_assets WHERE id = ?").get(asset.id) as { asset_code: string }).asset_code;
+      const manifestBytesWithoutId = Buffer.byteLength(JSON.stringify([["", assetCode]]), "utf8");
+      const exactLimitAssetId = "x".repeat(32 * 1024 - manifestBytesWithoutId);
+      database.client.run("UPDATE inventory_assets SET id = ? WHERE id = ?", [exactLimitAssetId, asset.id]);
+      const exactLimitManifestRequest = { asset_ids: [exactLimitAssetId], template_id: "103" };
+      const exactLimitPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, exactLimitManifestRequest));
+      expect(exactLimitPreflight.status).toBe(200);
+      const exactLimitToken = (await exactLimitPreflight.json() as { preview_token?: string }).preview_token;
+      const exactLimitPreview = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...exactLimitManifestRequest,
+        preview_token: exactLimitToken,
+      }));
+      expect(exactLimitPreview.status).toBe(200);
+
+      const oversizedAssetId = `${exactLimitAssetId}x`;
+      database.client.run("UPDATE inventory_assets SET id = ? WHERE id = ?", [oversizedAssetId, exactLimitAssetId]);
+      const oversizedManifestRequest = { asset_ids: [oversizedAssetId], template_id: "103" };
+      const manifestPreflight = await app.handle(request("POST", "/api/inventory/labels/preview", cookie, oversizedManifestRequest));
+      expect(manifestPreflight.status).toBe(200);
+      const manifestToken = (await manifestPreflight.json() as { preview_token?: string }).preview_token;
+      const oversizedManifest = await app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+        ...oversizedManifestRequest,
+        preview_token: manifestToken,
+      }));
+      expect(oversizedManifest.status).toBe(413);
+      expect(await oversizedManifest.json()).toMatchObject({ detail: expect.stringContaining("32 KiB") });
+
+      const concurrentAssetId = "synthetic_concurrent_preview_asset";
+      database.client.run("UPDATE inventory_assets SET id = ? WHERE id = ?", [concurrentAssetId, oversizedAssetId]);
+      const concurrentRequest = { asset_ids: [concurrentAssetId], template_id: "103" };
+      const concurrentToken = await previewToken(app, cookie, concurrentRequest);
+      const concurrentOperations = await Promise.all([
+        app.handle(request("POST", "/api/inventory/labels/pdf", cookie, {
+          ...concurrentRequest,
+          preview_token: concurrentToken,
+        })),
+        app.handle(request("POST", "/api/inventory/labels/preview-pdf", cookie, {
+          ...concurrentRequest,
+          preview_token: concurrentToken,
+        })),
+        app.handle(request("POST", "/api/inventory/labels/preview", cookie, concurrentRequest)),
+      ]);
+      expect(concurrentOperations.map((response) => response.status).sort()).toEqual([200, 200, 429]);
+      expect(database.client.query("SELECT COUNT(*) AS count FROM inventory_label_generations").get()).toEqual({ count: 1 });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("inventory label selection manifest", () => {
+  it("resolves filtered assets in authoritative order and preserves requested repeats without dropping missing IDs", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      const createSelectionAsset = async (name: string) => {
+        const response = await app.handle(request("POST", "/api/inventory/assets", cookie, {
+          school_unit_id: 1,
+          category: "IT",
+          item_name: `selection-manifest-case ${name}`,
+          funding_source: "BOS",
+          budget_year: 2026,
+        }));
+        expect(response.status).toBe(201);
+        return await response.json() as { id: string };
+      };
+      const first = await createSelectionAsset("first");
+      const second = await createSelectionAsset("second");
+
+      const filteredResponse = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "FILTERS",
+        filters: { search: "selection-manifest-case", status: "ACTIVE" },
+      }));
+      expect(filteredResponse.status).toBe(200);
+      const filtered = await filteredResponse.json() as { items: Array<{ id: string; asset_code: string }>; missing_asset_ids: string[] };
+      const expectedOrder = database.client.query(
+        "SELECT id FROM inventory_assets WHERE item_name LIKE ? ORDER BY created_at DESC, id DESC",
+      ).all("%selection-manifest-case%") as Array<{ id: string }>;
+      expect(filtered.items.map(({ id }) => id)).toEqual(expectedOrder.map(({ id }) => id));
+      expect(filtered.items).toHaveLength(2);
+      expect(filtered.missing_asset_ids).toEqual([]);
+
+      const requestedResponse = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "IDS",
+        asset_ids: [first.id, "missing-selection-id", first.id, second.id],
+      }));
+      expect(requestedResponse.status).toBe(200);
+      expect(await requestedResponse.json()).toMatchObject({
+        items: [
+          { id: first.id },
+          { id: first.id },
+          { id: second.id },
+        ],
+        missing_asset_ids: ["missing-selection-id"],
+      });
+
+      const unauthenticated = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", "", {
+        scope: "IDS",
+        asset_ids: [first.id],
+      }));
+      expect(unauthenticated.status).toBe(401);
+
+      const mismatchedScope = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "IDS",
+        asset_ids: [first.id],
+        filters: { status: "ACTIVE" },
+      }));
+      expect(mismatchedScope.status).toBe(422);
+      expect(await mismatchedScope.json()).toMatchObject({ code: "LABEL_SELECTION_INVALID" });
+    } finally {
+      database.close();
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts selections immediately below and at 11,700, rejects oversized filtered and ID scopes without truncation", async () => {
+    const { root, database, app } = setup();
+    try {
+      const cookie = await login(app, "admin");
+      expect(INVENTORY_LABEL_SELECTION_MAX_ITEMS).toBe(11_700);
+
+      const insert = database.client.query(`INSERT INTO inventory_assets
+        (id,asset_code,school_unit_id,current_unit_id,category,item_name,funding_source,budget_year)
+        VALUES (?, ?, 1, 1, 'IT', 'selection-limit-fixture', 'BOS', 2026)`);
+      database.client.exec("BEGIN IMMEDIATE");
+      try {
+        for (let index = 1; index <= INVENTORY_LABEL_SELECTION_MAX_ITEMS + 1; index++) {
+          const padded = String(index).padStart(5, "0");
+          insert.run(`selection-limit-${padded}`, `SD-IT-LIMIT-${padded}`);
+        }
+        database.client.exec("COMMIT");
+      } catch (error) {
+        database.client.exec("ROLLBACK");
+        throw error;
+      }
+
+      const ids = (database.client.query(
+        "SELECT id FROM inventory_assets WHERE item_name = 'selection-limit-fixture' ORDER BY id",
+      ).all() as Array<{ id: string }>).map(({ id }) => id);
+      expect(ids).toHaveLength(INVENTORY_LABEL_SELECTION_MAX_ITEMS + 1);
+
+      const filters = { search: "selection-limit-fixture", status: "ACTIVE" };
+      const overFiltered = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "FILTERS",
+        filters,
+      }));
+      expect(overFiltered.status).toBe(413);
+      expect(await overFiltered.json()).toMatchObject({
+        code: "LABEL_SELECTION_TOO_LARGE",
+        detail: expect.stringContaining("11700"),
+      });
+
+      const retireMostRecent = (id: string) => database.client.run(
+        "UPDATE inventory_assets SET status = 'RETIRED', retired_at = '2026-12-08', retired_reason = 'Synthetic boundary fixture' WHERE id = ?",
+        [id],
+      );
+      retireMostRecent(ids[0]!);
+      const atBoundary = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "FILTERS",
+        filters,
+      }));
+      expect(atBoundary.status).toBe(200);
+      const atItems = (await atBoundary.json() as { items: Array<{ id: string }>; missing_asset_ids: string[] }).items;
+      expect(atItems).toHaveLength(INVENTORY_LABEL_SELECTION_MAX_ITEMS);
+      expect(atItems.map(({ id }) => id)).toEqual(database.client.query(
+        `SELECT id FROM inventory_assets WHERE item_name = 'selection-limit-fixture' AND status = 'ACTIVE'
+         ORDER BY created_at DESC, id DESC`,
+      ).all().map((row: any) => row.id));
+
+      retireMostRecent(ids[1]!);
+      const belowBoundary = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "FILTERS",
+        filters,
+      }));
+      expect(belowBoundary.status).toBe(200);
+      expect((await belowBoundary.json() as { items: Array<{ id: string }> }).items).toHaveLength(
+        INVENTORY_LABEL_SELECTION_MAX_ITEMS - 1,
+      );
+
+      const exactIdBoundary = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "IDS",
+        asset_ids: ids.slice(0, INVENTORY_LABEL_SELECTION_MAX_ITEMS),
+      }));
+      expect(exactIdBoundary.status).toBe(200);
+      expect((await exactIdBoundary.json() as { items: Array<{ id: string }> }).items.map(({ id }) => id))
+        .toEqual(ids.slice(0, INVENTORY_LABEL_SELECTION_MAX_ITEMS));
+
+      const oversizedIdBoundary = await app.handle(request("POST", "/api/inventory/labels/selection-manifest", cookie, {
+        scope: "IDS",
+        asset_ids: ids,
+      }));
+      const oversizedIdError = await oversizedIdBoundary.json();
+      expect(oversizedIdBoundary.status).toBe(400);
+      expect(oversizedIdError).toEqual({ error: {
+        code: "VALIDATION_ERROR",
+        message: "Request failed schema validation.",
+      } });
     } finally {
       database.close();
       rmSync(root, { recursive: true, force: true });

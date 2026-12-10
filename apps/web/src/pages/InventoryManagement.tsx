@@ -28,6 +28,10 @@ import {
   type InventorySchoolUnitDto,
   type LabelFitDiagnosticDto,
   type InventoryLabelHistoryEntryDto,
+  type InventoryLabelSettingsResponseDto,
+  type InventoryLabelSettingsUpdateRequestDto,
+  type InventoryLabelSelectionFiltersDto,
+  type InventoryLabelSelectionRequestDto,
 } from "@operatoros/contracts/inventory";
 import { AppLink } from "../components/AppLink";
 import { PageHeader } from "../components/common/page-header";
@@ -54,15 +58,26 @@ import {
   previewInventoryImport,
   commitInventoryImport,
   previewLabels,
-  downloadLabelsPdf,
+  previewLabelsPdf,
   fetchInventoryLabelHistory,
   confirmInventoryLabelPrint,
   downloadCalibrationPdf,
+  fetchInventoryLabelSettings,
+  updateInventoryLabelSettings,
+  resolveInventoryLabelSelection,
+  generateInventoryLabelPdf,
 } from "../api/inventory";
 import { useAuth } from "../context/AuthContext";
 import { fetchInventoryMasterData } from "../api/inventory";
 import { InventoryMasterDataDialog } from "../components/inventory/InventoryMasterDataDialog";
 import { saveBlob } from "../lib/download";
+import {
+  createInventoryLabelBatchPlan,
+  splitInventoryLabelBatch,
+  InventoryLabelBatchPlanError,
+  type InventoryLabelManifestItem,
+  type InventoryLabelBatch,
+} from "../lib/inventory/label-batching";
 
 const CONDITIONS: { value: AssetConditionDto; label: string; variant: "success" | "warning" | "danger" }[] = [
   { value: "BAIK", label: "Baik", variant: "success" },
@@ -176,6 +191,7 @@ export default function InventoryManagement() {
   const [editingAsset, setEditingAsset] = useState<AssetDtoType | null>(null);
   const [retiringAsset, setRetiringAsset] = useState<AssetDtoType | null>(null);
   const [isLabelModalOpen, setIsLabelModalOpen] = useState(false);
+  const [hasOpenedLabelModal, setHasOpenedLabelModal] = useState(false);
   const [isMasterDataOpen, setIsMasterDataOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [importFile, setImportFile] = useState<File | null>(null);
@@ -209,6 +225,11 @@ export default function InventoryManagement() {
     if (budgetYear) p.budget_year = budgetYear;
     return p;
   }, [search, selectedUnit, selectedCategory, selectedFunding, selectedCondition, selectedStatus, budgetYear, page]);
+
+  const labelSelectionFilters = useMemo(() => {
+    const { limit: _limit, offset: _offset, ...filters } = queryParams;
+    return filters as InventoryLabelSelectionFiltersDto;
+  }, [queryParams]);
 
   const summaryParams = useMemo(() => {
     const p: Record<string, any> = {};
@@ -304,7 +325,10 @@ export default function InventoryManagement() {
               </>
             )}
             <Button
-              onClick={() => setIsLabelModalOpen(true)}
+              onClick={() => {
+                setHasOpenedLabelModal(true);
+                setIsLabelModalOpen(true);
+              }}
               variant="outline"
               className="gap-1.5"
             >
@@ -631,11 +655,11 @@ export default function InventoryManagement() {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t p-4">
               <span className="text-xs text-muted-foreground">
                 Menampilkan {page * pageSize + 1}–{Math.min((page + 1) * pageSize, totalAssets)} dari {totalAssets} aset
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   size="sm"
                   variant="outline"
@@ -836,9 +860,12 @@ export default function InventoryManagement() {
         />
       )}
 
-      {isLabelModalOpen && (
+      {hasOpenedLabelModal && (
         <LabelPrintModal
-          selectedIds={selectedAssetIds.size > 0 ? Array.from(selectedAssetIds) : assets.map((a) => a.id)}
+          open={isLabelModalOpen}
+          selectedIds={Array.from(selectedAssetIds)}
+          currentPageIds={assets.map((asset) => asset.id)}
+          filters={labelSelectionFilters}
           onClose={() => setIsLabelModalOpen(false)}
         />
       )}
@@ -1886,13 +1913,29 @@ function saveLabelPrintPrefs(prefs: LabelPrintPrefs): void {
   }
 }
 
+type LabelPrintScope = "SELECTED" | "CURRENT_PAGE" | "ALL_FILTERED";
+type LabelBatchOutcome = {
+  status: "GENERATED" | "FAILED" | "UNCERTAIN";
+  attemptedAt: string;
+  generationId?: string | null;
+  fileAvailable?: boolean;
+};
+
 function LabelPrintModal({
+  open,
   selectedIds,
+  currentPageIds,
+  filters,
   onClose,
 }: {
+  open: boolean;
   selectedIds: string[];
+  currentPageIds: string[];
+  filters: InventoryLabelSelectionFiltersDto;
   onClose: () => void;
 }) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const templates = useMemo(() => getRegisteredLabelTemplates(), []);
   const manufacturerTemplates = useMemo(
     () => templates.filter((t) => t.family === "manufacturer"),
@@ -1926,6 +1969,30 @@ function LabelPrintModal({
     initialCal?.cuttingGuides ?? activeTemplate.defaultCuttingGuides,
   );
   const [isGenerating, setIsGenerating] = useState(false);
+  const [activeView, setActiveView] = useState<"print" | "history" | "calibration">("print");
+  const [selectionScope, setSelectionScope] = useState<LabelPrintScope>(selectedIds.length
+    ? "SELECTED"
+    : currentPageIds.length ? "CURRENT_PAGE" : "ALL_FILTERED");
+  const [selectionRequest, setSelectionRequest] = useState<InventoryLabelSelectionRequestDto>(() => selectedIds.length
+    ? { scope: "IDS", asset_ids: selectedIds }
+    : currentPageIds.length
+      ? { scope: "IDS", asset_ids: currentPageIds }
+      : { scope: "FILTERS", filters });
+  const [resolvedSelection, setResolvedSelection] = useState<InventoryLabelManifestItem[]>([]);
+  const [selectionPending, setSelectionPending] = useState(false);
+  const [selectionError, setSelectionError] = useState("");
+  const [activeBatchIndex, setActiveBatchIndex] = useState(0);
+  const [plannedBatches, setPlannedBatches] = useState<InventoryLabelBatch[] | null>(null);
+  const [needsBatchReplan, setNeedsBatchReplan] = useState(false);
+  const [batchOutcomes, setBatchOutcomes] = useState<Record<number, LabelBatchOutcome>>({});
+  const [uncertainRetryAuthorized, setUncertainRetryAuthorized] = useState(false);
+  const [historyCheckedWithoutMatch, setHistoryCheckedWithoutMatch] = useState(false);
+  const hasCommittedOrUncertainBatch = Object.values(batchOutcomes).some(({ status }) => status === "GENERATED" || status === "UNCERTAIN");
+  const [labelVisualPreview, setLabelVisualPreview] = useState<{
+    requestKey: string;
+    url: string;
+    token: string;
+  } | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [fitDiagnostics, setFitDiagnostics] = useState<LabelFitDiagnosticDto[]>([]);
   const [missingAssetIds, setMissingAssetIds] = useState<string[]>([]);
@@ -1933,6 +2000,29 @@ function LabelPrintModal({
   const [replacementSelection, setReplacementSelection] = useState<number[]>([]);
   const [replacementReason, setReplacementReason] = useState("");
   const queryClient = useQueryClient();
+  const labelSettingsQuery = useQuery({
+    queryKey: queryKeys.inventory.labelSettings(),
+    queryFn: fetchInventoryLabelSettings,
+  });
+  const [layoutVersion, setLayoutVersion] = useState<InventoryLabelSettingsResponseDto["layout_version"]>("institutional-v1");
+  const [headerMode, setHeaderMode] = useState<InventoryLabelSettingsResponseDto["header_mode"]>("LOGO_AND_NAME");
+  useEffect(() => {
+    if (!labelSettingsQuery.data) return;
+    setLayoutVersion(labelSettingsQuery.data.layout_version);
+    setHeaderMode(labelSettingsQuery.data.header_mode);
+  }, [labelSettingsQuery.data]);
+  const settingsMutation = useMutation({
+    mutationFn: updateInventoryLabelSettings,
+    onSuccess: (settings) => {
+      queryClient.setQueryData(queryKeys.inventory.labelSettings(), settings);
+      setErrorMsg("");
+    },
+    onError: (error) => setErrorMsg(getPageApiError(error, "Gagal menyimpan konfigurasi header label.")),
+  });
+  const settingsSaved = labelSettingsQuery.data;
+  const settingsDirty = Boolean(settingsSaved && (
+    settingsSaved.layout_version !== layoutVersion || settingsSaved.header_mode !== headerMode
+  ));
   const labelHistoryQuery = useInfiniteQuery({
     queryKey: queryKeys.inventory.labelHistory(),
     initialPageParam: undefined as string | undefined,
@@ -1947,12 +2037,138 @@ function LabelPrintModal({
     },
     onError: () => setErrorMsg("Konfirmasi cetak fisik tidak dapat disimpan. Coba lagi."),
   });
-  const printAssetIds = replacementTarget
-    ? replacementSelection.map((index) => replacementTarget.asset_manifest[index]!.id)
-    : selectedIds;
+
+  const selectionInputsKey = JSON.stringify({ selectedIds, currentPageIds, filters });
+  const currentScopeRequest = useMemo<InventoryLabelSelectionRequestDto>(() => {
+    if (selectionScope === "SELECTED") return { scope: "IDS", asset_ids: selectedIds };
+    if (selectionScope === "CURRENT_PAGE") return { scope: "IDS", asset_ids: currentPageIds };
+    return { scope: "FILTERS", filters: { ...filters } };
+  // The serialized key avoids re-resolving when callers pass a new array/object with the same contents.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectionScope, selectionInputsKey]);
+  const selectionRequestIsCurrent = hasCommittedOrUncertainBatch || JSON.stringify(selectionRequest) === JSON.stringify(currentScopeRequest);
+
+  useEffect(() => {
+    if (hasCommittedOrUncertainBatch) return;
+    setSelectionRequest((current) => JSON.stringify(current) === JSON.stringify(currentScopeRequest) ? current : currentScopeRequest);
+  }, [currentScopeRequest, hasCommittedOrUncertainBatch]);
+
+  useEffect(() => {
+    let current = true;
+    setSelectionPending(true);
+    setSelectionError("");
+    setResolvedSelection([]);
+    setLabelVisualPreview(null);
+    setMissingAssetIds([]);
+    void resolveInventoryLabelSelection(selectionRequest).then((result) => {
+      if (!current) return;
+      if (result.missing_asset_ids.length > 0) {
+        setMissingAssetIds(result.missing_asset_ids);
+        setSelectionError("Beberapa aset tidak lagi tersedia. Perbarui cakupan sebelum mencetak.");
+      } else if (result.items.length === 0) {
+        setSelectionError("Tidak ada aset dalam cakupan ini.");
+      } else {
+        setResolvedSelection(result.items);
+      }
+    }).catch((error) => {
+      if (current) setSelectionError(getPageApiError(error, "Cakupan aset tidak dapat diverifikasi."));
+    }).finally(() => {
+      if (current) setSelectionPending(false);
+    });
+    return () => { current = false; };
+  }, [selectionRequest]);
+
+  const updateSelectionScope = (scope: LabelPrintScope) => {
+    if (hasCommittedOrUncertainBatch) return;
+    setSelectionScope(scope);
+    setErrorMsg("");
+    setLabelVisualPreview(null);
+  };
+
+  const printManifest = replacementTarget
+    ? replacementSelection.map((index) => replacementTarget.asset_manifest[index]!)
+    : resolvedSelection;
+  const batchPlanResult = useMemo(() => {
+    try {
+      return {
+        plan: createInventoryLabelBatchPlan(printManifest, activeTemplate.slotsPerPage, startingIndex),
+        error: "",
+      };
+    } catch (error) {
+      return {
+        plan: null,
+        error: error instanceof InventoryLabelBatchPlanError
+          ? error.message
+          : "Rencana label tidak dapat disusun.",
+      };
+    }
+  }, [printManifest, activeTemplate.slotsPerPage, startingIndex]);
+  const batchPlan = batchPlanResult.plan;
+  const activeBatches = plannedBatches ?? batchPlan?.batches ?? [];
+  const plannedPageCount = activeBatches.reduce((total, batch) => total + batch.pageCount, 0);
+  const finalBatch = activeBatches.at(-1);
+  const plannedRemainingSlots = finalBatch
+    ? finalBatch.pageCount * activeTemplate.slotsPerPage - finalBatch.items.length - finalBatch.startingIndex
+    : 0;
+  const currentBatch = activeBatches[activeBatchIndex] ?? null;
+  const printAssetIds = currentBatch?.items.map(({ id }) => id) ?? [];
+  const currentBatchOutcome = batchOutcomes[activeBatchIndex];
+  const labelRequestBody = {
+    asset_ids: printAssetIds,
+    template_id: activeTemplate.id,
+    starting_index: currentBatch?.startingIndex ?? startingIndex,
+    offset_x_mm: offsetX,
+    offset_y_mm: offsetY,
+    monochrome,
+    cutting_guides: activeTemplate.supportsCuttingGuides ? cuttingGuides : false,
+    ...(replacementTarget ? {
+      replacement: { generation_id: replacementTarget.id, reason: replacementReason.trim() },
+    } : {}),
+  };
+  const labelRequestKey = JSON.stringify({
+    request: labelRequestBody,
+    layoutVersion: settingsSaved?.layout_version,
+    headerMode: settingsSaved?.header_mode,
+    settingsUpdatedAt: settingsSaved?.updated_at,
+  });
+  const workflowPlanKey = JSON.stringify({
+    selection: printManifest,
+    scope: selectionScope,
+    templateId: activeTemplate.id,
+    startingIndex,
+    offsetX,
+    offsetY,
+    monochrome,
+    cuttingGuides,
+    layoutVersion: settingsSaved?.layout_version,
+    headerMode: settingsSaved?.header_mode,
+    settingsUpdatedAt: settingsSaved?.updated_at,
+    replacement: replacementTarget?.id ?? null,
+    replacementReason,
+  });
+  useEffect(() => {
+    setActiveBatchIndex(0);
+    setPlannedBatches(null);
+    setNeedsBatchReplan(false);
+    setBatchOutcomes({});
+    setUncertainRetryAuthorized(false);
+    setHistoryCheckedWithoutMatch(false);
+    setLabelVisualPreview(null);
+  }, [workflowPlanKey]);
+  const currentLabelVisualPreview = labelVisualPreview?.requestKey === labelRequestKey ? labelVisualPreview : null;
+  useEffect(() => {
+    if (labelVisualPreview && labelVisualPreview.requestKey !== labelRequestKey) setLabelVisualPreview(null);
+  }, [labelVisualPreview, labelRequestKey]);
+  useEffect(() => {
+    const url = labelVisualPreview?.url;
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [labelVisualPreview?.url]);
   const labelHistoryItems = labelHistoryQuery.data?.pages.flatMap((page) => page.items) ?? [];
 
   const handleSelectTemplate = (nextTemplate: ResolvedLabelTemplate) => {
+    if (hasCommittedOrUncertainBatch) return;
     setFitDiagnostics([]);
     setTemplateId(nextTemplate.id);
     if (startingIndex >= nextTemplate.slotsPerPage) {
@@ -1978,17 +2194,42 @@ function LabelPrintModal({
   }, [activeTemplate.id, activeTemplate.supportsCuttingGuides, offsetX, offsetY, monochrome, cuttingGuides]);
 
   const pages = useMemo(
-    () => paginateLabelItems(activeTemplate, printAssetIds, startingIndex),
-    [activeTemplate, printAssetIds, startingIndex],
+    () => paginateLabelItems(activeTemplate, printAssetIds, currentBatch?.startingIndex ?? startingIndex),
+    [activeTemplate, printAssetIds, currentBatch?.startingIndex, startingIndex],
   );
   const totalPages = pages.length;
 
   const handleResetCalibration = () => {
+    if (hasCommittedOrUncertainBatch) return;
     setOffsetX(activeTemplate.defaultOffsetXMm);
     setOffsetY(activeTemplate.defaultOffsetYMm);
   };
 
   const handleGeneratePdf = async (mode: "preview" | "download") => {
+    if (!selectionRequestIsCurrent) {
+      setErrorMsg("Cakupan aset berubah. Verifikasi ulang daftar aset sebelum melanjutkan.");
+      return;
+    }
+    if (selectionPending || selectionError || !currentBatch) {
+      setErrorMsg(selectionError || batchPlanResult.error || "Pilih cakupan aset yang valid sebelum membuat PDF.");
+      return;
+    }
+    if (currentBatchOutcome?.status === "UNCERTAIN" && !uncertainRetryAuthorized) {
+      setErrorMsg("Hasil batch sebelumnya belum pasti. Periksa riwayat sebelum memutuskan untuk mencoba ulang.");
+      return;
+    }
+    if (!settingsSaved || labelSettingsQuery.isError) {
+      setErrorMsg("Konfigurasi header label tidak dapat dimuat. Perbarui dialog sebelum membuat PDF.");
+      return;
+    }
+    if (settingsDirty) {
+      setErrorMsg("Simpan konfigurasi header sebelum membuat PDF label.");
+      return;
+    }
+    if (settingsMutation.isPending) {
+      setErrorMsg("Tunggu sampai konfigurasi header selesai disimpan sebelum membuat PDF label.");
+      return;
+    }
     if (replacementTarget && !replacementReason.trim()) {
       setErrorMsg("Isi alasan pembuatan label pengganti.");
       return;
@@ -1997,51 +2238,92 @@ function LabelPrintModal({
       setErrorMsg("Pilih setidaknya satu aset untuk label pengganti.");
       return;
     }
+    if (mode === "download" && !currentLabelVisualPreview) {
+      setErrorMsg("Buat pratinjau visual terbaru sebelum mengunduh PDF.");
+      return;
+    }
     setIsGenerating(true);
     setErrorMsg("");
     setFitDiagnostics([]);
     setMissingAssetIds([]);
+    let attemptedAt = "";
     try {
-      const requestBody = {
-        asset_ids: printAssetIds,
-        template_id: activeTemplate.id,
-        starting_index: startingIndex,
-        offset_x_mm: offsetX,
-        offset_y_mm: offsetY,
-        monochrome,
-        cutting_guides: activeTemplate.supportsCuttingGuides ? cuttingGuides : false,
-        ...(replacementTarget ? {
-          replacement: { generation_id: replacementTarget.id, reason: replacementReason.trim() },
-        } : {}),
-      };
-      const preflight = await previewLabels(requestBody);
-      const unavailableAssetIds = preflight.missing_asset_ids ?? [];
-      setMissingAssetIds(unavailableAssetIds);
-      if (unavailableAssetIds.length > 0) {
-        setErrorMsg("Sebagian aset yang dipilih sudah tidak tersedia. Muat ulang daftar aset dan pilih kembali sebelum membuat PDF.");
-        return;
-      }
-      if (!preflight.fits) {
-        setFitDiagnostics(preflight.diagnostics);
-        setErrorMsg("Perbaiki isi label yang belum muat sebelum membuat PDF.");
+      if (mode === "preview") {
+        setLabelVisualPreview(null);
+        const preflight = await previewLabels(labelRequestBody);
+        const unavailableAssetIds = preflight.missing_asset_ids ?? [];
+        setMissingAssetIds(unavailableAssetIds);
+        if (unavailableAssetIds.length > 0) {
+          setErrorMsg("Sebagian aset yang dipilih sudah tidak tersedia. Muat ulang daftar aset dan pilih kembali sebelum membuat PDF.");
+          return;
+        }
+        if (!preflight.fits) {
+          setFitDiagnostics(preflight.diagnostics);
+          setErrorMsg("Perbaiki isi label yang belum muat sebelum membuat PDF.");
+          return;
+        }
+        if (!preflight.preview_token) {
+          setErrorMsg("Pratinjau tidak dapat diverifikasi. Jalankan pratinjau kembali.");
+          return;
+        }
+        const blob = await previewLabelsPdf({ ...labelRequestBody, preview_token: preflight.preview_token });
+        setNeedsBatchReplan(false);
+        setLabelVisualPreview({
+          requestKey: labelRequestKey,
+          url: URL.createObjectURL(blob),
+          token: preflight.preview_token,
+        });
         return;
       }
 
-      const blob = await downloadLabelsPdf(requestBody);
+      if (!currentLabelVisualPreview) {
+        setErrorMsg("Buat pratinjau visual terbaru sebelum mengunduh PDF.");
+        return;
+      }
+      attemptedAt = new Date().toISOString();
+      const { blob, generationId } = await generateInventoryLabelPdf({
+        ...labelRequestBody,
+        preview_token: currentLabelVisualPreview.token,
+      });
       await queryClient.invalidateQueries({ queryKey: queryKeys.inventory.labelHistory() });
 
       const url = URL.createObjectURL(blob);
-      if (mode === "download") {
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `label-aset-${activeTemplate.id}-${new Date().toISOString().slice(0, 10)}.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      } else {
-        window.open(url, "_blank");
-      }
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `label-aset-${activeTemplate.id}-${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBatchOutcomes((current) => ({
+        ...current,
+        [activeBatchIndex]: { status: "GENERATED", attemptedAt, generationId, fileAvailable: true },
+      }));
+      setUncertainRetryAuthorized(false);
+      setLabelVisualPreview(null);
+      setActiveBatchIndex((index) => index + 1);
     } catch (err) {
+      const isPdfLimit = isApiError(err) && err.status === 413;
+      if (isPdfLimit) setNeedsBatchReplan(true);
+      if (mode === "download" && currentBatch) {
+        const uncertain = !isApiError(err) || err.status === null || err.status >= 500;
+        setBatchOutcomes((current) => ({
+          ...current,
+          [activeBatchIndex]: {
+            status: uncertain ? "UNCERTAIN" : "FAILED",
+            attemptedAt: attemptedAt || new Date().toISOString(),
+          },
+        }));
+        setUncertainRetryAuthorized(false);
+      }
+      const previewCode = isApiError(err) && err.data && typeof err.data === "object" && "code" in err.data
+        ? (err.data as { code?: unknown }).code
+        : undefined;
+      if (previewCode === "LABEL_PREVIEW_STALE" || previewCode === "LABEL_PREVIEW_INVALID" || previewCode === "LABEL_PREVIEW_REQUIRED") {
+        setLabelVisualPreview(null);
+        setErrorMsg("Data label berubah setelah pratinjau. Tinjau pratinjau visual terbaru sebelum mengunduh PDF.");
+        return;
+      }
       if (isApiError(err) && err.data && typeof err.data === "object" && "diagnostics" in err.data) {
         const diagnostics = (err.data as { diagnostics?: unknown }).diagnostics;
         if (Array.isArray(diagnostics)) {
@@ -2062,6 +2344,70 @@ function LabelPrintModal({
     }
   };
 
+  const handleReplanSmallerBatch = () => {
+    try {
+      const nextBatches = splitInventoryLabelBatch(activeBatches, activeBatchIndex, activeTemplate.slotsPerPage);
+      setPlannedBatches(nextBatches);
+      setBatchOutcomes((current) => {
+        const next = { ...current };
+        delete next[activeBatchIndex];
+        return next;
+      });
+      setNeedsBatchReplan(false);
+      setLabelVisualPreview(null);
+      setErrorMsg("Rencana diperbarui. Pratinjau batch yang lebih kecil sebelum membuatnya.");
+    } catch (error) {
+      setErrorMsg(getPageApiError(error, "Batch ini tidak dapat dibagi lebih kecil."));
+    }
+  };
+
+  const reconcileUncertainBatch = async () => {
+    if (currentBatchOutcome?.status !== "UNCERTAIN" || !currentBatch) return;
+    setIsGenerating(true);
+    setErrorMsg("");
+    try {
+      let cursor: string | undefined;
+      let matched: InventoryLabelHistoryEntryDto | undefined;
+      let pagesScanned = 0;
+      const expectedManifest = currentBatch.items.map(({ id, asset_code }) => `${id}\u0000${asset_code}`).join("\u0001");
+      while (pagesScanned < 25) {
+        const history = await fetchInventoryLabelHistory(cursor);
+        pagesScanned++;
+        matched = history.items.find((entry) =>
+          entry.actor_id === user?.username &&
+          entry.generated_at >= currentBatchOutcome.attemptedAt &&
+          entry.template_id === activeTemplate.id &&
+          entry.layout_version === settingsSaved?.layout_version &&
+          entry.generation_kind === (replacementTarget ? "REPLACEMENT" : "ORIGINAL") &&
+          entry.replacement_of_id === (replacementTarget?.id ?? null) &&
+          entry.starting_index === currentBatch.startingIndex &&
+          entry.offset_x_mm === offsetX && entry.offset_y_mm === offsetY &&
+          entry.monochrome === monochrome &&
+          entry.cutting_guides === (activeTemplate.supportsCuttingGuides ? cuttingGuides : false) &&
+          entry.asset_manifest.map(({ id, asset_code }) => `${id}\u0000${asset_code}`).join("\u0001") === expectedManifest,
+        );
+        if (matched || !history.next_cursor) break;
+        cursor = history.next_cursor;
+      }
+      if (matched) {
+        setBatchOutcomes((current) => ({
+          ...current,
+          [activeBatchIndex]: { ...currentBatchOutcome, status: "GENERATED", generationId: matched!.id, fileAvailable: false },
+        }));
+        setActiveBatchIndex((index) => index + 1);
+        setErrorMsg("Riwayat mengonfirmasi bahwa batch telah dibuat. PDF dari respons yang hilang tidak tersedia untuk diunduh ulang.");
+        await queryClient.invalidateQueries({ queryKey: queryKeys.inventory.labelHistory() });
+      } else {
+        setHistoryCheckedWithoutMatch(true);
+        setErrorMsg("Tidak ada catatan yang cocok pada riwayat yang diperiksa. Ini belum membuktikan bahwa pembuatan gagal; percobaan ulang dapat menghasilkan duplikasi.");
+      }
+    } catch (error) {
+      setErrorMsg(getPageApiError(error, "Riwayat tidak dapat diperiksa. Batch tetap berstatus belum pasti."));
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const handleCalibrationPdf = async () => {
     setIsGenerating(true);
     setErrorMsg("");
@@ -2074,7 +2420,12 @@ function LabelPrintModal({
         cutting_guides: activeTemplate.supportsCuttingGuides ? cuttingGuides : false,
       });
       const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
+      const opened = window.open(url, "_blank", "noopener");
+      if (opened) window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      else {
+        URL.revokeObjectURL(url);
+        setErrorMsg("Jendela PDF kalibrasi diblokir. Izinkan pop-up lalu coba lagi.");
+      }
     } catch (err) {
       setErrorMsg(getPageApiError(err, "Gagal membuat dokumen kalibrasi PDF."));
     } finally {
@@ -2089,6 +2440,7 @@ function LabelPrintModal({
         key={tpl.id}
         type="button"
         onClick={() => handleSelectTemplate(tpl)}
+        disabled={hasCommittedOrUncertainBatch}
         className={`text-left cursor-pointer rounded-lg border p-3 transition-all ${
           isSelected ? "border-primary bg-primary/5 ring-2 ring-primary" : "border-border hover:bg-muted/30"
         }`}
@@ -2110,8 +2462,8 @@ function LabelPrintModal({
   };
 
   return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+    <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) { setLabelVisualPreview(null); onClose(); } }}>
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Printer className="size-5 text-primary" />
@@ -2122,7 +2474,23 @@ function LabelPrintModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Tugas label inventaris">
+          {([
+            ["print", "Cetak label"],
+            ["history", "Riwayat"],
+            ["calibration", "Kalibrasi"],
+          ] as const).map(([view, label]) => (
+            <Button key={view} type="button" size="sm" variant={activeView === view ? "default" : "outline"}
+              aria-pressed={activeView === view} onClick={() => setActiveView(view)}>
+              {label}
+            </Button>
+          ))}
+        </div>
+
+        <div className={activeView === "print" && currentLabelVisualPreview
+          ? "grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(24rem,0.9fr)]"
+          : ""}>
+        <div className="min-w-0 space-y-4">
           {errorMsg && (
             <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{errorMsg}</div>
           )}
@@ -2141,12 +2509,120 @@ function LabelPrintModal({
             </ul>
           )}
 
+          {activeView === "print" && (
+            <section className="space-y-2 rounded-md border p-3" aria-label="Cakupan aset label">
+              <div>
+                <h3 className="text-sm font-semibold">Cakupan aset</h3>
+                <p className="text-xs text-muted-foreground">Pilih baris, halaman yang sedang tampil, atau semua hasil filter. Halaman ini tidak berarti semua hasil.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant={selectionScope === "SELECTED" ? "default" : "outline"}
+                  disabled={selectedIds.length === 0 || hasCommittedOrUncertainBatch || isGenerating}
+                  aria-pressed={selectionScope === "SELECTED"} onClick={() => updateSelectionScope("SELECTED")}>
+                  Baris dipilih ({selectedIds.length})
+                </Button>
+                <Button type="button" size="sm" variant={selectionScope === "CURRENT_PAGE" ? "default" : "outline"}
+                  disabled={currentPageIds.length === 0 || hasCommittedOrUncertainBatch || isGenerating}
+                  aria-pressed={selectionScope === "CURRENT_PAGE"} onClick={() => updateSelectionScope("CURRENT_PAGE")}>
+                  Halaman ini ({currentPageIds.length})
+                </Button>
+                <Button type="button" size="sm" variant={selectionScope === "ALL_FILTERED" ? "default" : "outline"}
+                  disabled={hasCommittedOrUncertainBatch || isGenerating}
+                  aria-pressed={selectionScope === "ALL_FILTERED"} onClick={() => updateSelectionScope("ALL_FILTERED")}>
+                  Semua hasil filter aktif
+                </Button>
+                <Button type="button" size="sm" variant="ghost" disabled={selectionPending || hasCommittedOrUncertainBatch || isGenerating}
+                  onClick={() => updateSelectionScope(selectionScope)}>
+                  Perbarui cakupan
+                </Button>
+              </div>
+              {!selectionRequestIsCurrent ? <p role="status" className="text-xs text-muted-foreground">Filter atau pilihan berubah; memverifikasi ulang cakupan…</p> : null}
+              {selectionPending ? <p role="status" className="text-xs text-muted-foreground">Memverifikasi daftar aset…</p> : null}
+              {selectionError ? <p role="alert" className="text-xs text-destructive">{selectionError}</p> : null}
+              <p className="text-xs">{resolvedSelection.length} aset terverifikasi dalam cakupan ini.</p>
+            </section>
+          )}
+
+          {activeView === "print" && batchPlan && (
+            <section className="space-y-2 rounded-md border bg-muted/20 p-3" aria-label="Rencana batch cetak">
+              <h3 className="text-sm font-semibold">Rencana cetak</h3>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                <span>{printManifest.length} label</span>
+                <span>{activeTemplate.shortLabel} · {activeTemplate.slotsPerPage} label/lembar</span>
+                <span>Header: {settingsSaved?.header_mode ?? "memuat"}</span>
+                <span>Slot awal: #{startingIndex + 1}</span>
+                <span>{plannedPageCount} lembar</span>
+                <span>{plannedRemainingSlots} slot kosong di lembar terakhir</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Cetak pada 100% (Actual Size) dengan Fit to Page dimatikan. Slot awal berlaku untuk batch pertama; batch berikutnya mulai dari slot #1. Offset X/Y berlaku di setiap batch.
+              </p>
+              {activeBatches.length > 0 ? (
+                <ol className="max-h-32 space-y-1 overflow-y-auto text-xs" aria-label="Daftar batch">
+                  {activeBatches.map((batch, index) => {
+                    const outcome = batchOutcomes[index];
+                    const state = outcome?.status === "GENERATED"
+                      ? outcome.fileAvailable === false ? "Tercatat di riwayat; file tidak tersedia" : "Berhasil dibuat"
+                      : outcome?.status === "FAILED" ? "Gagal; belum tercatat"
+                        : outcome?.status === "UNCERTAIN" ? "Belum pasti; periksa riwayat"
+                          : "Belum dicoba";
+                    return <li key={`${index}-${batch.items[0]?.id}`} aria-current={index === activeBatchIndex ? "step" : undefined}>
+                      Batch {index + 1}: {batch.items.length} label · {batch.pageCount} lembar · mulai slot #{batch.startingIndex + 1} · {state}
+                    </li>;
+                  })}
+                </ol>
+              ) : null}
+              {batchPlanResult.error ? <p role="alert" className="text-xs text-destructive">{batchPlanResult.error}</p> : null}
+              {needsBatchReplan ? (
+                <Button type="button" size="sm" variant="outline" disabled={isGenerating || !currentBatch || currentBatch.items.length < 2} onClick={handleReplanSmallerBatch}>
+                  Bagi batch lebih kecil
+                </Button>
+              ) : null}
+              {hasCommittedOrUncertainBatch ? (
+                <Button type="button" size="sm" variant="destructive" disabled={isGenerating}
+                  onClick={() => {
+                    if (!window.confirm("Mulai rencana baru? Ini dapat membuat ulang label dari batch yang sudah berhasil atau belum pasti.")) return;
+                    setBatchOutcomes({});
+                    setActiveBatchIndex(0);
+                    setPlannedBatches(null);
+                    setUncertainRetryAuthorized(false);
+                    setHistoryCheckedWithoutMatch(false);
+                    setLabelVisualPreview(null);
+                    setErrorMsg("Rencana baru dimulai. Periksa kembali cakupan sebelum membuat PDF.");
+                  }}>
+                  Mulai rencana baru
+                </Button>
+              ) : null}
+              {currentBatchOutcome?.status === "UNCERTAIN" ? (
+                <div className="space-y-2 rounded border border-amber-500/40 p-2 text-xs" role="status">
+                  <p>Respons akhir tidak memastikan apakah pembuatan tercatat. Jangan ulangi sebelum memeriksa riwayat.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" size="sm" variant="outline" disabled={isGenerating} onClick={() => void reconcileUncertainBatch()}>
+                      Periksa riwayat batch
+                    </Button>
+                    {historyCheckedWithoutMatch ? (
+                      <Button type="button" size="sm" variant="destructive" disabled={isGenerating}
+                        onClick={() => {
+                          setUncertainRetryAuthorized(true);
+                          setHistoryCheckedWithoutMatch(false);
+                          setLabelVisualPreview(null);
+                          setErrorMsg("Percobaan ulang diizinkan dengan risiko duplikasi. Buat pratinjau visual baru sebelum melanjutkan.");
+                        }}>
+                        Izinkan percobaan ulang berisiko
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+            </section>
+          )}
+
           <p className="text-xs text-muted-foreground">
             Pembuatan PDF dicatat terpisah dari konfirmasi bahwa label telah dicetak secara fisik.
           </p>
 
           {/* Grouped Template Selection */}
-          <div className="space-y-3">
+          <div className="space-y-3" hidden={activeView !== "print"}>
             <div>
               <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
                 Lembar Stiker Pabrikan — Utama
@@ -2167,7 +2643,7 @@ function LabelPrintModal({
           </div>
 
           {/* Active Template Info & Geometry Status */}
-          <div className="rounded-md border bg-muted/20 p-2.5 text-xs space-y-1">
+          <div className="rounded-md border bg-muted/20 p-2.5 text-xs space-y-1" hidden={activeView !== "print"}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium text-foreground">{activeTemplate.name}</span>
               <Badge variant="secondary" className="text-[10px]">
@@ -2184,8 +2660,65 @@ function LabelPrintModal({
             </div>
           </div>
 
+          <section className="space-y-2 rounded-md border p-3" aria-label="Konfigurasi header label" hidden={activeView !== "print"}>
+            <div>
+              <h3 className="text-sm font-semibold">Header institusi</h3>
+              <p className="text-xs text-muted-foreground">Konfigurasi ini berlaku untuk PDF label inventaris berikutnya dan tidak mengubah laporan akademik.</p>
+            </div>
+            {labelSettingsQuery.isPending ? <p className="text-xs text-muted-foreground">Memuat konfigurasi header…</p> : null}
+            {labelSettingsQuery.isError ? <p role="alert" className="text-xs text-destructive">Konfigurasi header tidak dapat dimuat.</p> : null}
+            {settingsSaved && !isAdmin ? (
+              <p className="text-xs text-muted-foreground">{settingsSaved.layout_version} · {settingsSaved.header_mode}</p>
+            ) : null}
+            {isAdmin ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <Label htmlFor="inventory-label-layout-version">Versi layout</Label>
+                  <select
+                    id="inventory-label-layout-version"
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                    value={layoutVersion}
+                    disabled={!settingsSaved || settingsMutation.isPending || hasCommittedOrUncertainBatch}
+                    onChange={(event) => setLayoutVersion(event.target.value as InventoryLabelSettingsUpdateRequestDto["layout_version"])}
+                  >
+                    <option value="institutional-v1">Legacy (institutional-v1)</option>
+                    <option value="institutional-v2">Institutional V2</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="inventory-label-header-mode">Mode header</Label>
+                  <select
+                    id="inventory-label-header-mode"
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                    value={headerMode}
+                    disabled={!settingsSaved || layoutVersion !== "institutional-v2" || settingsMutation.isPending || hasCommittedOrUncertainBatch}
+                    onChange={(event) => setHeaderMode(event.target.value as InventoryLabelSettingsUpdateRequestDto["header_mode"])}
+                  >
+                    <option value="LOGO_ONLY">Logo dan unit sekolah</option>
+                    <option value="LOGO_AND_NAME">Logo, nama institusi, dan unit</option>
+                    <option value="NAME_ONLY">Nama institusi dan unit</option>
+                  </select>
+                </div>
+                {layoutVersion === "institutional-v2" && headerMode === "LOGO_ONLY" ? (
+                  <p className="text-xs text-muted-foreground sm:col-span-2">Mode ini memerlukan logo terkelola. Logo default tidak dapat dihapus sampai mode label diganti.</p>
+                ) : null}
+                <div className="sm:col-span-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={!settingsDirty || !settingsSaved || settingsMutation.isPending || hasCommittedOrUncertainBatch}
+                    onClick={() => settingsMutation.mutate({ layout_version: layoutVersion, header_mode: headerMode })}
+                  >
+                    {settingsMutation.isPending ? "Menyimpan…" : "Simpan header label"}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </section>
+
           {replacementTarget && (
-            <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-50/50 p-3 dark:bg-amber-950/20">
+            <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-50/50 p-3 dark:bg-amber-950/20" hidden={activeView !== "print"}>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-medium">Label pengganti · {replacementTarget.asset_manifest.map(({ asset_code }) => asset_code).join(", ")}</p>
                 <Button type="button" variant="ghost" size="sm" onClick={() => { setReplacementTarget(null); setReplacementSelection([]); setReplacementReason(""); }}>
@@ -2198,6 +2731,7 @@ function LabelPrintModal({
                 maxLength={240}
                 rows={2}
                 value={replacementReason}
+                disabled={hasCommittedOrUncertainBatch}
                 onChange={(event) => setReplacementReason(event.target.value)}
                 placeholder="Contoh: label rusak saat pemasangan"
               />
@@ -2209,6 +2743,7 @@ function LabelPrintModal({
                       type="checkbox"
                       id={`inventory-label-replacement-asset-${index}`}
                       checked={replacementSelection.includes(index)}
+                      disabled={hasCommittedOrUncertainBatch}
                       onChange={(event) => setReplacementSelection((current) =>
                         event.target.checked
                           ? [...current, index].sort((left, right) => left - right)
@@ -2223,7 +2758,7 @@ function LabelPrintModal({
             </div>
           )}
 
-          <section className="space-y-2 rounded-md border p-3" aria-label="Riwayat pembuatan label PDF">
+          <section className="space-y-2 rounded-md border p-3" aria-label="Riwayat pembuatan label PDF" hidden={activeView !== "history"}>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">Riwayat PDF label</h3>
               <Button type="button" variant="ghost" size="sm" onClick={() => void labelHistoryQuery.refetch()} disabled={labelHistoryQuery.isFetching}>
@@ -2240,7 +2775,12 @@ function LabelPrintModal({
                     <span className="font-medium">{entry.generation_kind === "REPLACEMENT" ? "PDF label pengganti dibuat" : "PDF label dibuat"} · {entry.template_id} · {entry.asset_manifest.length} label</span>
                     <span className="text-muted-foreground">{new Date(entry.generated_at).toLocaleString("id-ID")} · {entry.actor_id}</span>
                   </div>
-                  <p className="mt-1 break-words text-muted-foreground">{entry.asset_manifest.map(({ asset_code }) => asset_code).join(", ")}</p>
+                  <details className="mt-1 text-muted-foreground">
+                    <summary className="cursor-pointer">Lihat {entry.asset_manifest.length} aset</summary>
+                    <ol className="mt-1 max-h-32 list-decimal space-y-0.5 overflow-y-auto pl-5">
+                      {entry.asset_manifest.map(({ id, asset_code }, index) => <li key={`${index}-${id}`}>{asset_code}</li>)}
+                    </ol>
+                  </details>
                   {entry.replacement_reason ? <p className="mt-1">Alasan: {entry.replacement_reason}</p> : null}
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <span>{entry.physical_print_confirmed_at ? `Cetak fisik dikonfirmasi oleh ${entry.physical_print_confirmed_by} · ${new Date(entry.physical_print_confirmed_at).toLocaleString("id-ID")}` : "Belum dikonfirmasi sebagai cetak fisik"}</span>
@@ -2266,7 +2806,7 @@ function LabelPrintModal({
           </section>
 
           {/* Visual Starting Position Picker */}
-          <div>
+          <div hidden={activeView !== "print"}>
             <div className="flex items-center justify-between">
               <Label className="text-xs font-semibold">
                 Posisi Awal Stiker (Klik slot untuk mulai cetak dari posisi tersebut):
@@ -2292,7 +2832,8 @@ function LabelPrintModal({
                   <button
                     key={idx}
                     type="button"
-                    onClick={() => { setFitDiagnostics([]); setStartingIndex(idx); }}
+                    onClick={() => { if (!hasCommittedOrUncertainBatch) { setFitDiagnostics([]); setStartingIndex(idx); } }}
+                    disabled={hasCommittedOrUncertainBatch}
                     className={`flex h-9 flex-col items-center justify-center rounded border text-xs font-mono font-medium transition-all ${
                       isSelectedStart
                         ? "border-primary bg-primary text-primary-foreground shadow-sm ring-2 ring-primary ring-offset-1"
@@ -2317,13 +2858,13 @@ function LabelPrintModal({
           </div>
 
           {/* Calibration & Ink Options */}
-          <div className="rounded-lg border bg-muted/10 p-3 space-y-3">
+          <div className="rounded-lg border bg-muted/10 p-3 space-y-3" aria-label="Kalibrasi Margin Printer (+X kanan, +Y atas)" hidden={activeView !== "calibration"}>
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-semibold text-foreground">
                 Kalibrasi Margin Printer (+X kanan, +Y atas)
               </div>
               <div className="flex gap-1.5">
-                <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-[11px]" onClick={handleResetCalibration}>
+                <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-[11px]" onClick={handleResetCalibration} disabled={hasCommittedOrUncertainBatch}>
                   Reset Kalibrasi
                 </Button>
                 <Button
@@ -2350,6 +2891,7 @@ function LabelPrintModal({
                   max={25}
                   value={offsetX}
                   onChange={(e) => { setFitDiagnostics([]); setOffsetX(parseFloat(e.target.value) || 0); }}
+                  disabled={hasCommittedOrUncertainBatch}
                   className="h-8 text-xs font-mono"
                   placeholder="0.0"
                 />
@@ -2364,6 +2906,7 @@ function LabelPrintModal({
                   max={25}
                   value={offsetY}
                   onChange={(e) => { setFitDiagnostics([]); setOffsetY(parseFloat(e.target.value) || 0); }}
+                  disabled={hasCommittedOrUncertainBatch}
                   className="h-8 text-xs font-mono"
                   placeholder="0.0"
                 />
@@ -2376,6 +2919,7 @@ function LabelPrintModal({
                   id="mono-chk"
                   type="checkbox"
                   checked={monochrome}
+                  disabled={hasCommittedOrUncertainBatch}
                   onChange={(e) => { setFitDiagnostics([]); setMonochrome(e.target.checked); }}
                   className="rounded border-gray-300"
                 />
@@ -2388,6 +2932,7 @@ function LabelPrintModal({
                     id="cut-guides-chk"
                     type="checkbox"
                     checked={cuttingGuides}
+                  disabled={hasCommittedOrUncertainBatch}
                     onChange={(e) => { setFitDiagnostics([]); setCuttingGuides(e.target.checked); }}
                     className="rounded border-gray-300"
                   />
@@ -2402,31 +2947,49 @@ function LabelPrintModal({
           </div>
         </div>
 
+        {activeView === "print" && currentLabelVisualPreview && (
+          <section aria-label="Pratinjau visual label" className="min-w-0 space-y-2 border-t pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+            <p className="text-xs text-muted-foreground">
+              Periksa PDF ini. Unduhan final hanya dapat dibuat selama isi label masih sesuai dengan pratinjau.
+            </p>
+            <iframe
+              title="Pratinjau visual PDF label"
+              src={currentLabelVisualPreview.url}
+              className="h-[55vh] min-h-72 w-full rounded border bg-white"
+            />
+          </section>
+        )}
+        </div>
+
         <DialogFooter className="flex flex-wrap items-center justify-between gap-2 sm:justify-between">
           <div className="text-xs text-muted-foreground">
-            {printAssetIds.length} stiker · {totalPages} halaman
+            {activeView === "print" && currentBatch
+              ? `Batch ${activeBatchIndex + 1}/${activeBatches.length} · ${printAssetIds.length} label · ${totalPages} lembar; total rencana ${printManifest.length} label / ${plannedPageCount} lembar`
+              : activeView === "print" && batchPlan && activeBatchIndex >= activeBatches.length
+                ? `${printManifest.length} label selesai dibuat dalam ${activeBatches.length} batch.`
+                : activeView === "print" ? "Pilih cakupan aset untuk memulai." : ""}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={() => { setLabelVisualPreview(null); onClose(); }}>
               Tutup
             </Button>
-            <Button
+            {activeView === "print" && <Button
               type="button"
               variant="outline"
               onClick={() => handleGeneratePdf("download")}
-              disabled={isGenerating || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
+              disabled={isGenerating || selectionPending || !selectionRequestIsCurrent || Boolean(selectionError) || !currentBatch || Boolean(batchPlanResult.error) || !currentLabelVisualPreview || settingsDirty || settingsMutation.isPending || !settingsSaved || Boolean(replacementTarget && !replacementReason.trim()) || (currentBatchOutcome?.status === "UNCERTAIN" && !uncertainRetryAuthorized)}
             >
-              Unduh PDF
-            </Button>
-            <Button
+              {currentBatch ? `Buat & unduh batch ${activeBatchIndex + 1}` : "Semua batch selesai"}
+            </Button>}
+            {activeView === "print" && <Button
               type="button"
               onClick={() => handleGeneratePdf("preview")}
-              disabled={isGenerating || printAssetIds.length === 0 || Boolean(replacementTarget && !replacementReason.trim())}
+              disabled={isGenerating || selectionPending || !selectionRequestIsCurrent || Boolean(selectionError) || !currentBatch || Boolean(batchPlanResult.error) || settingsDirty || settingsMutation.isPending || !settingsSaved || Boolean(replacementTarget && !replacementReason.trim()) || (currentBatchOutcome?.status === "UNCERTAIN" && !uncertainRetryAuthorized)}
               className="gap-1.5"
             >
               <Printer className="size-4" />
-              {isGenerating ? "Menyusun PDF…" : "Cetak Dokumen PDF"}
-            </Button>
+              {isGenerating ? "Menyusun PDF…" : `Pratinjau batch ${activeBatchIndex + 1}`}
+            </Button>}
           </div>
         </DialogFooter>
       </DialogContent>

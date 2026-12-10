@@ -1,4 +1,5 @@
 import { Type, type Static } from "@sinclair/typebox";
+import { InventoryLabelHeaderModeSchema, InventoryLabelLayoutVersionSchema } from "./inventory-labels";
 
 export const AssetCategory = Type.String({ minLength: 2, maxLength: 8, pattern: "^[A-Z0-9]+$" });
 export type AssetCategoryDto = Static<typeof AssetCategory>;
@@ -219,6 +220,41 @@ export const AssetListResponse = Type.Object({
 });
 export type AssetListResponseDto = Static<typeof AssetListResponse>;
 
+// A label operation is limited to 300 IDs per request and at most 300
+// rendered pages in the bounded operator plan. 39 is the largest registered
+// template capacity, so this caps one resolved selection at 11,700 assets.
+export const INVENTORY_LABEL_SELECTION_MAX_ITEMS = 300 * 39;
+const InventoryLabelSelectionFilters = Type.Object({
+  school_unit_id: Type.Optional(Type.String()),
+  current_unit_id: Type.Optional(Type.String()),
+  category: Type.Optional(AssetCategory),
+  funding_source: Type.Optional(FundingSource),
+  condition: Type.Optional(AssetCondition),
+  status: Type.Optional(AssetStatus),
+  budget_year: Type.Optional(Type.String()),
+  search: Type.Optional(Type.String()),
+}, { additionalProperties: false });
+export type InventoryLabelSelectionFiltersDto = Static<typeof InventoryLabelSelectionFilters>;
+
+export const InventoryLabelSelectionRequest = Type.Object({
+  scope: Type.Union([Type.Literal("IDS"), Type.Literal("FILTERS")]),
+  asset_ids: Type.Optional(Type.Array(Type.String({ minLength: 1 }), {
+    minItems: 1,
+    maxItems: INVENTORY_LABEL_SELECTION_MAX_ITEMS,
+  })),
+  filters: Type.Optional(InventoryLabelSelectionFilters),
+}, { additionalProperties: false });
+export type InventoryLabelSelectionRequestDto = Static<typeof InventoryLabelSelectionRequest>;
+
+export const InventoryLabelSelectionManifestResponse = Type.Object({
+  items: Type.Array(Type.Object({
+    id: Type.String({ minLength: 1 }),
+    asset_code: Type.String({ minLength: 1 }),
+  }), { maxItems: INVENTORY_LABEL_SELECTION_MAX_ITEMS }),
+  missing_asset_ids: Type.Array(Type.String()),
+});
+export type InventoryLabelSelectionManifestResponseDto = Static<typeof InventoryLabelSelectionManifestResponse>;
+
 export const InventorySummaryResponse = Type.Object({
   total_assets: Type.Integer({ minimum: 0 }),
   total_value: Type.Number({ minimum: 0 }),
@@ -260,6 +296,7 @@ export const LabelPrintRequest = Type.Object({
   offset_y_mm: Type.Optional(Type.Number({ minimum: -25, maximum: 25 })),
   monochrome: Type.Optional(Type.Boolean()),
   cutting_guides: Type.Optional(Type.Boolean()),
+  preview_token: Type.Optional(Type.String({ minLength: 1, maxLength: 256 })),
   replacement: Type.Optional(Type.Object({
     generation_id: Type.String({ minLength: 1, maxLength: 64 }),
     reason: Type.String({ minLength: 1, maxLength: 240 }),
@@ -354,11 +391,14 @@ const LabelPreviewPlacement = Type.Object({
 });
 
 export const LabelPrintPreflightResponse = Type.Object({
+  layout_version: InventoryLabelLayoutVersionSchema,
+  header_mode: InventoryLabelHeaderModeSchema,
   template: LabelPreviewTemplate,
   total_assets: Type.Integer({ minimum: 0 }),
   starting_index: Type.Integer({ minimum: 0 }),
   total_pages: Type.Integer({ minimum: 1 }),
   fits: Type.Boolean(),
+  preview_token: Type.Optional(Type.String({ minLength: 1, maxLength: 256 })),
   missing_asset_ids: Type.Array(Type.String()),
   diagnostics: Type.Array(LabelFitDiagnostic),
   items: Type.Array(LabelPreviewPlacement),
@@ -388,10 +428,24 @@ export const LabelPrintAssetSelectionError = Type.Object({
 });
 export type LabelPrintAssetSelectionErrorDto = Static<typeof LabelPrintAssetSelectionError>;
 
-export const LabelPrintPdfError = Type.Union([LabelPrintContentFitError, LabelPrintAssetSelectionError]);
+export const LabelPreviewConsistencyError = Type.Object({
+  code: Type.Union([
+    Type.Literal("LABEL_PREVIEW_REQUIRED"),
+    Type.Literal("LABEL_PREVIEW_INVALID"),
+    Type.Literal("LABEL_PREVIEW_STALE"),
+  ]),
+  detail: Type.String(),
+});
+export type LabelPreviewConsistencyErrorDto = Static<typeof LabelPreviewConsistencyError>;
+
+export const LabelPrintPdfError = Type.Union([
+  LabelPrintContentFitError,
+  LabelPrintAssetSelectionError,
+]);
 
 export const LabelPrintOperationError = Type.Object({ detail: Type.String() });
 export type LabelPrintOperationErrorDto = Static<typeof LabelPrintOperationError>;
+export const LabelPrintConflictError = Type.Union([LabelPrintOperationError, LabelPreviewConsistencyError]);
 
 export const LabelCalibrationRequest = Type.Object({
   template_id: LabelTemplateId,

@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CURRENT_SCHEMA_VERSION, openDatabase, S58_SCHEMA_VERSION, S59_SCHEMA_VERSION } from "@operatoros/db";
+import { CURRENT_SCHEMA_VERSION, openDatabase, S58_SCHEMA_VERSION, S59_SCHEMA_VERSION, S60_SCHEMA_VERSION } from "@operatoros/db";
 import { createGoldenFixture } from "./fixtures/golden";
 
 const roots: string[] = [];
@@ -14,6 +14,7 @@ test.each(["academic", "reports", "academic-with-defaults", "reports-with-defaul
     expect(handle.client.query("SELECT version FROM operatoros_schema_migrations ORDER BY version").all()).toEqual([
       { version: S58_SCHEMA_VERSION },
       { version: S59_SCHEMA_VERSION },
+      { version: S60_SCHEMA_VERSION },
       { version: CURRENT_SCHEMA_VERSION },
     ].sort((left, right) => left.version.localeCompare(right.version)));
     expect(handle.client.query("PRAGMA foreign_key_check").all()).toEqual([]);

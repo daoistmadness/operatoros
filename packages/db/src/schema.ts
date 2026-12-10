@@ -1604,6 +1604,17 @@ export const inventory_label_generations = sqliteTable("inventory_label_generati
     )`),
 ]);
 
+export const inventory_label_settings = sqliteTable("inventory_label_settings", {
+    id: integer().primaryKey(),
+    layout_version: text().notNull().default("institutional-v1"),
+    header_mode: text().notNull().default("LOGO_AND_NAME"),
+    updated_at: text().notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+    check("ck_inventory_label_settings_single_row", sql`${table.id} = 1`),
+    check("ck_inventory_label_settings_layout", sql`${table.layout_version} IN ('institutional-v1', 'institutional-v2')`),
+    check("ck_inventory_label_settings_header_mode", sql`${table.header_mode} IN ('LOGO_ONLY', 'LOGO_AND_NAME', 'NAME_ONLY')`),
+]);
+
 
 export const staff_ptk_administration = sqliteTable("staff_ptk_administration", {
   staff_member_id: text().notNull().primaryKey().references(() => staff_members.id, { onDelete: "restrict" }),

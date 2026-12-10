@@ -103,8 +103,8 @@ describe("full OpenAPI contract", () => {
         expect(idempotencyHeader?.description).toContain("64 KiB");
         expect(idempotencyHeader?.description).toContain("normal cap is 512 active receipts per database");
       }
-      expect(Object.keys(candidateOperations)).toHaveLength(468);
-      expect(Object.keys(operations(reference))).toHaveLength(469);
+      expect(Object.keys(candidateOperations)).toHaveLength(472);
+      expect(Object.keys(operations(reference))).toHaveLength(473);
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.get).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk"]?.put).toBeDefined();
       expect(reference.paths["/api/staff/{staff_id}/ptk/documents"]?.post).toBeDefined();
@@ -122,14 +122,24 @@ describe("full OpenAPI contract", () => {
       expect(reference.paths["/api/inventory/export/xlsx"]?.get).toBeDefined();
       expect(reference.paths["/api/inventory/labels/history"]?.get).toBeDefined();
       expect(reference.paths["/api/inventory/labels/history/{id}/confirm-print"]?.post).toBeDefined();
+      const selectionManifest = reference.paths["/api/inventory/labels/selection-manifest"]!.post as any;
+      const selectionRequest = selectionManifest.requestBody.content["application/json"].schema;
+      expect(selectionRequest.required).toContain("scope");
+      expect(selectionRequest.properties.scope.enum).toEqual(["IDS", "FILTERS"]);
+      expect(selectionRequest.properties.asset_ids.maxItems).toBe(11700);
+      expect(selectionManifest.responses["413"].content["application/json"].schema.properties.code.type).toBe("string");
+      expect(selectionManifest.responses["422"].content["application/json"].schema.properties.code.const).toBe("LABEL_SELECTION_INVALID");
       const labelPreview = reference.paths["/api/inventory/labels/preview"]!.post as any;
       const labelPreflightSchema = reference.components!.schemas!.LabelPrintPreflightResponse as any;
       expect(labelPreflightSchema.required).toContain("missing_asset_ids");
       expect(labelPreflightSchema.properties.missing_asset_ids.items).toEqual({ type: "string" });
+      expect(labelPreflightSchema.properties.preview_token).toMatchObject({ type: "string", maxLength: 256 });
+      expect(labelPreview.requestBody.content["application/json"].schema.properties.preview_token).toMatchObject({ type: "string", maxLength: 256 });
       expect(labelPreview.responses["429"].headers["Retry-After"].schema).toEqual({ type: "string" });
       expect(labelPreview.responses["429"].content["application/json"].schema.$ref)
         .toBe("#/components/schemas/LabelPrintOperationError");
       const labelPdf = reference.paths["/api/inventory/labels/pdf"]!.post as any;
+      expect(labelPdf.requestBody.content["application/json"].schema.properties.preview_token).toMatchObject({ type: "string", maxLength: 256 });
       expect(labelPdf.responses["413"].content["application/json"].schema.$ref)
         .toBe("#/components/schemas/LabelPrintOperationError");
       expect(labelPdf.responses["422"].content["application/json"].schema.$ref)
@@ -139,6 +149,15 @@ describe("full OpenAPI contract", () => {
         { $ref: "#/components/schemas/LabelPrintAssetSelectionError" },
       ]);
       expect(labelPdf.responses["429"].headers["Retry-After"].schema).toEqual({ type: "string" });
+      const labelVisualPreview = reference.paths["/api/inventory/labels/preview-pdf"]!.post as any;
+      expect(labelVisualPreview.requestBody.content["application/json"].schema.properties.preview_token)
+        .toMatchObject({ type: "string", maxLength: 256 });
+      expect(labelVisualPreview.responses["200"].content["application/pdf"].schema).toEqual({ type: "string", format: "binary" });
+      expect(labelVisualPreview.responses["200"].headers["Cache-Control"].schema).toEqual({ type: "string" });
+      expect(labelVisualPreview.responses["409"].content["application/json"].schema.$ref)
+        .toBe("#/components/schemas/LabelPrintConflictError");
+      expect((reference.components!.schemas!.LabelPreviewConsistencyError as any).properties.code.enum)
+        .toEqual(["LABEL_PREVIEW_REQUIRED", "LABEL_PREVIEW_INVALID", "LABEL_PREVIEW_STALE"]);
       const inventoryImportTemplate = reference.paths["/api/inventory/import/template.xlsx"]!.get as any;
       expect(inventoryImportTemplate.responses["200"].content["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"].schema).toEqual({ type: "string", format: "binary" });
       const inventoryImportPreview = reference.paths["/api/inventory/import/preview"]!.post as any;

@@ -37968,6 +37968,68 @@
         "operationId": "getApiInventoryExportXlsx"
       }
     },
+    "/api/inventory/labels/settings": {
+      "get": {
+        "operationId": "getApiInventoryLabelsSettings",
+        "responses": {
+          "200": {
+            "description": "Current inventory label layout settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLabelSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putApiInventoryLabelsSettings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryLabelSettingsUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated inventory label layout settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryLabelSettingsResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The selected header mode requires a valid managed logo or branding changed during activation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Configured school branding is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/inventory/labels/templates": {
       "get": {
         "operationId": "getApiInventoryLabelsTemplates"
@@ -38042,6 +38104,11 @@
                         "maxLength": 240
                       }
                     }
+                  },
+                  "preview_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 }
               }
@@ -38196,6 +38263,16 @@
               }
             }
           },
+          "409": {
+            "description": "Preview consistency or required branding conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintConflictError"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Mandatory label content exceeds the safe rendering limit or does not fit",
             "content": {
@@ -38216,6 +38293,16 @@
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Configured school branding is unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -38296,6 +38383,11 @@
                         "maxLength": 240
                       }
                     }
+                  },
+                  "preview_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   }
                 }
               }
@@ -38451,6 +38543,16 @@
               }
             }
           },
+          "409": {
+            "description": "Preview consistency or required branding conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintConflictError"
+                }
+              }
+            }
+          },
           "413": {
             "description": "Generated PDF or history manifest exceeds its configured size limit",
             "content": {
@@ -38481,6 +38583,16 @@
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Configured school branding is unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -42613,6 +42725,496 @@
             }
           }
         }
+      }
+    },
+    "/api/inventory/labels/preview-pdf": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_ids",
+                  "template_id"
+                ],
+                "properties": {
+                  "asset_ids": {
+                    "minItems": 1,
+                    "maxItems": 300,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "template_id": {
+                    "type": "string",
+                    "enum": [
+                      "103",
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
+                    ]
+                  },
+                  "starting_index": {
+                    "minimum": 0,
+                    "maximum": 38,
+                    "type": "integer"
+                  },
+                  "offset_x_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "offset_y_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
+                    "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
+                  },
+                  "preview_token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_ids",
+                  "template_id"
+                ],
+                "properties": {
+                  "asset_ids": {
+                    "minItems": 1,
+                    "maxItems": 300,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "template_id": {
+                    "type": "string",
+                    "enum": [
+                      "103",
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
+                    ]
+                  },
+                  "starting_index": {
+                    "minimum": 0,
+                    "maximum": 38,
+                    "type": "integer"
+                  },
+                  "offset_x_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "offset_y_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
+                    "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "asset_ids",
+                  "template_id"
+                ],
+                "properties": {
+                  "asset_ids": {
+                    "minItems": 1,
+                    "maxItems": 300,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "template_id": {
+                    "type": "string",
+                    "enum": [
+                      "103",
+                      "107",
+                      "a4-standard",
+                      "a4-compact"
+                    ]
+                  },
+                  "starting_index": {
+                    "minimum": 0,
+                    "maximum": 38,
+                    "type": "integer"
+                  },
+                  "offset_x_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "offset_y_mm": {
+                    "type": "number",
+                    "minimum": -25,
+                    "maximum": 25
+                  },
+                  "monochrome": {
+                    "type": "boolean"
+                  },
+                  "cutting_guides": {
+                    "type": "boolean"
+                  },
+                  "replacement": {
+                    "type": "object",
+                    "required": [
+                      "generation_id",
+                      "reason"
+                    ],
+                    "properties": {
+                      "generation_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 240
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authoritative visual PDF preview without generation or confirmation history",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Prevent storage of the authenticated preview PDF",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The preview is required, invalid, stale, or the required branding is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintConflictError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Generated PDF or history manifest exceeds its configured size limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Mandatory label content does not fit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintPdfError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Label rendering capacity is full; retry after the advertised delay",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Configured school branding is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Replacement source generation was not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Replacement source generation is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPrintOperationError"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiInventoryLabelsPreview-pdf"
+      }
+    },
+    "/api/inventory/labels/selection-manifest": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scope"
+                ],
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "IDS",
+                      "FILTERS"
+                    ]
+                  },
+                  "asset_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 11700,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "filters": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "school_unit_id": {
+                        "type": "string"
+                      },
+                      "current_unit_id": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 8,
+                        "pattern": "^[A-Z0-9]+$"
+                      },
+                      "funding_source": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 48,
+                        "pattern": "^[A-Z0-9_]+$"
+                      },
+                      "condition": {
+                        "type": "string",
+                        "enum": [
+                          "BAIK",
+                          "RUSAK_RINGAN",
+                          "RUSAK_BERAT"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "ACTIVE",
+                          "RETIRED"
+                        ]
+                      },
+                      "budget_year": {
+                        "type": "string"
+                      },
+                      "search": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "missing_asset_ids"
+                  ],
+                  "properties": {
+                    "items": {
+                      "maxItems": 11700,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "asset_code"
+                        ],
+                        "properties": {
+                          "id": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "asset_code": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "missing_asset_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Response for status 413",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "detail"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Response for status 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "detail"
+                  ],
+                  "properties": {
+                    "code": {
+                      "const": "LABEL_SELECTION_INVALID",
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "postApiInventoryLabelsSelection-manifest"
       }
     }
   },
@@ -54643,6 +55245,8 @@
       "LabelPrintPreflightResponse": {
         "type": "object",
         "required": [
+          "layout_version",
+          "header_mode",
           "template",
           "total_assets",
           "starting_index",
@@ -54654,6 +55258,21 @@
           "pages"
         ],
         "properties": {
+          "layout_version": {
+            "type": "string",
+            "enum": [
+              "institutional-v1",
+              "institutional-v2"
+            ]
+          },
+          "header_mode": {
+            "type": "string",
+            "enum": [
+              "LOGO_ONLY",
+              "LOGO_AND_NAME",
+              "NAME_ONLY"
+            ]
+          },
           "template": {
             "type": "object",
             "required": [
@@ -54850,6 +55469,11 @@
                 }
               }
             }
+          },
+          "preview_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
           }
         }
       },
@@ -55090,6 +55714,88 @@
             ]
           }
         }
+      },
+      "InventoryLabelSettingsResponse": {
+        "type": "object",
+        "required": [
+          "layout_version",
+          "header_mode",
+          "updated_at"
+        ],
+        "properties": {
+          "layout_version": {
+            "type": "string",
+            "enum": [
+              "institutional-v1",
+              "institutional-v2"
+            ]
+          },
+          "header_mode": {
+            "type": "string",
+            "enum": [
+              "LOGO_ONLY",
+              "LOGO_AND_NAME",
+              "NAME_ONLY"
+            ]
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      },
+      "InventoryLabelSettingsUpdateRequest": {
+        "type": "object",
+        "required": [
+          "layout_version",
+          "header_mode"
+        ],
+        "properties": {
+          "layout_version": {
+            "type": "string",
+            "enum": [
+              "institutional-v1",
+              "institutional-v2"
+            ]
+          },
+          "header_mode": {
+            "type": "string",
+            "enum": [
+              "LOGO_ONLY",
+              "LOGO_AND_NAME",
+              "NAME_ONLY"
+            ]
+          }
+        }
+      },
+      "LabelPreviewConsistencyError": {
+        "type": "object",
+        "required": [
+          "code",
+          "detail"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "LABEL_PREVIEW_REQUIRED",
+              "LABEL_PREVIEW_INVALID",
+              "LABEL_PREVIEW_STALE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "LabelPrintConflictError": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/LabelPrintOperationError"
+          },
+          {
+            "$ref": "#/components/schemas/LabelPreviewConsistencyError"
+          }
+        ]
       }
     }
   }

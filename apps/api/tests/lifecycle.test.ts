@@ -1,10 +1,13 @@
 import { describe, it, expect } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFreshDatabase, ensureOperatorOSDirectories, resolveOperatorOSPaths } from "@operatoros/db";
+import { createFreshDatabase, ensureOperatorOSDirectories, openDatabase, resolveOperatorOSPaths } from "@operatoros/db";
 import { startServer } from "../src/server";
 import { backupScheduler } from "../src/domains/safety";
+import { managedSchoolLogoReference } from "../src/domains/report-branding-logo";
+import { reportFilePath, storeReportFile } from "../src/domains/upp-report-files";
 
 async function waitForReady(url: string, timeoutMs = 3000) {
   const deadline = Date.now() + timeoutMs;
@@ -56,6 +59,193 @@ describe("server lifecycle", () => {
       server = undefined;
     } finally {
       await server?.stop();
+      rmSync(dataDir, { recursive: true, force: true });
+    }
+  }, 15000);
+
+  it("preserves every referenced managed-file family and unrelated paths during repeat startup reconciliation", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "operatoros-server-logo-recovery-"));
+    const paths = resolveOperatorOSPaths({ env: { OPERATOROS_DATA_DIR: dataDir } });
+    ensureOperatorOSDirectories(paths);
+    createFreshDatabase(paths.databasePath);
+    const database = openDatabase(paths.databasePath);
+    const activeFiles = [
+      storeReportFile(dataDir, readFileSync(join(import.meta.dir, "fixtures/school-logo.synthetic.png"))),
+      storeReportFile(dataDir, Buffer.from("synthetic UPP report version")),
+      storeReportFile(dataDir, Buffer.from("synthetic UPP submission evidence")),
+      storeReportFile(dataDir, Buffer.from("synthetic student IOM attachment")),
+      storeReportFile(dataDir, Buffer.from("synthetic staff PTK attachment")),
+    ];
+    const orphanBytes = Buffer.from("synthetic-unreferenced-managed-file");
+    const orphan = storeReportFile(dataDir, orphanBytes);
+    const orphanPath = reportFilePath(dataDir, orphan.sha256);
+    const interruptedUpload = join(dataDir, "upp-reports", "sha256", orphan.sha256.slice(0, 2), ".upload-interrupted-test");
+    const storageRoot = join(dataDir, "upp-reports", "sha256");
+    const unexpectedRootFile = join(storageRoot, "operator-note.txt");
+    const unexpectedShard = join(storageRoot, "aa");
+    const unexpectedShardFile = join(unexpectedShard, "bb".repeat(32));
+    const unexpectedShardNote = join(unexpectedShard, "operator-note.txt");
+    const symlinkTarget = join(dataDir, "symlink-target.txt");
+    const logoShard = activeFiles[0]!.sha256.slice(0, 2);
+    const symlinkPath = join(storageRoot, logoShard, `${logoShard}${"f".repeat(62)}`);
+    let server: Awaited<ReturnType<typeof startServer>> | undefined;
+    try {
+      const userId = Number(database.client.run(
+        "INSERT INTO users (username,password_hash,role) VALUES ('synthetic-recovery','synthetic-hash','admin')",
+      ).lastInsertRowid);
+      const schoolUnitId = Number(database.client.run(
+        "INSERT INTO school_units (name) VALUES ('Synthetic recovery unit')",
+      ).lastInsertRowid);
+      const reportId = Number(database.client.run(
+        "INSERT INTO upp_monthly_reports (school_unit_id,reporting_year,reporting_month) VALUES (?,?,?)",
+        [schoolUnitId, 2026, 12],
+      ).lastInsertRowid);
+      database.client.run(`INSERT INTO upp_report_versions
+        (report_id,version_number,original_filename,file_sha256,file_size_bytes,uploaded_by_user_id,uploaded_at)
+        VALUES (?,1,'synthetic.xlsx',?,?,?,CURRENT_TIMESTAMP)`,
+      [reportId, activeFiles[1]!.sha256, activeFiles[1]!.sizeBytes, userId]);
+      database.client.run(`INSERT INTO upp_report_submission_evidence
+        (report_id,original_filename,file_sha256,file_size_bytes,uploaded_by_user_id,uploaded_at)
+        VALUES (?,'synthetic-evidence.pdf',?,?,?,CURRENT_TIMESTAMP)`,
+      [reportId, activeFiles[2]!.sha256, activeFiles[2]!.sizeBytes, userId]);
+      database.client.run(`INSERT INTO student_masters (id,full_name,normalized_name)
+        VALUES ('synthetic-recovery-student','Synthetic Recovery Student','synthetic recovery student')`);
+      database.client.run(`INSERT INTO student_iom_documents
+        (id,student_master_id,iom_type,description,file_sha256,file_size_bytes,original_filename,uploaded_by)
+        VALUES ('synthetic-recovery-iom','synthetic-recovery-student','TRANSFER_IN','Synthetic attachment',?,?, 'synthetic.pdf','synthetic-admin')`,
+      [activeFiles[3]!.sha256, activeFiles[3]!.sizeBytes]);
+      database.client.run(`INSERT INTO staff_members (id,full_name,normalized_name)
+        VALUES ('synthetic-recovery-staff','Synthetic Recovery Staff','synthetic recovery staff')`);
+      database.client.run(`INSERT INTO staff_ptk_administration (staff_member_id,revision,context_id,preparation)
+        VALUES ('synthetic-recovery-staff',1,'synthetic-context','{}')`);
+      database.client.run(`INSERT INTO staff_ptk_documents
+        (id,staff_member_id,slot,context_id,label,media_type,file_sha256,file_size_bytes,uploaded_at,version)
+        VALUES ('synthetic-recovery-ptk','synthetic-recovery-staff','KTP','synthetic-context','Synthetic attachment','application/pdf',?,?,CURRENT_TIMESTAMP,1)`,
+      [activeFiles[4]!.sha256, activeFiles[4]!.sizeBytes]);
+      database.client.run(`INSERT INTO report_branding_configs
+        (school_name, report_header_title, report_subtitle, primary_color, secondary_color, accent_color, footer_text, prepared_by, is_default)
+        VALUES ('Synthetic School', 'Synthetic Report', 'Synthetic', '#000000', '#111111', '#222222', 'Synthetic', 'Test', 1)`);
+      const reference = managedSchoolLogoReference({ mimeType: "image/png", ...activeFiles[0]! });
+      database.client.run("UPDATE report_branding_configs SET logo_path = ? WHERE is_default = 1", [reference]);
+
+      mkdirSync(unexpectedShard, { recursive: true });
+      writeFileSync(unexpectedRootFile, "preserve root-level operator file");
+      writeFileSync(unexpectedShardFile, "preserve unexpected hash in wrong shard");
+      writeFileSync(unexpectedShardNote, "preserve unexpected shard content");
+      writeFileSync(symlinkTarget, "preserve symlink target");
+      symlinkSync(symlinkTarget, symlinkPath);
+      writeFileSync(interruptedUpload, orphanBytes);
+      database.close();
+
+      server = await startServer({
+        hostname: "127.0.0.1",
+        port: 0,
+        environment: "test",
+        databasePath: paths.databasePath,
+        dataPaths: paths,
+        backupDir: paths.backupDir,
+        auth: { authCookieSecret: "synthetic-logo-recovery-cookie-secret" },
+      });
+
+      for (const active of activeFiles) {
+        const activePath = reportFilePath(dataDir, active.sha256);
+        expect(existsSync(activePath)).toBe(true);
+        expect(createHash("sha256").update(readFileSync(activePath)).digest("hex")).toBe(active.sha256);
+      }
+      expect(existsSync(orphanPath)).toBe(false);
+      expect(readdirSync(join(dataDir, "upp-reports", "sha256", orphan.sha256.slice(0, 2))).some((name) => name.startsWith(".upload-"))).toBe(false);
+      expect(readFileSync(unexpectedRootFile, "utf8")).toBe("preserve root-level operator file");
+      expect(readFileSync(unexpectedShardFile, "utf8")).toBe("preserve unexpected hash in wrong shard");
+      expect(readFileSync(unexpectedShardNote, "utf8")).toBe("preserve unexpected shard content");
+      expect(lstatSync(symlinkPath).isSymbolicLink()).toBe(true);
+      expect(readFileSync(symlinkTarget, "utf8")).toBe("preserve symlink target");
+
+      await server.stop();
+      server = undefined;
+      server = await startServer({
+        hostname: "127.0.0.1",
+        port: 0,
+        environment: "test",
+        databasePath: paths.databasePath,
+        dataPaths: paths,
+        backupDir: paths.backupDir,
+        auth: { authCookieSecret: "synthetic-logo-recovery-cookie-secret" },
+      });
+      for (const active of activeFiles) expect(existsSync(reportFilePath(dataDir, active.sha256))).toBe(true);
+      expect(existsSync(unexpectedRootFile)).toBe(true);
+      expect(existsSync(unexpectedShardFile)).toBe(true);
+      expect(lstatSync(symlinkPath).isSymbolicLink()).toBe(true);
+    } finally {
+      await server?.stop();
+      rmSync(dataDir, { recursive: true, force: true });
+    }
+  }, 15000);
+
+  it("fails startup without deleting files when managed-file reference collection is invalid", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "operatoros-server-logo-recovery-invalid-reference-"));
+    const paths = resolveOperatorOSPaths({ env: { OPERATOROS_DATA_DIR: dataDir } });
+    ensureOperatorOSDirectories(paths);
+    createFreshDatabase(paths.databasePath);
+    const database = openDatabase(paths.databasePath);
+    const orphan = storeReportFile(dataDir, Buffer.from("synthetic orphan retained on failed cleanup"));
+    const orphanPath = reportFilePath(dataDir, orphan.sha256);
+    const interruptedUpload = join(dataDir, "upp-reports", "sha256", orphan.sha256.slice(0, 2), ".upload-interrupted-test");
+    database.client.run(`INSERT INTO report_branding_configs
+      (school_name,report_header_title,report_subtitle,primary_color,secondary_color,accent_color,footer_text,prepared_by,is_default,logo_path)
+      VALUES ('Synthetic School','Synthetic Report','Synthetic','#000000','#111111','#222222','Synthetic','Test',1,'operatoros-logo-v1:invalid')`);
+    writeFileSync(interruptedUpload, "preserve until reference collection succeeds");
+    database.close();
+    try {
+      await expect(startServer({
+        hostname: "127.0.0.1",
+        port: 0,
+        environment: "test",
+        databasePath: paths.databasePath,
+        dataPaths: paths,
+        backupDir: paths.backupDir,
+        auth: { authCookieSecret: "synthetic-logo-recovery-cookie-secret" },
+      })).rejects.toThrow("UPP_REPORT_ATTACHMENT_METADATA_INVALID");
+      expect(existsSync(orphanPath)).toBe(true);
+      expect(existsSync(interruptedUpload)).toBe(true);
+    } finally {
+      rmSync(dataDir, { recursive: true, force: true });
+    }
+  }, 15000);
+
+  it("does not reconcile managed files from a database handle that is not the canonical database", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "operatoros-server-logo-recovery-wrong-database-"));
+    const paths = resolveOperatorOSPaths({ env: { OPERATOROS_DATA_DIR: dataDir } });
+    ensureOperatorOSDirectories(paths);
+    createFreshDatabase(paths.databasePath);
+    const canonicalDatabase = openDatabase(paths.databasePath);
+    const alternateDatabasePath = join(dataDir, "alternate.sqlite");
+    createFreshDatabase(alternateDatabasePath);
+    const alternateDatabase = openDatabase(alternateDatabasePath);
+    const referencedBytes = Buffer.from("synthetic content referenced only by canonical database");
+    const referenced = storeReportFile(dataDir, referencedBytes);
+    const referencedPath = reportFilePath(dataDir, referenced.sha256);
+    canonicalDatabase.client.run(`INSERT INTO report_branding_configs
+      (school_name,report_header_title,report_subtitle,primary_color,secondary_color,accent_color,footer_text,prepared_by,is_default,logo_path)
+      VALUES ('Synthetic School','Synthetic Report','Synthetic','#000000','#111111','#222222','Synthetic','Test',1,?)`,
+    [managedSchoolLogoReference({ mimeType: "image/png", ...referenced })]);
+    canonicalDatabase.close();
+    let server: Awaited<ReturnType<typeof startServer>> | undefined;
+    try {
+      server = await startServer({
+        hostname: "127.0.0.1",
+        port: 0,
+        environment: "test",
+        databasePath: paths.databasePath,
+        databaseHandle: alternateDatabase,
+        dataPaths: paths,
+        backupDir: paths.backupDir,
+        auth: { authCookieSecret: "synthetic-logo-recovery-cookie-secret" },
+      });
+      expect(existsSync(referencedPath)).toBe(true);
+    } finally {
+      await server?.stop();
+      canonicalDatabase.close();
+      alternateDatabase.close();
       rmSync(dataDir, { recursive: true, force: true });
     }
   }, 15000);

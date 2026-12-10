@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { assertDatabasePath, assertOrdinarySchemaObjects, createFreshDatabase, CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, inTransaction, openDatabase, PROTECTED_DATABASE_BASENAME, REQUIRED_TABLES, SCHEMA_MIGRATIONS, schemaFingerprint, validateDatabase } from "../src/index";
-import { installS47Schema, installS48EmployeeSchema, installS49SchoolUnitSchema, installS50StaffMonthlyActivitySchema, installS51UppReportsSchema, installS52StudentAdminSchema, installS53StudentVerificationSchema, installS54BospReminderSchema, installS55InventorySchema, installS56StaffPtkSchema, installS57InventoryMasterDataSchema, installS58InventoryFoundationSchema, installS59InventoryFundingSources, installS60InventoryLabelHistory } from "../src/bootstrap";
+import { installS47Schema, installS48EmployeeSchema, installS49SchoolUnitSchema, installS50StaffMonthlyActivitySchema, installS51UppReportsSchema, installS52StudentAdminSchema, installS53StudentVerificationSchema, installS54BospReminderSchema, installS55InventorySchema, installS56StaffPtkSchema, installS57InventoryMasterDataSchema, installS58InventoryFoundationSchema, installS59InventoryFundingSources, installS60InventoryLabelHistory, installS61InventoryLabelSettings } from "../src/bootstrap";
 import { REQUIRED_TRIGGERS } from "../src/manifest";
 import * as schema from "../src/schema";
 import { openSqliteConnection, type SqliteClient } from "../src/sqlite-client";
@@ -94,9 +94,9 @@ describe("@operatoros/db existing-schema validation authority", () => {
       const value = (schema as Record<string, unknown>)[key];
       return value && typeof value === "object";
     });
-    expect(REQUIRED_TABLES.length).toBe(112);
+    expect(REQUIRED_TABLES.length).toBe(113);
     expect(new Set(REQUIRED_TABLES).size).toBe(REQUIRED_TABLES.length);
-    for (const domain of ["staff_members", "school_units", "staff_school_unit_assignment_versions", "staff_monthly_activity_periods", "staff_monthly_activities", "staff_monthly_activity_history", "dismissal_policies", "teacher_class_assignments", "student_identity_verifications", "student_dapodik_registrations", "student_iom_documents", "bosp_annual_reminder_settings", "bosp_reminder_acknowledgments", "inventory_assets", "inventory_asset_sequences", "inventory_prefix_sequences", "inventory_idempotency_keys", "inventory_label_generations", "staff_ptk_administration", "staff_ptk_documents"]) {
+    for (const domain of ["staff_members", "school_units", "staff_school_unit_assignment_versions", "staff_monthly_activity_periods", "staff_monthly_activities", "staff_monthly_activity_history", "dismissal_policies", "teacher_class_assignments", "student_identity_verifications", "student_dapodik_registrations", "student_iom_documents", "bosp_annual_reminder_settings", "bosp_reminder_acknowledgments", "inventory_assets", "inventory_asset_sequences", "inventory_prefix_sequences", "inventory_idempotency_keys", "inventory_label_generations", "inventory_label_settings", "staff_ptk_administration", "staff_ptk_documents"]) {
       expect(REQUIRED_TABLES).toContain(domain);
     }
     expect(declared.length).toBeGreaterThan(0);
@@ -132,6 +132,7 @@ describe("@operatoros/db existing-schema validation authority", () => {
     installS58InventoryFoundationSchema(client);
     installS59InventoryFundingSources(client);
     installS60InventoryLabelHistory(client);
+    installS61InventoryLabelSettings(client);
     client.run("INSERT INTO operatoros_schema_migrations (version, predecessor, schema_fingerprint, protected_fingerprints, approved_by, applied_at) VALUES (?, NULL, ?, '{}', 'test', ?)",
       ["20260724_s42", "baseline-fingerprint", "2026-08-29T10:11:17.184006+00:00"]);
     client.run("INSERT INTO operatoros_schema_migrations (version, predecessor, schema_fingerprint, protected_fingerprints, approved_by, applied_at) VALUES (?, ?, ?, '{}', 'test', ?)",
