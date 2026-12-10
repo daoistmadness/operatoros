@@ -1296,17 +1296,15 @@
       ]
     },
     "source:.github/actions/setup-bun/action.yml": {
-      "fingerprint": "7ec51c66c02b972c7adac61807303e2bd97b0bf6148f38ac70fe2d25099009e3",
+      "fingerprint": "629286bc5298ced294346246abcf5518dfde7f8255be9582e9856a6223dc247f",
       "snapshot": {
-        ".github/actions/setup-bun/action.yml": "64214abc83ca3345340f99ecc0641d3a086205c86527132f074c366dbb3644dc"
+        ".github/actions/setup-bun/action.yml": "dd35f7e96c0f6d4c2fe9d72f03ab57734a85b00e51a112e32de98964226227d5"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
+      "outcome": "no-change",
+      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
       "evidence": [
-        ".github/actions/setup-bun/action.yml was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: .github/actions/setup-bun/action.yml at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
       ]
     },
     "source:Containerfile.podman": {
@@ -1402,15 +1400,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "aaaa4965ca9f00eb71c985e92a7727b0b5f09baab2bc54c7a2c46f54adb3a4e7",
+      "fingerprint": "848432defe8ba4068b2916b100ea65d81c03ea3494f5651ff15bffdfcf98c553",
       "snapshot": {
-        "mise.toml": "5f2344142b81d4ee5ae03f175f6e0db5d5ffe95fba49ddb53f7a52362c4f9766"
+        "mise.toml": "768b8c725268f013d58c4bf563390051e9fcd4c466dc9f63608f77bb62ead43e"
       },
-      "head": "740987df6443cf27ebc25718670bcffb3184a938",
+      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
       "outcome": "no-change",
-      "reason": "Mise dependency restoration, hk supported-platform documentation, and the merged mise pin alignment do not change the installed Elysia skill guidance or package metadata.",
+      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
       "evidence": [
-        "Changed: mise.toml at 740987df6443cf27ebc25718670bcffb3184a938"
+        "Changed: mise.toml at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2930,27 +2928,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "5fd3a8f1db87f3682b275ca99bb76febe3b7be6e2d3aeaeb0c94a03cca009165",
+      "fingerprint": "70b335717db17ccf1ad5821dfe588c756e00513a7a2e6bed7c9edf550aed13e5",
       "snapshot": {
-        "CHANGELOG.md": "50e56006a316cba7e4d072a99264c7f5361458c74193510781fe32452f40bcab"
+        "CHANGELOG.md": "4455a8bca8e8e9d7921efbc4e3a576d91e6af8cbd15f6b9185f5bff2a2d7f48e"
       },
-      "head": "740987df6443cf27ebc25718670bcffb3184a938",
+      "head": "5779a9e69b56fcfacd0dbfe30dd51cc88d822115",
       "outcome": "no-change",
-      "reason": "Mise dependency restoration, hk supported-platform documentation, and the merged mise pin alignment do not change the installed Elysia skill guidance or package metadata.",
+      "reason": "The assigned PR number was added to the existing changelog entry; no installed skill guidance is affected.",
       "evidence": [
-        "Changed: CHANGELOG.md at 740987df6443cf27ebc25718670bcffb3184a938"
+        "Changed: CHANGELOG.md at 5779a9e69b56fcfacd0dbfe30dd51cc88d822115"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "2ac1819c7056e2759d70725d50218377071ccf11c763401a7fbb7bd94e80b707",
+      "fingerprint": "1c5c0afff412c6f06299df5f47ba0f489294f42dd27ef96b6a0221e6299fd588",
       "snapshot": {
-        "COMMANDS.md": "4ab22dd10a734c1db964f51d5ea20645c793add4b274ed97ea5185e1eafac994"
+        "COMMANDS.md": "447babeb57e60c3dc08e859aacd8c2cbac6ba532c630f154cac4274a498d3fcd"
       },
-      "head": "d68d444879f96e6201468a1d1550aa12fd67f376",
+      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
       "outcome": "no-change",
-      "reason": "Command reference points to the existing Tier 2 package check; Elysia guidance is unaffected.",
+      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
       "evidence": [
-        "Changed: COMMANDS.md at d68d444879f96e6201468a1d1550aa12fd67f376"
+        "Changed: COMMANDS.md at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
       ]
     },
     "source:ERRORS.md": {
@@ -9793,15 +9791,15 @@
       ]
     },
     "source:scripts/check": {
-      "fingerprint": "feb10e63ed291439ea4495bed2c28e3a0a4d515bf904f7fdf48b31ca76cd0b76",
+      "fingerprint": "ba85d66104f59d5a2f38583b834d5a857c280a1fab2e6ce30961f4d89423d507",
       "snapshot": {
-        "scripts/check": "00834bde551d7d3ff7799b2680501bcfdb2abb5869575232b2e5bd1256b76290"
+        "scripts/check": "9ca72a1d7e26e4acbf1ae135e9460146211d27c242b1fef108ce40b838144708"
       },
-      "head": "f65a88e78f33ac634f12ad061e3024d47ad1ed5f",
+      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
       "outcome": "no-change",
-      "reason": "Standardize direct TypeScript dependencies on 7.0.2 with CI minimum-version enforcement and isolated architecture checker compatibility without affecting skill guidance",
+      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
       "evidence": [
-        "Changed: scripts/check at f65a88e78f33ac634f12ad061e3024d47ad1ed5f"
+        "Changed: scripts/check at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
       ]
     },
     "source:scripts/dev": {
@@ -9817,15 +9815,15 @@
       ]
     },
     "source:scripts/doctor": {
-      "fingerprint": "077cd3c2de74389c6307850d43e29e49a5fc7f5d94c102b97ea29d31b3c7816e",
+      "fingerprint": "306e12033381b35feed4a257f30401cd510aaf3693b21935d5d1f4e00d7b6bb3",
       "snapshot": {
-        "scripts/doctor": "93033c3a91cdd8b132a5b1886c891b4f285558b46d514abbd158443fb0da4bd5"
+        "scripts/doctor": "de4d699a0e636d2775e3ef6bb8d49335f4049a52cc464899acab9e5a9f36f849"
       },
-      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
       "outcome": "no-change",
-      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
       "evidence": [
-        "Changed: scripts/doctor at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+        "Changed: scripts/doctor at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
       ]
     },
     "source:scripts/stop": {
