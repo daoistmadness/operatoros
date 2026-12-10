@@ -13,20 +13,26 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/mise/downloads-cas
-        key: ${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04-mise-2026.10.19-${{ hashFiles('mise.toml', 'mise.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04-mise-${{ hashFiles('.github/actions/setup-bun/action.yml', 'mise.toml', 'mise.lock') }}
     - name: Seed pinned mise from the GitHub release asset API
       id: mise-bootstrap
       shell: bash
+      working-directory: ${{ github.workspace }}
       env:
         OPERATOROS_MISE_BOOTSTRAP_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
 
-        mise_version=2026.10.19
-        asset_id=673156614
-        # Both digests are from this release's Minisign-verified SHASUMS256.txt.
-        archive_sha256=3ce275c5ba71bdb56b387e34992f833540bff8c973b93fbb505b6a169a2d81ea
-        binary_sha256=3162760f40b6b5f706c60641e4ef5ee7322bc6c54f72fc26a7111b337aa18d9d
+        mapfile -t mise_versions < <(sed -nE 's/^min_version = "([^"]+)"$/\1/p' mise.toml)
+        if [[ "${#mise_versions[@]}" -ne 1 ]]; then
+          echo "mise.toml must declare exactly one min_version."
+          exit 1
+        fi
+        mise_version="${mise_versions[0]}"
+        asset_id=855125843
+        # Both digests match the v2026.12.6 Minisign-verified SHASUMS256.txt.
+        archive_sha256=fe0d30f471eb8ea5d6313c00f590f60064080cb0561dbdc8d432720cdac00d63
+        binary_sha256=78c52668fc94bc7e4b82a902f9a192f80296edd7a04990c4ff4da47d174ccdef
         mise_dir="$(mktemp -d "$RUNNER_TEMP/operatoros-mise.XXXXXX")"
         download_dir="$(mktemp -d "$RUNNER_TEMP/operatoros-mise-download.XXXXXX")"
         archive="$download_dir/mise-v${mise_version}-linux-x64.tar.zst"
@@ -84,10 +90,12 @@ runs:
     - name: Verify toolchain and install workspace dependencies
       shell: bash
       working-directory: ${{ github.workspace }}
+      env:
+        OPERATOROS_MISE_VERSION: ${{ steps.mise-bootstrap.outputs.mise_version }}
       run: |
         set -euo pipefail
         mise --version
-        test "$(mise --version | awk '{print $1}')" = "2026.10.19"
+        test "$(mise --version | awk '{print $1}')" = "$OPERATOROS_MISE_VERSION"
         test "$(bun --version)" = "1.4.5"
         test "$(hk --version)" = "hk 2.8.1"
         test "$(node --version)" = "v24.19.0"
@@ -102,7 +110,7 @@ runs:
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/mise/downloads-cas
-        key: ${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04-mise-2026.10.19-${{ hashFiles('mise.toml', 'mise.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04-mise-${{ hashFiles('.github/actions/setup-bun/action.yml', 'mise.toml', 'mise.lock') }}
     - name: Save Bun package downloads
       if: ${{ inputs['cache-write'] == 'true' && success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

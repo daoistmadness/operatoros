@@ -31,14 +31,14 @@ All Linux jobs use GitHub-hosted `ubuntu-26.04` x64. Pull-request CI checks the 
 
 ## Toolchain and dependency setup
 
-[`actions/setup-bun`](actions/setup-bun/action.yml) downloads the pinned mise 2026.10.19 release asset with the workflow's read-only `contents` token and verifies both the archive and extracted binary checksums. It then installs the tools in [`mise.toml`](../mise.toml) and [`mise.lock`](../mise.lock), verifies Bun 1.4.5, hk 2.8.1, Node.js 24.19.0, and the Turbo version declared by the root package manifest and lockfile, then runs `bun install --frozen-lockfile` from the repository root. The action works in jobs with a different default working directory.
+[`actions/setup-bun`](actions/setup-bun/action.yml) reads the exact Mise version from `min_version` in [`mise.toml`](../mise.toml), downloads the corresponding pinned release asset with the workflow's read-only `contents` token, and verifies the archive and extracted binary against the release's Minisign-verified checksums. CI currently uses Mise 2026.12.6. It then installs the tools in [`mise.toml`](../mise.toml) and [`mise.lock`](../mise.lock), verifies Bun 1.4.5, hk 2.8.1, Node.js 24.19.0, and the Turbo version declared by the root package manifest and lockfile, then runs `bun install --frozen-lockfile` from the repository root. The action works in jobs with a different default working directory. A version change must update the release asset ID and both checksums in the action; the runtime version assertion fails if those values no longer match the repository minimum.
 
 External actions use verified full commit SHAs. The workflow pins `actions/checkout` v7.0.1, `jdx/mise-action` v5.1.1, `actions/cache` v6.1.0, and `actions/upload-artifact` v6.0.0. Dependabot checks GitHub Actions references weekly.
 
 ## Caching
 
 - Preflight restores the setup caches and sets `cache-write: false`. It does not save a second copy of the setup caches.
-- The setup action caches mise's content-addressed download store with a key from the checked-in configuration and lockfile. Mise retries transient download failures six times and checks cached downloads against their lockfile checksums. Setup fails if the download store is empty. The action does not restore installed tool trees.
+- The setup action caches mise's content-addressed download store with a key hashed from the setup action, checked-in configuration, and lockfile, so version or integrity changes invalidate it. Mise retries transient download failures six times and checks cached downloads against their lockfile checksums. Setup fails if the download store is empty. The action does not restore installed tool trees.
 - Bun downloads use an exact key containing OS, architecture, Bun version, and `bun.lock`; there are no stale restore prefixes.
 - The API job caches `.turbo` by runner, Turbo version, lock/toolchain inputs, and commit. Restore prefixes can reuse older task outputs because Turbo validates its own content hashes. Cache hit and check duration appear in the job summary.
 - Playwright is pinned to 1.65.0 and runs under Bun. Chromium uses an exact cache key from Ubuntu version, architecture, the web manifest, and `bun.lock`. `playwright install --with-deps chromium` still runs so the runner installs required system libraries even on a browser-cache hit.
@@ -55,6 +55,15 @@ CI summaries report cache hits and Turbo duration. E2E uploads summaries, synthe
 The E2E job keeps its fixed admin credentials scoped to the test job. The runners create and seed disposable synthetic SQLite roots, verify reset/enrollment boundaries, and never use the protected operational database.
 
 ## Security settings and rollback
+
+The Mise version floor in `mise.toml` is the CI version source. The setup
+action checks that the downloaded release and binary match its pinned asset ID
+and checksums, and the runtime assertion compares the installed version with
+that floor. Roll back a Mise change through a protected PR that restores the
+floor, release asset ID/checksums, lockfile, cache-key inputs, and guidance as
+one change. Do not lower the floor while retaining a newer lock format, or
+reuse an archive/binary checksum for a different release. This CI rollback
+does not change a developer's installed Mise binary or application data.
 
 Workflow jobs default to `contents: read`. Docker qualification retains a feature-ref archive for one day only so a separate GitHub-hosted job can import and consume the exact bytes. It receives no attestation permissions. On protected `main`, the candidate archive is retained for 30 days. The attestation job receives `id-token: write` and `attestations: write` only after Compose rehearsal, image SBOM and Trivy checks, full release validation, E2E, and the isolated consumer succeed. GitHub's separate default CodeQL setup scans JavaScript/TypeScript and Actions; its required `CodeQL` result must remain enforced. Repository secret scanning and push protection remain enabled.
 

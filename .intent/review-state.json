@@ -3,9 +3,9 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "05f9c8bbeba2b22653fe967ad6f56e3e1682a6ab6a6a46bb2a0db25a9feab490",
+      "fingerprint": "f9d37b9f5061c16fa8585330ab5de751aa3f6ab42ba1908d01bb4122e0cd6733",
       "snapshot": {
-        ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
+        ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
@@ -44,17 +44,17 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
+      "head": "740987df6443cf27ebc25718670bcffb3184a938",
       "outcome": "no-change",
-      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
+      "reason": "Mise dependency restoration, hk supported-platform documentation, and the merged mise pin alignment do not change the installed Elysia skill guidance or package metadata.",
       "evidence": [
-        "Changed: bun.lock, package.json at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
+        "Changed: .github/CI.md at 740987df6443cf27ebc25718670bcffb3184a938"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "5a14268ce719a518e369dc3a1d745fc48567291ed239242cffb627a15f0ba313",
+      "fingerprint": "57b492f1bbe2a5f6a44153ba4d504a73782da4b320f614494c27fb3e5c088664",
       "snapshot": {
-        ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
+        ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
+      "head": "740987df6443cf27ebc25718670bcffb3184a938",
       "outcome": "no-change",
-      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
+      "reason": "Mise dependency restoration, hk supported-platform documentation, and the merged mise pin alignment do not change the installed Elysia skill guidance or package metadata.",
       "evidence": [
-        "Changed: bun.lock, package.json at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
+        "Changed: .github/CI.md at 740987df6443cf27ebc25718670bcffb3184a938"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -1402,15 +1402,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "9df86a5d96d2aed6054c993a03c15a8eb37844151d7760f47f25fbed27bfd454",
+      "fingerprint": "aaaa4965ca9f00eb71c985e92a7727b0b5f09baab2bc54c7a2c46f54adb3a4e7",
       "snapshot": {
-        "mise.toml": "a56a051e0ee4a51a6b5dfedd9f18f5ea57c872fa41d9eb9068007d62b4dee7c9"
+        "mise.toml": "5f2344142b81d4ee5ae03f175f6e0db5d5ffe95fba49ddb53f7a52362c4f9766"
       },
-      "head": "80755e88efdceb210a36f41e7a226993ee7b4e75",
+      "head": "740987df6443cf27ebc25718670bcffb3184a938",
       "outcome": "no-change",
-      "reason": "mise dependency setup and hk platform-support documentation only; no skill guidance or package metadata is affected",
+      "reason": "Mise dependency restoration, hk supported-platform documentation, and the merged mise pin alignment do not change the installed Elysia skill guidance or package metadata.",
       "evidence": [
-        "Changed: mise.toml at 80755e88efdceb210a36f41e7a226993ee7b4e75"
+        "Changed: mise.toml at 740987df6443cf27ebc25718670bcffb3184a938"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2930,15 +2930,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "4a96c09397fc567bdc75541ef88719eecec889b8ca0e35969e68be3a62e05986",
+      "fingerprint": "5fd3a8f1db87f3682b275ca99bb76febe3b7be6e2d3aeaeb0c94a03cca009165",
       "snapshot": {
-        "CHANGELOG.md": "19f3306bafdef814086797532c710d452bf47e00eddc05414c527453036aceea"
+        "CHANGELOG.md": "50e56006a316cba7e4d072a99264c7f5361458c74193510781fe32452f40bcab"
       },
-      "head": "4385f76c6c922477a4528628be87b479ee05f0f9",
+      "head": "740987df6443cf27ebc25718670bcffb3184a938",
       "outcome": "no-change",
-      "reason": "mise config and changelog only; no skill guidance or package metadata is affected",
+      "reason": "Mise dependency restoration, hk supported-platform documentation, and the merged mise pin alignment do not change the installed Elysia skill guidance or package metadata.",
       "evidence": [
-        "Changed: CHANGELOG.md at 4385f76c6c922477a4528628be87b479ee05f0f9"
+        "Changed: CHANGELOG.md at 740987df6443cf27ebc25718670bcffb3184a938"
       ]
     },
     "source:COMMANDS.md": {

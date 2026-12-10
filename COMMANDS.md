@@ -8,6 +8,10 @@ lsof and Mise, and activate Mise in your shell. From the repository root, run
 [mise.lock](mise.lock), then `bun install --frozen-lockfile` for all workspaces.
 Use `./scripts/doctor` to diagnose setup problems.
 
+This repository requires Mise 2026.12.6 or newer. CI installs the exact
+2026.12.6 release and verifies its archive and binary checksums before loading
+the locked toolchain.
+
 | During development | Command | What it does |
 |---|---|---|
 | Start the app | `bun run dev` | Prepares the development database, builds and watches the SPA, and serves it alongside the API. Open the loopback URL printed at readiness. Press Ctrl-C in that terminal to stop the listener and watcher. |
