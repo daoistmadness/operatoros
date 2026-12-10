@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Restore frozen Bun workspace dependencies on demand through mise, and skip unsupported macOS x64 hk platforms.
+- Restore frozen Bun workspace dependencies through the explicit `mise run install` task, and skip unsupported macOS x64 hk platforms.
 - Align the supported Mise version at 2026.12.6, verify the exact CI release asset, and invalidate stale setup caches when its pin or lockfile changes ([#473](https://github.com/daoistmadness/operatoros/pull/473)).
 
 - Simplify Inventory label printing with explicit selection scopes, bounded sheet-aligned batches, and separate history and calibration views ([#472](https://github.com/daoistmadness/operatoros/pull/472)).

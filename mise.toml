@@ -1,23 +1,12 @@
 min_version = "2026.12.6"
 
 [settings]
-experimental = true
 lockfile = true
 
 [tools]
 bun = "1.4.5"
 hk = { version = "2.8.1", os = ["linux", "windows/x64", "macos/arm64"] }
 node = "24.19.0"
-
-[deps.bun]
-auto = true
-sources = [
-  "bun.lock",
-  "package.json",
-  "apps/*/package.json",
-  "packages/*/package.json",
-]
-run = "bun install --frozen-lockfile"
 
 [env]
 HK_MISE = "1"

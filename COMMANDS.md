@@ -5,7 +5,8 @@
 Use a native Linux filesystem, including under WSL. Install Git, Bash, Make,
 lsof and Mise, and activate Mise in your shell. From the repository root, run
 `mise install` to install the tools pinned in [mise.toml](mise.toml) and
-[mise.lock](mise.lock), then `bun install --frozen-lockfile` for all workspaces.
+[mise.lock](mise.lock), then run `mise run install` (or its underlying
+`bun install --frozen-lockfile`) for all workspaces.
 Use `./scripts/doctor` to diagnose setup problems.
 
 This repository requires Mise 2026.12.6 or newer. CI installs the exact
