@@ -3,9 +3,9 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "05f9c8bbeba2b22653fe967ad6f56e3e1682a6ab6a6a46bb2a0db25a9feab490",
+      "fingerprint": "f9d37b9f5061c16fa8585330ab5de751aa3f6ab42ba1908d01bb4122e0cd6733",
       "snapshot": {
-        ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
+        ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
@@ -44,17 +44,17 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
+      "head": "9af88e5f6a9faefd895d11f095b4c83a29166fe5",
       "outcome": "no-change",
-      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
+      "reason": "Mise toolchain alignment changes do not alter Elysia skill guidance or planning records; existing guidance remains applicable.",
       "evidence": [
-        "Changed: bun.lock, package.json at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
+        "Changed: .github/CI.md at 9af88e5f6a9faefd895d11f095b4c83a29166fe5"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "5a14268ce719a518e369dc3a1d745fc48567291ed239242cffb627a15f0ba313",
+      "fingerprint": "57b492f1bbe2a5f6a44153ba4d504a73782da4b320f614494c27fb3e5c088664",
       "snapshot": {
-        ".github/CI.md": "205ee10d7d141eb31fdb994bc21d8199c35cf94e4a7b10f4b6b8b4a094af970a",
+        ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
         ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "6acdc5cc59320b5bea258719bce625bbb41afbaf",
+      "head": "9af88e5f6a9faefd895d11f095b4c83a29166fe5",
       "outcome": "no-change",
-      "reason": "Loop 13 fixes required-check regressions (dependency override, inventory pagination wrap, and E2E assertion isolation); installed Elysia skill guidance is unaffected.",
+      "reason": "Mise toolchain alignment changes do not alter Elysia skill guidance or planning records; existing guidance remains applicable.",
       "evidence": [
-        "Changed: bun.lock, package.json at 6acdc5cc59320b5bea258719bce625bbb41afbaf"
+        "Changed: .github/CI.md at 9af88e5f6a9faefd895d11f095b4c83a29166fe5"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -1296,17 +1296,15 @@
       ]
     },
     "source:.github/actions/setup-bun/action.yml": {
-      "fingerprint": "7ec51c66c02b972c7adac61807303e2bd97b0bf6148f38ac70fe2d25099009e3",
+      "fingerprint": "629286bc5298ced294346246abcf5518dfde7f8255be9582e9856a6223dc247f",
       "snapshot": {
-        ".github/actions/setup-bun/action.yml": "64214abc83ca3345340f99ecc0641d3a086205c86527132f074c366dbb3644dc"
+        ".github/actions/setup-bun/action.yml": "dd35f7e96c0f6d4c2fe9d72f03ab57734a85b00e51a112e32de98964226227d5"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "9af88e5f6a9faefd895d11f095b4c83a29166fe5",
+      "outcome": "no-change",
+      "reason": "Mise toolchain alignment changes do not alter Elysia skill guidance or planning records; existing guidance remains applicable.",
       "evidence": [
-        ".github/actions/setup-bun/action.yml was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: .github/actions/setup-bun/action.yml at 9af88e5f6a9faefd895d11f095b4c83a29166fe5"
       ]
     },
     "source:Containerfile.podman": {
@@ -1402,15 +1400,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "0a5253f0c62acb58081aba4189cf82e99ae23c2df56ae838b2aef99f58d94cf5",
+      "fingerprint": "c99192450c5282983baa863fbb9996fe544693247b63797a0c08c4b5fcb3f40b",
       "snapshot": {
-        "mise.toml": "ef56246b36f59a9f0d5ed1468689fc75ce43ea9b2bca6fd003e5a62ada973676"
+        "mise.toml": "71e505a7a9d9d981c6ad8f80d29daf62b9263b754cfa26f06d10cb86226dbafe"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "9af88e5f6a9faefd895d11f095b4c83a29166fe5",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Mise toolchain alignment changes do not alter Elysia skill guidance or planning records; existing guidance remains applicable.",
       "evidence": [
-        "Changed: mise.toml at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: mise.toml at 9af88e5f6a9faefd895d11f095b4c83a29166fe5"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2930,27 +2928,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "ad24149cde7b324a759adbf5d9ee2d22f1abd45cde706c4753d3869284509ee4",
+      "fingerprint": "81f67b6ff2b7cbd095dcc88645f2136c263ef93b22f54e6bd400b57a322f62fa",
       "snapshot": {
-        "CHANGELOG.md": "282e8d116b1c6026fdbf031b8b9007c891e4054bb63af15e8932bafa4467821c"
+        "CHANGELOG.md": "2d71e66b909838a37d90b91d998c8ce2c2ac3575a93adb69a4c9167b4be8911f"
       },
-      "head": "aeb4f657b7291c547f4243267ba772d6a5a5d12b",
+      "head": "9af88e5f6a9faefd895d11f095b4c83a29166fe5",
       "outcome": "no-change",
-      "reason": "Loop 12 PR bookkeeping adds the assigned PR #472 links to existing Inventory V2 Unreleased bullets and records the PR head in the execution ledger; it introduces no product behavior or installed-skill guidance changes.",
+      "reason": "Mise toolchain alignment changes do not alter Elysia skill guidance or planning records; existing guidance remains applicable.",
       "evidence": [
-        "Changed: CHANGELOG.md at aeb4f657b7291c547f4243267ba772d6a5a5d12b"
+        "Changed: CHANGELOG.md at 9af88e5f6a9faefd895d11f095b4c83a29166fe5"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "2ac1819c7056e2759d70725d50218377071ccf11c763401a7fbb7bd94e80b707",
+      "fingerprint": "9db4b872a9ad86767eeda7ca848735e6e8f6a022d01bebec20777a420f2c2e46",
       "snapshot": {
-        "COMMANDS.md": "4ab22dd10a734c1db964f51d5ea20645c793add4b274ed97ea5185e1eafac994"
+        "COMMANDS.md": "be01d1f9618fb07cee6f94ed9d0ab295509a238e533d5cc9e3e26bdcbeca4b30"
       },
-      "head": "d68d444879f96e6201468a1d1550aa12fd67f376",
+      "head": "9af88e5f6a9faefd895d11f095b4c83a29166fe5",
       "outcome": "no-change",
-      "reason": "Command reference points to the existing Tier 2 package check; Elysia guidance is unaffected.",
+      "reason": "Mise toolchain alignment changes do not alter Elysia skill guidance or planning records; existing guidance remains applicable.",
       "evidence": [
-        "Changed: COMMANDS.md at d68d444879f96e6201468a1d1550aa12fd67f376"
+        "Changed: COMMANDS.md at 9af88e5f6a9faefd895d11f095b4c83a29166fe5"
       ]
     },
     "source:ERRORS.md": {
@@ -9793,15 +9791,15 @@
       ]
     },
     "source:scripts/check": {
-      "fingerprint": "feb10e63ed291439ea4495bed2c28e3a0a4d515bf904f7fdf48b31ca76cd0b76",
+      "fingerprint": "ba85d66104f59d5a2f38583b834d5a857c280a1fab2e6ce30961f4d89423d507",
       "snapshot": {
-        "scripts/check": "00834bde551d7d3ff7799b2680501bcfdb2abb5869575232b2e5bd1256b76290"
+        "scripts/check": "9ca72a1d7e26e4acbf1ae135e9460146211d27c242b1fef108ce40b838144708"
       },
-      "head": "f65a88e78f33ac634f12ad061e3024d47ad1ed5f",
+      "head": "9af88e5f6a9faefd895d11f095b4c83a29166fe5",
       "outcome": "no-change",
-      "reason": "Standardize direct TypeScript dependencies on 7.0.2 with CI minimum-version enforcement and isolated architecture checker compatibility without affecting skill guidance",
+      "reason": "Mise toolchain alignment changes do not alter Elysia skill guidance or planning records; existing guidance remains applicable.",
       "evidence": [
-        "Changed: scripts/check at f65a88e78f33ac634f12ad061e3024d47ad1ed5f"
+        "Changed: scripts/check at 9af88e5f6a9faefd895d11f095b4c83a29166fe5"
       ]
     },
     "source:scripts/dev": {
@@ -9817,15 +9815,15 @@
       ]
     },
     "source:scripts/doctor": {
-      "fingerprint": "077cd3c2de74389c6307850d43e29e49a5fc7f5d94c102b97ea29d31b3c7816e",
+      "fingerprint": "306e12033381b35feed4a257f30401cd510aaf3693b21935d5d1f4e00d7b6bb3",
       "snapshot": {
-        "scripts/doctor": "93033c3a91cdd8b132a5b1886c891b4f285558b46d514abbd158443fb0da4bd5"
+        "scripts/doctor": "de4d699a0e636d2775e3ef6bb8d49335f4049a52cc464899acab9e5a9f36f849"
       },
-      "head": "19aeff2a7c1731d561aac64396c30cf683c17a90",
+      "head": "9af88e5f6a9faefd895d11f095b4c83a29166fe5",
       "outcome": "no-change",
-      "reason": "Phase 1 qualification aligned current developer instructions and legacy launcher entrypoints with the approved single Elysia listener. The launcher tests preserve host and process ownership safeguards. No packaged Elysia guidance changed.",
+      "reason": "Mise toolchain alignment changes do not alter Elysia skill guidance or planning records; existing guidance remains applicable.",
       "evidence": [
-        "Changed: scripts/doctor at 19aeff2a7c1731d561aac64396c30cf683c17a90"
+        "Changed: scripts/doctor at 9af88e5f6a9faefd895d11f095b4c83a29166fe5"
       ]
     },
     "source:scripts/stop": {
