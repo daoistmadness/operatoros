@@ -315,3 +315,11 @@ guidance; application data and Git hooks do not need migration.
 
 References: [HK v2 migration guide](https://hk.jdx.dev/migration-v2.html),
 [HK 2.8.1 release](https://github.com/jdx/hk/releases/tag/v2.8.1).
+
+### HK 2.8.1 platform contract
+
+The locked release supports Linux x64 and arm64 (including the existing musl
+and baseline lock entries), Windows x64, and macOS arm64. The upstream v2.8.1
+release has no macOS x64 artifact, so mise explicitly skips that platform
+instead of inventing a URL or checksum. Other platforms require an upstream
+artifact and a reviewed native mise lock update before they are supported.

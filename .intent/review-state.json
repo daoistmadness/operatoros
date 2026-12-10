@@ -1402,15 +1402,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "af3f301b9a5e2e58b7ccb74ca244e56769677da3834a45adefdc5fb8a72b4656",
+      "fingerprint": "9df86a5d96d2aed6054c993a03c15a8eb37844151d7760f47f25fbed27bfd454",
       "snapshot": {
-        "mise.toml": "1ab83ea63b3470f264a7c08fbabbfc9d0865f624e72cfa087d34c3cccc7f43a2"
+        "mise.toml": "a56a051e0ee4a51a6b5dfedd9f18f5ea57c872fa41d9eb9068007d62b4dee7c9"
       },
-      "head": "878c660106f93e841a3e0d7e0c306f84af17dae3",
+      "head": "80755e88efdceb210a36f41e7a226993ee7b4e75",
       "outcome": "no-change",
-      "reason": "mise tool and dependency configuration only; no agent skill guidance or package metadata is affected",
+      "reason": "mise dependency setup and hk platform-support documentation only; no skill guidance or package metadata is affected",
       "evidence": [
-        "Changed: mise.toml at 878c660106f93e841a3e0d7e0c306f84af17dae3"
+        "Changed: mise.toml at 80755e88efdceb210a36f41e7a226993ee7b4e75"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -3414,15 +3414,15 @@
       ]
     },
     "source:docs/decisions/bun-toolchain.md": {
-      "fingerprint": "b91ee98425938f0e2ecafc54af03f1461fb3d48ba37519ed07b12f5b2dcb76cb",
+      "fingerprint": "d1886588a998f0a64336df4ca1320950ad102fd60acad84c2a46811c111c4d21",
       "snapshot": {
-        "docs/decisions/bun-toolchain.md": "e9e023a5731e37b0ba73b8c7e6185f9b6f7b3d14601a7725c4091c3cbe76faa1"
+        "docs/decisions/bun-toolchain.md": "0eceb563c6b51640e2e6e82edb45431d7ddb6a155bce1b42be4c859baf4948f1"
       },
-      "head": "5710511e7469a50ba2d56c4e209b04778776461c",
+      "head": "80755e88efdceb210a36f41e7a226993ee7b4e75",
       "outcome": "no-change",
-      "reason": "Reviewed the 17 changed-source and planning records against the Bun-native Phase 5 scope. The Elysia skill remains accurate: its Bun test, project-local documentation, runtime, and lifecycle guidance still applies; changes update OperatorOS run commands and documentation but introduce no Elysia API, framework-version, or skill-scope changes. Source records are migrations of repository launch, test, and architecture guidance or regression coverage, so no skill/planning artifact update is needed.",
+      "reason": "mise dependency setup and hk platform-support documentation only; no skill guidance or package metadata is affected",
       "evidence": [
-        "Changed: docs/decisions/bun-toolchain.md at 5710511e7469a50ba2d56c4e209b04778776461c"
+        "Changed: docs/decisions/bun-toolchain.md at 80755e88efdceb210a36f41e7a226993ee7b4e75"
       ]
     },
     "source:docs/decisions/documentation-system.md": {
