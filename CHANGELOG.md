@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Align the supported Mise version at 2026.12.6, verify the exact CI release asset, and invalidate stale setup caches when its pin or lockfile changes.
+
 - Simplify Inventory label printing with explicit selection scopes, bounded sheet-aligned batches, and separate history and calibration views ([#472](https://github.com/daoistmadness/operatoros/pull/472)).
 
 - Add an authoritative Inventory label PDF preview and reject final generation when its signed preview snapshot is stale ([#472](https://github.com/daoistmadness/operatoros/pull/472)).
