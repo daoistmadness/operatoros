@@ -3,10 +3,10 @@
   "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "f9d37b9f5061c16fa8585330ab5de751aa3f6ab42ba1908d01bb4122e0cd6733",
+      "fingerprint": "66b92ccb9d186fcafb390438c01cd64f0ab06bbd061dd4699344c122afbb06bb",
       "snapshot": {
         ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
-        ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
+        ".github/workflows/ci.yml": "4eb1589131b87abe20db0048873feb58a2e474e93ed1725ece69f3c59cf560ed",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "740987df6443cf27ebc25718670bcffb3184a938",
+      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
       "outcome": "no-change",
-      "reason": "Mise dependency restoration, hk supported-platform documentation, and the merged mise pin alignment do not change the installed Elysia skill guidance or package metadata.",
+      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
       "evidence": [
-        "Changed: .github/CI.md at 740987df6443cf27ebc25718670bcffb3184a938"
+        "Changed: .github/workflows/ci.yml at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "57b492f1bbe2a5f6a44153ba4d504a73782da4b320f614494c27fb3e5c088664",
+      "fingerprint": "b84126e73e6b93f0efe3bfd8560ccce483e1c869b5d4b9ba4c388e9326414867",
       "snapshot": {
         ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
-        ".github/workflows/ci.yml": "fdb152da3846b65dbd996de18e335c5f36644c2567cafb0c26a7103a9366f2aa",
+        ".github/workflows/ci.yml": "4eb1589131b87abe20db0048873feb58a2e474e93ed1725ece69f3c59cf560ed",
         "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "740987df6443cf27ebc25718670bcffb3184a938",
+      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
       "outcome": "no-change",
-      "reason": "Mise dependency restoration, hk supported-platform documentation, and the merged mise pin alignment do not change the installed Elysia skill guidance or package metadata.",
+      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
       "evidence": [
-        "Changed: .github/CI.md at 740987df6443cf27ebc25718670bcffb3184a938"
+        "Changed: .github/workflows/ci.yml at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "70b335717db17ccf1ad5821dfe588c756e00513a7a2e6bed7c9edf550aed13e5",
+      "fingerprint": "29f72fcd5e1734533845cf8859c6bfb196f68d7ddc66b9f5f0a7d6febb3a907a",
       "snapshot": {
-        "CHANGELOG.md": "4455a8bca8e8e9d7921efbc4e3a576d91e6af8cbd15f6b9185f5bff2a2d7f48e"
+        "CHANGELOG.md": "8b777673758bb995f3a5bafc682f2ec0ae6a3753eeda6fb7eaf45c67cc36b13a"
       },
-      "head": "5779a9e69b56fcfacd0dbfe30dd51cc88d822115",
+      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
       "outcome": "no-change",
-      "reason": "The assigned PR number was added to the existing changelog entry; no installed skill guidance is affected.",
+      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
       "evidence": [
-        "Changed: CHANGELOG.md at 5779a9e69b56fcfacd0dbfe30dd51cc88d822115"
+        "Changed: CHANGELOG.md at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
       ]
     },
     "source:COMMANDS.md": {
@@ -9791,15 +9791,15 @@
       ]
     },
     "source:scripts/check": {
-      "fingerprint": "ba85d66104f59d5a2f38583b834d5a857c280a1fab2e6ce30961f4d89423d507",
+      "fingerprint": "9002a1c447300133b3cfdbf2f20f6755b24d2fff53a17ffb9105afb334d99ef0",
       "snapshot": {
-        "scripts/check": "9ca72a1d7e26e4acbf1ae135e9460146211d27c242b1fef108ce40b838144708"
+        "scripts/check": "b654418ee4a7bf07890ba1bbfdbde7f9047b61e7fce0defd9e87099d72538f89"
       },
-      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
+      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
       "outcome": "no-change",
-      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
+      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
       "evidence": [
-        "Changed: scripts/check at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
+        "Changed: scripts/check at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
       ]
     },
     "source:scripts/dev": {
@@ -11339,15 +11339,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "d93c7482993a1f048b08b308e621d00fb47580615baf6cf64c44b997b8310373",
+      "fingerprint": "844f33f2d8e421c3c54c13dae58dd3e4b4fb7832047c7e228f54561447d9f3e2",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "29c0474107661d88788d5ef44ed735112cd82847db9928e78f8d3eff3e388c9c"
+        "scripts/tests/test_docker_deploy.py": "60d0508fb243f3f6e6cc8c0dbd76375b91428c721fadbc87eb9bda7efca88c50"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+        "Changed: scripts/tests/test_docker_deploy.py at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {
