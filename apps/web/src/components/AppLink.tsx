@@ -17,7 +17,7 @@ const safeFallbackProtocols = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 function safeFallbackHref(href: string): string | null {
   try {
     const url = new URL(href, window.location.href);
-    return safeFallbackProtocols.has(url.protocol) ? url.href : null;
+    return safeFallbackProtocols.has(url.protocol) ? href : null;
   } catch {
     return null;
   }

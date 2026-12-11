@@ -8,6 +8,7 @@ function FallbackLinks() {
   return (
     <>
       <AppLink data-testid="unsafe" to="javascript:alert(1)">Unsafe destination</AppLink>
+      <AppLink data-testid="relative" to="/reports/upp">Relative destination</AppLink>
       <AppLink data-testid="external" to="https://example.test/help">External help</AppLink>
       <AppLink data-testid="email" to="mailto:support@example.test">Email support</AppLink>
     </>
@@ -36,6 +37,7 @@ describe('AppLink fallback destinations', () => {
     expect(unsafe?.tabIndex).toBe(-1);
     expect(unsafe?.textContent).toBe('Unsafe destination');
 
+    expect(container.querySelector<HTMLAnchorElement>('[data-testid="relative"]')?.getAttribute('href')).toBe('/reports/upp');
     expect(container.querySelector<HTMLAnchorElement>('[data-testid="external"]')?.getAttribute('href')).toBe('https://example.test/help');
     expect(container.querySelector<HTMLAnchorElement>('[data-testid="email"]')?.getAttribute('href')).toBe('mailto:support@example.test');
   });

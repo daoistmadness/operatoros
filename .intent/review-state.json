@@ -5921,15 +5921,15 @@
       ]
     },
     "source:apps/web/src/components/AppLink.tsx": {
-      "fingerprint": "13a8d6a5028c064fe9a46a9e90c4c0470aa6f3f13a71d5a3bc0b192a7d4cb7fc",
+      "fingerprint": "ff7ab55f1cc53e008af0470c596def3da751446998444f21ae033527b6b75837",
       "snapshot": {
-        "apps/web/src/components/AppLink.tsx": "a77104a90a9927467fc6d9bff93865c3d9468b2812c251f6f335622c406806cb"
+        "apps/web/src/components/AppLink.tsx": "e8bd2bffeef2761a3d1f49c5932b52560151589ca036769760299d869224da55"
       },
-      "head": "78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e",
+      "head": "d1339d98c5b9e3ba3d74bdcc360ae0a2e4793f86",
       "outcome": "no-change",
-      "reason": "SEC-03 URL boundary fix, its behavior test, and PR changelog metadata do not change the installed Intent skill guidance.",
+      "reason": "The safe URL fallback preserves relative paths without changing Elysia skill guidance or planning records.",
       "evidence": [
-        "Changed: apps/web/src/components/AppLink.tsx at 78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e"
+        "Changed: apps/web/src/components/AppLink.tsx at d1339d98c5b9e3ba3d74bdcc360ae0a2e4793f86"
       ]
     },
     "source:apps/web/src/components/AppShell.tsx": {
@@ -13799,15 +13799,15 @@
       ]
     },
     "source:apps/web/src/components/AppLink.test.tsx": {
-      "fingerprint": "ae19fd475ad12b09d39a8b3d784cbd443ccacd5850215bbff4831d6cfa02282d",
+      "fingerprint": "43651829c5bd8d45d457dda09c0a0304dc843615683a4079b090efcd20c5449c",
       "snapshot": {
-        "apps/web/src/components/AppLink.test.tsx": "08daa7dae9ccdfccdbc0ef37c759822e8ad60f1b3ad902771f303cdd7b118ce9"
+        "apps/web/src/components/AppLink.test.tsx": "b85bde159c2e4030db3ac7ea9312d7a751ee24173563172a5501458050cb0718"
       },
-      "head": "78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e",
+      "head": "d1339d98c5b9e3ba3d74bdcc360ae0a2e4793f86",
       "outcome": "no-change",
-      "reason": "SEC-03 URL boundary fix, its behavior test, and PR changelog metadata do not change the installed Intent skill guidance.",
+      "reason": "The safe URL fallback preserves relative paths without changing Elysia skill guidance or planning records.",
       "evidence": [
-        "Changed: apps/web/src/components/AppLink.test.tsx at 78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e"
+        "Changed: apps/web/src/components/AppLink.test.tsx at d1339d98c5b9e3ba3d74bdcc360ae0a2e4793f86"
       ]
     }
   }
