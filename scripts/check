@@ -39,5 +39,7 @@ mise exec -- bun test \
 python3 -m unittest discover -s scripts/tests -p test_release_bundle.py
 python3 -m unittest discover -s scripts/tests -p test_embedded_runtime.py
 python3 -m unittest discover -s scripts/tests -p test_operatoros_deploy.py
+python3 -m unittest discover -s scripts/tests -p test_docker_deploy.py
+python3 -m unittest discover -s scripts/tests -p test_docker_candidate_recovery.py
 python3 -m unittest discover -s scripts/tests -p test_bun_sqlite_runtime.py
 python3 -m unittest discover -s scripts/tests -p test_bun_image_lifecycle.py
