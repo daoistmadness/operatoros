@@ -3,10 +3,10 @@
   "baseline": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "0053ff79b263fc1b35c0700496a12e991e7694559bdf1a46ca1c09afb0e1e0e3",
+      "fingerprint": "a3340097ba147475e59c2bad21a9864f78deb1416cd2afe7ddc08880fd8afaff",
       "snapshot": {
         ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
-        ".github/workflows/ci.yml": "4eb1589131b87abe20db0048873feb58a2e474e93ed1725ece69f3c59cf560ed",
+        ".github/workflows/ci.yml": "f8fe3f9d6825890195f57dd96d96f9d4b04c002c3d8ef541bb04a3ca12a08caf",
         "AGENTS.md": "119c1789200aa0240280f89522e6dd358a7c71ef3534e07c85bdd0c2aba81808",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
+      "head": "78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e",
       "outcome": "no-change",
-      "reason": "DEPLOY-02 changes deployment safeguards and documentation; no Intent skill or library source changed.",
+      "reason": "The lockfile guard accepts only a genuine no-match and changes no Elysia guidance or planning records.",
       "evidence": [
-        "Changed: AGENTS.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
+        "Changed: .github/workflows/ci.yml at 78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "7f3a7d912d65bd3c2755b04c75bb4be8f08c28d0d6f0e8602ed073c5a337c0d5",
+      "fingerprint": "e108a850bd6336b2b375fd83bebe6442c4c8d890cd64313f77b0b23dd8f8746a",
       "snapshot": {
         ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
-        ".github/workflows/ci.yml": "4eb1589131b87abe20db0048873feb58a2e474e93ed1725ece69f3c59cf560ed",
+        ".github/workflows/ci.yml": "f8fe3f9d6825890195f57dd96d96f9d4b04c002c3d8ef541bb04a3ca12a08caf",
         "AGENTS.md": "119c1789200aa0240280f89522e6dd358a7c71ef3534e07c85bdd0c2aba81808",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
+      "head": "78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e",
       "outcome": "no-change",
-      "reason": "DEPLOY-02 changes deployment safeguards and documentation; no Intent skill or library source changed.",
+      "reason": "The lockfile guard accepts only a genuine no-match and changes no Elysia guidance or planning records.",
       "evidence": [
-        "Changed: AGENTS.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
+        "Changed: .github/workflows/ci.yml at 78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "cbc65ee7fcb9842efbafda822e4536093076f15ae8121cf2fc5287cee2bcfa30",
+      "fingerprint": "be9364ddce2234843727c52973d7c7f34b2f1ffaf1d17f7c77568c0bb418f361",
       "snapshot": {
-        "CHANGELOG.md": "cdbaa78eaa982e855ab2314fc9f1e2add344e30c3f0f4174496bdc55cfc25225"
+        "CHANGELOG.md": "888333f811fc1574931ee99621304662e288af638787dcecee2efb72d2a6928a"
       },
-      "head": "fb44062ebd9ff3cca82c5704753f1e606ddde425",
+      "head": "78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e",
       "outcome": "no-change",
-      "reason": "DEPLOY-02 PR-number metadata only; no Intent skill or library guidance changed.",
+      "reason": "SEC-03 URL boundary fix, its behavior test, and PR changelog metadata do not change the installed Intent skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at fb44062ebd9ff3cca82c5704753f1e606ddde425"
+        "Changed: CHANGELOG.md at 78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e"
       ]
     },
     "source:COMMANDS.md": {
@@ -5921,15 +5921,15 @@
       ]
     },
     "source:apps/web/src/components/AppLink.tsx": {
-      "fingerprint": "4b01e2cfe4c4ca4e7c2e3cde65db5c1b62ed27f04fec3ce0dbd612bee820c822",
+      "fingerprint": "13a8d6a5028c064fe9a46a9e90c4c0470aa6f3f13a71d5a3bc0b192a7d4cb7fc",
       "snapshot": {
-        "apps/web/src/components/AppLink.tsx": "033e113763549cd27fef6806f39c5b043f6029f108b6518403f351dc492f9edf"
+        "apps/web/src/components/AppLink.tsx": "a77104a90a9927467fc6d9bff93865c3d9468b2812c251f6f335622c406806cb"
       },
-      "head": "1b71806c52b51b40fafcd139dab11dc7ed91e4e2",
+      "head": "78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e",
       "outcome": "no-change",
-      "reason": "Reviewed all pending changes against the repository's registered Intent guidance and planning artifacts. This branch is the authorized React Router to TanStack Router web migration, its auth/calendar/navigation regression coverage, and supporting docs/tooling. The repository exposes only the Elysia skill; no Elysia API behavior, skill content, or planning artifact was changed, and AGENTS.md explicitly permits TanStack Router while docs/architecture/ui-and-routing.md documents the routing architecture. No Intent guidance update is warranted.",
+      "reason": "SEC-03 URL boundary fix, its behavior test, and PR changelog metadata do not change the installed Intent skill guidance.",
       "evidence": [
-        "Changed: apps/web/src/components/AppLink.tsx at 1b71806c52b51b40fafcd139dab11dc7ed91e4e2"
+        "Changed: apps/web/src/components/AppLink.tsx at 78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e"
       ]
     },
     "source:apps/web/src/components/AppShell.tsx": {
@@ -13796,6 +13796,18 @@
       "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
         "Changed: packages/db/tests/inventory-label-settings-migration.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+      ]
+    },
+    "source:apps/web/src/components/AppLink.test.tsx": {
+      "fingerprint": "ae19fd475ad12b09d39a8b3d784cbd443ccacd5850215bbff4831d6cfa02282d",
+      "snapshot": {
+        "apps/web/src/components/AppLink.test.tsx": "08daa7dae9ccdfccdbc0ef37c759822e8ad60f1b3ad902771f303cdd7b118ce9"
+      },
+      "head": "78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e",
+      "outcome": "no-change",
+      "reason": "SEC-03 URL boundary fix, its behavior test, and PR changelog metadata do not change the installed Intent skill guidance.",
+      "evidence": [
+        "Changed: apps/web/src/components/AppLink.test.tsx at 78e07bbef7818e66a5d246fbbbfa5fb9ffc9d14e"
       ]
     }
   }

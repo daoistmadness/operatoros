@@ -49,9 +49,19 @@ jobs:
           cache-write: "false"
       - name: Enforce Bun-only frontend test dependencies
         run: |
-          if rg -n '"(vite|vitest)@' bun.lock; then
+          if [[ ! -f bun.lock || ! -r bun.lock ]]; then
+            echo "Unable to inspect the Bun lockfile for Vite or Vitest packages." >&2
+            exit 1
+          fi
+          if git grep -nE '"(vite|vitest)@' -- bun.lock; then
             echo "The Bun lockfile must not contain Vite or Vitest packages." >&2
             exit 1
+          else
+            grep_status=$?
+            if [[ "$grep_status" -ne 1 ]]; then
+              echo "Unable to inspect the Bun lockfile for Vite or Vitest packages." >&2
+              exit "$grep_status"
+            fi
           fi
       - name: Fetch base for skill freshness check
         env:
