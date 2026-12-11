@@ -1,4 +1,5 @@
 import { lazy, useEffect, useMemo, useRef, useState, type SVGProps } from "react";
+import { Link as RouterLink } from '@tanstack/react-router';
 import { AppLink as Link } from '../components/AppLink';
 import { useQueryClient } from "@tanstack/react-query";
 import { DeferredChart } from "../components/DeferredChart";
@@ -153,7 +154,6 @@ export default function Dashboard() {
 
   const setupIsReady = readiness.data?.overall_status === "OPERATIONALLY_READY" && !readiness.isError;
   const setupOverview = <SetupOverview data={readiness.data} isLoading={readiness.isLoading} isError={readiness.isError} onRetry={() => void readiness.refetch()} />;
-  const recapPath = `/attendance/monthly-recap?month=${selectedYear}-${selectedMonth.padStart(2, "0")}`;
   const absenceTotals = normalizeAbsenceTotals(absenceSummary);
 
   const totalClasses = Number(absenceTotals.total || 0);
@@ -176,9 +176,9 @@ export default function Dashboard() {
           <li>{incompleteSummary ? `${incompleteSummary.total_incomplete} data quality ${incompleteSummary.total_incomplete === 1 ? "issue" : "issues"}` : "Data quality summary unavailable"}</li>
           <li>{totalClasses > 0 ? `${missingClasses} classes pending review` : "No classes in the monthly recap scope"}</li>
         </ul>
-        {user?.role === "admin" && <Link to={recapPath} className="inline-flex min-h-9 items-center text-sm font-semibold text-brand hover:underline">
+        {user?.role === "admin" && <RouterLink to="/attendance/monthly-recap" search={{ month: `${selectedYear}-${selectedMonth.padStart(2, "0")}` }} className="inline-flex min-h-9 items-center text-sm font-semibold text-brand hover:underline">
           Open monthly recap
-        </Link>}
+        </RouterLink>}
       </section>
       {!setupIsReady && setupOverview}
 

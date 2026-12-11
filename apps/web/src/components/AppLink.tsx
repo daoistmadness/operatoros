@@ -12,6 +12,17 @@ type Destination = {
   hash: string;
 };
 
+const safeFallbackProtocols = new Set(['http:', 'https:', 'mailto:', 'tel:']);
+
+function safeFallbackHref(href: string): string | null {
+  try {
+    const url = new URL(href, window.location.href);
+    return safeFallbackProtocols.has(url.protocol) ? href : null;
+  } catch {
+    return null;
+  }
+}
+
 function routePattern(path: string): RegExp {
   if (path === '/') return /^\/$/;
   const parts = path.split('/').filter(Boolean).map((part) => part.startsWith('$') ? '([^/]+)' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -50,7 +61,12 @@ function destinationFromHref(href: string, routePaths: string[]): Destination | 
 export function AppLink({ to, ...props }: LinkProps) {
   const router = useRouter();
   const destination = destinationFromHref(to, Object.keys(router.routesByPath));
-  if (!destination) return <a href={to} {...props} />;
+  if (!destination) {
+    const href = safeFallbackHref(to);
+    return href
+      ? <a href={href} {...props} />
+      : <a {...props} aria-disabled={true} tabIndex={-1} />;
+  }
   return <TanStackLink to={destination.path as never} params={destination.params as never} search={destination.search as never} hash={destination.hash} {...props} />;
 }
 
