@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "daa085e4653de3dbe3f67532ec8e1304e1bf9caaa7fa329c192b5cb2ce4dc3b6",
+      "fingerprint": "cbc65ee7fcb9842efbafda822e4536093076f15ae8121cf2fc5287cee2bcfa30",
       "snapshot": {
-        "CHANGELOG.md": "4d2b84bfe15ff1cd699a7272e1a2643a3e99f40d697be622fcb8bb1aa87e43e0"
+        "CHANGELOG.md": "cdbaa78eaa982e855ab2314fc9f1e2add344e30c3f0f4174496bdc55cfc25225"
       },
-      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
+      "head": "fb44062ebd9ff3cca82c5704753f1e606ddde425",
       "outcome": "no-change",
-      "reason": "DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
+      "reason": "DEPLOY-02 PR-number metadata only; no Intent skill or library guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
+        "Changed: CHANGELOG.md at fb44062ebd9ff3cca82c5704753f1e606ddde425"
       ]
     },
     "source:COMMANDS.md": {
