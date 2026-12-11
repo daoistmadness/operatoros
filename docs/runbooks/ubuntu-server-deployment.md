@@ -35,12 +35,16 @@ the configured `OPERATOROS_DATA_DIR` and ingress routed through Caddy and Tailsc
 
 ## Canonical deployment procedures
 
-Deployments MUST use the canonical deployment script (`scripts/docker-deploy.sh`) executed from a clean trusted checkout matching or compatible with the release interface, with explicit OPRSERVER roots exported (`scripts/docker-deploy.sh` retains legacy `/mnt/podman-data/operatoros/...` defaults when omitted):
+Deployments MUST use the canonical deployment script (`scripts/docker-deploy.sh`) executed from a clean trusted checkout matching or compatible with the release interface. Mutating commands require explicit deployment and data roots; the script rejects missing, empty, relative, symlink-resolved, overlapping, or legacy-quarantine roots before creating locks or changing release state. Set the canonical OPRSERVER roots:
 
 ```bash
 export OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy
 export OPERATOROS_DATA_DIR=/var/lib/operatoros/data
 ```
+
+The read-only `status` command also requires both roots to resolve the Compose
+configuration, but does not create directories or acquire the deployment lock.
+The `verify` command validates a candidate archive and does not use storage roots.
 
 ### Standard deployment preflight gate
 

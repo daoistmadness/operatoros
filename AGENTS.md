@@ -307,7 +307,7 @@ Do not introduce speculative abstractions, unnecessary dependencies, duplicated 
 
 ### G10 — Production deployment safety
 
-Production releases MUST use the canonical deployment process: `scripts/docker-deploy.sh` with explicit `OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy` and `OPERATOROS_DATA_DIR=/var/lib/operatoros/data` overrides (see [ubuntu-server-deployment.md](docs/runbooks/ubuntu-server-deployment.md)).
+Production releases MUST use the canonical deployment process: `scripts/docker-deploy.sh` with explicit `OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy` and `OPERATOROS_DATA_DIR=/var/lib/operatoros/data` roots (see [ubuntu-server-deployment.md](docs/runbooks/ubuntu-server-deployment.md)). The script rejects missing, empty, relative, symlink-traversing, overlapping, or legacy-quarantine roots before acquiring deployment locks or changing release state.
 
 Mandatory deployment requirements:
 
@@ -530,7 +530,6 @@ Guardrails are enforced through existing executable mechanisms in the repository
 
 ### Confirmed Enforcement Gaps
 
-- **Runtime script default root gap:** `scripts/docker-deploy.sh` defaults `OPERATOROS_DEPLOY_DIR` and `OPERATOROS_DATA_DIR` to legacy `/mnt/podman-data/operatoros/{deploy,data}` when omitted; production operators MUST supply `/var/lib/operatoros/{deploy,data}` explicitly until defaults are separately updated.
 - **Host & external preflight checks:** `scripts/docker-deploy.sh` does not programmatically verify off-host backup/key custody, LUKS auto-unlock hardening state, `ALLOWED_ORIGINS` vs external Tailscale TLS, or non-OperatorOS containers; these rely on documented operator preflight and acceptance checks.
 - **Endpoint auth-profile nuance:** The limited `GET /api/students` directory read is an explicit open-read exception; its response contains only the legacy ID, name, jenjang, and class fields. This does not make adjacent student routes public: full-list reads and class lookups require `view_student`, attendance histories require `view_attendance` plus existing Staff class/date scope, and student creation/class mutations require their existing capabilities. Unauthenticated probes MUST test explicit protected endpoints (such as `/api/auth/me`, `/api/staff`, `/api/inventory/*`, `/api/admin/backups`) rather than infer global authorization from SPA shells or this documented exception.
 - **Non-critical contract/matrix gaps:** Automated cross-version API client schema diffing is partially handled by OpenAPI drift checks (`bun run check:contracts`), and full non-consecutive schema rollback matrices rely on targeted migration tests when complex migrations are proposed.

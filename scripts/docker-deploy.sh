@@ -17,9 +17,13 @@ Usage:
 Environment:
   DOCKER_COMPOSE_COMMAND  Command to run docker compose (default: "docker compose")
   DOCKER_COMMAND          Docker CLI binary (default: "docker")
-  OPERATOROS_DEPLOY_DIR   Deployment root (default: "/mnt/podman-data/operatoros/deploy")
-  OPERATOROS_DATA_DIR     Data root (default: "/mnt/podman-data/operatoros/data")
+  OPERATOROS_DEPLOY_DIR   Required absolute deployment root; no legacy default
+  OPERATOROS_DATA_DIR     Required absolute data root; no legacy default
   OPERATOROS_API_ENV_FILE Host-managed API env file (default: "<deploy-dir>/api.env" or compose env_file)
+
+Mutating commands require both roots. The read-only status command also requires
+both roots to resolve the Compose configuration, but does not create directories
+or acquire the deployment lock. The verify command does not use storage roots.
 EOF
   exit 1
 }
@@ -27,6 +31,74 @@ EOF
 DOCKER_CMD="${DOCKER_COMPOSE_COMMAND:-docker compose}"
 DOCKER_BIN="${DOCKER_COMMAND:-docker}"
 DOCKER_USE_SUDO=""
+
+validate_storage_roots() {
+  local deploy_dir="$1"
+  local data_dir="$2"
+  local canonical_roots
+
+  if ! canonical_roots="$(python3 - "$deploy_dir" "$data_dir" <<'PY'
+import os
+from pathlib import Path
+import stat
+import sys
+
+def canonical_root(name, raw):
+    if not raw:
+        raise ValueError(f"{name} is required")
+    if any(character in raw for character in "\r\n\t"):
+        raise ValueError(f"{name} contains an unsupported control character")
+    path = Path(raw)
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"{name} must be an absolute path without parent traversal")
+    canonical = Path(os.path.realpath(raw))
+    if Path(os.path.normpath(raw)) != canonical:
+        raise ValueError(f"{name} must be canonical and must not traverse symlinks")
+    if canonical == Path("/"):
+        raise ValueError(f"{name} must not be the filesystem root")
+    legacy_root = Path("/mnt/podman-data")
+    if canonical == legacy_root or legacy_root in canonical.parents:
+        raise ValueError(f"{name} must not use the legacy quarantine root")
+
+    current = canonical
+    while True:
+        try:
+            mode = current.lstat().st_mode
+        except FileNotFoundError:
+            pass
+        except OSError:
+            raise ValueError(f"{name} cannot be inspected safely") from None
+        else:
+            if not stat.S_ISDIR(mode):
+                raise ValueError(f"{name} and its existing parents must be directories")
+        if current == current.parent:
+            break
+        current = current.parent
+    return canonical
+
+try:
+    deploy = canonical_root("OPERATOROS_DEPLOY_DIR", sys.argv[1])
+    data = canonical_root("OPERATOROS_DATA_DIR", sys.argv[2])
+    if deploy == data or deploy in data.parents or data in deploy.parents:
+        raise ValueError("OPERATOROS_DEPLOY_DIR and OPERATOROS_DATA_DIR must not overlap")
+except ValueError as error:
+    raise SystemExit(f"Error: {error}")
+
+print(f"{deploy}\t{data}")
+PY
+)"; then
+    return 1
+  fi
+
+  local canonical_deploy_dir canonical_data_dir
+  IFS=$'\t' read -r canonical_deploy_dir canonical_data_dir <<< "$canonical_roots"
+  if [[ -z "$canonical_deploy_dir" || -z "$canonical_data_dir" ]]; then
+    printf 'Error: Deployment and data roots could not be resolved safely.\n' >&2
+    return 1
+  fi
+  export OPERATOROS_DEPLOY_DIR="$canonical_deploy_dir"
+  export OPERATOROS_DATA_DIR="$canonical_data_dir"
+}
 
 init_docker_runner() {
   if [[ -n "$DOCKER_USE_SUDO" ]]; then
@@ -628,8 +700,14 @@ cmd_migrate() {
   local archive="$1"
   local sha="$2"
   local target_schema="$3"
-  local deploy_dir="${4:-${OPERATOROS_DEPLOY_DIR:-/mnt/podman-data/operatoros/deploy}}"
-  local data_dir="${OPERATOROS_DATA_DIR:-/mnt/podman-data/operatoros/data}"
+  local deploy_dir="${OPERATOROS_DEPLOY_DIR-}"
+  if [[ $# -ge 4 ]]; then
+    deploy_dir="$4"
+  fi
+  local data_dir="${OPERATOROS_DATA_DIR-}"
+  validate_storage_roots "$deploy_dir" "$data_dir" || return 1
+  deploy_dir="$OPERATOROS_DEPLOY_DIR"
+  data_dir="$OPERATOROS_DATA_DIR"
 
   acquire_lock "$deploy_dir"
   assert_no_maintenance_lock "$deploy_dir"
@@ -733,8 +811,14 @@ cmd_migrate() {
 cmd_recover() {
   local archive="$1"
   local sha="$2"
-  local deploy_dir="${3:-${OPERATOROS_DEPLOY_DIR:-/mnt/podman-data/operatoros/deploy}}"
-  local data_dir="${OPERATOROS_DATA_DIR:-/mnt/podman-data/operatoros/data}"
+  local deploy_dir="${OPERATOROS_DEPLOY_DIR-}"
+  if [[ $# -ge 3 ]]; then
+    deploy_dir="$3"
+  fi
+  local data_dir="${OPERATOROS_DATA_DIR-}"
+  validate_storage_roots "$deploy_dir" "$data_dir" || return 1
+  deploy_dir="$OPERATOROS_DEPLOY_DIR"
+  data_dir="$OPERATOROS_DATA_DIR"
   local maint_file="$deploy_dir/.maintenance_lock"
 
   acquire_lock "$deploy_dir"
@@ -876,8 +960,14 @@ PY
 cmd_deploy() {
   local archive="$1"
   local sha="$2"
-  local deploy_dir="${3:-${OPERATOROS_DEPLOY_DIR:-/mnt/podman-data/operatoros/deploy}}"
-  local data_dir="${OPERATOROS_DATA_DIR:-/mnt/podman-data/operatoros/data}"
+  local deploy_dir="${OPERATOROS_DEPLOY_DIR-}"
+  if [[ $# -ge 3 ]]; then
+    deploy_dir="$3"
+  fi
+  local data_dir="${OPERATOROS_DATA_DIR-}"
+  validate_storage_roots "$deploy_dir" "$data_dir" || return 1
+  deploy_dir="$OPERATOROS_DEPLOY_DIR"
+  data_dir="$OPERATOROS_DATA_DIR"
 
   acquire_lock "$deploy_dir"
   assert_no_maintenance_lock "$deploy_dir"
@@ -934,8 +1024,14 @@ cmd_deploy() {
 }
 
 cmd_rollback() {
-  local deploy_dir="${1:-${OPERATOROS_DEPLOY_DIR:-/mnt/podman-data/operatoros/deploy}}"
-  local data_dir="${OPERATOROS_DATA_DIR:-/mnt/podman-data/operatoros/data}"
+  local deploy_dir="${OPERATOROS_DEPLOY_DIR-}"
+  if [[ $# -ge 1 ]]; then
+    deploy_dir="$1"
+  fi
+  local data_dir="${OPERATOROS_DATA_DIR-}"
+  validate_storage_roots "$deploy_dir" "$data_dir" || return 1
+  deploy_dir="$OPERATOROS_DEPLOY_DIR"
+  data_dir="$OPERATOROS_DATA_DIR"
   local prev_file="$deploy_dir/.previous_release"
   local current_link="$deploy_dir/current"
 
@@ -1017,13 +1113,20 @@ PY
 }
 
 cmd_status() {
-  local deploy_dir="${1:-${OPERATOROS_DEPLOY_DIR:-/mnt/podman-data/operatoros/deploy}}"
+  local deploy_dir="${OPERATOROS_DEPLOY_DIR-}"
+  if [[ $# -ge 1 ]]; then
+    deploy_dir="$1"
+  fi
+  local data_dir="${OPERATOROS_DATA_DIR-}"
+  validate_storage_roots "$deploy_dir" "$data_dir" || return 1
+  deploy_dir="$OPERATOROS_DEPLOY_DIR"
+  data_dir="$OPERATOROS_DATA_DIR"
   local compose_file=""
   if ! compose_file="$(resolve_compose_file "$deploy_dir" "")"; then
     printf 'Error: No docker-compose.yml found for status\n' >&2
     return 1
   fi
-  export_compose_env "$compose_file" "$deploy_dir" "${OPERATOROS_DATA_DIR:-/mnt/podman-data/operatoros/data}"
+  export_compose_env "$compose_file" "$deploy_dir" "$data_dir"
   run_compose -p operatoros -f "$compose_file" ps
 }
 
@@ -1035,21 +1138,41 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
       ;;
     migrate)
       [[ $# -ge 4 ]] || usage
-      cmd_migrate "$2" "$3" "$4" "${5:-}"
+      if [[ $# -ge 5 ]]; then
+        cmd_migrate "$2" "$3" "$4" "$5"
+      else
+        cmd_migrate "$2" "$3" "$4"
+      fi
       ;;
     deploy)
       [[ $# -ge 3 ]] || usage
-      cmd_deploy "$2" "$3" "${4:-}"
+      if [[ $# -ge 4 ]]; then
+        cmd_deploy "$2" "$3" "$4"
+      else
+        cmd_deploy "$2" "$3"
+      fi
       ;;
     recover)
       [[ $# -ge 3 ]] || usage
-      cmd_recover "$2" "$3" "${4:-}"
+      if [[ $# -ge 4 ]]; then
+        cmd_recover "$2" "$3" "$4"
+      else
+        cmd_recover "$2" "$3"
+      fi
       ;;
     rollback)
-      cmd_rollback "${2:-}"
+      if [[ $# -ge 2 ]]; then
+        cmd_rollback "$2"
+      else
+        cmd_rollback
+      fi
       ;;
     status)
-      cmd_status "${2:-}"
+      if [[ $# -ge 2 ]]; then
+        cmd_status "$2"
+      else
+        cmd_status
+      fi
       ;;
     *)
       usage

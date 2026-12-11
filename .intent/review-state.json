@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "baseline": "90c9821e306f4de24112891dd01cfd5d8e8dc64e",
+  "baseline": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "66b92ccb9d186fcafb390438c01cd64f0ab06bbd061dd4699344c122afbb06bb",
+      "fingerprint": "0053ff79b263fc1b35c0700496a12e991e7694559bdf1a46ca1c09afb0e1e0e3",
       "snapshot": {
         ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
         ".github/workflows/ci.yml": "4eb1589131b87abe20db0048873feb58a2e474e93ed1725ece69f3c59cf560ed",
-        "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
+        "AGENTS.md": "119c1789200aa0240280f89522e6dd358a7c71ef3534e07c85bdd0c2aba81808",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
         "bun.lock": "133d05b2d9d212e836a7abbde936cd0149c9c375b4afd3a4fa95b1492bff92ce",
@@ -44,19 +44,19 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
+      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
       "outcome": "no-change",
-      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
+      "reason": "DEPLOY-02 changes deployment safeguards and documentation; no Intent skill or library source changed.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
+        "Changed: AGENTS.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "b84126e73e6b93f0efe3bfd8560ccce483e1c869b5d4b9ba4c388e9326414867",
+      "fingerprint": "7f3a7d912d65bd3c2755b04c75bb4be8f08c28d0d6f0e8602ed073c5a337c0d5",
       "snapshot": {
         ".github/CI.md": "a7f9cfcbc49aceb376b36403ddf912a91b990361881b084d59e89fec4e01f2bb",
         ".github/workflows/ci.yml": "4eb1589131b87abe20db0048873feb58a2e474e93ed1725ece69f3c59cf560ed",
-        "AGENTS.md": "3f200bbef31262671ee5c260214da518d4b8b69510544af4ad03ddef32d014ce",
+        "AGENTS.md": "119c1789200aa0240280f89522e6dd358a7c71ef3534e07c85bdd0c2aba81808",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
+      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
       "outcome": "no-change",
-      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
+      "reason": "DEPLOY-02 changes deployment safeguards and documentation; no Intent skill or library source changed.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
+        "Changed: AGENTS.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2928,27 +2928,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "aaf3464f74e865ce361827d7c57284c150eccbea8eb103456785fe7b75ffef78",
+      "fingerprint": "cbc65ee7fcb9842efbafda822e4536093076f15ae8121cf2fc5287cee2bcfa30",
       "snapshot": {
-        "CHANGELOG.md": "baeca035572776f2d5fb33e09e45a89768f7eecdc56f3495522b56a8a2a01c5c"
+        "CHANGELOG.md": "cdbaa78eaa982e855ab2314fc9f1e2add344e30c3f0f4174496bdc55cfc25225"
       },
-      "head": "1fbf55da20c7db45e479c02105662bb26a91339c",
+      "head": "fb44062ebd9ff3cca82c5704753f1e606ddde425",
       "outcome": "no-change",
-      "reason": "The assigned PR number was added to the existing Unreleased changelog entry; no skill guidance or package metadata changed.",
+      "reason": "DEPLOY-02 PR-number metadata only; no Intent skill or library guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 1fbf55da20c7db45e479c02105662bb26a91339c"
+        "Changed: CHANGELOG.md at fb44062ebd9ff3cca82c5704753f1e606ddde425"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "1c5c0afff412c6f06299df5f47ba0f489294f42dd27ef96b6a0221e6299fd588",
+      "fingerprint": "26bb53ee81311c4afcf45f385e55f25a28057185c5bea487a864169f4ea7ca30",
       "snapshot": {
-        "COMMANDS.md": "447babeb57e60c3dc08e859aacd8c2cbac6ba532c630f154cac4274a498d3fcd"
+        "COMMANDS.md": "05247ebabe7f5bf4e356f34e8e49ab72c55d1e5188cf76363b3e28ff7f5a747a"
       },
-      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
+      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
       "outcome": "no-change",
-      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
+      "reason": "DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
       "evidence": [
-        "Changed: COMMANDS.md at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
+        "Changed: COMMANDS.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
       ]
     },
     "source:ERRORS.md": {
@@ -4792,15 +4792,15 @@
       ]
     },
     "source:docs/runbooks/ubuntu-server-deployment.md": {
-      "fingerprint": "88806f79046781f4527f287c85cfb639ceca61ec76069801d23a84d76129f4af",
+      "fingerprint": "abc92387dd926ab666aabeec4a9acac5b81e027b96bc33b9de4c8c649d86e1ad",
       "snapshot": {
-        "docs/runbooks/ubuntu-server-deployment.md": "393681862381eb795970634adf21f99a415749920c80ba014ce94a7b2c131cb4"
+        "docs/runbooks/ubuntu-server-deployment.md": "591b6fd4d9f133b632933f180459021d2fd268b43c39ed9c2b12b71ab25a473e"
       },
-      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
+      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
       "outcome": "no-change",
-      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
+      "reason": "DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
       "evidence": [
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
       ]
     },
     "source:docs/security/ROTATION_RUNBOOK.md": {
@@ -11291,15 +11291,15 @@
       ]
     },
     "source:scripts/docker-deploy.sh": {
-      "fingerprint": "0d3a6a3e3c000c2cdac2ddcdf3d583f8252c49b81ca4064a7b9a3493fd752f5f",
+      "fingerprint": "1c01801598fbd89b7b0d9a4f84a7bcbed091bae6733453eb74bac6229a6b179d",
       "snapshot": {
-        "scripts/docker-deploy.sh": "3c8d980db3a86352e5a74703153d608a4e3854ec8a152dd06b88a656387cb9be"
+        "scripts/docker-deploy.sh": "24e8e41536e6d0f8cb8d094972c9e8389174315695e05d730db865b0c63dc973"
       },
-      "head": "cb6199efb70f6dea70587e1039855b605376f0f7",
+      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
       "outcome": "no-change",
-      "reason": "Deployment shell logic and its Python regression do not use or change Elysia guidance; the installed Elysia v2 skill is not applicable to these files.",
+      "reason": "DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
       "evidence": [
-        "Changed: scripts/docker-deploy.sh at cb6199efb70f6dea70587e1039855b605376f0f7"
+        "Changed: scripts/docker-deploy.sh at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
       ]
     },
     "source:scripts/podman-dev.sh": {
@@ -11339,15 +11339,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "844f33f2d8e421c3c54c13dae58dd3e4b4fb7832047c7e228f54561447d9f3e2",
+      "fingerprint": "ecba2b51bcb0a3f9ba206725cf6e2d92177544258d413a93207a50294329d80f",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "60d0508fb243f3f6e6cc8c0dbd76375b91428c721fadbc87eb9bda7efca88c50"
+        "scripts/tests/test_docker_deploy.py": "9b26e41c6dddd9a846538055e1fc601bb96158d99845c4b235810f541eb98449"
       },
-      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
+      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
       "outcome": "no-change",
-      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
+      "reason": "DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
+        "Changed: scripts/tests/test_docker_deploy.py at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {

@@ -67,6 +67,158 @@ class TestIngressConfiguration(unittest.TestCase):
         self.assertIn("127.0.0.1:${OPERATOROS_API_PORT:-18090}:8090", content)
 
 
+class TestDeploymentStorageRoots(unittest.TestCase):
+    COMMANDS = {
+        "migrate": ["migrate", "candidate.tar", "0" * 40, "20261208_s61"],
+        "deploy": ["deploy", "candidate.tar", "0" * 40],
+        "recover": ["recover", "candidate.tar", "0" * 40],
+        "rollback": ["rollback"],
+    }
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="operatoros-storage-roots-")
+        self.work = Path(self.tmp.name)
+        self.deploy_dir = self.work / "deploy"
+        self.data_dir = self.work / "data"
+        self.command_log = self.work / "compose.log"
+        self.mock_compose = self.work / "mock-compose.py"
+        self.mock_compose.write_text(
+            "#!/usr/bin/env python3\n"
+            "import os, pathlib, sys\n"
+            "pathlib.Path(os.environ['MOCK_COMPOSE_LOG']).write_text('\\n'.join(sys.argv[1:]))\n",
+            encoding="utf-8",
+        )
+        self.mock_compose.chmod(0o755)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _environment(self, **overrides):
+        env = os.environ.copy()
+        env.pop("OPERATOROS_DEPLOY_DIR", None)
+        env.pop("OPERATOROS_DATA_DIR", None)
+        env.update({
+            "DOCKER_COMPOSE_COMMAND": f"{sys.executable} {self.mock_compose}",
+            "MOCK_COMPOSE_LOG": str(self.command_log),
+        })
+        env.update(overrides)
+        return env
+
+    def _run(self, args, env):
+        return subprocess.run(
+            ["bash", str(DEPLOY_SCRIPT), *args],
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=self.work,
+        )
+
+    def test_mutating_commands_require_both_roots_before_creating_locks_or_running_compose(self):
+        for command, args in self.COMMANDS.items():
+            with self.subTest(command=command):
+                result = self._run(args, self._environment())
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("OPERATOROS_DEPLOY_DIR is required", result.stderr)
+                self.assertFalse(self.deploy_dir.exists())
+                self.assertFalse(self.data_dir.exists())
+                self.assertFalse(self.command_log.exists())
+
+    def test_mutating_commands_require_data_root_before_creating_locks_or_running_compose(self):
+        for command, args in self.COMMANDS.items():
+            with self.subTest(command=command):
+                result = self._run(
+                    args,
+                    self._environment(OPERATOROS_DEPLOY_DIR=str(self.deploy_dir)),
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("OPERATOROS_DATA_DIR is required", result.stderr)
+                self.assertFalse(self.deploy_dir.exists())
+                self.assertFalse(self.command_log.exists())
+
+    def test_each_mutating_command_uses_its_explicit_temporary_deploy_root(self):
+        for command, args in self.COMMANDS.items():
+            with self.subTest(command=command):
+                explicit_root = self.work / f"explicit-{command}"
+                environment_root = self.work / f"environment-{command}"
+                command_args = [*args, str(explicit_root)]
+                result = self._run(
+                    command_args,
+                    self._environment(
+                        OPERATOROS_DEPLOY_DIR=str(environment_root),
+                        OPERATOROS_DATA_DIR=str(self.data_dir),
+                    ),
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertTrue((explicit_root / ".deploy.lock").is_file(), result.stderr)
+                self.assertFalse(environment_root.exists())
+                self.assertFalse(self.command_log.exists())
+
+    def test_empty_relative_overlapping_symlink_and_legacy_roots_fail_closed(self):
+        symlink_target = self.work / "symlink-target"
+        symlink_target.mkdir()
+        deploy_alias = self.work / "deploy-alias"
+        deploy_alias.symlink_to(symlink_target)
+        valid = {
+            "OPERATOROS_DEPLOY_DIR": str(self.deploy_dir),
+            "OPERATOROS_DATA_DIR": str(self.data_dir),
+        }
+        cases = [
+            ("empty explicit deploy argument", valid, "", True, "OPERATOROS_DEPLOY_DIR is required"),
+            ("empty data root", {**valid, "OPERATOROS_DATA_DIR": ""}, None, False, "OPERATOROS_DATA_DIR is required"),
+            ("relative deploy root", {**valid, "OPERATOROS_DEPLOY_DIR": "relative/deploy"}, None, False, "absolute path"),
+            ("relative data root", {**valid, "OPERATOROS_DATA_DIR": "relative/data"}, None, False, "absolute path"),
+            ("deploy symlink", {**valid, "OPERATOROS_DEPLOY_DIR": str(deploy_alias)}, None, False, "must not traverse symlinks"),
+            ("legacy deploy root", {**valid, "OPERATOROS_DEPLOY_DIR": "/mnt/podman-data/operatoros/deploy"}, None, False, "legacy quarantine root"),
+            ("legacy data root", {**valid, "OPERATOROS_DATA_DIR": "/mnt/podman-data/operatoros/data"}, None, False, "legacy quarantine root"),
+            ("same roots", {**valid, "OPERATOROS_DATA_DIR": str(self.deploy_dir)}, None, False, "must not overlap"),
+            ("nested roots", {**valid, "OPERATOROS_DATA_DIR": str(self.deploy_dir / "data")}, None, False, "must not overlap"),
+        ]
+        for label, roots, deploy_arg, include_arg, diagnostic in cases:
+            with self.subTest(case=label):
+                args = list(self.COMMANDS["deploy"])
+                if include_arg:
+                    args.append(deploy_arg)
+                result = self._run(args, self._environment(**roots))
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(diagnostic, result.stderr)
+                self.assertFalse(self.deploy_dir.exists())
+                self.assertFalse((self.deploy_dir / ".deploy.lock").exists())
+                self.assertFalse(self.data_dir.exists())
+                self.assertFalse((self.work / "relative").exists())
+                self.assertFalse(self.command_log.exists())
+        self.assertEqual(list(symlink_target.iterdir()), [])
+
+    def test_explicit_temporary_roots_are_accepted_and_status_remains_read_only(self):
+        self.deploy_dir.mkdir()
+        self.data_dir.mkdir()
+        compose_file = self.deploy_dir / "docker-compose.yml"
+        compose_file.write_text("name: operatoros\n", encoding="utf-8")
+
+        result = self._run(
+            ["status"],
+            self._environment(
+                OPERATOROS_DEPLOY_DIR=str(self.deploy_dir),
+                OPERATOROS_DATA_DIR=str(self.data_dir),
+            ),
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.command_log.read_text(encoding="utf-8").splitlines(),
+            ["-p", "operatoros", "-f", str(compose_file), "ps"],
+        )
+        self.assertFalse((self.deploy_dir / ".deploy.lock").exists())
+        self.assertFalse((self.deploy_dir / ".maintenance_lock").exists())
+
+    def test_status_without_roots_fails_before_docker_or_filesystem_mutation(self):
+        result = self._run(["status"], self._environment())
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("OPERATOROS_DEPLOY_DIR is required", result.stderr)
+        self.assertFalse(self.deploy_dir.exists())
+        self.assertFalse(self.command_log.exists())
+
+
 class TestSchemaVersionCli(unittest.TestCase):
     """Test schema-version-cli.ts enhancements."""
 
