@@ -97,11 +97,12 @@ style; do not run a whole-repository formatter.
 
 ## Production deployment
 
-Canonical OPRSERVER production roots reside on LUKS2-encrypted storage (`OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy`, `OPERATOROS_DATA_DIR=/var/lib/operatoros/data`). Because `scripts/docker-deploy.sh` retains legacy `/mnt/podman-data/operatoros/...` defaults when omitted, production invocations MUST export `OPERATOROS_DEPLOY_DIR` and `OPERATOROS_DATA_DIR` explicitly (see [Ubuntu server deployment runbook](docs/runbooks/ubuntu-server-deployment.md)):
+Canonical OPRSERVER production roots reside on LUKS2-encrypted storage (`OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy`, `OPERATOROS_DATA_DIR=/var/lib/operatoros/data`). Mutating commands require both roots explicitly and reject relative paths, symlink traversal, overlapping roots, and the legacy `/mnt/podman-data` quarantine. `status` requires both roots to resolve Compose configuration but remains read-only; it creates no directories and acquires no deployment lock. `verify` does not use storage roots (see [Ubuntu server deployment runbook](docs/runbooks/ubuntu-server-deployment.md)):
 
 - `scripts/docker-deploy.sh verify <candidate-archive.tar> <source-sha>` — verify release archive digest, manifest, SBOM, Trivy scan, and runtime evidence.
 - `scripts/docker-deploy.sh migrate <candidate-archive.tar> <source-sha> <target-schema> [deploy-dir]` — execute fail-closed operational migration and release activation under continuous `.deploy.lock` and `.maintenance_lock` writer exclusion, with `scripts/verify-writer-quiescence.py`, attachment-aware encrypted backup, and disposable restore verification.
 - `scripts/docker-deploy.sh deploy <candidate-archive.tar> <source-sha> [deploy-dir]` — deploy a schema-compatible verified release artifact with SQLite validation, protected pre-deploy snapshot in `.snapshots/`, atomic symlink switch, and healthcheck verification.
+- `scripts/docker-deploy.sh recover <candidate-archive.tar> <source-sha> [deploy-dir]` — complete a verified forward recovery under the existing maintenance lock without restoring or migrating the database.
 - `scripts/docker-deploy.sh rollback [deploy-dir]` — roll back to the recorded previous release after schema-compatibility verification (`scripts/verify-rollback-schema.py`).
 - `scripts/docker-deploy.sh status [deploy-dir]` — report current Docker Compose container status.
 
