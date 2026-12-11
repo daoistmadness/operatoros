@@ -256,6 +256,9 @@ class TestRollbackComposeResolution(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_rollback_resolves_compose_from_previous_release(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        import threading
+
         # Create compose file in prev_release
         compose_dir = self.prev_release / "deploy/docker"
         compose_dir.mkdir(parents=True)
@@ -270,21 +273,43 @@ class TestRollbackComposeResolution(unittest.TestCase):
         mock_docker.write_text("#!/bin/sh\nexit 0\n")
         mock_docker.chmod(0o755)
 
+        class HealthHandler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/health":
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b"ok")
+                    return
+                self.send_error(404)
+
+            def log_message(self, format, *args):
+                return
+
+        health_server = HTTPServer(("127.0.0.1", 0), HealthHandler)
+        health_thread = threading.Thread(target=health_server.serve_forever, daemon=True)
+        health_thread.start()
+
         env = {
             **os.environ,
             "OPERATOROS_DEPLOY_DIR": str(self.deploy_dir),
             "OPERATOROS_DATA_DIR": str(self.data_dir),
             "OPERATOROS_COMPOSE_FALLBACK_FILE": str(self.work / "nonexistent-compose.yml"),
+            "OPERATOROS_HTTP_PORT": str(health_server.server_port),
             "DOCKER_COMPOSE_COMMAND": str(mock_docker),
         }
 
         # Run docker-deploy.sh rollback
-        res = subprocess.run(
-            ["bash", str(DEPLOY_SCRIPT), "rollback", str(self.deploy_dir)],
-            capture_output=True,
-            text=True,
-            env=env,
-        )
+        try:
+            res = subprocess.run(
+                ["bash", str(DEPLOY_SCRIPT), "rollback", str(self.deploy_dir)],
+                capture_output=True,
+                text=True,
+                env=env,
+            )
+        finally:
+            health_server.shutdown()
+            health_server.server_close()
+            health_thread.join(timeout=1)
         self.assertEqual(res.returncode, 0)
         self.assertIn("Applying Docker Compose configuration from", res.stdout)
         self.assertIn(str(compose_dir / "docker-compose.yml"), res.stdout)

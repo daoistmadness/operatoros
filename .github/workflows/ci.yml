@@ -149,6 +149,8 @@ jobs:
           python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_qualification.py"
           python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_release.py"
           python3 -m unittest discover -s scripts/tests -p "test_operatoros_deploy.py"
+          python3 -m unittest discover -s scripts/tests -p "test_docker_deploy.py"
+          python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_recovery.py"
       - name: Bun SQLite release gate and image identity tests
         working-directory: ${{ github.workspace }}
         run: |
