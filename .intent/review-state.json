@@ -1222,15 +1222,15 @@
       ]
     },
     "source:apps/web/src/pages/Dashboard.tsx": {
-      "fingerprint": "a134f1820ab5de00737d2e171a5a52c1817e6753c4c1662052060132ed8fb676",
+      "fingerprint": "891db05496614ccfb4eb6c3898f0177ae6f4e15298dba39d6c85c62357b0ae10",
       "snapshot": {
-        "apps/web/src/pages/Dashboard.tsx": "47e219c49d67615ef71aabb4296605d581e78e78781e8fa48893890d557ec128"
+        "apps/web/src/pages/Dashboard.tsx": "aa6a115822f590e9d17271702828e3bd28748a3580e571b9ff57d2e02d30022b"
       },
-      "head": "fe6c0f49ee02507aa52eff8917f41fc0bfb108d0",
+      "head": "793b3940cd5a4a332d135bded2b3abf955c5e7e3",
       "outcome": "no-change",
-      "reason": "Visual-only changes to web composition and UI primitives. Existing Elysia skill guidance and its planning artifacts are unaffected.",
+      "reason": "The Dashboard now uses its registered TanStack route for selected month/year search values; no Intent skill guidance or planning record changes.",
       "evidence": [
-        "Changed: apps/web/src/pages/Dashboard.tsx at fe6c0f49ee02507aa52eff8917f41fc0bfb108d0"
+        "Changed: apps/web/src/pages/Dashboard.tsx at 793b3940cd5a4a332d135bded2b3abf955c5e7e3"
       ]
     },
     "source:apps/api/src/domains/attendance-analytics.ts": {
