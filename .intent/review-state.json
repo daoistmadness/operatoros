@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "29f72fcd5e1734533845cf8859c6bfb196f68d7ddc66b9f5f0a7d6febb3a907a",
+      "fingerprint": "aaf3464f74e865ce361827d7c57284c150eccbea8eb103456785fe7b75ffef78",
       "snapshot": {
-        "CHANGELOG.md": "8b777673758bb995f3a5bafc682f2ec0ae6a3753eeda6fb7eaf45c67cc36b13a"
+        "CHANGELOG.md": "baeca035572776f2d5fb33e09e45a89768f7eecdc56f3495522b56a8a2a01c5c"
       },
-      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
+      "head": "1fbf55da20c7db45e479c02105662bb26a91339c",
       "outcome": "no-change",
-      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
+      "reason": "The assigned PR number was added to the existing Unreleased changelog entry; no skill guidance or package metadata changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
+        "Changed: CHANGELOG.md at 1fbf55da20c7db45e479c02105662bb26a91339c"
       ]
     },
     "source:COMMANDS.md": {
