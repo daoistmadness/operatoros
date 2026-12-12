@@ -219,11 +219,18 @@ describe("@operatoros/db existing-schema validation authority", () => {
       expect(() => client.run("UPDATE inventory_assets SET school_unit_id = 2 WHERE id = 'ast-1'")).toThrow("INVENTORY_ASSETS_IMMUTABLE_CODE_AND_ORIGIN");
       // Mutable fields like category, current_unit_id, location, condition, notes work
       client.run("UPDATE inventory_assets SET category = 'FRN', current_unit_id = 2, location = 'Lab Komputer', condition = 'RUSAK_RINGAN' WHERE id = 'ast-1'");
-      const updated = client.query("SELECT category, current_unit_id, location, condition FROM inventory_assets WHERE id = 'ast-1'").get() as any;
-      expect(updated.category).toBe("FRN");
-      expect(updated.current_unit_id).toBe(2);
-      expect(updated.location).toBe("Lab Komputer");
-      expect(updated.condition).toBe("RUSAK_RINGAN");
+      const updated = client.query<{
+        category: string;
+        current_unit_id: number | null;
+        location: string | null;
+        condition: string;
+      }>("SELECT category, current_unit_id, location, condition FROM inventory_assets WHERE id = 'ast-1'").get();
+      expect(updated).toMatchObject({
+        category: "FRN",
+        current_unit_id: 2,
+        location: "Lab Komputer",
+        condition: "RUSAK_RINGAN",
+      });
     } finally {
       client.close();
     }
