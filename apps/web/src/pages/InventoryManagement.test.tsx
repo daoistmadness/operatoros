@@ -272,6 +272,23 @@ describe("InventoryManagement Page", () => {
     expect(container.textContent).toContain("Ekspor Excel");
   });
 
+  it("sends condition and status filters using the inventory query contract", async () => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await renderInventory(container, root);
+
+    await setSelectValue("#condition-select", "BAIK");
+    await setSelectValue("#status-select", "RETIRED");
+
+    expect(mockedTestFunction(api.fetchAssets)).toHaveBeenCalledWith(expect.objectContaining({
+      condition: "BAIK",
+      status: "RETIRED",
+      limit: "50",
+      offset: "0",
+    }));
+  });
+
   it("previews an XLSX file before committing and refreshes inventory data", async () => {
     const file = new File(["synthetic workbook"], "assets.xlsx", {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

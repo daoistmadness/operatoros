@@ -28,6 +28,8 @@ import type {
 } from "@operatoros/contracts/inventory";
 import { apiRequest } from "../lib/api/client";
 
+export type InventorySummaryQuery = Pick<AssetQueryDto, "school_unit_id" | "funding_source" | "budget_year">;
+
 export async function fetchInventorySchoolUnits(): Promise<InventorySchoolUnitListResponseDto> {
   return (await apiRequest<InventorySchoolUnitListResponseDto>({
     path: "/api/inventory/school-units",
@@ -89,7 +91,7 @@ export async function deleteFundingSource(code: string): Promise<void> {
 }
 
 export async function fetchInventorySummary(
-  query: Record<string, any> = {},
+  query: InventorySummaryQuery = {},
 ): Promise<InventorySummaryResponseDto> {
   return (await apiRequest<InventorySummaryResponseDto>({
     path: "/api/inventory/summary",
@@ -97,7 +99,7 @@ export async function fetchInventorySummary(
   })).data;
 }
 
-export async function fetchAssets(query: Record<string, any> = {}): Promise<AssetListResponseDto> {
+export async function fetchAssets(query: AssetQueryDto = {}): Promise<AssetListResponseDto> {
   return (await apiRequest<AssetListResponseDto>({
     path: "/api/inventory/assets",
     params: query,
