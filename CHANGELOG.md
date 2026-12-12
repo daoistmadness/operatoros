@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Route the confirmed deployment rehearsal through the canonical Docker candidate qualification.
 - Disable unsupported URL schemes in AppLink fallback links while preserving safe external destinations ([#478](https://github.com/daoistmadness/operatoros/pull/478)).
 - Require explicit, canonical storage roots for Docker deployment operations and status ([#477](https://github.com/daoistmadness/operatoros/pull/477)).
 - Add Docker deployment and candidate recovery regression tests to CI and local checks ([#476](https://github.com/daoistmadness/operatoros/pull/476)).

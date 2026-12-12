@@ -115,6 +115,12 @@ consumption must pass before a separate job verifies the source SHA and GitHub
 build provenance. The workflow does not publish to a registry or deploy. See the
 [Docker release candidate procedure](../docs/runbooks/release-bundles.md#prepare-a-docker-host-change).
 
+The confirmed `deployment-rehearsal.yml` entry point is restricted to `main`
+and calls this workflow as a reusable workflow with
+`docker_qualification: true`. It runs the same Docker qualification and
+protected-main attestation. It does not invoke the historical Podman rehearsal
+script.
+
 Historical candidate results and their source/artifact identities are recorded
 in the [release-bundle runbook](../docs/runbooks/release-bundles.md#historical-qualification-record-pre-single-image-pipeline).
 The dated S56 production acceptance is recorded in the
