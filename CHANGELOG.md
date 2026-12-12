@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Type the Inventory summary aggregate result at the SQLite query boundary.
+- Type the Inventory summary aggregate result at the SQLite query boundary ([#480](https://github.com/daoistmadness/operatoros/pull/480)).
 - Route the confirmed deployment rehearsal through the canonical Docker candidate qualification ([#479](https://github.com/daoistmadness/operatoros/pull/479)).
 - Pin ExcelJS's transitive `unzipper` dependency to patched `0.12.5` for the sibling-prefix ZIP path traversal advisory ([#479](https://github.com/daoistmadness/operatoros/pull/479)).
 - Disable unsupported URL schemes in AppLink fallback links while preserving safe external destinations ([#478](https://github.com/daoistmadness/operatoros/pull/478)).

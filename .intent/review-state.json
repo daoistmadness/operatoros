@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "abc7a4633c589fd9a6841985b5223802eedf0f4f8e836bb33ad4bfb210fd0601",
+      "fingerprint": "ffecde8258582769a2f68f6915fcca03e01b7097d6a6d25d267a40b96157d974",
       "snapshot": {
-        "CHANGELOG.md": "78c3070d3909f878be253930a92ac93076909cf60ee4339b694c2960b646a1cf"
+        "CHANGELOG.md": "4fe7e30ab78d747e39f98d91e1866e7afc6f735728387b69f42bd7a2944fffda"
       },
-      "head": "375fb18e124b476e27b6f7c53df0f509e799e801",
+      "head": "48a1789dc3450a46fa7ccb9315adac1dc5c0800a",
       "outcome": "no-change",
-      "reason": "The Inventory aggregate query now uses the existing SQLite row generic explicitly, with no runtime behavior or Elysia guidance change; the changelog entry records that scoped type-safety cleanup.",
+      "reason": "The assigned PR link annotates the existing nonbehavioral Inventory row typing cleanup; it changes no skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 375fb18e124b476e27b6f7c53df0f509e799e801"
+        "Changed: CHANGELOG.md at 48a1789dc3450a46fa7ccb9315adac1dc5c0800a"
       ]
     },
     "source:COMMANDS.md": {
