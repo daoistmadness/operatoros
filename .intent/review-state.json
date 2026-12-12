@@ -3,19 +3,19 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "984b2e1abb8cf76cf7f06144bbf9b9bd33bcdc290b6cf4694e0c3f7937db2d1e",
+      "fingerprint": "01d062e7286e9e088754e2842255dbf2dcd6bd5b83f8b45ef1d4c48b06ce7cbb",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
         "AGENTS.md": "119c1789200aa0240280f89522e6dd358a7c71ef3534e07c85bdd0c2aba81808",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "133d05b2d9d212e836a7abbde936cd0149c9c375b4afd3a4fa95b1492bff92ce",
+        "bun.lock": "dbe7d942cbe302c47cc2400caaea175a9cf8cc95319b1181fbdb4c1e05b532f6",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
         "docs/reference/security-model.md": "ae0e57ad88d80630e61212763da0adbb1cef8bb54c6902229c0ed83a2131e1f1",
-        "package.json": "1ed6b894204365d6e75fc2659a27971553d52d0ed99c975f9c5d3f1af3bbbdf7",
+        "package.json": "ce87d8a514016e219ef506d22964628ade1b1840f50762bf3e94afe874e07296",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "97d1acc91e65e6369d55b2b3020473f7ac473255",
+      "head": "ec4baf4bfb853f3993a6fff2c0b59e188161ae53",
       "outcome": "no-change",
-      "reason": "Reviewed the DEPLOY-03 workflow, CI guide, regression test, changelog, and runbook changes. They do not change Elysia skill guidance or skill planning records.",
+      "reason": "The root override and Bun lockfile move ExcelJS transitive unzipper from the advisory-affected 0.12.4 to verified patched 0.12.5; no Elysia API or guidance behavior changed.",
       "evidence": [
-        "Changed: .github/CI.md, .github/workflows/ci.yml at 97d1acc91e65e6369d55b2b3020473f7ac473255"
+        "Changed: bun.lock, package.json at ec4baf4bfb853f3993a6fff2c0b59e188161ae53"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "b04085781c0b6c86ff591a206e576ae53c563fdbb7d6355ae4dede0c385cd66b",
+      "fingerprint": "1780126721c8de70fef6885d4a3cf42dfd1250665b111194d5f2033a04e3860c",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
@@ -62,12 +62,12 @@
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "133d05b2d9d212e836a7abbde936cd0149c9c375b4afd3a4fa95b1492bff92ce",
+        "bun.lock": "dbe7d942cbe302c47cc2400caaea175a9cf8cc95319b1181fbdb4c1e05b532f6",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
         "docs/reference/security-model.md": "ae0e57ad88d80630e61212763da0adbb1cef8bb54c6902229c0ed83a2131e1f1",
-        "package.json": "1ed6b894204365d6e75fc2659a27971553d52d0ed99c975f9c5d3f1af3bbbdf7",
+        "package.json": "ce87d8a514016e219ef506d22964628ade1b1840f50762bf3e94afe874e07296",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "97d1acc91e65e6369d55b2b3020473f7ac473255",
+      "head": "ec4baf4bfb853f3993a6fff2c0b59e188161ae53",
       "outcome": "no-change",
-      "reason": "Reviewed the DEPLOY-03 workflow, CI guide, regression test, changelog, and runbook changes. They do not change Elysia skill guidance or skill planning records.",
+      "reason": "The root override and Bun lockfile move ExcelJS transitive unzipper from the advisory-affected 0.12.4 to verified patched 0.12.5; no Elysia API or guidance behavior changed.",
       "evidence": [
-        "Changed: .github/CI.md, .github/workflows/ci.yml at 97d1acc91e65e6369d55b2b3020473f7ac473255"
+        "Changed: bun.lock, package.json at ec4baf4bfb853f3993a6fff2c0b59e188161ae53"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "b52edbc23fce1174279bdbc52ddb7e839abdec3567a1428ee3271bbd27b1fada",
+      "fingerprint": "f8014ed88dde14129a5593a8a7a6c5ab565bc006992424da1e99a7b1f1fb3b4c",
       "snapshot": {
-        "CHANGELOG.md": "e30e049dec18cb6feca4cf8a3dd7815be9011bf5eaed9c069206491d26925f25"
+        "CHANGELOG.md": "d3fab6524e8332224fe1da3ac964f7667bc90fed0227c7e16ffe0d0c4012c142"
       },
-      "head": "97d1acc91e65e6369d55b2b3020473f7ac473255",
+      "head": "ec4baf4bfb853f3993a6fff2c0b59e188161ae53",
       "outcome": "no-change",
-      "reason": "Reviewed the DEPLOY-03 workflow, CI guide, regression test, changelog, and runbook changes. They do not change Elysia skill guidance or skill planning records.",
+      "reason": "The root override and Bun lockfile move ExcelJS transitive unzipper from the advisory-affected 0.12.4 to verified patched 0.12.5; no Elysia API or guidance behavior changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 97d1acc91e65e6369d55b2b3020473f7ac473255"
+        "Changed: CHANGELOG.md at ec4baf4bfb853f3993a6fff2c0b59e188161ae53"
       ]
     },
     "source:COMMANDS.md": {
