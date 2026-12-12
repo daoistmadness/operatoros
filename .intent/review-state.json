@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "f8014ed88dde14129a5593a8a7a6c5ab565bc006992424da1e99a7b1f1fb3b4c",
+      "fingerprint": "abc7a4633c589fd9a6841985b5223802eedf0f4f8e836bb33ad4bfb210fd0601",
       "snapshot": {
-        "CHANGELOG.md": "d3fab6524e8332224fe1da3ac964f7667bc90fed0227c7e16ffe0d0c4012c142"
+        "CHANGELOG.md": "78c3070d3909f878be253930a92ac93076909cf60ee4339b694c2960b646a1cf"
       },
-      "head": "ec4baf4bfb853f3993a6fff2c0b59e188161ae53",
+      "head": "375fb18e124b476e27b6f7c53df0f509e799e801",
       "outcome": "no-change",
-      "reason": "The root override and Bun lockfile move ExcelJS transitive unzipper from the advisory-affected 0.12.4 to verified patched 0.12.5; no Elysia API or guidance behavior changed.",
+      "reason": "The Inventory aggregate query now uses the existing SQLite row generic explicitly, with no runtime behavior or Elysia guidance change; the changelog entry records that scoped type-safety cleanup.",
       "evidence": [
-        "Changed: CHANGELOG.md at ec4baf4bfb853f3993a6fff2c0b59e188161ae53"
+        "Changed: CHANGELOG.md at 375fb18e124b476e27b6f7c53df0f509e799e801"
       ]
     },
     "source:COMMANDS.md": {
@@ -11387,15 +11387,15 @@
       ]
     },
     "source:apps/api/src/domains/inventory.ts": {
-      "fingerprint": "d9ef47dde8441bc50c36bd7ef332c1ba0eee79a04d6c24cc51976e84f2fd7125",
+      "fingerprint": "1d86cc6507605ef1809db7921382771e2a6c3b4c65e7fc8026ce7af088fb4f9f",
       "snapshot": {
-        "apps/api/src/domains/inventory.ts": "414f96ef8ccb8bc56ac355a4bf3634e51041c60552d4c784bc126990205a7aed"
+        "apps/api/src/domains/inventory.ts": "1da8ee88db51f282c7c51b54e3b208d9990e8b8e16c38c6f24a40e2a83d61079"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "375fb18e124b476e27b6f7c53df0f509e799e801",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "The Inventory aggregate query now uses the existing SQLite row generic explicitly, with no runtime behavior or Elysia guidance change; the changelog entry records that scoped type-safety cleanup.",
       "evidence": [
-        "Changed: apps/api/src/domains/inventory.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+        "Changed: apps/api/src/domains/inventory.ts at 375fb18e124b476e27b6f7c53df0f509e799e801"
       ]
     },
     "source:apps/api/tests/inventory.test.ts": {
