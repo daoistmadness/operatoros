@@ -1599,19 +1599,21 @@ class ReleasePipelineAndDeploymentRehearsalTests(unittest.TestCase):
     def test_workflow_requires_success_and_exact_checkout(self):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         self.assertNotIn('\n  release-bundle:\n', workflow)
+        self.assertIn('  workflow_call:\n    inputs:', workflow)
         self.assertIn('default: true', workflow.split('  workflow_dispatch:\n')[1].split('  schedule:')[0])
         job = workflow.split('  docker-candidate-qualification:\n')[1].split('\n\n  docker-candidate-consumer:')[0]
-        self.assertIn("if: github.event_name == 'workflow_dispatch' && inputs.docker_qualification == true", job)
+        self.assertIn("if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.docker_qualification == true", job)
         self.assertIn('needs: [preflight, release, result]', job)
         self.assertIn('ref: ${{ github.sha }}', job)
         self.assertLess(job.index('Build and rehearse Docker candidate'), job.index('Scan and bind Docker image evidence'))
         release = workflow.split('  release:\n')[1].split('  docker-candidate-qualification:')[0]
+        self.assertIn("github.event_name == 'workflow_call'", release)
         self.assertIn('ref: ${{ github.sha }}', release)
         self.assertIn('run: mise run check:full', release)
         api = workflow.split('  api:\n')[1].split('\n  frontend:')[0]
         self.assertIn('OPERATOROS_TEST_ROOTLESS_PODMAN: "1"', api)
 
-    def test_deployment_rehearsal_is_manual_confirmed_read_only_and_separate(self):
+    def test_deployment_rehearsal_reuses_confirmed_docker_qualification(self):
         workflow = (ROOT / '.github/workflows/deployment-rehearsal.yml').read_text()
         triggers = workflow.split('permissions:', 1)[0]
         self.assertIn('workflow_dispatch:', triggers)
@@ -1622,22 +1624,15 @@ class ReleasePipelineAndDeploymentRehearsalTests(unittest.TestCase):
         self.assertIn('default: false', triggers)
         self.assertIn("inputs.confirm_rehearsal == true", workflow)
         self.assertIn("github.ref == 'refs/heads/main'", workflow)
-        self.assertIn('runs-on: ubuntu-24.04', workflow)
         self.assertIn('contents: none', workflow)
         job = workflow.split('  rehearsal:\n', 1)[1]
-        permissions = job.split('permissions:', 1)[1].split('steps:', 1)[0]
-        self.assertIn('actions: read', permissions)
-        self.assertIn('attestations: read', permissions)
-        self.assertIn('contents: read', permissions)
-        self.assertNotIn('id-token:', permissions)
-        self.assertNotIn('write', permissions)
-        self.assertIn('persist-credentials: false', job)
-        self.assertIn('cache-write: "false"', job)
-        self.assertIn('OPERATOROS_RELEASE_TOKEN: ${{ github.token }}', job)
-        self.assertIn('python3 scripts/deployment-rehearsal.py', job)
-        self.assertNotIn('ci.yml', job)
-        self.assertNotIn('deploy.sh', job)
-        self.assertIn('retention-days: 14', job)
+        self.assertIn('uses: ./.github/workflows/ci.yml', job)
+        self.assertIn('docker_qualification: true', job)
+        self.assertIn('contents: read', job)
+        self.assertIn('id-token: write', job)
+        self.assertIn('attestations: write', job)
+        self.assertNotIn('scripts/deployment-rehearsal.py', job)
+        self.assertNotIn('OPERATOROS_RELEASE_TOKEN', job)
         self.assertNotIn('operatoros.sqlite', job)
         self.assertNotIn('api.env', job)
         self.assertNotIn('graphroot', job)
@@ -2269,7 +2264,7 @@ class ReleaseQualificationWorkflowTests(unittest.TestCase):
         candidate = workflow.split('  docker-candidate-qualification:\n', 1)[1].split(
             '\n\n  docker-candidate-attestation:', 1
         )[0]
-        self.assertIn("github.event_name == 'workflow_dispatch'", candidate)
+        self.assertIn("github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call'", candidate)
         self.assertIn("inputs.docker_qualification == true", candidate)
         self.assertNotIn("codex/loop19-docker-startup-20261121", candidate)
         self.assertIn('needs: [preflight, release, result]', candidate)
@@ -2291,7 +2286,7 @@ class ReleaseQualificationWorkflowTests(unittest.TestCase):
         consumer = workflow.split('  docker-candidate-consumer:\n', 1)[1].split(
             '\n\n  docker-candidate-attestation:', 1
         )[0]
-        self.assertIn("github.event_name == 'workflow_dispatch'", consumer)
+        self.assertIn("github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call'", consumer)
         self.assertIn('needs: [docker-candidate-qualification]', consumer)
         self.assertIn('contents: read', consumer)
         self.assertNotIn('id-token:', consumer)

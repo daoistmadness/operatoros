@@ -19,15 +19,16 @@ rehearsal belong to production release preparation. They are not prerequisites
 for isolated feature development or normal source PRs. A feature PR still must
 pass branch protection and all checks required by the repository.
 
-Protected main at `e7eae454b6119b19d74a1add040622fc5edc457b` (S59) is the
-current development baseline, not an accepted production baseline. The manual
-qualification for that SHA remains **failed** at
+The S59 manual qualification for protected `main` at
+`e7eae454b6119b19d74a1add040622fc5edc457b` failed at
 `incompatible_rollback_image_not_rejected`
 ([run 47165192411](https://github.com/daoistmadness/operatoros/actions/runs/47165192411)).
-Its consumer and attestation jobs were skipped. This historical result is not
-changed by the development policy and remains a production release-preparation
-item. Do not use a development PR or its CI result as production release
-qualification or deployment authorization.
+Its consumer and attestation jobs were skipped. A later protected-main Docker
+qualification for `78d2dc965965f697d2c0a6c6949cc989cc3a5fad` passed in
+[run 48910242442](https://github.com/daoistmadness/operatoros/actions/runs/48910242442).
+Treat the S59 failure as historical evidence. Check CI for qualification of
+each later source SHA. Do not use a development PR or its CI result as
+production release qualification or deployment authorization.
 
 ## Create a candidate
 
@@ -362,17 +363,16 @@ The run below is historical evidence for the signed Node artifact from source
 `fe05ad2ca6c115616ec97bfc5a3ad36cf55a2e98`. It does not qualify a Bun image or
 the current source. Do not use it for current-source release acceptance or D1.
 
-The separate `.github/workflows/deployment-rehearsal.yml` workflow is prepared
-to test the repository-managed deployment CLI on a disposable GitHub-hosted
-`ubuntu-24.04` VM. It has only a `workflow_dispatch` trigger, runs only on
-`main` when the required boolean confirmation is true, and does not build or
-publish a release. It cannot run from a PR, push, or schedule. Its
-`GITHUB_TOKEN` is limited to `actions: read`, `attestations: read`, and
-`contents: read`; checkout credentials are not persisted. No production
-credential is needed. The token is used only for artifact retrieval and
-attestation verification; the API and Caddy services do not inherit it. A
-private empty registry-auth file prevents the public digest-pinned Caddy pull
-from reading credentials from the runner user's normal Podman auth file.
+The manual `.github/workflows/deployment-rehearsal.yml` entry point now requires
+confirmation on `main` and calls `.github/workflows/ci.yml` as a reusable
+workflow with `docker_qualification: true`. It runs the same Docker candidate
+qualification, isolated consumer, and protected-main attestation as the direct
+CI dispatch. It does not invoke `scripts/deployment-rehearsal.py`, which keeps
+the historical Podman and Quadlet rehearsal implementation for existing
+verification.
+
+The following artifact and run details describe the historical Podman
+rehearsal. They do not qualify the current Docker runtime.
 
 The rehearsal pins the verified release from source
 `fe05ad2ca6c115616ec97bfc5a3ad36cf55a2e98`, workflow run `43408580871`
@@ -405,7 +405,7 @@ resources. GitHub retained evidence artifact `14034070389` through
 `b7c6953b5d7306d598ba4a2c71ad0a2f874dad92c13effb418a1a9fdea8f4301`. This
 run did not access OPRSERVER or production data.
 
-Each workflow run uses a fresh directory below `RUNNER_TEMP`, a private VFS
+That historical run used a fresh directory below `RUNNER_TEMP`, a private VFS
 run-scoped Podman configuration and storage, random synthetic-only
 authentication and backup secrets, and service names that include the workflow
 run ID and attempt. The API port is published to loopback only; Caddy uses host

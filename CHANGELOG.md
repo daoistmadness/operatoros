@@ -4,6 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Route the confirmed deployment rehearsal through the canonical Docker candidate qualification ([#479](https://github.com/daoistmadness/operatoros/pull/479)).
+- Pin ExcelJS's transitive `unzipper` dependency to patched `0.12.5` for the sibling-prefix ZIP path traversal advisory ([#479](https://github.com/daoistmadness/operatoros/pull/479)).
 - Disable unsupported URL schemes in AppLink fallback links while preserving safe external destinations ([#478](https://github.com/daoistmadness/operatoros/pull/478)).
 - Require explicit, canonical storage roots for Docker deployment operations and status ([#477](https://github.com/daoistmadness/operatoros/pull/477)).
 - Add Docker deployment and candidate recovery regression tests to CI and local checks ([#476](https://github.com/daoistmadness/operatoros/pull/476)).

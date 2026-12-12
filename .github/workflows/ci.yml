@@ -1,6 +1,13 @@
 name: CI
 
 on:
+  workflow_call:
+    inputs:
+      docker_qualification:
+        description: Build, qualify, and attest a single-application Docker candidate on main
+        type: boolean
+        required: false
+        default: true
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
@@ -93,7 +100,7 @@ jobs:
         run: bun .github/scripts/check-changelog.ts
 
   api:
-    if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+    if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call'
     needs: [preflight]
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -264,7 +271,7 @@ jobs:
           echo "- Turbo task cache exact hit: \`${TURBO_CACHE_HIT:-false}\`" >> "$GITHUB_STEP_SUMMARY"
 
   frontend:
-    if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+    if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     defaults:
@@ -356,7 +363,7 @@ jobs:
           test -f "$consumer_dir/$skill_path"
 
   release:
-    if: github.event.schedule == '17 4 * * 3' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '17 4 * * 3' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call'
     name: Full release validation
     runs-on: ubuntu-26.04
     timeout-minutes: 60
@@ -430,7 +437,7 @@ jobs:
 
   docker-candidate-qualification:
     name: Docker Compose release candidate qualification
-    if: github.event_name == 'workflow_dispatch' && inputs.docker_qualification == true
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.docker_qualification == true
     needs: [preflight, release, result]
     runs-on: ubuntu-26.04
     timeout-minutes: 60
@@ -568,7 +575,7 @@ jobs:
 
   docker-candidate-consumer:
     name: Isolated Docker candidate consumer
-    if: github.event_name == 'workflow_dispatch' && inputs.docker_qualification == true
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.docker_qualification == true
     needs: [docker-candidate-qualification]
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -622,7 +629,7 @@ jobs:
 
   docker-candidate-attestation:
     name: Protected-main Docker candidate attestation
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.docker_qualification == true
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && github.ref == 'refs/heads/main' && inputs.docker_qualification == true
     needs: [docker-candidate-qualification, docker-candidate-consumer]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
