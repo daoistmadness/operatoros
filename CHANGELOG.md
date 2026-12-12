@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Remove obsolete root-level workbook copies after confirming no repository or owner dependency.
+- Remove obsolete root-level workbook copies after confirming no repository or owner dependency ([#484](https://github.com/daoistmadness/operatoros/pull/484)).
 - Use deterministic synthetic geometric images for the API school-logo test fixtures ([#483](https://github.com/daoistmadness/operatoros/pull/483)).
 - Type the Inventory SQLite mutation test result using the existing row generic ([#482](https://github.com/daoistmadness/operatoros/pull/482)).
 - Type Inventory web query parameters from the existing asset contract ([#481](https://github.com/daoistmadness/operatoros/pull/481)).

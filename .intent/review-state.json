@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "79a1502cb79003d219b1409e6cc239a8ae985508de59427ad95e5ae864320fa2",
+      "fingerprint": "7acd00aff952b430e6e0aceb82a0cdf9bf994526261ba91e8203402a6f146a17",
       "snapshot": {
-        "CHANGELOG.md": "a6b18ad589c20098159950ceeae890ddaf0d897b7b0dcc6add70b2f7ed23963c"
+        "CHANGELOG.md": "be799a3c12f08c3a8054e05d4889b99f66de7b97247da37ee101b6f37936cf66"
       },
-      "head": "737862884c21e243daf359d45e2a577f1f4e42cd",
+      "head": "051095cfefd892c7518538c0d0308a9061fb667d",
       "outcome": "no-change",
-      "reason": "The three root workbook files are owner-approved retirements: current-main consumer checks found no references, and the owner confirmed no manual use or retention obligation. Attendance and Excel regressions passed; no Elysia or skill guidance changed.",
+      "reason": "The only change is adding assigned PR #484 to the approved changelog line; no skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 737862884c21e243daf359d45e2a577f1f4e42cd"
+        "Changed: CHANGELOG.md at 051095cfefd892c7518538c0d0308a9061fb667d"
       ]
     },
     "source:COMMANDS.md": {
