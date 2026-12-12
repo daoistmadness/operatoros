@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "68d23f7e111ee4ff4540f3b53f01792b06c0531c69f6cdf3ed1025e7f2a50c84",
+      "fingerprint": "fb30a1aff10c2c91c649d122ba46f2149e41a73647fd0f65442af374c41875f6",
       "snapshot": {
-        "CHANGELOG.md": "e47174ec82e307cf69616b49a17ea038d197f61f0f8a8705e343c9c6fa19993c"
+        "CHANGELOG.md": "1c26ba9b2fab153f4f1f648eed65456779858e6dfc140abf36c6316b97a6799f"
       },
-      "head": "0d24fc2482594c07c9402baac8ab1bee02991a2d",
+      "head": "d305cb0a8a394a60e7d75522454fad9b50985041",
       "outcome": "no-change",
-      "reason": "The assigned PR link annotates the existing Inventory query typing change; it adds no new skill guidance.",
+      "reason": "The row type cleanup and PR link do not change skill guidance; main's prior review outcomes were retained and current source deltas recorded.",
       "evidence": [
-        "Changed: CHANGELOG.md at 0d24fc2482594c07c9402baac8ab1bee02991a2d"
+        "Changed: CHANGELOG.md at d305cb0a8a394a60e7d75522454fad9b50985041"
       ]
     },
     "source:COMMANDS.md": {
@@ -5351,15 +5351,15 @@
       ]
     },
     "source:packages/db/tests/db.test.ts": {
-      "fingerprint": "acc14614b1a6e881da566ef34964d7c02aa673a6e2afe66b2b77e284f8b01bba",
+      "fingerprint": "d8bc1f860a3f4c59cf580336803d807c84f46c018b3320e2d0dac987fc9865fc",
       "snapshot": {
-        "packages/db/tests/db.test.ts": "fa23f7d30dc463827348dac5ec5cd6d95b56ba0cd4aaffafe0ab15797ca15b72"
+        "packages/db/tests/db.test.ts": "c6d90ab4799fcb1f57ce925652e4bb8f0479b90214fa4381a63619e2a4b4dabf"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "d305cb0a8a394a60e7d75522454fad9b50985041",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "The row type cleanup and PR link do not change skill guidance; main's prior review outcomes were retained and current source deltas recorded.",
       "evidence": [
-        "Changed: packages/db/tests/db.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+        "Changed: packages/db/tests/db.test.ts at d305cb0a8a394a60e7d75522454fad9b50985041"
       ]
     },
     "source:packages/db/tests/migrate-existing.test.ts": {

@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Type the Inventory SQLite mutation test result using the existing row generic ([#482](https://github.com/daoistmadness/operatoros/pull/482)).
 - Type Inventory web query parameters from the existing asset contract ([#481](https://github.com/daoistmadness/operatoros/pull/481)).
 - Type the Inventory summary aggregate result at the SQLite query boundary ([#480](https://github.com/daoistmadness/operatoros/pull/480)).
 - Route the confirmed deployment rehearsal through the canonical Docker candidate qualification ([#479](https://github.com/daoistmadness/operatoros/pull/479)).
