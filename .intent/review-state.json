@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "e1dfd009c2642c6647f9de10e7212e012cb125684b1f86e3e11bdb3edaba2ad6",
+      "fingerprint": "68d23f7e111ee4ff4540f3b53f01792b06c0531c69f6cdf3ed1025e7f2a50c84",
       "snapshot": {
-        "CHANGELOG.md": "558bca1ac7db37fd424ffa2136000283bdd89d074d0f1d14b79548dfe73a85fd"
+        "CHANGELOG.md": "e47174ec82e307cf69616b49a17ea038d197f61f0f8a8705e343c9c6fa19993c"
       },
-      "head": "5c4b4b0a2de31c9fc7d4735f35010ec27f4bf272",
+      "head": "0d24fc2482594c07c9402baac8ab1bee02991a2d",
       "outcome": "no-change",
-      "reason": "This Inventory web query typing change reuses the existing AssetQueryDto and adds no new agent or Elysia guidance.",
+      "reason": "The assigned PR link annotates the existing Inventory query typing change; it adds no new skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 5c4b4b0a2de31c9fc7d4735f35010ec27f4bf272"
+        "Changed: CHANGELOG.md at 0d24fc2482594c07c9402baac8ab1bee02991a2d"
       ]
     },
     "source:COMMANDS.md": {
