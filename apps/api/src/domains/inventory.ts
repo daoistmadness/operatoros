@@ -92,6 +92,15 @@ import {
 
 type Row = Record<string, any>;
 type Context = any;
+type InventorySummaryRow = {
+  total_assets: number;
+  total_value: number;
+  active_count: number | null;
+  retired_count: number | null;
+  baik_count: number | null;
+  rusak_ringan_count: number | null;
+  rusak_berat_count: number | null;
+};
 
 const INVENTORY_LABEL_HISTORY_LIMIT = 500;
 const INVENTORY_LABEL_HISTORY_RESPONSE_LIMIT = 20;
@@ -1567,7 +1576,7 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
 
     const whereClause = conditions.join(" AND ");
 
-    const totalRow = db.query(
+    const totalRow = db.query<InventorySummaryRow>(
       `SELECT 
          COUNT(*) AS total_assets,
          COALESCE(SUM(CASE WHEN price IS NOT NULL THEN price ELSE 0 END), 0) AS total_value,
@@ -1578,7 +1587,7 @@ export function inventoryRoutes(app: any, context: AuthContext, reportStorageDir
          SUM(CASE WHEN condition = 'RUSAK_BERAT' THEN 1 ELSE 0 END) AS rusak_berat_count
        FROM inventory_assets a
        WHERE ${whereClause}`,
-    ).get(...params) as any;
+    ).get(...params);
 
     const categoryRows = db.query(
       `SELECT a.category, c.display_name AS category_name, COUNT(*) AS count
