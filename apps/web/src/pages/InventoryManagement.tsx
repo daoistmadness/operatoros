@@ -18,6 +18,7 @@ import {
   paginateLabelItems,
   type AssetDtoType,
   type AssetCategoryDto,
+  type AssetQueryDto,
   type FundingSourceDto,
   type AssetConditionDto,
   type CreateAssetRequestDto,
@@ -66,9 +67,10 @@ import {
   updateInventoryLabelSettings,
   resolveInventoryLabelSelection,
   generateInventoryLabelPdf,
+  type InventorySummaryQuery,
+  fetchInventoryMasterData,
 } from "../api/inventory";
 import { useAuth } from "../context/AuthContext";
-import { fetchInventoryMasterData } from "../api/inventory";
 import { InventoryMasterDataDialog } from "../components/inventory/InventoryMasterDataDialog";
 import { saveBlob } from "../lib/download";
 import {
@@ -176,8 +178,8 @@ export default function InventoryManagement() {
   const [selectedUnit, setSelectedUnit] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedFunding, setSelectedFunding] = useState<string>("");
-  const [selectedCondition, setSelectedCondition] = useState<string>("");
-  const [selectedStatus, setSelectedStatus] = useState<string>("ACTIVE");
+  const [selectedCondition, setSelectedCondition] = useState<NonNullable<AssetQueryDto["condition"]> | "">("");
+  const [selectedStatus, setSelectedStatus] = useState<NonNullable<AssetQueryDto["status"]> | "">("ACTIVE");
   const [budgetYear, setBudgetYear] = useState<string>("");
   const [page, setPage] = useState(0);
   const pageSize = 50;
@@ -211,8 +213,8 @@ export default function InventoryManagement() {
   const categories = masterDataQuery.data?.categories ?? [];
   const fundingSources = masterDataQuery.data?.funding_sources ?? [];
 
-  const queryParams = useMemo(() => {
-    const p: Record<string, any> = {
+  const queryParams = useMemo<AssetQueryDto>(() => {
+    const p: AssetQueryDto = {
       limit: String(pageSize),
       offset: String(page * pageSize),
     };
@@ -226,13 +228,13 @@ export default function InventoryManagement() {
     return p;
   }, [search, selectedUnit, selectedCategory, selectedFunding, selectedCondition, selectedStatus, budgetYear, page]);
 
-  const labelSelectionFilters = useMemo(() => {
+  const labelSelectionFilters = useMemo<InventoryLabelSelectionFiltersDto>(() => {
     const { limit: _limit, offset: _offset, ...filters } = queryParams;
-    return filters as InventoryLabelSelectionFiltersDto;
+    return filters;
   }, [queryParams]);
 
-  const summaryParams = useMemo(() => {
-    const p: Record<string, any> = {};
+  const summaryParams = useMemo<InventorySummaryQuery>(() => {
+    const p: InventorySummaryQuery = {};
     if (selectedUnit) p.school_unit_id = selectedUnit;
     if (selectedFunding) p.funding_source = selectedFunding;
     if (budgetYear) p.budget_year = budgetYear;
@@ -461,7 +463,8 @@ export default function InventoryManagement() {
                 className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 value={selectedCondition}
                 onChange={(e) => {
-                  setSelectedCondition(e.target.value);
+                  const selected = CONDITIONS.find(({ value }) => value === e.target.value)?.value ?? "";
+                  setSelectedCondition(selected);
                   setPage(0);
                 }}
               >
@@ -480,7 +483,8 @@ export default function InventoryManagement() {
                 className="mt-1 flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 value={selectedStatus}
                 onChange={(e) => {
-                  setSelectedStatus(e.target.value);
+                  const selected = e.target.value;
+                  setSelectedStatus(selected === "ACTIVE" || selected === "RETIRED" ? selected : "");
                   setPage(0);
                 }}
               >
