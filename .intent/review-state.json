@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "315aae5842138fca85333d1e6162345680d9231595a550630dd0966291960687",
+      "fingerprint": "79a1502cb79003d219b1409e6cc239a8ae985508de59427ad95e5ae864320fa2",
       "snapshot": {
-        "CHANGELOG.md": "385d75266da9a4f910afe0ba4bd8b2162c7440e5232bb1554c479660d90d6f48"
+        "CHANGELOG.md": "a6b18ad589c20098159950ceeae890ddaf0d897b7b0dcc6add70b2f7ed23963c"
       },
-      "head": "c8abb85129787707d2371b421e9dadaf39ebb534",
+      "head": "737862884c21e243daf359d45e2a577f1f4e42cd",
       "outcome": "no-change",
-      "reason": "The only change is adding the assigned PR #483 reference to the approved changelog entry; no Elysia or skill guidance changed.",
+      "reason": "The three root workbook files are owner-approved retirements: current-main consumer checks found no references, and the owner confirmed no manual use or retention obligation. Attendance and Excel regressions passed; no Elysia or skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at c8abb85129787707d2371b421e9dadaf39ebb534"
+        "Changed: CHANGELOG.md at 737862884c21e243daf359d45e2a577f1f4e42cd"
       ]
     },
     "source:COMMANDS.md": {
@@ -13808,6 +13808,42 @@
       "reason": "The safe URL fallback preserves relative paths without changing Elysia skill guidance or planning records.",
       "evidence": [
         "Changed: apps/web/src/components/AppLink.test.tsx at d1339d98c5b9e3ba3d74bdcc360ae0a2e4793f86"
+      ]
+    },
+    "source:sample_attendance.xlsx": {
+      "fingerprint": "80476956f67feb348fa2f235ceed87ade6f35c65e441744748ff8a813e55b779",
+      "snapshot": {
+        "sample_attendance.xlsx": null
+      },
+      "head": "737862884c21e243daf359d45e2a577f1f4e42cd",
+      "outcome": "no-change",
+      "reason": "The three root workbook files are owner-approved retirements: current-main consumer checks found no references, and the owner confirmed no manual use or retention obligation. Attendance and Excel regressions passed; no Elysia or skill guidance changed.",
+      "evidence": [
+        "Changed: sample_attendance.xlsx at 737862884c21e243daf359d45e2a577f1f4e42cd"
+      ]
+    },
+    "source:sample_null_test.xlsx": {
+      "fingerprint": "92d8facd6ec90e53e9d3c863e9f6ef13402b2a3d250203f3ed04fd58641cdb69",
+      "snapshot": {
+        "sample_null_test.xlsx": null
+      },
+      "head": "737862884c21e243daf359d45e2a577f1f4e42cd",
+      "outcome": "no-change",
+      "reason": "The three root workbook files are owner-approved retirements: current-main consumer checks found no references, and the owner confirmed no manual use or retention obligation. Attendance and Excel regressions passed; no Elysia or skill guidance changed.",
+      "evidence": [
+        "Changed: sample_null_test.xlsx at 737862884c21e243daf359d45e2a577f1f4e42cd"
+      ]
+    },
+    "source:test_problematic.xlsx": {
+      "fingerprint": "b84576106b396a9cfe3728578975ae21fa7cac8ff07dcabc04d48e6d145b84f2",
+      "snapshot": {
+        "test_problematic.xlsx": null
+      },
+      "head": "737862884c21e243daf359d45e2a577f1f4e42cd",
+      "outcome": "no-change",
+      "reason": "The three root workbook files are owner-approved retirements: current-main consumer checks found no references, and the owner confirmed no manual use or retention obligation. Attendance and Excel regressions passed; no Elysia or skill guidance changed.",
+      "evidence": [
+        "Changed: test_problematic.xlsx at 737862884c21e243daf359d45e2a577f1f4e42cd"
       ]
     }
   }
