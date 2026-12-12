@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "663a1a028c898945f899f95840fcdf3867a4fe420351dff3b9d7ac6366264984",
+      "fingerprint": "315aae5842138fca85333d1e6162345680d9231595a550630dd0966291960687",
       "snapshot": {
-        "CHANGELOG.md": "91c2723015ffc4c13d82d29a3b659e070aa6b7b194ca99d0964de7600b8e1585"
+        "CHANGELOG.md": "385d75266da9a4f910afe0ba4bd8b2162c7440e5232bb1554c479660d90d6f48"
       },
-      "head": "85ccb21b217717dfa0dd859f34392e4ad274cd9a",
+      "head": "c8abb85129787707d2371b421e9dadaf39ebb534",
       "outcome": "no-change",
-      "reason": "Only the approved synthetic school-logo test fixture images and their changelog entry changed; no Elysia source, route behavior, or agent skill guidance changed. The isolated API and migration regression tests passed.",
+      "reason": "The only change is adding the assigned PR #483 reference to the approved changelog entry; no Elysia or skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 85ccb21b217717dfa0dd859f34392e4ad274cd9a"
+        "Changed: CHANGELOG.md at c8abb85129787707d2371b421e9dadaf39ebb534"
       ]
     },
     "source:COMMANDS.md": {
