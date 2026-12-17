@@ -39,7 +39,6 @@ runtime_root="$(mktemp -d "$runtime_parent/operatoros-e2e.XXXXXX")"
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-operatoros_e2e_prepare_production_runtime_root "$runtime_root" "$runtime_parent" operatoros-e2e
 
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 workspace="$runtime_root/$run_id"
@@ -95,6 +94,7 @@ export OPERATOROS_E2E_ROSTER_XLSX="$fixture_dir/student-roster.xlsx"
 bun "$repo_root/e2e/helpers/db-snapshot.ts" \
   --runtime-root "$runtime_root" "$database" "$results/database-before.json"
 
+operatoros_e2e_prepare_production_data_tree "$workspace/state" "$runtime_root"
 bash "$repo_root/e2e/start-test-stack.sh" "$workspace" "$logs"
 stack_started=true
 export OPERATOROS_E2E_PORTS_FILE="$workspace/ports.json"

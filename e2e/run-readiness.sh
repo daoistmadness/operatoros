@@ -12,10 +12,6 @@ if [[ "${1:-}" == "--validate" ]]; then
 fi
 runtime_parent="$(cd -- "${TMPDIR:-/tmp}" && pwd -P)"
 runtime_root="$(mktemp -d "$runtime_parent/operatoros-readiness-e2e.XXXXXX")"
-if ! operatoros_e2e_prepare_production_runtime_root "$runtime_root" "$runtime_parent" operatoros-readiness-e2e; then
-  rmdir -- "$runtime_root" || printf '%s\n' "Could not remove failed task-owned E2E root: $runtime_root" >&2
-  exit 2
-fi
 workspace="$runtime_root/workspace"
 database="$workspace/state/operatoros.sqlite"
 mkdir -p "$workspace/runtime" "$workspace/logs"
@@ -42,6 +38,7 @@ bun "$repo_root/e2e/helpers/create-test-workspace.ts" --database "$database" --r
 "$OPERATOROS_BUN_REALPATH" "$repo_root/packages/db/src/db-cli.ts" bootstrap --data-dir "$OPERATOROS_DATA_DIR" >"$workspace/logs/initialize.log" 2>&1
 mkdir -p "$workspace/state/backups"
 bun "$repo_root/e2e/helpers/seed-readiness-database.ts" --database "$database" --runtime-root "$runtime_root" >"$workspace/logs/seed.log" 2>&1
+operatoros_e2e_prepare_production_data_tree "$workspace/state" "$runtime_root"
 bash "$repo_root/e2e/start-elysia-test-stack.sh" "$workspace" "$workspace/logs"
 export OPERATOROS_E2E_PORTS_FILE="$workspace/ports.json"
 export OPERATOROS_E2E_FRONTEND_URL="$(bun -e 'console.log((await Bun.file(process.argv[1]).json()).frontend_url)' "$workspace/ports.json")"

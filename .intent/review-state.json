@@ -7865,15 +7865,15 @@
       ]
     },
     "source:e2e/run-smoke.sh": {
-      "fingerprint": "9acdc53d1fece178241395f4e01568f179fe9f89b52cfdfee9c89364deaee95c",
+      "fingerprint": "6f18bc44c3364c7fc198c3fb466a446f08a3082c593b8d0acbf05a9d8bb58c0a",
       "snapshot": {
-        "e2e/run-smoke.sh": "08f2db6ff891368dd76f9b0759a383003e667ab2c9756bca0d47c349688315a3"
+        "e2e/run-smoke.sh": "915ab2967600ea1301aa73fa7b03cfa44d8dbb5a689393e808b11add88e46f07"
       },
-      "head": "91ed22c2b28985ba874af1d7a2f0c82a1130769a",
+      "head": "cc13c0d7e9b019aced50339799a4c0f940f987f1",
       "outcome": "no-change",
-      "reason": "Reviewed the CI storage fixture and E2E runtime-group corrections; none change registered Intent guidance.",
+      "reason": "Reviewed the scoped synthetic data-tree provisioning and ACL fixture correction; no registered Intent guidance changes.",
       "evidence": [
-        "Changed: e2e/run-smoke.sh at 91ed22c2b28985ba874af1d7a2f0c82a1130769a"
+        "Changed: e2e/run-smoke.sh at cc13c0d7e9b019aced50339799a4c0f940f987f1"
       ]
     },
     "source:e2e/smoke/web/attendance-followup-table.spec.ts": {
@@ -9681,15 +9681,15 @@
       ]
     },
     "source:e2e/runner-cleanup.sh": {
-      "fingerprint": "570dd5d3f703d5923a48bf107567cf493b0f6e482255bc74b7cd9c40a2c16b05",
+      "fingerprint": "f04f62a47e52ad24fdd4c370f6ac15dbf524836474b15fc7a9cdfb2d239b8ca7",
       "snapshot": {
-        "e2e/runner-cleanup.sh": "c3acde459f8ff1934eb59e91c448f69d7a95bdda6cb0dfdec7a61526a6dcb2ee"
+        "e2e/runner-cleanup.sh": "8631f24712ef9429bf59971a11ab1444d5f16b2dbe1eaf4d40a509533cbd840a"
       },
-      "head": "91ed22c2b28985ba874af1d7a2f0c82a1130769a",
+      "head": "cc13c0d7e9b019aced50339799a4c0f940f987f1",
       "outcome": "no-change",
-      "reason": "Reviewed the CI storage fixture and E2E runtime-group corrections; none change registered Intent guidance.",
+      "reason": "Reviewed the scoped synthetic data-tree provisioning and ACL fixture correction; no registered Intent guidance changes.",
       "evidence": [
-        "Changed: e2e/runner-cleanup.sh at 91ed22c2b28985ba874af1d7a2f0c82a1130769a"
+        "Changed: e2e/runner-cleanup.sh at cc13c0d7e9b019aced50339799a4c0f940f987f1"
       ]
     },
     "source:e2e/tests/runner-cleanup.sh": {
@@ -10659,15 +10659,15 @@
       ]
     },
     "source:e2e/run-readiness.sh": {
-      "fingerprint": "efdff39b3486aeb4372f469336709c3e6929022982764303487d5306cd92bdd6",
+      "fingerprint": "519e8bdc2181f7e0adab7e6f015cfe8b7dcbe7cc692a9b9d85fed20d90891734",
       "snapshot": {
-        "e2e/run-readiness.sh": "774b6363dcad49808f0e8953304b04bd65bb9e9c1fc28bfe30d4cccd5c34d747"
+        "e2e/run-readiness.sh": "98c24cc543cb8527300dc23b4dfa20fd12d2a3b1abdc0741e2e0d5c849f43417"
       },
-      "head": "91ed22c2b28985ba874af1d7a2f0c82a1130769a",
+      "head": "cc13c0d7e9b019aced50339799a4c0f940f987f1",
       "outcome": "no-change",
-      "reason": "Reviewed the CI storage fixture and E2E runtime-group corrections; none change registered Intent guidance.",
+      "reason": "Reviewed the scoped synthetic data-tree provisioning and ACL fixture correction; no registered Intent guidance changes.",
       "evidence": [
-        "Changed: e2e/run-readiness.sh at 91ed22c2b28985ba874af1d7a2f0c82a1130769a"
+        "Changed: e2e/run-readiness.sh at cc13c0d7e9b019aced50339799a4c0f940f987f1"
       ]
     },
     "source:scripts/tests/test_bun_image_lifecycle.py": {
@@ -11333,15 +11333,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "3098edfb0ca94a57bd9f94223a1fe1162911edc19a973b2049438380a51f5c33",
+      "fingerprint": "92307fbcb26d081155e6f6edacd7c84be41fe4d9a2aa9bc6f9ef69eacb9cec9f",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "833e7137fd60a5adfc80f3550d5fb895fc3908c19bde6c37c7b879aff68e5d35"
+        "scripts/tests/test_docker_deploy.py": "b0a4d58634b417c9f8fd307c013c35dc05eba34304fa441b495cbd4ac1d27303"
       },
-      "head": "91ed22c2b28985ba874af1d7a2f0c82a1130769a",
+      "head": "cc13c0d7e9b019aced50339799a4c0f940f987f1",
       "outcome": "no-change",
-      "reason": "Reviewed the CI storage fixture and E2E runtime-group corrections; none change registered Intent guidance.",
+      "reason": "Reviewed the scoped synthetic data-tree provisioning and ACL fixture correction; no registered Intent guidance changes.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 91ed22c2b28985ba874af1d7a2f0c82a1130769a"
+        "Changed: scripts/tests/test_docker_deploy.py at cc13c0d7e9b019aced50339799a4c0f940f987f1"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {

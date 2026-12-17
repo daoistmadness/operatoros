@@ -313,6 +313,7 @@ class TestRuntimeStorageAccessValidation(unittest.TestCase):
             self.data_dir,
             [(1, 7, 0xFFFFFFFF), (2, 7, 1000), (2, 7, 1001), (4, 4, 0xFFFFFFFF), (16, 7, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)],
         )
+        set_shared_data_directory_mode(self.data_dir)
         result = self._validate()
         self.assertEqual(result.returncode, 1)
         self.assertIn("least-privilege UID access policy", result.stderr)
