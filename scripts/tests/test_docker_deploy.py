@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import stat
 import struct
 import subprocess
 import sys
@@ -72,6 +73,15 @@ def set_acl(path: Path, entries, *, default: bool = False) -> None:
     )
 
 
+def set_shared_data_directory_mode(path: Path) -> None:
+    """Keep the setgid bit when the runner is not a member of GID 1000."""
+    path.chmod(0o2770)
+    if stat.S_IMODE(path.stat().st_mode) != 0o2770:
+        subprocess.run(["sudo", "-n", "chmod", "2770", str(path)], check=True)
+    if stat.S_IMODE(path.stat().st_mode) != 0o2770:
+        raise AssertionError(f"synthetic shared directory mode was not preserved: {path}")
+
+
 def prepare_synthetic_runtime_storage(data_dir: Path, deploy_dir: Path) -> None:
     for directory in (data_dir, data_dir / "backups"):
         directory.mkdir(parents=True, exist_ok=True)
@@ -79,7 +89,7 @@ def prepare_synthetic_runtime_storage(data_dir: Path, deploy_dir: Path) -> None:
         directory.chmod(0o2770)
         set_acl(directory, [(1, 7, 0xFFFFFFFF), (2, 7, 1000), (2, 7, 1001), (4, 0, 0xFFFFFFFF), (16, 7, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)])
         set_acl(directory, [(1, 7, 0xFFFFFFFF), (2, 7, 1000), (2, 7, 1001), (4, 0, 0xFFFFFFFF), (16, 7, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)], default=True)
-        directory.chmod(0o2770)
+        set_shared_data_directory_mode(directory)
     for path in data_dir.rglob("*"):
         if path.is_file():
             assign_gid_1000(path)

@@ -7865,15 +7865,15 @@
       ]
     },
     "source:e2e/run-smoke.sh": {
-      "fingerprint": "1daac0e770a96b0d8ca84f01515df0c06289eed56122c1ecd9dab8395b33840b",
+      "fingerprint": "9acdc53d1fece178241395f4e01568f179fe9f89b52cfdfee9c89364deaee95c",
       "snapshot": {
-        "e2e/run-smoke.sh": "3e34d494827bc18209d4f7d58d1f35f3541aece585a414ce56a8675d7088f397"
+        "e2e/run-smoke.sh": "08f2db6ff891368dd76f9b0759a383003e667ab2c9756bca0d47c349688315a3"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "91ed22c2b28985ba874af1d7a2f0c82a1130769a",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Reviewed the CI storage fixture and E2E runtime-group corrections; none change registered Intent guidance.",
       "evidence": [
-        "Changed: e2e/run-smoke.sh at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: e2e/run-smoke.sh at 91ed22c2b28985ba874af1d7a2f0c82a1130769a"
       ]
     },
     "source:e2e/smoke/web/attendance-followup-table.spec.ts": {
@@ -7985,15 +7985,15 @@
       ]
     },
     "source:e2e/start-elysia-test-stack.sh": {
-      "fingerprint": "a66fcb8e51e0dab02f4f8bc53f1a92cbb10ff7b41d6780f7dd64abb233b13fc0",
+      "fingerprint": "f48e819288ad3f486d6d20a23b8a5fad80da00dc994e849a5b1b0b322895119b",
       "snapshot": {
-        "e2e/start-elysia-test-stack.sh": "7a1b323e37028d6c795f5353bd01229593dc3b5a6ad97b46d1ed683ddebec786"
+        "e2e/start-elysia-test-stack.sh": "1d2d5e3487e1956023f4888dcddaa87ddd96de1f3b6fb64af5dbc92480d0e57f"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "91ed22c2b28985ba874af1d7a2f0c82a1130769a",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Reviewed the CI storage fixture and E2E runtime-group corrections; none change registered Intent guidance.",
       "evidence": [
-        "Changed: e2e/start-elysia-test-stack.sh at ffe47a9a800a0ea8573a099c5d156277b8be2831"
+        "Changed: e2e/start-elysia-test-stack.sh at 91ed22c2b28985ba874af1d7a2f0c82a1130769a"
       ]
     },
     "source:scripts/frontend-bundle-report.mjs": {
@@ -9681,15 +9681,15 @@
       ]
     },
     "source:e2e/runner-cleanup.sh": {
-      "fingerprint": "6c65178946242a64db99781fe1ceeb26de32700c466a7d2ed6f0339f65062503",
+      "fingerprint": "570dd5d3f703d5923a48bf107567cf493b0f6e482255bc74b7cd9c40a2c16b05",
       "snapshot": {
-        "e2e/runner-cleanup.sh": "1e60c4a47503b5702d7aefabd44f01532fb939d64376b09bab96892e6fb16ad4"
+        "e2e/runner-cleanup.sh": "c3acde459f8ff1934eb59e91c448f69d7a95bdda6cb0dfdec7a61526a6dcb2ee"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "91ed22c2b28985ba874af1d7a2f0c82a1130769a",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Reviewed the CI storage fixture and E2E runtime-group corrections; none change registered Intent guidance.",
       "evidence": [
-        "Changed: e2e/runner-cleanup.sh at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: e2e/runner-cleanup.sh at 91ed22c2b28985ba874af1d7a2f0c82a1130769a"
       ]
     },
     "source:e2e/tests/runner-cleanup.sh": {
@@ -10659,17 +10659,15 @@
       ]
     },
     "source:e2e/run-readiness.sh": {
-      "fingerprint": "7ed7e2d4de7d546fc390cb685485d04228c9cd30ee65331dbd41c14234744d25",
+      "fingerprint": "efdff39b3486aeb4372f469336709c3e6929022982764303487d5306cd92bdd6",
       "snapshot": {
-        "e2e/run-readiness.sh": "d35f270174b335c75159656523d0ca718a9aa5303f9909e8f3c603d7fef179ca"
+        "e2e/run-readiness.sh": "774b6363dcad49808f0e8953304b04bd65bb9e9c1fc28bfe30d4cccd5c34d747"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "91ed22c2b28985ba874af1d7a2f0c82a1130769a",
+      "outcome": "no-change",
+      "reason": "Reviewed the CI storage fixture and E2E runtime-group corrections; none change registered Intent guidance.",
       "evidence": [
-        "e2e/run-readiness.sh was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: e2e/run-readiness.sh at 91ed22c2b28985ba874af1d7a2f0c82a1130769a"
       ]
     },
     "source:scripts/tests/test_bun_image_lifecycle.py": {
@@ -11335,15 +11333,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "22d71e4d1288d2730f2b58a54771e2d69bfe50592dfaa8f54c96316e0a696056",
+      "fingerprint": "3098edfb0ca94a57bd9f94223a1fe1162911edc19a973b2049438380a51f5c33",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "d5330243db3fcfb5109fd3bc1548e07960824cc55d0c9bcd691860e6ccf46353"
+        "scripts/tests/test_docker_deploy.py": "833e7137fd60a5adfc80f3550d5fb895fc3908c19bde6c37c7b879aff68e5d35"
       },
-      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
+      "head": "91ed22c2b28985ba874af1d7a2f0c82a1130769a",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed the CI storage fixture and E2E runtime-group corrections; none change registered Intent guidance.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
+        "Changed: scripts/tests/test_docker_deploy.py at 91ed22c2b28985ba874af1d7a2f0c82a1130769a"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {

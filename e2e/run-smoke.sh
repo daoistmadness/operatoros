@@ -39,6 +39,7 @@ runtime_root="$(mktemp -d "$runtime_parent/operatoros-e2e.XXXXXX")"
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+operatoros_e2e_prepare_production_runtime_root "$runtime_root" "$runtime_parent" operatoros-e2e
 
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 workspace="$runtime_root/$run_id"

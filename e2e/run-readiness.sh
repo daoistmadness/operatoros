@@ -2,6 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$repo_root/e2e/runner-cleanup.sh"
 source "$repo_root/scripts/validate-wsl-bun.sh"
 operatoros_wsl_prepare_bun "$repo_root" || { printf '%s\n' "$OPERATOROS_WSL_TOOLCHAIN_ERROR" >&2; exit 2; }
 if [[ "${1:-}" == "--validate" ]]; then
@@ -9,8 +10,12 @@ if [[ "${1:-}" == "--validate" ]]; then
   bun test "$repo_root/scripts/tests/readiness-seeder.test.ts"
   exit 0
 fi
-runtime_parent="${TMPDIR:-/tmp}"
+runtime_parent="$(cd -- "${TMPDIR:-/tmp}" && pwd -P)"
 runtime_root="$(mktemp -d "$runtime_parent/operatoros-readiness-e2e.XXXXXX")"
+if ! operatoros_e2e_prepare_production_runtime_root "$runtime_root" "$runtime_parent" operatoros-readiness-e2e; then
+  rmdir -- "$runtime_root" || printf '%s\n' "Could not remove failed task-owned E2E root: $runtime_root" >&2
+  exit 2
+fi
 workspace="$runtime_root/workspace"
 database="$workspace/state/operatoros.sqlite"
 mkdir -p "$workspace/runtime" "$workspace/logs"

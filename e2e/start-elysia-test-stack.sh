@@ -69,7 +69,14 @@ export ALLOWED_ORIGINS="http://127.0.0.1:$frontend_port,http://localhost:$fronte
 
 (
   cd "$repo_root"
-  exec setsid env PATH="$bun_bin:/usr/bin:/bin" bun --no-env-file "$server_entry"
+  if [[ " $(id -G) " == *" 1000 "* ]]; then
+    exec setsid env PATH="$bun_bin:/usr/bin:/bin" bun --no-env-file "$server_entry"
+  fi
+  if [[ "${CI:-false}" != true ]] || ! command -v setpriv >/dev/null 2>&1; then
+    printf '%s\n' "E2E production server requires GID 1000 access." >&2
+    exit 2
+  fi
+  exec setsid sudo -n --preserve-env=ALLOWED_ORIGINS,AUTH_COOKIE_SECRET,BACKUP_DIR,BACKUP_ENCRYPTION_KEY,BACKUP_ENCRYPTION_KEY_ID,COOKIE_SECURE,DATABASE_URL,ENABLE_DESTRUCTIVE_OPERATIONS,HOST,LOGIN_RATE_LIMIT_GLOBAL,LOGIN_RATE_LIMIT_PER_ACCOUNT,LOGIN_RATE_LIMIT_PER_IP,NODE_ENV,OPERATOROS_DATA_DIR,OPERATOROS_DEV_RELOAD,OPERATOROS_FRONTEND_DIR,OPERATOROS_ISOLATED_TEST,PORT setpriv --reuid "$(id -u)" --regid 1000 --groups 1000 -- env PATH="$bun_bin:/usr/bin:/bin" bun --no-env-file "$server_entry"
 ) >"$backend_log" 2>&1 &
 backend_pid=$!
 
