@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "bun test --parallel=2",
+    "test": "bun test --preload ./tests/fixtures/private-temp-root.ts --parallel=2",
     "typecheck": "bash ../../scripts/typecheck-tsrs.sh --noEmit",
     "start": "bun run src/server.ts"
   },

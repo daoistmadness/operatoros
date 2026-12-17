@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "../src/app";
@@ -27,7 +27,7 @@ describe("backup, restore, and scheduler safety", () => {
     const dataRoot = join(tmpdir(), `operatoros-phase9-safety-${process.pid}-${Date.now()}`);
     mkdirSync(dataRoot, { recursive: true });
     const path = join(dataRoot, "operatoros.sqlite");
-    const backupDir = `/dev/shm/operatoros-phase9-backups-${process.pid}-${Date.now()}`;
+    const backupDir = mkdtempSync(join("/dev/shm", "operatoros-phase9-backups-"));
     seed(path); mkdirSync(backupDir, { recursive: true });
     const database = openDatabase(path);
     const app = createApp({ databaseHandle: database, destructiveOperationsEnabled: true, backupDir, backupEncryption: parseBackupEncryptionConfig({ activeKey: backupKey, activeKeyId: "test", authCookieSecret: secret }), auth: { authCookieSecret: secret, auditDir: backupDir } });

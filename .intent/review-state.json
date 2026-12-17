@@ -3,13 +3,13 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "4bc24e8cb9f2d26d9da3161ca89b15d75ad0ce1a1d06919df706bd463412ca25",
+      "fingerprint": "b94714f3253d73beb6863110c53120f15c19822ee1c0e3cbb940028b78912ebe",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
         "AGENTS.md": "3be4f3c256c1ad3dfe62a835ba26263c2f0b5f74f163de2c319068a552c0d20b",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
-        "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
+        "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
         "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
+      "head": "e637fe3e757a094445a57269a620f6e46c9bde29",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed the API test-runner preload and private temporary-root changes: they are test-only, preserve the production data-directory guard, and the full API suite passes 570/570. No Elysia skill or planning guidance changes are needed. The changelog keeps both branch and main entries; the API Containerfile keeps the latest main BusyBox pins. These source and merge updates require no additional guidance change.",
       "evidence": [
-        "Changed: AGENTS.md, docs/reference/security-model.md at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
+        "Changed: apps/api/package.json at e637fe3e757a094445a57269a620f6e46c9bde29"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "2993e7cdf55c6ba41e21da01caa6fb017b26a39540a45223676fe7e6d25ce648",
+      "fingerprint": "d8d04ddcea97b946c71ca5a4034dc1677b3d56fa6f321eb6aea74acb86765be6",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
@@ -61,7 +61,7 @@
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
-        "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
+        "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
         "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
+      "head": "e637fe3e757a094445a57269a620f6e46c9bde29",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed the API test-runner preload and private temporary-root changes: they are test-only, preserve the production data-directory guard, and the full API suite passes 570/570. No Elysia skill or planning guidance changes are needed. The changelog keeps both branch and main entries; the API Containerfile keeps the latest main BusyBox pins. These source and merge updates require no additional guidance change.",
       "evidence": [
-        "Changed: AGENTS.md, docs/reference/security-model.md at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
+        "Changed: apps/api/package.json at e637fe3e757a094445a57269a620f6e46c9bde29"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -244,15 +244,15 @@
       ]
     },
     "source:apps/api/tests/restore-rename-failure.test.ts": {
-      "fingerprint": "e54d58d0e01c4f6cd44cb294e8d6c1dde363debe848a2a16e6c351a1fd5c9ed3",
+      "fingerprint": "4ac9005418caaaa1713880e81c66ec5908eb0dd1ac9c00cd4c4c76727c6e8943",
       "snapshot": {
-        "apps/api/tests/restore-rename-failure.test.ts": "816c2f2edd69f1f99af9855c8b641c608628d8e97ae64e0db3076401c4c976aa"
+        "apps/api/tests/restore-rename-failure.test.ts": "fc0eb27ce092a76d0c49535c63626e6fc09421317de014d21fc3c37b245d2eb0"
       },
-      "head": "91d4438a384e6726e3e5f54253bf135476528584",
+      "head": "e637fe3e757a094445a57269a620f6e46c9bde29",
       "outcome": "no-change",
-      "reason": "Reviewed the shared pending-rollback guard, API refusal and retry tests, and backup guide; no Elysia skill or framework guidance changes are needed.",
+      "reason": "Reviewed the API test-runner preload and private temporary-root changes: they are test-only, preserve the production data-directory guard, and the full API suite passes 570/570. No Elysia skill or planning guidance changes are needed. The changelog keeps both branch and main entries; the API Containerfile keeps the latest main BusyBox pins. These source and merge updates require no additional guidance change.",
       "evidence": [
-        "Changed: apps/api/tests/restore-rename-failure.test.ts at 91d4438a384e6726e3e5f54253bf135476528584"
+        "Changed: apps/api/tests/restore-rename-failure.test.ts at e637fe3e757a094445a57269a620f6e46c9bde29"
       ]
     },
     "source:apps/api/tests/restore-transaction.test.ts": {
@@ -533,15 +533,15 @@
       ]
     },
     "source:apps/api/tests/safety.test.ts": {
-      "fingerprint": "cb86230fc734a273eb25de20b5379f2f195e379fd4a6624e099317fbab678c11",
+      "fingerprint": "40dff270f3829eefbbdd96008d11089af5a2cafa13bc60f2221249b8f56c9ea5",
       "snapshot": {
-        "apps/api/tests/safety.test.ts": "efc2dce138fac3f09f7dbdcd8056c95fbd1b2406c3fd06a69f4f01c962d6474f"
+        "apps/api/tests/safety.test.ts": "857dee94ccf33500c42dc16322f9f12b6f59756fd9ad4516a40b2c0369459663"
       },
-      "head": "e72cbb04b21c96618772edb494e37ed357645ca5",
+      "head": "e637fe3e757a094445a57269a620f6e46c9bde29",
       "outcome": "no-change",
-      "reason": "Reviewed the fixture changes in apps/api/tests/auth.test.ts and apps/api/tests/safety.test.ts. They replace hardcoded /tmp paths with Node tmpdir() so the tests follow configured TMPDIR; they do not change agent skills or operating guidance.",
+      "reason": "Reviewed the API test-runner preload and private temporary-root changes: they are test-only, preserve the production data-directory guard, and the full API suite passes 570/570. No Elysia skill or planning guidance changes are needed. The changelog keeps both branch and main entries; the API Containerfile keeps the latest main BusyBox pins. These source and merge updates require no additional guidance change.",
       "evidence": [
-        "Changed: apps/api/tests/safety.test.ts at e72cbb04b21c96618772edb494e37ed357645ca5"
+        "Changed: apps/api/tests/safety.test.ts at e637fe3e757a094445a57269a620f6e46c9bde29"
       ]
     },
     "source:scripts/restore.sh": {
@@ -557,15 +557,15 @@
       ]
     },
     "source:apps/api/tests/restore-audit-failure.test.ts": {
-      "fingerprint": "21e02f496ebcb1c1edad58e3710a61c26e62e91102d7c39d6b95ff7f5c98be97",
+      "fingerprint": "e64128d617b7d198b3ab7df453bbb05e361cce4b1594a63e95f80e03867d556b",
       "snapshot": {
-        "apps/api/tests/restore-audit-failure.test.ts": "8f60ac1fc91403bb3cbd64f6cbb2bfa499e56e85932173106f05f23ebb98f36e"
+        "apps/api/tests/restore-audit-failure.test.ts": "eab05e03e5c267818511e962bea62a18f610b53ec29bb0a9ecfbb97305593bd9"
       },
-      "head": "7fad48197d91440418320ae7da43547047781537",
+      "head": "e637fe3e757a094445a57269a620f6e46c9bde29",
       "outcome": "no-change",
-      "reason": "Backup and restore audit behavior, tests, and security guidance changed; the repository Elysia authoring guidance and skill sources did not.",
+      "reason": "Reviewed the API test-runner preload and private temporary-root changes: they are test-only, preserve the production data-directory guard, and the full API suite passes 570/570. No Elysia skill or planning guidance changes are needed. The changelog keeps both branch and main entries; the API Containerfile keeps the latest main BusyBox pins. These source and merge updates require no additional guidance change.",
       "evidence": [
-        "Changed: apps/api/tests/restore-audit-failure.test.ts at 7fad48197d91440418320ae7da43547047781537"
+        "Changed: apps/api/tests/restore-audit-failure.test.ts at e637fe3e757a094445a57269a620f6e46c9bde29"
       ]
     },
     "source:apps/api/src/domains/restore-audit.ts": {
@@ -2926,15 +2926,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "842a0f754cf802b60f4fcd53b0453d3a63c94dee5738fdde95c8d1827568828a",
+      "fingerprint": "dc3adb84c052802aff79c11f5459a9362fde00edbd49cd1b727335fc5ef6d002",
       "snapshot": {
-        "CHANGELOG.md": "abde10c25753a6536ac500f2cee5779360aae023f6ad86aff7072faf883f774a"
+        "CHANGELOG.md": "243afe05ebfb3fccfdf4d78966c5b767a7c713d8ce102108cbcb1f4cd32b2279"
       },
-      "head": "462a6e9e2de61d9bb4ce6b89ca4ec951c662f50e",
+      "head": "e637fe3e757a094445a57269a620f6e46c9bde29",
       "outcome": "no-change",
-      "reason": "Resolved the latest main changes for PR #487 together with CP06; the combined changelog and Docker candidate qualification changes do not alter registered Elysia guidance.",
+      "reason": "Reviewed the API test-runner preload and private temporary-root changes: they are test-only, preserve the production data-directory guard, and the full API suite passes 570/570. No Elysia skill or planning guidance changes are needed. The changelog keeps both branch and main entries; the API Containerfile keeps the latest main BusyBox pins. These source and merge updates require no additional guidance change.",
       "evidence": [
-        "Changed: CHANGELOG.md at 462a6e9e2de61d9bb4ce6b89ca4ec951c662f50e"
+        "Changed: CHANGELOG.md at e637fe3e757a094445a57269a620f6e46c9bde29"
       ]
     },
     "source:COMMANDS.md": {
@@ -11261,15 +11261,15 @@
       ]
     },
     "source:deploy/docker/Containerfile.api": {
-      "fingerprint": "72c3b5ed87ddffaf02f3cc58acedc7439ad3ac5f79e79fb75225b302747dd881",
+      "fingerprint": "fa6806740faad6f495cd1cc46ca377eba5371dce69a8961887190d7657920ddd",
       "snapshot": {
-        "deploy/docker/Containerfile.api": "e4b2aa04ee2c977cc04546df67c967cb23b540eb7a0ca5714c04218b45a7d31d"
+        "deploy/docker/Containerfile.api": "34ca14571f8a3e840b4fe0330d058e4715c31fea74b82a87980957e2d0e54f40"
       },
-      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
+      "head": "e637fe3e757a094445a57269a620f6e46c9bde29",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed the API test-runner preload and private temporary-root changes: they are test-only, preserve the production data-directory guard, and the full API suite passes 570/570. No Elysia skill or planning guidance changes are needed. The changelog keeps both branch and main entries; the API Containerfile keeps the latest main BusyBox pins. These source and merge updates require no additional guidance change.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
+        "Changed: deploy/docker/Containerfile.api at e637fe3e757a094445a57269a620f6e46c9bde29"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {
@@ -13850,6 +13850,30 @@
       "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
         "Changed: packages/db/tests/data-dir.test.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
+      ]
+    },
+    "source:apps/api/tests/fixtures/private-temp-root.ts": {
+      "fingerprint": "0dd182d07cea49a36f5fd1b0789f3367fe7d9a1851317e04d217391685460595",
+      "snapshot": {
+        "apps/api/tests/fixtures/private-temp-root.ts": "7d6cc06a6a01bc4281425663e39e2e1e4092a1a271c2daed7c1cec5e9db0e4f0"
+      },
+      "head": "e637fe3e757a094445a57269a620f6e46c9bde29",
+      "outcome": "no-change",
+      "reason": "Reviewed the API test-runner preload and private temporary-root changes: they are test-only, preserve the production data-directory guard, and the full API suite passes 570/570. No Elysia skill or planning guidance changes are needed. The changelog keeps both branch and main entries; the API Containerfile keeps the latest main BusyBox pins. These source and merge updates require no additional guidance change.",
+      "evidence": [
+        "Changed: apps/api/tests/fixtures/private-temp-root.ts at e637fe3e757a094445a57269a620f6e46c9bde29"
+      ]
+    },
+    "source:apps/api/tests/test-temp-path.test.ts": {
+      "fingerprint": "fcb51d87c992d89c38e83286275ed0f53d3c2f7a1c998b9ba740114e217e0890",
+      "snapshot": {
+        "apps/api/tests/test-temp-path.test.ts": "300e197ea610d9af3d6179464b63cdb798e807f4e33f1d69c1d09cf969bc8b99"
+      },
+      "head": "e637fe3e757a094445a57269a620f6e46c9bde29",
+      "outcome": "no-change",
+      "reason": "Reviewed the API test-runner preload and private temporary-root changes: they are test-only, preserve the production data-directory guard, and the full API suite passes 570/570. No Elysia skill or planning guidance changes are needed. The changelog keeps both branch and main entries; the API Containerfile keeps the latest main BusyBox pins. These source and merge updates require no additional guidance change.",
+      "evidence": [
+        "Changed: apps/api/tests/test-temp-path.test.ts at e637fe3e757a094445a57269a620f6e46c9bde29"
       ]
     }
   }

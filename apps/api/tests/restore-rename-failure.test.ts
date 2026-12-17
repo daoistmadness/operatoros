@@ -79,8 +79,9 @@ function recoveryFiles(path: string): string[] {
 }
 
 async function prepare(tag: string) {
-  const path = `/dev/shm/operatoros-loop94-${tag}-${process.pid}-${Date.now()}.db`;
-  const backupDir = `/dev/shm/operatoros-loop94-${tag}-backups-${process.pid}-${Date.now()}`;
+  const root = fs.mkdtempSync(join("/dev/shm", `operatoros-loop94-${tag}-`));
+  const path = join(root, "operatoros.sqlite");
+  const backupDir = join(root, "backups");
   activePath = path;
   createAccountFixture(path, "golden-active"); fs.mkdirSync(backupDir, { recursive: true });
   const database = openDatabase(path);
@@ -90,15 +91,13 @@ async function prepare(tag: string) {
   expect(created.status).toBe(200);
   const backup = await created.json() as any;
   database.client.run("INSERT INTO users (username, password_hash, role, is_active, created_at, updated_at, failed_login_attempts) VALUES ('after-backup-marker', 'synthetic-marker-hash', 'staff', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)");
-  return { path, backupDir, database, app, cookie, backup, checked: await preflight(app, backup.filename, cookie) };
+  return { root, path, backupDir, database, app, cookie, backup, checked: await preflight(app, backup.filename, cookie) };
 }
 
 function cleanup(value: Awaited<ReturnType<typeof prepare>>) {
   injection = "none";
   try { value.database.close(); } catch { /* already closed */ }
-  for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(`${value.path}${suffix}`, { force: true });
-  for (const name of recoveryFiles(value.path)) fs.rmSync(join(value.path.slice(0, value.path.lastIndexOf("/")), name), { force: true });
-  fs.rmSync(value.backupDir, { recursive: true, force: true });
+  fs.rmSync(value.root, { recursive: true, force: true });
 }
 
 describe("restore filesystem-transition failures", () => {
