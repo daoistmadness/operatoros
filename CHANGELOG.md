@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Include bounded, redacted Docker build failure output in candidate qualification logs.
+- Include bounded, redacted Docker build failure output in candidate qualification logs ([#487](https://github.com/daoistmadness/operatoros/pull/487)).
 - Update transitive `semver` to patched 6.3.2 ([#485](https://github.com/daoistmadness/operatoros/pull/485)).
 - Remove obsolete root-level workbook copies after confirming no repository or owner dependency ([#484](https://github.com/daoistmadness/operatoros/pull/484)).
 - Use deterministic synthetic geometric images for the API school-logo test fixtures ([#483](https://github.com/daoistmadness/operatoros/pull/483)).

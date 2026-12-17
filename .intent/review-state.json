@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "f211ca0d73f37308985153e0fad950c8e6fd9b5d261cf625803908d364b09320",
+      "fingerprint": "cd683c9754ff526b34671ed174a4556953e88329c3d8add7f41ca5a117b1e8ec",
       "snapshot": {
-        "CHANGELOG.md": "272e5821ef9d85e1f201beda8fc0c91cac947eeffe92028e60350c1f620b3b53"
+        "CHANGELOG.md": "abda1ff262c73cf0d1c534b553b737807907a885297ef827b85cd355f4425df8"
       },
-      "head": "532c6c16a6123bdd4a21383b74870662cfb3c655",
+      "head": "d9ba5de092efd854f79567c8533606c504914500",
       "outcome": "no-change",
-      "reason": "This infrastructure-only change adds bounded redacted diagnostics to the Docker candidate build and a regression test; no agent skill guidance or planning artifacts changed. Evidence: scripts/docker-candidate-qualification.py, scripts/tests/test_docker_candidate_qualification.py, and CHANGELOG.md.",
+      "reason": "Updated the Docker candidate diagnostic changelog bullet with GitHub-assigned PR #487; no agent skill guidance or planning artifacts changed. Evidence: CHANGELOG.md.",
       "evidence": [
-        "Changed: CHANGELOG.md at 532c6c16a6123bdd4a21383b74870662cfb3c655"
+        "Changed: CHANGELOG.md at d9ba5de092efd854f79567c8533606c504914500"
       ]
     },
     "source:COMMANDS.md": {
