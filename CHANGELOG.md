@@ -4,7 +4,8 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Pin API Alpine BusyBox packages to the CVE-fixed r32 release using a force-refreshed package index for the pinned Bun base, for [CVE-2026-140044](https://security.alpinelinux.org/vuln/CVE-2026-140044) ([#490](https://github.com/daoistmadness/operatoros/pull/490)).
+- Require API Alpine BusyBox packages to meet the CVE-fixed r32 floor for [CVE-2026-140044](https://security.alpinelinux.org/vuln/CVE-2026-140044) ([#490](https://github.com/daoistmadness/operatoros/pull/490)).
+- Allow the API image to use later fixed Alpine BusyBox revisions as the pinned Alpine branch advances ([#491](https://github.com/daoistmadness/operatoros/pull/491)).
 - Align Caddy Alpine BusyBox package pins with the pinned base image's repository ([#489](https://github.com/daoistmadness/operatoros/pull/489)).
 - Align API Alpine BusyBox package pins with the pinned Bun image's repository ([#488](https://github.com/daoistmadness/operatoros/pull/488)).
 - Include bounded, redacted Docker build failure output in candidate qualification logs ([#487](https://github.com/daoistmadness/operatoros/pull/487)).

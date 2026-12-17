@@ -250,6 +250,23 @@ def extract_commit(commit: str, context: Path, work: Path) -> None:
         source.extractall(context, filter="data")
 
 
+def prepare_rollback_containerfile(candidate_context: Path, rollback_context: Path) -> None:
+    candidate_containerfile = candidate_context / "deploy/docker/Containerfile.api"
+    rollback_containerfile = rollback_context / "deploy/docker/Containerfile.api"
+    if (
+        candidate_containerfile.is_symlink()
+        or not candidate_containerfile.is_file()
+        or rollback_containerfile.is_symlink()
+        or not rollback_containerfile.is_file()
+    ):
+        raise QualificationFailure("rollback_containerfile_invalid")
+
+    # Keep the prior application source for schema compatibility checks, but
+    # use the selected release's container recipe so expired package pins in
+    # historical revisions do not prevent building the rollback fixture.
+    rollback_containerfile.write_bytes(candidate_containerfile.read_bytes())
+
+
 def image_id(image: str) -> str:
     value = run(["docker", "image", "inspect", "--format", "{{.Id}}", image])
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", value):
@@ -1035,6 +1052,7 @@ def qualify(args: argparse.Namespace) -> int:
         if not COMMIT.fullmatch(rollback_source):
             raise QualificationFailure("rollback_source_invalid")
         extract_commit(rollback_source, rollback_context, work)
+        prepare_rollback_containerfile(candidate_context, rollback_context)
 
         stage = "candidate_api_build"
         run_logged(
