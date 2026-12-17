@@ -44,6 +44,43 @@ class PrivateMaintenanceFileTests(unittest.TestCase):
                     release.verify_private_mode(path, 0o600)
 
 
+class ComposeRuntimeIdentityTests(unittest.TestCase):
+    def test_requires_runtime_identity_and_exact_persistent_mounts(self):
+        with tempfile.TemporaryDirectory() as root:
+            work = Path(root)
+            data = work / "data"
+            deploy = work / "deploy"
+            caddyfile_path = deploy / "Caddyfile"
+            configuration = {
+                "services": {
+                    "operatoros-api": {
+                        "user": "1001:1000",
+                        "volumes": [{"type": "bind", "source": str(data), "target": "/var/lib/operatoros/data"}],
+                    },
+                    "operatoros-caddy": {
+                        "user": "1001:1000",
+                        "volumes": [
+                            {"type": "bind", "source": str(deploy / "caddy-data"), "target": "/data"},
+                            {"type": "bind", "source": str(deploy / "caddy-config"), "target": "/config"},
+                            {"type": "bind", "source": str(caddyfile_path), "target": "/etc/caddy/Caddyfile", "read_only": True},
+                        ],
+                    },
+                },
+            }
+            release.verify_compose_runtime(configuration, data, deploy, caddyfile_path)
+            configuration["services"]["operatoros-api"]["user"] = "1000:1000"
+            with self.assertRaisesRegex(ValueError, "runtime identity"):
+                release.verify_compose_runtime(configuration, data, deploy, caddyfile_path)
+            configuration["services"]["operatoros-api"]["user"] = "1001:1000"
+            configuration["services"]["operatoros-caddy"]["volumes"][2]["source"] = str(work / "other-Caddyfile")
+            with self.assertRaisesRegex(ValueError, "Caddyfile mount"):
+                release.verify_compose_runtime(configuration, data, deploy, caddyfile_path)
+            configuration["services"]["operatoros-caddy"]["volumes"][2]["source"] = str(caddyfile_path)
+            configuration["services"]["operatoros-caddy"]["volumes"][0]["read_only"] = True
+            with self.assertRaisesRegex(ValueError, "data mount"):
+                release.verify_compose_runtime(configuration, data, deploy, caddyfile_path)
+
+
 def tar_bytes(files):
     output = io.BytesIO()
     with tarfile.open(fileobj=output, mode="w") as archive:
@@ -60,7 +97,7 @@ def fixture():
         "architecture": "amd64",
         "os": "linux",
         "config": {
-            "User": "1000:1000",
+            "User": "1001:1000",
             "Env": ["OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client"],
             "Labels": {"org.opencontainers.image.revision": SOURCE},
         },

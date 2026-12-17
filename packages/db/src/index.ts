@@ -14,12 +14,20 @@ export { createFreshDatabase } from "./bootstrap";
 export { migrateExistingDatabase, validateMigrationSource } from "./migrate-existing";
 export {
   assertDatabaseMigrationSafe,
+  configureOperatorOSFileCreation,
   ensureOperatorOSDirectories,
+  ensureOperatorOSDataDirectory,
+  ensureOperatorOSDataFile,
+  operatorOSDataDirectoryMode,
+  operatorOSDataFileMode,
   resolveDataDir,
   resolveOperatorOSPaths,
   DataDirectoryError,
   LEGACY_DATA_DIR_ENV,
   LEGACY_DATABASE_FILENAME,
+  OPERATOROS_SHARED_DATA_DIRECTORY_MODE,
+  OPERATOROS_SHARED_DATA_FILE_MODE,
+  OPERATOROS_SHARED_DATA_GID,
   OPERATOROS_DATA_DIR_ENV,
   OPERATOROS_DATABASE_FILENAME,
 } from "./data-dir";

@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { chmodSync, lstatSync, writeFileSync } from "node:fs";
+import { lstatSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { ensureOperatorOSDataFile, operatorOSDataFileMode } from "@operatoros/db";
 
 export const BACKUP_OPERATION_LOCK_FILENAME = ".operatoros-backup-cli.lock";
 
@@ -39,8 +40,8 @@ export async function acquireBackupOperationLock(
   const path = join(dataDir, BACKUP_OPERATION_LOCK_FILENAME);
   const existing = lstatSync(path, { throwIfNoEntry: false });
   if (existing && !existing.isFile()) throw Object.assign(new Error("BACKUP_OPERATION_LOCK_INVALID"), { code: "BACKUP_OPERATION_LOCK_INVALID" });
-  writeFileSync(path, "", { flag: "a", mode: 0o600 });
-  chmodSync(path, 0o600);
+  writeFileSync(path, "", { flag: "a", mode: operatorOSDataFileMode() });
+  ensureOperatorOSDataFile(path);
   const workerUrl = new URL("./backup-operation-lock-holder.ts", import.meta.url);
   const worker = fileURLToPath(workerUrl);
 

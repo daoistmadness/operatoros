@@ -6,7 +6,7 @@ import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { syncDirectory, syncFile } from "./domains/durable-files";
 import { fileURLToPath } from "node:url";
 import { promptHidden } from "./cli/prompt-hidden";
-import { assertOrdinarySchemaObjects, compareSchemaVersions, CURRENT_SCHEMA_VERSION, migrateExistingDatabase, openDatabase, PROTECTED_DATABASE_BASENAME, resolveOperatorOSPaths, validateDatabase, validateMigrationSource, type SqliteClient } from "@operatoros/db";
+import { assertOrdinarySchemaObjects, compareSchemaVersions, CURRENT_SCHEMA_VERSION, ensureOperatorOSDataDirectory, ensureOperatorOSDataFile, migrateExistingDatabase, openDatabase, operatorOSDataDirectoryMode, operatorOSDataFileMode, PROTECTED_DATABASE_BASENAME, resolveOperatorOSPaths, validateDatabase, validateMigrationSource, type SqliteClient } from "@operatoros/db";
 import { loadConfig, type BackendConfig } from "./config";
 import { isFirstAdminSetupRequired, restoreAdministratorCredentialMatches, restoreIdentityEligible, type RestoreAdministratorCredential } from "./auth/admin-state";
 import { backupSha256, decryptBackupFileSync, encryptBackupFileSync, hashBackupFileSync, isEncryptedBackupFile } from "./security/backup-crypto";
@@ -231,10 +231,11 @@ function assertRestoredSessionsRevoked(database: SqliteClient): void {
 }
 
 function audit(root: string, event: string, values: Record<string, unknown> = {}): void {
-  mkdirSync(root, { recursive: true, mode: 0o700 });
+  mkdirSync(root, { recursive: true, mode: operatorOSDataDirectoryMode() });
+  ensureOperatorOSDataDirectory(root);
   const path = `${root}/backup_operations_audit.jsonl`;
-  appendFileSync(path, `${JSON.stringify({ timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"), event, tool: "backup-cli", ...values })}\n`, { mode: 0o600 });
-  chmodSync(path, 0o600);
+  appendFileSync(path, `${JSON.stringify({ timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"), event, tool: "backup-cli", ...values })}\n`, { mode: operatorOSDataFileMode() });
+  ensureOperatorOSDataFile(path);
 }
 
 function recordRestoreEvent(root: string, event: RestoreAuditEvent, outcome: RestoreAuditOutcome, filename: string, actor: string | null, operationId: string, safety: { filename: string } | null, reason: string | null): void {
@@ -267,7 +268,8 @@ function publishBackup(value: ReturnType<typeof config>, trigger: "manual" | "pr
   if (!exists(databasePath)) throw new Error("SQLite database file not found.");
   const startedAt = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const started = Date.now();
-  mkdirSync(backupDir, { recursive: true, mode: 0o700 }); chmodSync(backupDir, 0o700);
+  mkdirSync(backupDir, { recursive: true, mode: operatorOSDataDirectoryMode() });
+  ensureOperatorOSDataDirectory(backupDir);
   syncDirectory(dirname(backupDir));
   const directory = mkdtempSync(join(backupDir, ".operatoros-backup-cli-")); chmodSync(directory, 0o700);
   const name = nextFilename(backupDir);
@@ -297,7 +299,9 @@ function publishBackup(value: ReturnType<typeof config>, trigger: "manual" | "pr
     const payloadInfo = attachments.length ? writeBackupPayload(snapshot, attachments, payload) : null;
     const encrypted = encryptBackupFileSync(payload, artifact, value.backupEncryption);
     const metadata = { filename: name, created_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"), trigger, schema_version: schemaVersion, sqlite_file_size_bytes: payloadInfo?.databaseSizeBytes ?? encrypted.plaintextSize, ...(payloadInfo ? { payload_format_version: 1, payload_file_size_bytes: payloadInfo.payloadSizeBytes, report_attachment_count: payloadInfo.attachments.length } : {}), backup_file_size_bytes: encrypted.encryptedSize, sha256: encrypted.encryptedSha256, plaintext_sha256: encrypted.plaintextSha256, encrypted: true, format_version: 1, algorithm: "aes-256-gcm", key_id: value.backupEncryption.activeKeyId, source_db_path: basename(databasePath), backup_tool_version: "1.0" };
-    writeFileSync(manifest, `${JSON.stringify(metadata, null, 2)}\n`, { mode: 0o600 });
+    writeFileSync(manifest, `${JSON.stringify(metadata, null, 2)}\n`, { mode: operatorOSDataFileMode() });
+    chmodSync(artifact, operatorOSDataFileMode());
+    chmodSync(manifest, operatorOSDataFileMode());
     syncFile(artifact); syncFile(manifest);
     renameSync(artifact, join(backupDir, name)); renameSync(manifest, join(backupDir, `${name}.meta.json`));
     syncDirectory(directory);
@@ -352,6 +356,7 @@ export function restore(selected: string, value: BackendConfig = config(), fileS
     } else { copyFileSync(verified.databasePath, target); chmodSync(target, 0o600); }
     actor = validateRestoreSnapshot(target, credential, verified?.schemaVersion);
     revokeRestoredSessions(target);
+    chmodSync(target, operatorOSDataFileMode());
     safety = exists(databasePath) ? publishBackup(value, "pre_restore_auto", label) : null;
     if (verified?.attachments.length) {
       if (!value.dataPaths) throw new Error("UPP_REPORT_STORAGE_UNAVAILABLE");
@@ -456,8 +461,8 @@ if (isBackupCliEntrypoint(process.argv[1], import.meta.url)) {
       const lockPath = join(value.dataPaths.dataDir, BACKUP_OPERATION_LOCK_FILENAME);
       const lockStat = lstatSync(lockPath, { throwIfNoEntry: false });
       if (lockStat && !lockStat.isFile()) throw new Error("BACKUP_CLI_LOCK_INVALID");
-      writeFileSync(lockPath, "", { flag: "a", mode: 0o600 });
-      chmodSync(lockPath, 0o600);
+      writeFileSync(lockPath, "", { flag: "a", mode: operatorOSDataFileMode() });
+      ensureOperatorOSDataFile(lockPath);
       const runner = join(dirname(fileURLToPath(import.meta.url)), "backup-cli-runner.ts");
       const result = spawnSync("flock", [
         "--nonblock", "--exclusive", "--conflict-exit-code", "75", lockPath,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { createApp } from "../src/app";
 import { openDatabase } from "@operatoros/db";
 import { parseBackupEncryptionConfig } from "../src/security/backup-crypto";
@@ -40,8 +41,9 @@ function markerCount(database: ReturnType<typeof openDatabase>): number {
 
 describe("restore completion-recording failure window", () => {
   it("rolls the restore back and keeps the service usable when the recovery-history record cannot be written", async () => {
-    const path = `/dev/shm/operatoros-loop24-regression-${process.pid}-${Date.now()}.db`;
-    const backupDir = `/dev/shm/operatoros-loop24-regression-backups-${process.pid}-${Date.now()}`;
+    const tempRoot = mkdtempSync(join("/dev/shm", "operatoros-loop24-regression-"));
+    const path = join(tempRoot, "operatoros.sqlite");
+    const backupDir = join(tempRoot, "backups");
     createAccountFixture(path, "golden-active"); mkdirSync(backupDir, { recursive: true });
     const database = openDatabase(path);
     const app = createApp({ databaseHandle: database, destructiveOperationsEnabled: true, backupDir, backupEncryption: parseBackupEncryptionConfig({ activeKey: backupKey, activeKeyId: "test", authCookieSecret: secret }), auth: { authCookieSecret: secret, auditDir: backupDir } });
@@ -74,12 +76,13 @@ describe("restore completion-recording failure window", () => {
       const operations = readFileSync(`${backupDir}/backup_operations_audit.jsonl`, "utf8").trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>);
       expect(operations.filter((entry) => entry.event === "restore_completed")).toHaveLength(0);
       expect(operations.filter((entry) => entry.event === "restore_failed")).toHaveLength(1);
-    } finally { database.close(); rmSync(path, { force: true }); rmSync(`${path}-wal`, { force: true }); rmSync(`${path}-shm`, { force: true }); rmSync(backupDir, { recursive: true, force: true }); }
+    } finally { database.close(); rmSync(tempRoot, { recursive: true, force: true }); }
   }, 30000);
 
   it("keeps the active database when the operations audit file is unwritable before the swap", async () => {
-    const path = `/dev/shm/operatoros-loop24-regression-${process.pid}-${Date.now()}.db`;
-    const backupDir = `/dev/shm/operatoros-loop24-regression-backups-${process.pid}-${Date.now()}`;
+    const tempRoot = mkdtempSync(join("/dev/shm", "operatoros-loop24-regression-"));
+    const path = join(tempRoot, "operatoros.sqlite");
+    const backupDir = join(tempRoot, "backups");
     createAccountFixture(path, "golden-active"); mkdirSync(backupDir, { recursive: true });
     const database = openDatabase(path);
     const app = createApp({ databaseHandle: database, destructiveOperationsEnabled: true, backupDir, backupEncryption: parseBackupEncryptionConfig({ activeKey: backupKey, activeKeyId: "test", authCookieSecret: secret }), auth: { authCookieSecret: secret, auditDir: backupDir } });
@@ -109,6 +112,6 @@ describe("restore completion-recording failure window", () => {
       expect(recovery[1]!.outcome).toBe("DENIED");
       expect(recovery[1]!.reason).toBe("RESTORE_AUDIT_UNAVAILABLE");
       expect(recovery[1]!.pre_restore_snapshot_filename).toMatch(/^backup_.*\.sqlite3$/);
-    } finally { database.close(); rmSync(path, { force: true }); rmSync(`${path}-wal`, { force: true }); rmSync(`${path}-shm`, { force: true }); rmSync(backupDir, { recursive: true, force: true }); }
+    } finally { database.close(); rmSync(tempRoot, { recursive: true, force: true }); }
   }, 30000);
 });

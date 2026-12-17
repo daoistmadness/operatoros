@@ -1,4 +1,5 @@
 import { Database } from "bun:sqlite";
+import { configureOperatorOSFileCreation } from "./data-dir";
 
 type SqliteBindingValue = string | number | bigint | boolean | ArrayBufferView | ArrayBuffer | null;
 export type SqliteBinding = SqliteBindingValue | Readonly<Record<string, SqliteBindingValue>>;
@@ -92,6 +93,7 @@ export function openSqliteConnection(
   path: string,
   options: { readonly?: boolean; fileMustExist?: boolean } = {},
 ): SqliteConnection {
+  configureOperatorOSFileCreation();
   const database = new Database(path, { readonly: options.readonly, create: !options.readonly && !options.fileMustExist, strict: true });
   return { database, client: createSqliteClient(database) };
 }

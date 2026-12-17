@@ -238,7 +238,7 @@ def validate_manifest(files: dict[str, bytes], source_sha: str, *, require_secur
     if not isinstance(labels, dict) or labels.get("org.opencontainers.image.revision") != source_sha:
         raise ValueError("API image revision does not match the candidate source")
     if (
-        image_config.get("User") != "1000:1000"
+        image_config.get("User") != "1001:1000"
         or not isinstance(image_config.get("Env"), list)
         or "OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client" not in image_config["Env"]
     ):
@@ -598,13 +598,75 @@ def maintenance_command(
 
 def verify_private_mode(path: Path, mode: int) -> None:
     # The hosted runner cannot traverse the UID 1000 synthetic data directory.
-    # GNU stat inspects the link itself by default and reads no file content.
+    # GNU stat inspects metadata only and does not follow a final symlink.
     metadata = qualification.run(
-        ["sudo", "-n", "--", "stat", "--format=%f", "--", str(path)], timeout=15
+        ["sudo", "-n", "--", "stat", "--format=%f %g", "--", str(path)], timeout=15
     )
-    file_mode = int(metadata, 16)
+    raw_mode, raw_gid = metadata.split()
+    file_mode = int(raw_mode, 16)
     if not stat.S_ISREG(file_mode) or stat.S_IMODE(file_mode) != mode:
         raise ValueError(f"synthetic maintenance file {path.name} has an unexpected type or permission mode")
+    if mode & 0o060 and int(raw_gid) != 1000:
+        raise ValueError(f"synthetic shared file {path.name} has an unexpected group")
+
+
+def verify_shared_directory(path: Path) -> None:
+    metadata = qualification.run(
+        ["sudo", "-n", "--", "stat", "--format=%f %g", "--", str(path)], timeout=15
+    )
+    raw_mode, raw_gid = metadata.split()
+    directory_mode = int(raw_mode, 16)
+    if not stat.S_ISDIR(directory_mode) or stat.S_IMODE(directory_mode) != 0o2770 or int(raw_gid) != 1000:
+        raise ValueError(f"synthetic shared directory {path.name} has an unexpected type, group, or permission mode")
+
+
+def verify_compose_runtime(
+    configuration: dict[str, Any], data_dir: Path, deploy_dir: Path, caddyfile_path: Path
+) -> None:
+    services = configuration.get("services") if isinstance(configuration, dict) else None
+    if not isinstance(services, dict):
+        raise ValueError("effective Compose services are missing")
+    for name in ("operatoros-api", "operatoros-caddy"):
+        service = services.get(name)
+        if not isinstance(service, dict) or service.get("user") != "1001:1000":
+            raise ValueError(f"effective Compose runtime identity is invalid for {name}")
+
+    expected = {
+        "operatoros-api": {"/var/lib/operatoros/data": data_dir},
+        "operatoros-caddy": {
+            "/data": deploy_dir / "caddy-data",
+            "/config": deploy_dir / "caddy-config",
+        },
+    }
+    for name, targets in expected.items():
+        service = services[name]
+        volumes = service.get("volumes")
+        if not isinstance(volumes, list):
+            raise ValueError(f"effective Compose mounts are missing for {name}")
+        binds = {
+            str(item.get("target")): item
+            for item in volumes
+            if isinstance(item, dict) and item.get("type") == "bind"
+        }
+        wanted_targets = set(targets) | ({"/etc/caddy/Caddyfile"} if name == "operatoros-caddy" else set())
+        if len(binds) != len(volumes) or set(binds) != wanted_targets:
+            raise ValueError(f"effective Compose mounts are unexpected for {name}")
+        for target, source in targets.items():
+            item = binds.get(target)
+            if (
+                not item
+                or Path(str(item.get("source", ""))).resolve() != source.resolve()
+                or item.get("read_only", False) is True
+            ):
+                raise ValueError(f"effective Compose data mount is invalid for {name}")
+        if name == "operatoros-caddy":
+            caddyfile = binds.get("/etc/caddy/Caddyfile")
+            if (
+                not caddyfile
+                or caddyfile.get("read_only") is not True
+                or Path(str(caddyfile.get("source", ""))).resolve() != caddyfile_path.resolve()
+            ):
+                raise ValueError("effective Caddyfile mount must match the read-only candidate file")
 
 
 def has_persistence_marker(data_dir: Path, marker: str, source_sha: str, *, as_root: bool = False) -> bool:
@@ -752,6 +814,10 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         if not has_persistence_marker(data_dir, persistence_marker, source_sha):
             raise ValueError("synthetic persistence marker did not round-trip")
         qualification.run(["sudo", "chown", "-R", "1000:1000", "--", str(data_dir), str(deploy_dir)], timeout=30)
+        qualification.prepare_synthetic_runtime_acls(data_dir, deploy_dir)
+        qualification.validate_synthetic_runtime_storage(data_dir, deploy_dir)
+        for directory in (data_dir, data_dir / "backups", deploy_dir / "caddy-data", deploy_dir / "caddy-config"):
+            verify_shared_directory(directory)
         report["database_after_ownership"] = qualification.synthetic_database_status(
             data_dir, expected_schema, as_root=True
         )
@@ -785,7 +851,10 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
             "--env-file", str(env_file), "--file", str(bundle / "deploy/docker/docker-compose.yml"),
         ]
         stage = "compose_configuration"
-        qualification.run([*compose, "config", "--quiet"], timeout=30)
+        effective_compose = json.loads(qualification.run([*compose, "config", "--format", "json"], timeout=30))
+        verify_compose_runtime(
+            effective_compose, data_dir, deploy_dir, bundle / "deploy/docker/Caddyfile"
+        )
         report["stages"]["compose_configuration"] = "PASS"
         stage = "compose_deploy"
         qualification.run([*compose, "up", "--detach"], timeout=180)
@@ -854,11 +923,11 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
             raise ValueError("offline backup did not return its encrypted artifact name")
         backup_name = match.group(1)
         backup_path = data_dir / "backups" / backup_name
-        verify_private_mode(data_dir / "operatoros.sqlite", 0o600)
-        verify_private_mode(data_dir / ".operatoros-backup-cli.lock", 0o600)
-        verify_private_mode(data_dir / "backups" / "backup_operations_audit.jsonl", 0o600)
-        verify_private_mode(backup_path, 0o600)
-        verify_private_mode(Path(str(backup_path) + ".meta.json"), 0o600)
+        verify_private_mode(data_dir / "operatoros.sqlite", 0o660)
+        verify_private_mode(data_dir / ".operatoros-backup-cli.lock", 0o660)
+        verify_private_mode(data_dir / "backups" / "backup_operations_audit.jsonl", 0o660)
+        verify_private_mode(backup_path, 0o660)
+        verify_private_mode(Path(str(backup_path) + ".meta.json"), 0o660)
         restore_script = r'''set -eu
 d=$(mktemp -d /tmp/operatoros-restore-verify-XXXXXX)
 chmod 700 "$d"

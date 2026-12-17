@@ -5,6 +5,10 @@ import { join } from "node:path";
 import {
   assertDatabaseMigrationSafe,
   ensureOperatorOSDirectories,
+  operatorOSDataDirectoryMode,
+  operatorOSDataFileMode,
+  OPERATOROS_SHARED_DATA_DIRECTORY_MODE,
+  OPERATOROS_SHARED_DATA_FILE_MODE,
   resolveOperatorOSPaths,
 } from "../src/data-dir";
 
@@ -16,6 +20,21 @@ function paths(env: Record<string, string | undefined>) {
 }
 
 describe("canonical local data paths", () => {
+  it("uses the approved shared production-data modes without changing development modes", () => {
+    const original = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = "production";
+      expect(operatorOSDataDirectoryMode()).toBe(OPERATOROS_SHARED_DATA_DIRECTORY_MODE);
+      expect(operatorOSDataFileMode()).toBe(OPERATOROS_SHARED_DATA_FILE_MODE);
+      process.env.NODE_ENV = "test";
+      expect(operatorOSDataDirectoryMode()).toBe(0o700);
+      expect(operatorOSDataFileMode()).toBe(0o600);
+    } finally {
+      if (original === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = original;
+    }
+  });
+
   it("derives normalized child paths from an explicit absolute root", () => {
     const root = "/tmp/operatoros-data-dir/../operatoros-data-dir/instance";
     const value = paths({ OPERATOROS_DATA_DIR: root });

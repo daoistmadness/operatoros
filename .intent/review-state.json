@@ -3,18 +3,18 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "56895e064cc1e6014bb0f6b7208fd7c7c5801e3adc1311a6b135802bd0494ddd",
+      "fingerprint": "b94714f3253d73beb6863110c53120f15c19822ee1c0e3cbb940028b78912ebe",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
-        "AGENTS.md": "119c1789200aa0240280f89522e6dd358a7c71ef3534e07c85bdd0c2aba81808",
+        "AGENTS.md": "3be4f3c256c1ad3dfe62a835ba26263c2f0b5f74f163de2c319068a552c0d20b",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
-        "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
+        "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
         "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
-        "docs/reference/security-model.md": "ae0e57ad88d80630e61212763da0adbb1cef8bb54c6902229c0ed83a2131e1f1",
+        "docs/reference/security-model.md": "81e56864ee2de3c6124121bf18e693d2b0c02ced321124624ae2003a44215baa",
         "package.json": "ce87d8a514016e219ef506d22964628ade1b1840f50762bf3e94afe874e07296",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
@@ -44,29 +44,30 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "0a3a523be51a54f0bada84b08018fb4bc819ddbf",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed the lockfile and changelog changes: semver is patched from 6.3.1 to 6.3.2 without changing its major or minor API, no Elysia guidance or examples changed, and no skill planning artifacts need updates.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the lockfile and changelog changes: semver is patched from 6.3.1 to 6.3.2 without changing its major or minor API, no Elysia guidance or examples changed, and no skill planning artifacts need updates.",
       "evidence": [
+        "Changed: AGENTS.md, apps/api/package.json, docs/reference/security-model.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: bun.lock at 0a3a523be51a54f0bada84b08018fb4bc819ddbf"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "3b3429c136cf855a57e877d216817af4e4b8817431f621efde8cca133fec051f",
+      "fingerprint": "d8d04ddcea97b946c71ca5a4034dc1677b3d56fa6f321eb6aea74acb86765be6",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
-        "AGENTS.md": "119c1789200aa0240280f89522e6dd358a7c71ef3534e07c85bdd0c2aba81808",
+        "AGENTS.md": "3be4f3c256c1ad3dfe62a835ba26263c2f0b5f74f163de2c319068a552c0d20b",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
-        "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
+        "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
         "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
-        "docs/reference/security-model.md": "ae0e57ad88d80630e61212763da0adbb1cef8bb54c6902229c0ed83a2131e1f1",
+        "docs/reference/security-model.md": "81e56864ee2de3c6124121bf18e693d2b0c02ced321124624ae2003a44215baa",
         "package.json": "ce87d8a514016e219ef506d22964628ade1b1840f50762bf3e94afe874e07296",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
@@ -96,10 +97,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "0a3a523be51a54f0bada84b08018fb4bc819ddbf",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed the lockfile and changelog changes: semver is patched from 6.3.1 to 6.3.2 without changing its major or minor API, no Elysia guidance or examples changed, and no skill planning artifacts need updates.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the lockfile and changelog changes: semver is patched from 6.3.1 to 6.3.2 without changing its major or minor API, no Elysia guidance or examples changed, and no skill planning artifacts need updates.",
       "evidence": [
+        "Changed: AGENTS.md, apps/api/package.json, docs/reference/security-model.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: bun.lock at 0a3a523be51a54f0bada84b08018fb4bc819ddbf"
       ]
     },
@@ -208,14 +210,15 @@
       ]
     },
     "source:apps/api/src/config.ts": {
-      "fingerprint": "dcf72bbff260af49850fdd1648a806153934bd08c3cd164c1486857a137ac39f",
+      "fingerprint": "30dd882d17120da085dd63c81925b47888be4d33d1195b56ec5009f84b5d441e",
       "snapshot": {
-        "apps/api/src/config.ts": "04cf7bd98943549108e34daad0c76e750b2ae14a175ed226edba1dbb75a9b9e1"
+        "apps/api/src/config.ts": "66c24d515cc738ba153a85a2471602481a4e923bb086d3a91e58c7c91e15a2cf"
       },
-      "head": "1349058cacb0cc610b3369ccd41307971bc21386",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: No skill-batch or Elysia guidance changes are warranted: jpeg-js is used only as an image decoder inside the API feature, the supported Elysia API and examples are unchanged, and no reusable skill guidance or planning artifact requires updating.",
       "evidence": [
+        "Changed: apps/api/src/config.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: apps/api/src/config.ts at 1349058cacb0cc610b3369ccd41307971bc21386"
       ]
     },
@@ -232,26 +235,28 @@
       ]
     },
     "source:apps/api/src/domains/safety.ts": {
-      "fingerprint": "7a0ae1098c9a96253833c97e96ee2ef759e452f5b8fd9589c8a836948a315bc8",
+      "fingerprint": "ce6a1fb02199c4a4e9aafbed957e962e48909e6be7721901dc96c39cc87dbd2d",
       "snapshot": {
-        "apps/api/src/domains/safety.ts": "ff05c15775a8bebf52bbbc877c7313d4711acb2a24b37fdd8877e52bbbd32b63"
+        "apps/api/src/domains/safety.ts": "0a6ddd01d67360011f623b0b3db8bba74fa538f3a0b9a8c4d978db67691e0f4c"
       },
-      "head": "4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
       "evidence": [
+        "Changed: apps/api/src/domains/safety.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: apps/api/src/domains/safety.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
       ]
     },
     "source:apps/api/tests/restore-rename-failure.test.ts": {
-      "fingerprint": "e54d58d0e01c4f6cd44cb294e8d6c1dde363debe848a2a16e6c351a1fd5c9ed3",
+      "fingerprint": "4ac9005418caaaa1713880e81c66ec5908eb0dd1ac9c00cd4c4c76727c6e8943",
       "snapshot": {
-        "apps/api/tests/restore-rename-failure.test.ts": "816c2f2edd69f1f99af9855c8b641c608628d8e97ae64e0db3076401c4c976aa"
+        "apps/api/tests/restore-rename-failure.test.ts": "fc0eb27ce092a76d0c49535c63626e6fc09421317de014d21fc3c37b245d2eb0"
       },
-      "head": "91d4438a384e6726e3e5f54253bf135476528584",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed the shared pending-rollback guard, API refusal and retry tests, and backup guide; no Elysia skill or framework guidance changes are needed.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the shared pending-rollback guard, API refusal and retry tests, and backup guide; no Elysia skill or framework guidance changes are needed.",
       "evidence": [
+        "Changed: apps/api/tests/restore-rename-failure.test.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: apps/api/tests/restore-rename-failure.test.ts at 91d4438a384e6726e3e5f54253bf135476528584"
       ]
     },
@@ -361,28 +366,30 @@
       ]
     },
     "source:apps/api/src/backup-cli.ts": {
-      "fingerprint": "26769b22687144b5b53c218c8bf399837410472ae3a47320d1da8d395865f6be",
+      "fingerprint": "e836a0919b1cbf2b6b98338fb44970078363421fb154997f994514dacec1b17e",
       "snapshot": {
-        "apps/api/src/backup-cli.ts": "29680d5a1ed0595bd0d2f367f2c64e674bbe20ef7e5c08b36edaf2f976551fea"
+        "apps/api/src/backup-cli.ts": "63a0d032a93ab7cbecf38fe19c2115e61d4052ae773910d69e414aa33d302036"
       },
-      "head": "32821473657e657bb1ca34bcda483bbc340419ec",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "The API change restores Bun at the runtime boundary while preserving existing route, authorization, hash compatibility, backup, and worker behavior; no new framework or domain skill task is needed beyond the updated project runtime note.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: The API change restores Bun at the runtime boundary while preserving existing route, authorization, hash compatibility, backup, and worker behavior; no new framework or domain skill task is needed beyond the updated project runtime note.",
       "evidence": [
+        "Changed: apps/api/src/backup-cli.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "bun run --filter @operatoros/api typecheck passed; full API suite 441/441 passed twice; focused security suite 14/14 passed.",
         "The full synthetic release run also exercised worker imports, backup/restore, and server restart behavior.",
         "packages/agent-skills/docs/elysiajs.md records the Bun-specific source guidance."
       ]
     },
     "source:apps/api/tests/backup-cli-restore-safety.test.ts": {
-      "fingerprint": "75a214455091da4c5d2fb8d75570729f1c318bf987bc1cba5167b17f3cbb9803",
+      "fingerprint": "3b59bf7f9bcde7f8e08b48b54169072e710666107208980f45c0bcfcbdb0636e",
       "snapshot": {
-        "apps/api/tests/backup-cli-restore-safety.test.ts": "7c6f1e3cb2d1b0545232ede1da793388831a1aa052fa7ff082892e12df5a53e4"
+        "apps/api/tests/backup-cli-restore-safety.test.ts": "8967e9f1de622b049afd0ec4df287d3778e2474d549df44f4b0eb1c85879800c"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This API test or fixture change isolates test-owned files or bounds API test workers; it does not change an Elysia API contract or introduce a reusable framework task, and the registered Elysia route-testing guidance remains sufficient.",
+      "head": "52bab05c6d81f036c3aaed9bef2475ef64a84f1c",
+      "outcome": "no-change",
+      "reason": "Merged review record. Branch review: CI test harness fixes only align synthetic server UID/GID setup with the production data guard and give a CPU-bound restore fixture adequate parallel-suite timeout; no Elysia API behavior or skill guidance changed. Upstream review: This API test or fixture change isolates test-owned files or bounds API test workers; it does not change an Elysia API contract or introduce a reusable framework task, and the registered Elysia route-testing guidance remains sufficient.",
       "evidence": [
+        "Changed: apps/api/tests/backup-cli-restore-safety.test.ts at 52bab05c6d81f036c3aaed9bef2475ef64a84f1c",
         "apps/api/tests/backup-cli-restore-safety.test.ts was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
         "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
         "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
@@ -401,14 +408,15 @@
       ]
     },
     "source:apps/api/src/auth/service.ts": {
-      "fingerprint": "14c2abdce1bfa02956622de1d5a183ad849d99e878f3fc97d25655d589498bb7",
+      "fingerprint": "5d48127fabf08c6f88c76df984443bb4631a6aa5c1532e724ea39dd0e4556f4f",
       "snapshot": {
-        "apps/api/src/auth/service.ts": "f29551e59d12e248b3bb40854a19dd4a742924b9b211f0ee53fa12ff3159d2a6"
+        "apps/api/src/auth/service.ts": "3af3de9efb707f8be1a6d0a8c09789631b73f3e4e7bf74709a8c8e3d85f77e0c"
       },
-      "head": "f1509eec4d8aacfcef50fc116b9e09d86881c9df",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Phase 3 changed OperatorOS application ingress and its authoritative security/deployment documentation, not Elysia skill guidance or a skill batch; the existing skill already directs agents to these maintained project docs. No planning artifact change is needed for the authorized ingress implementation.",
       "evidence": [
+        "Changed: apps/api/src/auth/service.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: apps/api/src/auth/service.ts at f1509eec4d8aacfcef50fc116b9e09d86881c9df"
       ]
     },
@@ -535,14 +543,15 @@
       ]
     },
     "source:apps/api/tests/safety.test.ts": {
-      "fingerprint": "cb86230fc734a273eb25de20b5379f2f195e379fd4a6624e099317fbab678c11",
+      "fingerprint": "40dff270f3829eefbbdd96008d11089af5a2cafa13bc60f2221249b8f56c9ea5",
       "snapshot": {
-        "apps/api/tests/safety.test.ts": "efc2dce138fac3f09f7dbdcd8056c95fbd1b2406c3fd06a69f4f01c962d6474f"
+        "apps/api/tests/safety.test.ts": "857dee94ccf33500c42dc16322f9f12b6f59756fd9ad4516a40b2c0369459663"
       },
-      "head": "e72cbb04b21c96618772edb494e37ed357645ca5",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed the fixture changes in apps/api/tests/auth.test.ts and apps/api/tests/safety.test.ts. They replace hardcoded /tmp paths with Node tmpdir() so the tests follow configured TMPDIR; they do not change agent skills or operating guidance.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the fixture changes in apps/api/tests/auth.test.ts and apps/api/tests/safety.test.ts. They replace hardcoded /tmp paths with Node tmpdir() so the tests follow configured TMPDIR; they do not change agent skills or operating guidance.",
       "evidence": [
+        "Changed: apps/api/tests/safety.test.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: apps/api/tests/safety.test.ts at e72cbb04b21c96618772edb494e37ed357645ca5"
       ]
     },
@@ -559,26 +568,28 @@
       ]
     },
     "source:apps/api/tests/restore-audit-failure.test.ts": {
-      "fingerprint": "21e02f496ebcb1c1edad58e3710a61c26e62e91102d7c39d6b95ff7f5c98be97",
+      "fingerprint": "e64128d617b7d198b3ab7df453bbb05e361cce4b1594a63e95f80e03867d556b",
       "snapshot": {
-        "apps/api/tests/restore-audit-failure.test.ts": "8f60ac1fc91403bb3cbd64f6cbb2bfa499e56e85932173106f05f23ebb98f36e"
+        "apps/api/tests/restore-audit-failure.test.ts": "eab05e03e5c267818511e962bea62a18f610b53ec29bb0a9ecfbb97305593bd9"
       },
-      "head": "7fad48197d91440418320ae7da43547047781537",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Backup and restore audit behavior, tests, and security guidance changed; the repository Elysia authoring guidance and skill sources did not.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Backup and restore audit behavior, tests, and security guidance changed; the repository Elysia authoring guidance and skill sources did not.",
       "evidence": [
+        "Changed: apps/api/tests/restore-audit-failure.test.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: apps/api/tests/restore-audit-failure.test.ts at 7fad48197d91440418320ae7da43547047781537"
       ]
     },
     "source:apps/api/src/domains/restore-audit.ts": {
-      "fingerprint": "7d0e58c2a4f44f8628f4e36316aaf454bd6cb8bb2b77d56c6706011f7658e927",
+      "fingerprint": "fd210e45b9f13df7f8fe4b45ca91d96f8d316abb07588866848389ec69e3802b",
       "snapshot": {
-        "apps/api/src/domains/restore-audit.ts": "379afcc06d57a831196021646a310a38736be9b96092f9bc576ad3ce52841dca"
+        "apps/api/src/domains/restore-audit.ts": "365b167a03e33c8a5c06e0c5d6cd0445e52a98c794c189bcc47f65b001403df6"
       },
-      "head": "7fad48197d91440418320ae7da43547047781537",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Backup and restore audit behavior, tests, and security guidance changed; the repository Elysia authoring guidance and skill sources did not.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Backup and restore audit behavior, tests, and security guidance changed; the repository Elysia authoring guidance and skill sources did not.",
       "evidence": [
+        "Changed: apps/api/src/domains/restore-audit.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: apps/api/src/domains/restore-audit.ts at 7fad48197d91440418320ae7da43547047781537"
       ]
     },
@@ -688,14 +699,15 @@
       ]
     },
     "source:apps/api/src/domains/backup-operation-lock.ts": {
-      "fingerprint": "48c689ebab4d4fc47613c92fe270bfd0f295c5082a5edb9fb1ae1fbb0ca89304",
+      "fingerprint": "3023b595898b1d2299ea4ea824633ba2d569f097ed37e6b19eef634aeaa5c87e",
       "snapshot": {
-        "apps/api/src/domains/backup-operation-lock.ts": "00c2cc7721e6dca622c9c036d987ab14095ad6e5be9225815678522f9a416826"
+        "apps/api/src/domains/backup-operation-lock.ts": "91e4cf02d337274f406711e83d6a6ccf9fdd3ade8ed6461a93ce3478015a2584"
       },
-      "head": "3c59b2073a64dcf92196eb2063cab1ee1a7698f2",
-      "outcome": "out-of-scope",
-      "reason": "The change is application-specific SQLite/flock process supervision. No registered skill mapping covers this lock domain; the Elysia skill does not prescribe this worker implementation.",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "outcome": "no-change",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: The change is application-specific SQLite/flock process supervision. No registered skill mapping covers this lock domain; the Elysia skill does not prescribe this worker implementation.",
       "evidence": [
+        "Changed: apps/api/src/domains/backup-operation-lock.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "apps/api/src/domains/backup-operation-lock.ts; 9/9 synthetic and existing lock tests passed; 446/446 affected API tests passed; independent read-only review found no blocking correctness or security issue."
       ]
     },
@@ -748,14 +760,15 @@
       ]
     },
     "source:apps/api/tests/lifecycle.test.ts": {
-      "fingerprint": "8b3817df9aeb4bf1694fb32478eddc1cabc3aef5c42bc374ac1c9d6552c3bdc2",
+      "fingerprint": "79099047030b3f4bff3f3137b11514c629a4c8505eada32e91d1971310ca2873",
       "snapshot": {
-        "apps/api/tests/lifecycle.test.ts": "58e8e640fdb17dcc6de8801a537dd2025266c51fc95531e6a9ad8c046b1525d8"
+        "apps/api/tests/lifecycle.test.ts": "a1a0949071ef898beb624e3b53271d7c377abdefb4ebce441fe67d1dbd9fe267"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "52bab05c6d81f036c3aaed9bef2475ef64a84f1c",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "Merged review record. Branch review: CI test harness fixes only align synthetic server UID/GID setup with the production data guard and give a CPU-bound restore fixture adequate parallel-suite timeout; no Elysia API behavior or skill guidance changed. Upstream review: Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
+        "Changed: apps/api/tests/lifecycle.test.ts at 52bab05c6d81f036c3aaed9bef2475ef64a84f1c",
         "Changed: apps/api/tests/lifecycle.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
@@ -1651,14 +1664,15 @@
       ]
     },
     "source:apps/api/tests/data-layer.test.ts": {
-      "fingerprint": "ea8dd869ed5d6305b8be35bca520f141a62f69800f64debaad864f685e6907e4",
+      "fingerprint": "0ffa8453d49291f2254fbd26a31b1699b0bbfec002f6d2d688b29a702d4af7d9",
       "snapshot": {
-        "apps/api/tests/data-layer.test.ts": "5132dcc48ede2959dc9fc80d0a42ca3b3894455b43c605ba6028d4bf54b84059"
+        "apps/api/tests/data-layer.test.ts": "6ad0f6bfa7e9eabb2e2b73e964773feeaabe9e9a10cfccc3157a907e47938ad0"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
       "evidence": [
+        "Changed: apps/api/tests/data-layer.test.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: apps/api/tests/data-layer.test.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
       ]
     },
@@ -2928,15 +2942,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "5cf8a1d960853138f3630aa2d55df540f03b291cee67379c12df3d6c4fcec682",
+      "fingerprint": "7af1b0e17a8f190f8121d52ce63de0af5ed63ab9d3b4c8f8e2706dfbc51c42c7",
       "snapshot": {
-        "CHANGELOG.md": "73458c1eb5a9a9c0dcb440bd2d081f4780347c422515a578b3a2aa52272b945c"
+        "CHANGELOG.md": "1624abe70f9fadad9afe550d8b1919979d6a84e75a1bdd0e7abc5e7c76281ee3"
       },
-      "head": "a6441202c4fd2f63b6741dca11a72128cf661c2c",
+      "head": "fd3d7089e5e8e47fb52f3cf19da53f046f77b059",
       "outcome": "no-change",
-      "reason": "Reviewed the force-refreshed API Alpine index, its candidate qualification assertion, and changelog correction; existing release skills remain accurate and no guidance update is needed.",
+      "reason": "Merged upstream main PR #490: reviewed the API Alpine BusyBox r32 force-refresh change, its candidate qualification assertions, and changelog entry together with the CP06 branch. These deployment and CI changes do not change Elysia API behavior or the registered skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at a6441202c4fd2f63b6741dca11a72128cf661c2c"
+        "Changed: CHANGELOG.md at fd3d7089e5e8e47fb52f3cf19da53f046f77b059"
       ]
     },
     "source:COMMANDS.md": {
@@ -4718,14 +4732,15 @@
       ]
     },
     "source:docs/runbooks/backup-restore.md": {
-      "fingerprint": "fe31deec4314c394508cb9b176b7bb6acc95fe96c852f7d9de56b98dddf50e49",
+      "fingerprint": "fe1139741c75c86e8f25ba9028ab61c1fa97f6a0a4ad15886f3ed5077f489c7f",
       "snapshot": {
-        "docs/runbooks/backup-restore.md": "9b990c89590531895cc519263b43fc3be0a20ed874b8571681f17879257a51b2"
+        "docs/runbooks/backup-restore.md": "95d186840bf231c00a86595934f6e453e77e4be34fb5a2e4ac2094d2b60c15d0"
       },
-      "head": "6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Five configuration explanations and the example comments describe unchanged runtime, ingress and recovery behavior. Elysia skill and planning scope are unchanged.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Five configuration explanations and the example comments describe unchanged runtime, ingress and recovery behavior. Elysia skill and planning scope are unchanged.",
       "evidence": [
+        "Changed: docs/runbooks/backup-restore.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: docs/runbooks/backup-restore.md at 6c25c7bbe13c70f5db78f3f88fe20c0bbc2a83ec"
       ]
     },
@@ -4792,14 +4807,15 @@
       ]
     },
     "source:docs/runbooks/ubuntu-server-deployment.md": {
-      "fingerprint": "abc92387dd926ab666aabeec4a9acac5b81e027b96bc33b9de4c8c649d86e1ad",
+      "fingerprint": "0b637733c06dfb77ac70689855e51208f05e98574ffd7f35e7be88e04218f75b",
       "snapshot": {
-        "docs/runbooks/ubuntu-server-deployment.md": "591b6fd4d9f133b632933f180459021d2fd268b43c39ed9c2b12b71ab25a473e"
+        "docs/runbooks/ubuntu-server-deployment.md": "d0ff77271ebebd93c15800380a220bc38beb9d7130448121c6935b59b79c144e"
       },
-      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
       "evidence": [
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: docs/runbooks/ubuntu-server-deployment.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
       ]
     },
@@ -5267,26 +5283,28 @@
       ]
     },
     "source:packages/db/src/bootstrap.ts": {
-      "fingerprint": "d93cfa0d6afc6e1ce1cd381118e7ad71779ee7cc78633c1816eceb999a14b7df",
+      "fingerprint": "ea1fc09b0d4176cd8e5149c4d77569984eea9cdb091e716e872ba90ccdf5ca10",
       "snapshot": {
-        "packages/db/src/bootstrap.ts": "fe0f7935af37e63f0d84630960d42b9edf18cf2f0d5f2655a339c89d5a063dd9"
+        "packages/db/src/bootstrap.ts": "689e1f52298a977f60a3c530eb8a73d52ad35766711c664be29ce21a7d621ef7"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
+        "Changed: packages/db/src/bootstrap.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: packages/db/src/bootstrap.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
     "source:packages/db/src/index.ts": {
-      "fingerprint": "098cd4ec3b05db24caa6a3b5d32043c7198b48a12e4f7f760d0d42d40104b0e1",
+      "fingerprint": "c337f46fda2b5fc4c1f99378e280594f4fbbeac76beedd468534067b5b411190",
       "snapshot": {
-        "packages/db/src/index.ts": "38048167a81b1bf578689db2ac054350f88fa6e1f127f58b807d8ef03f59e385"
+        "packages/db/src/index.ts": "0694eb0851702097f6d23e3565f2d3b7856577f292b7b5e5945a17252f6809c0"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
+        "Changed: packages/db/src/index.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: packages/db/src/index.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
@@ -5619,14 +5637,15 @@
       ]
     },
     "source:apps/api/src/domains/upp-report-files.ts": {
-      "fingerprint": "73729de762000da173259a2346c1ca84be0903bc39026e90afb7ee13577cd1fb",
+      "fingerprint": "0a4ede541993255e8d823abc48021f6f581ccc2eb2b976b8e726f4f1b94f199b",
       "snapshot": {
-        "apps/api/src/domains/upp-report-files.ts": "fd8437b9ead2bb1a7a13f1f183c7dafd63fcc0dcb95c9c144b45c5f343c7d07f"
+        "apps/api/src/domains/upp-report-files.ts": "273401cdce6d2a58adc742ee35854fc77487970cf5e092a9632a1d65786fc75f"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
       "evidence": [
+        "Changed: apps/api/src/domains/upp-report-files.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: apps/api/src/domains/upp-report-files.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
       ]
     },
@@ -7867,14 +7886,15 @@
       ]
     },
     "source:e2e/run-smoke.sh": {
-      "fingerprint": "1daac0e770a96b0d8ca84f01515df0c06289eed56122c1ecd9dab8395b33840b",
+      "fingerprint": "6f18bc44c3364c7fc198c3fb466a446f08a3082c593b8d0acbf05a9d8bb58c0a",
       "snapshot": {
-        "e2e/run-smoke.sh": "3e34d494827bc18209d4f7d58d1f35f3541aece585a414ce56a8675d7088f397"
+        "e2e/run-smoke.sh": "915ab2967600ea1301aa73fa7b03cfa44d8dbb5a689393e808b11add88e46f07"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
+        "Changed: e2e/run-smoke.sh at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: e2e/run-smoke.sh at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
@@ -7987,14 +8007,15 @@
       ]
     },
     "source:e2e/start-elysia-test-stack.sh": {
-      "fingerprint": "a66fcb8e51e0dab02f4f8bc53f1a92cbb10ff7b41d6780f7dd64abb233b13fc0",
+      "fingerprint": "f48e819288ad3f486d6d20a23b8a5fad80da00dc994e849a5b1b0b322895119b",
       "snapshot": {
-        "e2e/start-elysia-test-stack.sh": "7a1b323e37028d6c795f5353bd01229593dc3b5a6ad97b46d1ed683ddebec786"
+        "e2e/start-elysia-test-stack.sh": "1d2d5e3487e1956023f4888dcddaa87ddd96de1f3b6fb64af5dbc92480d0e57f"
       },
-      "head": "ffe47a9a800a0ea8573a099c5d156277b8be2831",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the Phase 1 Bun frontend build, Elysia frontend hooks and lifecycle, development launcher, release artifacts, and regression checks. The Elysia skill remains applicable to v1.4.29 and already covers onRequest, lifecycle, and the project runner. The developer and architecture docs own the new application behavior. The existing Elysia-only domain map, skill spec, and tree retain their scope.",
       "evidence": [
+        "Changed: e2e/start-elysia-test-stack.sh at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: e2e/start-elysia-test-stack.sh at ffe47a9a800a0ea8573a099c5d156277b8be2831"
       ]
     },
@@ -9683,14 +9704,15 @@
       ]
     },
     "source:e2e/runner-cleanup.sh": {
-      "fingerprint": "6c65178946242a64db99781fe1ceeb26de32700c466a7d2ed6f0339f65062503",
+      "fingerprint": "f04f62a47e52ad24fdd4c370f6ac15dbf524836474b15fc7a9cdfb2d239b8ca7",
       "snapshot": {
-        "e2e/runner-cleanup.sh": "1e60c4a47503b5702d7aefabd44f01532fb939d64376b09bab96892e6fb16ad4"
+        "e2e/runner-cleanup.sh": "8631f24712ef9429bf59971a11ab1444d5f16b2dbe1eaf4d40a509533cbd840a"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
       "evidence": [
+        "Changed: e2e/runner-cleanup.sh at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: e2e/runner-cleanup.sh at 039c44449118797c4f20b29419e63367722150d2"
       ]
     },
@@ -10484,14 +10506,15 @@
       ]
     },
     "source:packages/db/src/data-dir.ts": {
-      "fingerprint": "ee3844d62a7b7ab0b44a609fe80174faa46c46183b879083a696f8f1504464ae",
+      "fingerprint": "2b2eeb8d56934dbfffb5fa1a561354d5403a153b1941f3a9814ca11ca27ef337",
       "snapshot": {
-        "packages/db/src/data-dir.ts": "9c0a4bd7d4803e04646c2e5f10bccd90164289eeb252e6aee21e88a175051743"
+        "packages/db/src/data-dir.ts": "a7ec679e32bb377df77369b7c00a18dfe4574655a1a8e02bf12afeb0ed32ee79"
       },
-      "head": "4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
       "evidence": [
+        "Changed: packages/db/src/data-dir.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: packages/db/src/data-dir.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
       ]
     },
@@ -10520,14 +10543,15 @@
       ]
     },
     "source:packages/db/src/sqlite-client.ts": {
-      "fingerprint": "5e3bd80a115f6a55008d54894aee5a57e2a5581ce65f4e1b4faa6390a675f73e",
+      "fingerprint": "ab2695363463796f5e2324abde6bb5093086dbbb8fbaffbd733b1dba33ff5e97",
       "snapshot": {
-        "packages/db/src/sqlite-client.ts": "24e04fabccaf6b88438df87ec5d2800331798a828c2f82cd0f8b821cd1e9af81"
+        "packages/db/src/sqlite-client.ts": "e38b2ea7e772999fb6f84ec3b37b69ffae5a2717b77d5b9bbf0e3bb3703e3c7c"
       },
-      "head": "32821473657e657bb1ca34bcda483bbc340419ec",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "This changes the SQLite driver implementation behind the existing database client; schema authority, migration policy, DTOs, and domain ownership are unchanged, and the Bun path is recorded in the project Elysia note.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: This changes the SQLite driver implementation behind the existing database client; schema authority, migration policy, DTOs, and domain ownership are unchanged, and the Bun path is recorded in the project Elysia note.",
       "evidence": [
+        "Changed: packages/db/src/sqlite-client.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "bun run --filter @operatoros/db typecheck passed; packages/db suite 63/63 passed.",
         "Full synthetic API and release checks passed; no protected operational database was accessed.",
         "packages/agent-skills/docs/elysiajs.md records the runtime boundary."
@@ -10663,14 +10687,15 @@
       ]
     },
     "source:e2e/run-readiness.sh": {
-      "fingerprint": "7ed7e2d4de7d546fc390cb685485d04228c9cd30ee65331dbd41c14234744d25",
+      "fingerprint": "519e8bdc2181f7e0adab7e6f015cfe8b7dcbe7cc692a9b9d85fed20d90891734",
       "snapshot": {
-        "e2e/run-readiness.sh": "d35f270174b335c75159656523d0ca718a9aa5303f9909e8f3c603d7fef179ca"
+        "e2e/run-readiness.sh": "98c24cc543cb8527300dc23b4dfa20fd12d2a3b1abdc0741e2e0d5c849f43417"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "outcome": "no-change",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
       "evidence": [
+        "Changed: e2e/run-readiness.sh at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "e2e/run-readiness.sh was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
         "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
         "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
@@ -10729,26 +10754,28 @@
       ]
     },
     "source:deploy/docker/docker-compose.yml": {
-      "fingerprint": "07d9fdeda29631a5d8f10107f73666f4eea6065c209cfcc9213ab51aeb42aef8",
+      "fingerprint": "c0034f908ec6410ddd0131a0179959c75a061c646d32597da3ded4f109bd1014",
       "snapshot": {
-        "deploy/docker/docker-compose.yml": "fcee3a02dfdf24a71d97b71d7adc171a8abefea31f27617c2230c125c1980c86"
+        "deploy/docker/docker-compose.yml": "e3935c63839ad140e9de51c564364d9426195bb56b51bda28324b333ac778332"
       },
-      "head": "a073a217048559d19841892a74a85f888844879b",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Proxy rollback fix updates Compose and deployment guidance; no agent skill guidance or skill metadata changes are needed.",
       "evidence": [
+        "Changed: deploy/docker/docker-compose.yml at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: deploy/docker/docker-compose.yml at a073a217048559d19841892a74a85f888844879b"
       ]
     },
     "source:docs/decisions/docker-compose-deployment.md": {
-      "fingerprint": "e3fd0b25b2a2f3bb4bc49067c0f4b259ec0e974136b314f7f32d65ee95103cd6",
+      "fingerprint": "55ce0a4c6761a263ca5e4ab7ceeb160630426314c1757d5caa18d97e9bfa60e3",
       "snapshot": {
-        "docs/decisions/docker-compose-deployment.md": "fbf7f07156a8dd90c085ba5f201f265e3e437fcd132a58c3baf89c91d865db56"
+        "docs/decisions/docker-compose-deployment.md": "c21a24c8215737ac12283419bca6710db937d4952309165580ca9ebe804fe69e"
       },
-      "head": "7c9b4934902d7da0446145fbb4383bf7653f697f",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
       "evidence": [
+        "Changed: docs/decisions/docker-compose-deployment.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: docs/decisions/docker-compose-deployment.md at 7c9b4934902d7da0446145fbb4383bf7653f697f"
       ]
     },
@@ -10766,14 +10793,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "2a9e964ff6f9e389b5108d3dbeee202d859e10daa27cbfdfc73a1f794c7c1931",
+      "fingerprint": "7b96c0025e60dfa0ecb9dde14b56f4a4147640bb5e8a1ef532fd5739b5743c0e",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "6494d22dcfde9466bb1a5a1a922029d8b3fd7583bffee384a59ef62008199a3c"
+        "scripts/docker-candidate-qualification.py": "14dfc7b4a2d80acd49c0f8ecc08d79fb0c50df3c6161c3349b873ed54c0b1b48"
       },
-      "head": "532c6c16a6123bdd4a21383b74870662cfb3c655",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "This infrastructure-only change adds bounded redacted diagnostics to the Docker candidate build and a regression test; no agent skill guidance or planning artifacts changed. Evidence: scripts/docker-candidate-qualification.py, scripts/tests/test_docker_candidate_qualification.py, and CHANGELOG.md.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: This infrastructure-only change adds bounded redacted diagnostics to the Docker candidate build and a regression test; no agent skill guidance or planning artifacts changed. Evidence: scripts/docker-candidate-qualification.py, scripts/tests/test_docker_candidate_qualification.py, and CHANGELOG.md.",
       "evidence": [
+        "Changed: scripts/docker-candidate-qualification.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: scripts/docker-candidate-qualification.py at 532c6c16a6123bdd4a21383b74870662cfb3c655"
       ]
     },
@@ -10795,34 +10823,36 @@
       "snapshot": {
         "scripts/tests/test_docker_candidate_qualification.py": "27393df47783b5cb8d40db8f2bd220bbeb5386f5b4264313b360bb7a062dede6"
       },
-      "head": "a6441202c4fd2f63b6741dca11a72128cf661c2c",
+      "head": "fd3d7089e5e8e47fb52f3cf19da53f046f77b059",
       "outcome": "no-change",
-      "reason": "Reviewed the force-refreshed API Alpine index, its candidate qualification assertion, and changelog correction; existing release skills remain accurate and no guidance update is needed.",
+      "reason": "Merged upstream main PR #490: reviewed the API Alpine BusyBox r32 force-refresh change, its candidate qualification assertions, and changelog entry together with the CP06 branch. These deployment and CI changes do not change Elysia API behavior or the registered skill guidance.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at a6441202c4fd2f63b6741dca11a72128cf661c2c"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at fd3d7089e5e8e47fb52f3cf19da53f046f77b059"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "4bc75559c0db55baeb3bca21d70050fb1d1354ef3d7d9b5d34c27eca22904851",
+      "fingerprint": "778bd04d0006a4d382d7a2a58c39fb3670cfae34053d7fc81011e45af20b8511",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "3b391fddc3c852d54621b5cd0ef4a9e7faadb82407fbb00697fcf7fc603f7f21"
+        "scripts/docker-candidate-release.py": "d875bb397af07c549acf359c67222d7b7dc9af51a6b5e6734afc94962c40328e"
       },
-      "head": "cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Synthetic Docker qualification metadata inspection only. Framework guidance and application behavior are unchanged.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Synthetic Docker qualification metadata inspection only. Framework guidance and application behavior are unchanged.",
       "evidence": [
+        "Changed: scripts/docker-candidate-release.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: scripts/docker-candidate-release.py at cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "70b44793d76724ca2213bbc86db22709772a95ba154d56cada9f841ea787dc56",
+      "fingerprint": "e239b1d8fb1142035d859dadbea7eb569674ae21fbeadf9597aa5dcf216d4e8c",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "d4efa79022ee8eb91071051b783032f546daf4a697f30c392bebcd163687c70c"
+        "scripts/tests/test_docker_candidate_release.py": "3e1ec9eadff432b78c46bdfd18292c53c52e354858a2089c523b817537e6b570"
       },
-      "head": "cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Synthetic Docker qualification metadata inspection only. Framework guidance and application behavior are unchanged.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Synthetic Docker qualification metadata inspection only. Framework guidance and application behavior are unchanged.",
       "evidence": [
+        "Changed: scripts/tests/test_docker_candidate_release.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: scripts/tests/test_docker_candidate_release.py at cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c"
       ]
     },
@@ -11267,15 +11297,15 @@
       ]
     },
     "source:deploy/docker/Containerfile.api": {
-      "fingerprint": "0e7e2b208729e1a95fe60fa8f22c1b3c22ececf4f16828fee9c8bd6843322583",
+      "fingerprint": "c84c3e466eeaddd30dce4b9eb2365120124631b0df8ddcd96871d017322df60f",
       "snapshot": {
-        "deploy/docker/Containerfile.api": "fbfec13c90febe976ede449663daa5b444da77dbe8b0f4d1720826a975e151c4"
+        "deploy/docker/Containerfile.api": "9a00255926c7b2a7d53fe5999486b894f83a00efb4450a5cbdaa948493c1451c"
       },
-      "head": "a6441202c4fd2f63b6741dca11a72128cf661c2c",
+      "head": "fd3d7089e5e8e47fb52f3cf19da53f046f77b059",
       "outcome": "no-change",
-      "reason": "Reviewed the force-refreshed API Alpine index, its candidate qualification assertion, and changelog correction; existing release skills remain accurate and no guidance update is needed.",
+      "reason": "Merged upstream main PR #490: reviewed the API Alpine BusyBox r32 force-refresh change, its candidate qualification assertions, and changelog entry together with the CP06 branch. These deployment and CI changes do not change Elysia API behavior or the registered skill guidance.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at a6441202c4fd2f63b6741dca11a72128cf661c2c"
+        "Changed: deploy/docker/Containerfile.api at fd3d7089e5e8e47fb52f3cf19da53f046f77b059"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {
@@ -11291,14 +11321,15 @@
       ]
     },
     "source:scripts/docker-deploy.sh": {
-      "fingerprint": "1c01801598fbd89b7b0d9a4f84a7bcbed091bae6733453eb74bac6229a6b179d",
+      "fingerprint": "1028f45ad77d4465b063f396219c2cb7a6f960ab6c759576b856a18581387b18",
       "snapshot": {
-        "scripts/docker-deploy.sh": "24e8e41536e6d0f8cb8d094972c9e8389174315695e05d730db865b0c63dc973"
+        "scripts/docker-deploy.sh": "d89c1923b4a8a1467e4b41109fe3f2d841cfdd2f131783d957b4456275c4c9e6"
       },
-      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
       "evidence": [
+        "Changed: scripts/docker-deploy.sh at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: scripts/docker-deploy.sh at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
       ]
     },
@@ -11339,14 +11370,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "ecba2b51bcb0a3f9ba206725cf6e2d92177544258d413a93207a50294329d80f",
+      "fingerprint": "92307fbcb26d081155e6f6edacd7c84be41fe4d9a2aa9bc6f9ef69eacb9cec9f",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "9b26e41c6dddd9a846538055e1fc601bb96158d99845c4b235810f541eb98449"
+        "scripts/tests/test_docker_deploy.py": "b0a4d58634b417c9f8fd307c013c35dc05eba34304fa441b495cbd4ac1d27303"
       },
-      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
       "evidence": [
+        "Changed: scripts/tests/test_docker_deploy.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: scripts/tests/test_docker_deploy.py at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
       ]
     },
@@ -13139,14 +13171,15 @@
       ]
     },
     "source:scripts/docker-candidate-recovery.py": {
-      "fingerprint": "4456539cbc4a0500f6752bf5cd6805cb6c6d0aea8efa636be593f81196f77a83",
+      "fingerprint": "2243d40bc3fbc931c4aefbbacf5a13f2fb9395f69d09c73d658c556a12f2efe7",
       "snapshot": {
-        "scripts/docker-candidate-recovery.py": "d7c94d9bbe9529704e42539b3773a93fb3182eb6b19b4a2ad033afb919d0b41d"
+        "scripts/docker-candidate-recovery.py": "743e21fd1cbedfbf72d1a4026532c216c3abdab64fe557ac14076464b2584a37"
       },
-      "head": "b189cde1727f80a3c3f61c81ccbc2ef04ec431ca",
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
       "outcome": "no-change",
-      "reason": "Added bounded canonical deployment-error evidence to the synthetic candidate recovery report and its regression test; this updates no Elysia skill guidance or planning artifact.",
+      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Added bounded canonical deployment-error evidence to the synthetic candidate recovery report and its regression test; this updates no Elysia skill guidance or planning artifact.",
       "evidence": [
+        "Changed: scripts/docker-candidate-recovery.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
         "Changed: scripts/docker-candidate-recovery.py at b189cde1727f80a3c3f61c81ccbc2ef04ec431ca"
       ]
     },
@@ -13844,6 +13877,42 @@
       "reason": "The three root workbook files are owner-approved retirements: current-main consumer checks found no references, and the owner confirmed no manual use or retention obligation. Attendance and Excel regressions passed; no Elysia or skill guidance changed.",
       "evidence": [
         "Changed: test_problematic.xlsx at 737862884c21e243daf359d45e2a577f1f4e42cd"
+      ]
+    },
+    "source:apps/api/tests/fixtures/private-temp-root.ts": {
+      "fingerprint": "0dd182d07cea49a36f5fd1b0789f3367fe7d9a1851317e04d217391685460595",
+      "snapshot": {
+        "apps/api/tests/fixtures/private-temp-root.ts": "7d6cc06a6a01bc4281425663e39e2e1e4092a1a271c2daed7c1cec5e9db0e4f0"
+      },
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "outcome": "no-change",
+      "reason": "Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree.",
+      "evidence": [
+        "Changed: apps/api/tests/fixtures/private-temp-root.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e"
+      ]
+    },
+    "source:apps/api/tests/test-temp-path.test.ts": {
+      "fingerprint": "fcb51d87c992d89c38e83286275ed0f53d3c2f7a1c998b9ba740114e217e0890",
+      "snapshot": {
+        "apps/api/tests/test-temp-path.test.ts": "300e197ea610d9af3d6179464b63cdb798e807f4e33f1d69c1d09cf969bc8b99"
+      },
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "outcome": "no-change",
+      "reason": "Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree.",
+      "evidence": [
+        "Changed: apps/api/tests/test-temp-path.test.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e"
+      ]
+    },
+    "source:packages/db/tests/data-dir.test.ts": {
+      "fingerprint": "949170534edcbf45c16df5da9001346973366d73263f0992319e3ec56dc96f85",
+      "snapshot": {
+        "packages/db/tests/data-dir.test.ts": "f5c22fdd44497f1571e18f6bbad491943eb31f506b24f2b71c3893aa7d6c522c"
+      },
+      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "outcome": "no-change",
+      "reason": "Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree.",
+      "evidence": [
+        "Changed: packages/db/tests/data-dir.test.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e"
       ]
     }
   }

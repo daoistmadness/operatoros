@@ -2,6 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$repo_root/e2e/runner-cleanup.sh"
 source "$repo_root/scripts/validate-wsl-bun.sh"
 operatoros_wsl_prepare_bun "$repo_root" || { printf '%s\n' "$OPERATOROS_WSL_TOOLCHAIN_ERROR" >&2; exit 2; }
 if [[ "${1:-}" == "--validate" ]]; then
@@ -9,7 +10,7 @@ if [[ "${1:-}" == "--validate" ]]; then
   bun test "$repo_root/scripts/tests/readiness-seeder.test.ts"
   exit 0
 fi
-runtime_parent="${TMPDIR:-/tmp}"
+runtime_parent="$(cd -- "${TMPDIR:-/tmp}" && pwd -P)"
 runtime_root="$(mktemp -d "$runtime_parent/operatoros-readiness-e2e.XXXXXX")"
 workspace="$runtime_root/workspace"
 database="$workspace/state/operatoros.sqlite"
@@ -37,6 +38,7 @@ bun "$repo_root/e2e/helpers/create-test-workspace.ts" --database "$database" --r
 "$OPERATOROS_BUN_REALPATH" "$repo_root/packages/db/src/db-cli.ts" bootstrap --data-dir "$OPERATOROS_DATA_DIR" >"$workspace/logs/initialize.log" 2>&1
 mkdir -p "$workspace/state/backups"
 bun "$repo_root/e2e/helpers/seed-readiness-database.ts" --database "$database" --runtime-root "$runtime_root" >"$workspace/logs/seed.log" 2>&1
+operatoros_e2e_prepare_production_data_tree "$workspace/state" "$runtime_root"
 bash "$repo_root/e2e/start-elysia-test-stack.sh" "$workspace" "$workspace/logs"
 export OPERATOROS_E2E_PORTS_FILE="$workspace/ports.json"
 export OPERATOROS_E2E_FRONTEND_URL="$(bun -e 'console.log((await Bun.file(process.argv[1]).json()).frontend_url)' "$workspace/ports.json")"

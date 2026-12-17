@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { appendFileSync, chmodSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync } from "node:fs";
+import { ensureOperatorOSDataDirectory, ensureOperatorOSDataFile, operatorOSDataDirectoryMode, operatorOSDataFileMode } from "@operatoros/db";
 import { join } from "node:path";
 import { isIP } from "node:net";
 import type { SqliteClient } from "@operatoros/db";
@@ -146,7 +147,8 @@ function audit(context: AuthContext, event: string, values: Partial<{
   reason: string;
 }>): void {
   const directory = context.config.auditDir;
-  mkdirSync(directory, { recursive: true, mode: 0o700 });
+  mkdirSync(directory, { recursive: true, mode: operatorOSDataDirectoryMode() });
+  ensureOperatorOSDataDirectory(directory);
   const path = join(directory, "authentication_audit.jsonl");
   const entry = {
     timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
@@ -159,8 +161,8 @@ function audit(context: AuthContext, event: string, values: Partial<{
     metadata: values.metadata ?? {},
     ...(values.reason ? { reason: values.reason.slice(0, 128) } : {}),
   };
-  appendFileSync(path, `${JSON.stringify(entry)}\n`, { mode: 0o600 });
-  chmodSync(path, 0o600);
+  appendFileSync(path, `${JSON.stringify(entry)}\n`, { mode: operatorOSDataFileMode() });
+  ensureOperatorOSDataFile(path);
 }
 
 function userResponse(user: CurrentUser): CurrentUser {

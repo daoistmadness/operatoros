@@ -78,7 +78,7 @@ ENV NODE_ENV=production \
     OPERATOROS_DATA_DIR=/var/lib/operatoros/data \
     OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client
 
-USER 1000:1000
+USER 1001:1000
 EXPOSE 8090
 STOPSIGNAL SIGTERM
 

@@ -264,6 +264,8 @@ def qualify(archive: Path, source: str, report: dict[str, Any], workspace: Path)
     os.chmod(deploy_dir / ".maintenance_lock", 0o600)
 
     qualification.run(["sudo", "-n", "chown", "-R", "1000:1000", "--", str(data_dir)], timeout=30)
+    qualification.prepare_synthetic_runtime_acls(data_dir, deploy_dir)
+    qualification.validate_synthetic_runtime_storage(data_dir, deploy_dir)
     report["database_validation_before_recovery"] = qualification.synthetic_database_status(
         data_dir, expected_schema, as_root=True
     )

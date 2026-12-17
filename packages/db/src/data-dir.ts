@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, chmodSync, mkdirSync } from "node:fs";
+import { existsSync, chmodSync, lstatSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,54 @@ export const OPERATOROS_DATA_DIR_ENV = "OPERATOROS_DATA_DIR";
 export const LEGACY_DATA_DIR_ENV = "OPERATOROS_DEV_DATA_DIR";
 export const OPERATOROS_DATABASE_FILENAME = "operatoros.sqlite";
 export const LEGACY_DATABASE_FILENAME = "operatoros-development.db";
+
+export const OPERATOROS_SHARED_DATA_GID = 1000;
+export const OPERATOROS_SHARED_DATA_DIRECTORY_MODE = 0o2770;
+export const OPERATOROS_SHARED_DATA_FILE_MODE = 0o660;
+
+export function operatorOSDataFileMode(): number {
+  return process.env.NODE_ENV === "production" ? OPERATOROS_SHARED_DATA_FILE_MODE : 0o600;
+}
+
+export function operatorOSDataDirectoryMode(): number {
+  return process.env.NODE_ENV === "production" ? OPERATOROS_SHARED_DATA_DIRECTORY_MODE : 0o700;
+}
+
+export function configureOperatorOSFileCreation(): void {
+  if (process.env.NODE_ENV === "production") process.umask(0o007);
+}
+
+export function ensureOperatorOSDataDirectory(directory: string): void {
+  const desiredMode = operatorOSDataDirectoryMode();
+  mkdirSync(directory, { recursive: true, mode: desiredMode });
+  const stat = lstatSync(directory);
+  if (!stat.isDirectory() || stat.isSymbolicLink()) fail("DATA_DIR_PATH_REJECTED", directory);
+  if (process.env.NODE_ENV === "production" && stat.gid !== OPERATOROS_SHARED_DATA_GID) {
+    fail("DATA_DIR_GROUP_REJECTED", directory);
+  }
+  if (stat.uid === process.getuid?.()) {
+    chmodSync(directory, desiredMode);
+    return;
+  }
+  const effective = stat.mode & 0o7777;
+  if (process.env.NODE_ENV === "production" && effective === OPERATOROS_SHARED_DATA_DIRECTORY_MODE) return;
+  fail("DATA_DIR_PERMISSION_REJECTED", directory);
+}
+
+export function ensureOperatorOSDataFile(path: string): void {
+  const stat = lstatSync(path);
+  if (!stat.isFile() || stat.isSymbolicLink()) fail("DATA_FILE_PATH_REJECTED", path);
+  if (process.env.NODE_ENV === "production" && stat.gid !== OPERATOROS_SHARED_DATA_GID) {
+    fail("DATA_FILE_GROUP_REJECTED", path);
+  }
+  if (stat.uid === process.getuid?.()) {
+    chmodSync(path, operatorOSDataFileMode());
+    return;
+  }
+  const effective = stat.mode & 0o7777;
+  if (process.env.NODE_ENV === "production" && effective === OPERATOROS_SHARED_DATA_FILE_MODE) return;
+  fail("DATA_FILE_PERMISSION_REJECTED", path);
+}
 
 export interface OperatorOSPaths {
   dataDir: string;
@@ -108,9 +156,9 @@ export function resolveDataDir(options: ResolveDataDirOptions = {}): string {
 
 export function ensureOperatorOSDirectories(paths: OperatorOSPaths): void {
   for (const directory of [paths.dataDir, paths.backupDir, paths.logDir]) {
-    mkdirSync(directory, { recursive: true, mode: 0o700 });
-    chmodSync(directory, 0o700);
+    ensureOperatorOSDataDirectory(directory);
   }
+  if (existsSync(paths.databasePath)) ensureOperatorOSDataFile(paths.databasePath);
 }
 
 export function assertDatabaseMigrationSafe(paths: OperatorOSPaths, exists: (path: string) => boolean = existsSync): void {

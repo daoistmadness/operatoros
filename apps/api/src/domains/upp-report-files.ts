@@ -1,8 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { constants, chmodSync, closeSync, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, rmSync, statSync, unlinkSync, writeSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { SqliteClient } from "@operatoros/db";
-import { assertOrdinarySchemaObjects } from "@operatoros/db";
+import { assertOrdinarySchemaObjects, ensureOperatorOSDataDirectory, ensureOperatorOSDataFile, operatorOSDataDirectoryMode, operatorOSDataFileMode, type SqliteClient } from "@operatoros/db";
 import { syncDirectory, syncFile } from "./durable-files";
 import { parseManagedSchoolLogo } from "./report-branding-logo";
 import type { BackupAttachment, BackupAttachmentSource } from "../security/backup-payload";
@@ -17,11 +16,11 @@ export function reportFilePath(dataDir: string, sha256: string): string {
   return join(dataDir, "upp-reports", "sha256", sha256.slice(0, 2), sha256);
 }
 
-function ensurePrivateDirectory(path: string): void {
-  mkdirSync(path, { recursive: true, mode: 0o700 });
+function ensurePersistentDirectory(path: string): void {
+  mkdirSync(path, { recursive: true, mode: operatorOSDataDirectoryMode() });
   const stat = lstatSync(path);
   if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error("UPP_REPORT_STORAGE_INVALID");
-  chmodSync(path, 0o700);
+  ensureOperatorOSDataDirectory(path);
 }
 
 function digestFile(path: string): FileMetadata {
@@ -63,9 +62,9 @@ export function storeReportFile(dataDir: string, bytes: Uint8Array): FileMetadat
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const metadata = { sha256, sizeBytes: bytes.byteLength };
   const target = reportFilePath(dataDir, sha256);
-  ensurePrivateDirectory(join(dataDir, "upp-reports"));
-  ensurePrivateDirectory(join(dataDir, "upp-reports", "sha256"));
-  ensurePrivateDirectory(join(dataDir, "upp-reports", "sha256", sha256.slice(0, 2)));
+  ensurePersistentDirectory(join(dataDir, "upp-reports"));
+  ensurePersistentDirectory(join(dataDir, "upp-reports", "sha256"));
+  ensurePersistentDirectory(join(dataDir, "upp-reports", "sha256", sha256.slice(0, 2)));
   if (existingFileMatches(target, metadata)) return metadata;
   const temporary = join(join(dataDir, "upp-reports", "sha256", sha256.slice(0, 2)), `.upload-${randomUUID()}`);
   try {
@@ -80,6 +79,8 @@ export function storeReportFile(dataDir: string, bytes: Uint8Array): FileMetadat
       }
     } finally { closeSync(fd); }
     syncFile(temporary);
+    chmodSync(temporary, operatorOSDataFileMode());
+    ensureOperatorOSDataFile(temporary);
     try { linkSync(temporary, target); }
     catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST" || !existingFileMatches(target, metadata)) throw error;
@@ -189,14 +190,15 @@ export function installBackupAttachments(dataDir: string, attachments: BackupAtt
     assertFile(attachment.path, attachment);
     const target = reportFilePath(dataDir, attachment.sha256);
     const directory = join(dataDir, "upp-reports", "sha256", attachment.sha256.slice(0, 2));
-    ensurePrivateDirectory(join(dataDir, "upp-reports"));
-    ensurePrivateDirectory(join(dataDir, "upp-reports", "sha256"));
-    ensurePrivateDirectory(directory);
+    ensurePersistentDirectory(join(dataDir, "upp-reports"));
+    ensurePersistentDirectory(join(dataDir, "upp-reports", "sha256"));
+    ensurePersistentDirectory(directory);
     if (existingFileMatches(target, attachment)) continue;
     const temporary = join(directory, `.restore-${randomUUID()}`);
     try {
       copyFileSync(attachment.path, temporary, constants.COPYFILE_EXCL);
-      chmodSync(temporary, 0o600);
+      chmodSync(temporary, operatorOSDataFileMode());
+      ensureOperatorOSDataFile(temporary);
       syncFile(temporary);
       assertFile(temporary, attachment);
       try { linkSync(temporary, target); }

@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -46,6 +48,64 @@ def create_synthetic_database(db_path: Path, versions: list[str]) -> None:
         )
     conn.commit()
     conn.close()
+    db_path.chmod(0o660)
+
+
+def posix_acl(entries):
+    return struct.pack("<I", 2) + b"".join(struct.pack("<HHI", *entry) for entry in entries)
+
+
+def assign_gid_1000(path: Path) -> None:
+    if path.stat().st_gid == 1000:
+        return
+    try:
+        os.chown(path, os.getuid(), 1000)
+    except PermissionError:
+        subprocess.run(["sudo", "-n", "chown", f"{os.getuid()}:1000", str(path)], check=True)
+
+
+def set_acl(path: Path, entries, *, default: bool = False) -> None:
+    os.setxattr(
+        path,
+        "system.posix_acl_default" if default else "system.posix_acl_access",
+        posix_acl(entries),
+        follow_symlinks=False,
+    )
+
+
+def set_shared_data_directory_mode(path: Path) -> None:
+    """Keep the setgid bit when the runner is not a member of GID 1000."""
+    path.chmod(0o2770)
+    if stat.S_IMODE(path.stat().st_mode) != 0o2770:
+        subprocess.run(["sudo", "-n", "chmod", "2770", str(path)], check=True)
+    if stat.S_IMODE(path.stat().st_mode) != 0o2770:
+        raise AssertionError(f"synthetic shared directory mode was not preserved: {path}")
+
+
+def prepare_synthetic_runtime_storage(data_dir: Path, deploy_dir: Path) -> None:
+    for directory in (data_dir, data_dir / "backups"):
+        directory.mkdir(parents=True, exist_ok=True)
+        assign_gid_1000(directory)
+        directory.chmod(0o2770)
+        set_acl(directory, [(1, 7, 0xFFFFFFFF), (2, 7, 1000), (2, 7, 1001), (4, 0, 0xFFFFFFFF), (16, 7, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)])
+        set_acl(directory, [(1, 7, 0xFFFFFFFF), (2, 7, 1000), (2, 7, 1001), (4, 0, 0xFFFFFFFF), (16, 7, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)], default=True)
+        set_shared_data_directory_mode(directory)
+    for path in data_dir.rglob("*"):
+        if path.is_file():
+            assign_gid_1000(path)
+            path.chmod(0o660)
+            set_acl(path, [(1, 6, 0xFFFFFFFF), (2, 6, 1000), (2, 6, 1001), (4, 0, 0xFFFFFFFF), (16, 6, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)])
+            path.chmod(0o660)
+
+    for directory in (deploy_dir / "caddy-data", deploy_dir / "caddy-config"):
+        directory.mkdir(parents=True, exist_ok=True)
+        assign_gid_1000(directory)
+        if os.getuid() == 1000:
+            directory.chmod(0o2770)
+            set_acl(directory, [(1, 7, 0xFFFFFFFF), (2, 7, 1001), (4, 0, 0xFFFFFFFF), (16, 7, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)])
+            directory.chmod(0o2770)
+        else:
+            directory.chmod(0o0700)
 
 
 class TestIngressConfiguration(unittest.TestCase):
@@ -217,6 +277,65 @@ class TestDeploymentStorageRoots(unittest.TestCase):
         self.assertIn("OPERATOROS_DEPLOY_DIR is required", result.stderr)
         self.assertFalse(self.deploy_dir.exists())
         self.assertFalse(self.command_log.exists())
+
+
+class TestRuntimeStorageAccessValidation(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="operatoros-cp06-acl-")
+        self.work = Path(self.tmp.name)
+        self.data_dir = self.work / "data"
+        self.deploy_dir = self.work / "deploy"
+        self.data_dir.mkdir()
+        self.deploy_dir.mkdir()
+        (self.data_dir / "operatoros.sqlite").write_bytes(b"synthetic database marker")
+        prepare_synthetic_runtime_storage(self.data_dir, self.deploy_dir)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _validate(self):
+        return subprocess.run(
+            [
+                "bash", "-c",
+                'source "$1"; validate_runtime_storage_access "$2" "$3" "1001:1000" "false"',
+                "bash", str(DEPLOY_SCRIPT), str(self.data_dir), str(self.deploy_dir),
+            ],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_accepts_named_uid_acls_with_group_and_other_denied(self):
+        result = self._validate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_rejects_group_acl_access(self):
+        set_acl(
+            self.data_dir,
+            [(1, 7, 0xFFFFFFFF), (2, 7, 1000), (2, 7, 1001), (4, 4, 0xFFFFFFFF), (16, 7, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)],
+        )
+        set_shared_data_directory_mode(self.data_dir)
+        result = self._validate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("least-privilege UID access policy", result.stderr)
+
+    def test_accepts_default_acl_execute_bit_masked_by_regular_file_mode(self):
+        database = self.data_dir / "operatoros.sqlite"
+        set_acl(
+            database,
+            [(1, 6, 0xFFFFFFFF), (2, 7, 1000), (2, 6, 1001), (4, 0, 0xFFFFFFFF), (16, 6, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)],
+        )
+        result = self._validate()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_rejects_acl_mask_that_widens_regular_file_permissions(self):
+        database = self.data_dir / "operatoros.sqlite"
+        set_acl(
+            database,
+            [(1, 6, 0xFFFFFFFF), (2, 7, 1000), (2, 7, 1001), (4, 0, 0xFFFFFFFF), (16, 7, 0xFFFFFFFF), (32, 0, 0xFFFFFFFF)],
+        )
+        result = self._validate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("mode 0660", result.stderr)
 
 
 class TestSchemaVersionCli(unittest.TestCase):
@@ -399,10 +518,72 @@ class TestRollbackComposeResolution(unittest.TestCase):
         self.data_dir.mkdir(parents=True)
         self.prev_release.mkdir(parents=True)
         self.curr_release.mkdir(parents=True)
+        prepare_synthetic_runtime_storage(self.data_dir, self.deploy_dir)
+
+        self.api_env = self.deploy_dir / "api.env"
+        self.api_env.write_text(
+            "BACKUP_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n"
+            "BACKUP_ENCRYPTION_KEY_ID=synthetic-key\n"
+            "AUTH_COOKIE_SECRET=synthetic-secret\n",
+            encoding="utf-8",
+        )
+        self.api_env.chmod(0o600)
+        self.caddyfile = self.work / "Caddyfile"
+        self.caddyfile.write_text(":18088 { reverse_proxy operatoros-api:8090 }\n", encoding="utf-8")
+        self.mock_compose = self.work / "mock-compose.py"
+        self.mock_compose.write_text(
+            """#!/usr/bin/env python3
+import json, os, sys
+
+if "config" in sys.argv and "--format" in sys.argv:
+    identity = os.environ.get("MOCK_RUNTIME_ID", "1001:1000")
+    deploy = os.environ["OPERATOROS_DEPLOY_DIR"]
+    payload = {
+        "services": {
+            "operatoros-api": {
+                "user": identity,
+                "volumes": [{
+                    "type": "bind",
+                    "source": os.path.realpath(os.environ["OPERATOROS_DATA_DIR"]),
+                    "target": "/var/lib/operatoros/data",
+                }],
+            },
+            "operatoros-caddy": {
+                "user": identity,
+                "volumes": [
+                    {"type": "bind", "source": os.path.realpath(os.path.join(deploy, "caddy-data")), "target": "/data"},
+                    {"type": "bind", "source": os.path.realpath(os.path.join(deploy, "caddy-config")), "target": "/config"},
+                    {"type": "bind", "source": os.path.realpath(os.environ["OPERATOROS_CADDYFILE"]), "target": "/etc/caddy/Caddyfile", "read_only": True},
+                ],
+            },
+        },
+    }
+    print(json.dumps(payload))
+""",
+            encoding="utf-8",
+        )
+        self.mock_compose.chmod(0o755)
+        self.mock_docker = self.work / "mock-docker.py"
+        self.mock_docker.write_text("#!/usr/bin/env python3\nimport sys\nsys.exit(0)\n", encoding="utf-8")
+        self.mock_docker.chmod(0o755)
 
         (self.deploy_dir / ".previous_release").write_text(str(self.prev_release) + "\n")
         self.current_link = self.deploy_dir / "current"
         self.current_link.symlink_to(self.curr_release)
+
+    def _base_env(self, **overrides):
+        env = {
+            **os.environ,
+            "OPERATOROS_DEPLOY_DIR": str(self.deploy_dir),
+            "OPERATOROS_DATA_DIR": str(self.data_dir),
+            "OPERATOROS_API_ENV_FILE": str(self.api_env),
+            "OPERATOROS_CADDYFILE": str(self.caddyfile),
+            "OPERATOROS_COMPOSE_FALLBACK_FILE": str(self.work / "nonexistent-compose.yml"),
+            "DOCKER_COMPOSE_COMMAND": str(self.mock_compose),
+            "DOCKER_COMMAND": str(self.mock_docker),
+        }
+        env.update(overrides)
+        return env
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -414,17 +595,13 @@ class TestRollbackComposeResolution(unittest.TestCase):
         # Create compose file in prev_release
         compose_dir = self.prev_release / "deploy/docker"
         compose_dir.mkdir(parents=True)
-        (compose_dir / "docker-compose.yml").write_text("name: operatoros\n")
+        (compose_dir / "docker-compose.yml").write_text("name: operatoros\nservices:\n  operatoros-api:\n")
         (self.prev_release / "manifest.json").write_text(json.dumps({
             "api_image": {"reference": "localhost/operatoros-api:previous"},
             "caddy_image": {"reference": "localhost/operatoros-caddy:previous"},
         }))
 
         # Mock docker command with a dummy script that echoes success
-        mock_docker = self.work / "mock-docker.sh"
-        mock_docker.write_text("#!/bin/sh\nexit 0\n")
-        mock_docker.chmod(0o755)
-
         class HealthHandler(BaseHTTPRequestHandler):
             def do_GET(self):
                 if self.path == "/health":
@@ -441,14 +618,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
         health_thread = threading.Thread(target=health_server.serve_forever, daemon=True)
         health_thread.start()
 
-        env = {
-            **os.environ,
-            "OPERATOROS_DEPLOY_DIR": str(self.deploy_dir),
-            "OPERATOROS_DATA_DIR": str(self.data_dir),
-            "OPERATOROS_COMPOSE_FALLBACK_FILE": str(self.work / "nonexistent-compose.yml"),
-            "OPERATOROS_HTTP_PORT": str(health_server.server_port),
-            "DOCKER_COMPOSE_COMMAND": str(mock_docker),
-        }
+        env = self._base_env(OPERATOROS_HTTP_PORT=str(health_server.server_port))
 
         # Run docker-deploy.sh rollback
         try:
@@ -470,12 +640,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
 
     def test_rollback_fails_before_mutating_symlink_when_compose_missing(self):
         # No compose file anywhere
-        env = {
-            **os.environ,
-            "OPERATOROS_DEPLOY_DIR": str(self.deploy_dir),
-            "OPERATOROS_DATA_DIR": str(self.data_dir),
-            "OPERATOROS_COMPOSE_FALLBACK_FILE": str(self.work / "nonexistent-compose.yml"),
-        }
+        env = self._base_env()
 
         res = subprocess.run(
             ["bash", str(DEPLOY_SCRIPT), "rollback", str(self.deploy_dir)],
@@ -492,7 +657,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
         # Create compose file in prev_release
         compose_dir = self.prev_release / "deploy/docker"
         compose_dir.mkdir(parents=True)
-        (compose_dir / "docker-compose.yml").write_text("name: operatoros\n")
+        (compose_dir / "docker-compose.yml").write_text("name: operatoros\nservices:\n  operatoros-api:\n")
         (self.prev_release / "manifest.json").write_text(json.dumps({
             "api_image": {"reference": "localhost/operatoros-api:previous"},
             "caddy_image": {"reference": "localhost/operatoros-caddy:previous"},
@@ -503,12 +668,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
         create_synthetic_database(db_path, ["20261027_s53", "20261027_s54"])
         (self.prev_release / ".schema_version").write_text("20261027_s53\n")
 
-        env = {
-            **os.environ,
-            "OPERATOROS_DEPLOY_DIR": str(self.deploy_dir),
-            "OPERATOROS_DATA_DIR": str(self.data_dir),
-            "OPERATOROS_COMPOSE_FALLBACK_FILE": str(self.work / "nonexistent-compose.yml"),
-        }
+        env = self._base_env()
 
         res = subprocess.run(
             ["bash", str(DEPLOY_SCRIPT), "rollback", str(self.deploy_dir)],
@@ -533,7 +693,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
 
         compose_dir = self.prev_release / "deploy/docker"
         compose_dir.mkdir(parents=True)
-        (compose_dir / "docker-compose.yml").write_text("name: operatoros\n")
+        (compose_dir / "docker-compose.yml").write_text("name: operatoros\nservices:\n  operatoros-api:\n")
         (self.prev_release / "manifest.json").write_text(json.dumps({
             "api_image": {"reference": "localhost/operatoros-api:s60"},
             "caddy_image": {"reference": "localhost/operatoros-caddy:s60"},
@@ -543,12 +703,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
         db_path = self.data_dir / "operatoros.sqlite"
         create_synthetic_database(db_path, versions)
         database_before = db_path.read_bytes()
-        env = {
-            **os.environ,
-            "OPERATOROS_DEPLOY_DIR": str(self.deploy_dir),
-            "OPERATOROS_DATA_DIR": str(self.data_dir),
-            "OPERATOROS_COMPOSE_FALLBACK_FILE": str(self.work / "nonexistent-compose.yml"),
-        }
+        env = self._base_env()
 
         result = subprocess.run(
             ["bash", str(DEPLOY_SCRIPT), "rollback", str(self.deploy_dir)],
@@ -567,7 +722,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
     def test_rollback_validates_the_previous_application_before_mutating_release_state(self):
         compose_dir = self.prev_release / "deploy/docker"
         compose_dir.mkdir(parents=True)
-        (compose_dir / "docker-compose.yml").write_text("name: operatoros\n")
+        (compose_dir / "docker-compose.yml").write_text("name: operatoros\nservices:\n  operatoros-api:\n")
         (self.prev_release / "manifest.json").write_text(json.dumps({
             "api_image": {"reference": "localhost/operatoros-api:previous"},
             "caddy_image": {"reference": "localhost/operatoros-caddy:previous"},
@@ -576,7 +731,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
         db_path = self.data_dir / "operatoros.sqlite"
         create_synthetic_database(db_path, ["20261027_s54"])
         database_before = db_path.read_bytes()
-        api_env = self.work / "api.env"
+        api_env = self.api_env
         api_env.write_text(
             "BACKUP_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n"
             "BACKUP_ENCRYPTION_KEY_ID=synthetic-key\n"
@@ -593,22 +748,7 @@ class TestRollbackComposeResolution(unittest.TestCase):
             encoding="utf-8",
         )
         mock_docker.chmod(0o755)
-        mock_compose = self.work / "mock-compose.py"
-        mock_compose.write_text(
-            f"#!/usr/bin/env python3\nimport pathlib, sys\n"
-            f"pathlib.Path({str(docker_log)!r}).open('a').write('compose ' + ' '.join(sys.argv[1:]) + '\\n')\n",
-            encoding="utf-8",
-        )
-        mock_compose.chmod(0o755)
-        env = {
-            **os.environ,
-            "OPERATOROS_DEPLOY_DIR": str(self.deploy_dir),
-            "OPERATOROS_DATA_DIR": str(self.data_dir),
-            "OPERATOROS_API_ENV_FILE": str(api_env),
-            "OPERATOROS_COMPOSE_FALLBACK_FILE": str(self.work / "nonexistent-compose.yml"),
-            "DOCKER_COMMAND": str(mock_docker),
-            "DOCKER_COMPOSE_COMMAND": str(mock_compose),
-        }
+        env = self._base_env(OPERATOROS_API_ENV_FILE=str(api_env), DOCKER_COMMAND=str(mock_docker))
 
         res = subprocess.run(
             ["bash", str(DEPLOY_SCRIPT), "rollback", str(self.deploy_dir)],
@@ -730,6 +870,7 @@ class TestFailClosedOperationalMigration(unittest.TestCase):
             encoding="utf-8",
         )
         self.api_env.chmod(0o600)
+        prepare_synthetic_runtime_storage(self.data_dir, self.deploy_dir)
 
         self.compose_file = self.deploy_dir / "docker-compose.yml"
         self.compose_file.write_text(
@@ -767,7 +908,7 @@ class TestFailClosedOperationalMigration(unittest.TestCase):
                 "architecture": "amd64",
                 "os": "linux",
                 "config": {
-                    "User": "1000:1000",
+                    "User": "1001:1000",
                     "Env": ["OPERATOROS_FRONTEND_DIR=/app/apps/web/build/client"],
                     "Labels": {"org.opencontainers.image.revision": self.SOURCE_SHA},
                 },
@@ -900,10 +1041,10 @@ if args[:1] == ["run"]:
         bdir.mkdir(mode=0o700, exist_ok=True)
         bfile = bdir / "backup_2026-11-26T00-00-00Z.sqlite3"
         bfile.write_bytes(b"encrypted-payload")
-        bfile.chmod(0o600)
+        bfile.chmod(0o660)
         mfile = bdir / "backup_2026-11-26T00-00-00Z.sqlite3.meta.json"
         mfile.write_text("{{}}\\n", encoding="utf-8")
-        mfile.chmod(0o600)
+        mfile.chmod(0o660)
         print(f"Encrypted backup completed: /var/lib/operatoros/data/backups/{{bfile.name}}")
         sys.exit(0)
     if "restore-disposable" in joined:
@@ -948,14 +1089,32 @@ sys.exit(0)
 
         mock_compose = self.work / "mock-compose.py"
         mock_compose.write_text(
-            f"""#!/usr/bin/env python3
-import os, sys
+            """#!/usr/bin/env python3
+import json, os, sys
 args = sys.argv[1:]
-with open({str(self.docker_log)!r}, "a", encoding="utf-8") as log:
+with open(__DOCKER_LOG__, "a", encoding="utf-8") as log:
     log.write("compose " + " ".join(args) + "\\n")
 if "config" in args and os.environ.get("MOCK_FAIL_COMPOSE_CONFIG") == "1":
     sys.stderr.write("mock compose config failed\\n")
     sys.exit(1)
+if "config" in args and "--format" in args:
+    print(json.dumps({
+        "services": {
+            "operatoros-api": {
+                "user": "1001:1000",
+                "volumes": [{"type": "bind", "source": os.path.realpath(os.environ["OPERATOROS_DATA_DIR"]), "target": "/var/lib/operatoros/data"}],
+            },
+            "operatoros-caddy": {
+                "user": "1001:1000",
+                "volumes": [
+                    {"type": "bind", "source": os.path.realpath(os.path.join(os.environ["OPERATOROS_DEPLOY_DIR"], "caddy-data")), "target": "/data"},
+                    {"type": "bind", "source": os.path.realpath(os.path.join(os.environ["OPERATOROS_DEPLOY_DIR"], "caddy-config")), "target": "/config"},
+                    {"type": "bind", "source": os.path.realpath(os.environ["OPERATOROS_CADDYFILE"]), "target": "/etc/caddy/Caddyfile", "read_only": True},
+                ],
+            },
+        },
+    }))
+    sys.exit(0)
 if "ps" in args and "-q" in args:
     out = os.environ.get("MOCK_COMPOSE_PS", "synthetic-api-container")
     if out:
@@ -964,7 +1123,7 @@ if "stop" in args and os.environ.get("MOCK_FAIL_COMPOSE_STOP") == "1":
     sys.stderr.write("mock compose stop failed\\n")
     sys.exit(1)
 sys.exit(0)
-""",
+""".replace("__DOCKER_LOG__", repr(str(self.docker_log))),
             encoding="utf-8",
         )
         mock_compose.chmod(0o755)
@@ -1284,16 +1443,7 @@ sys.exit(0)
                 OPERATOROS_HTTP_PORT=str(server.server_port),
                 OPERATOROS_API_PORT=str(server.server_port),
             )
-            sudo_available = subprocess.run(
-                ["sudo", "-n", "true"], capture_output=True, check=False
-            ).returncode == 0
-            if sudo_available:
-                self.data_dir.chmod(0)
-            try:
-                res = self._run_recover(env)
-            finally:
-                if sudo_available:
-                    self.data_dir.chmod(0o700)
+            res = self._run_recover(env)
             self.assertEqual(res.returncode, 0, f"STDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}")
             self.assertIn("forward recovery", res.stdout.lower())
             self.assertFalse(lock.exists())

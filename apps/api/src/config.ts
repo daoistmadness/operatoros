@@ -1,5 +1,5 @@
 import { isAbsolute, resolve } from "node:path";
-import { resolveOperatorOSPaths, type OperatorOSPaths } from "@operatoros/db";
+import { configureOperatorOSFileCreation, resolveOperatorOSPaths, type OperatorOSPaths } from "@operatoros/db";
 import { DEFAULT_LOGIN_RATE_LIMIT } from "./auth/rate-limit";
 import { parseAllowedOrigins, parseTrustedProxyAddresses } from "./security/http";
 import { parseBackupEncryptionConfig, type BackupEncryptionConfig } from "./security/backup-crypto";
@@ -46,6 +46,7 @@ function positiveInteger(env: Record<string, string | undefined>, name: string, 
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): BackendConfig {
+  if (env === process.env) configureOperatorOSFileCreation();
   const dataPaths = resolveOperatorOSPaths({ env, repositoryRoot: env.OPERATOROS_REPOSITORY_ROOT });
   const explicitDataRoot = Boolean(env.OPERATOROS_DATA_DIR?.trim() || env.OPERATOROS_DEV_DATA_DIR?.trim());
   const configuredDatabase = sqlitePath(env.DATABASE_URL ?? env.DATABASE_PATH);

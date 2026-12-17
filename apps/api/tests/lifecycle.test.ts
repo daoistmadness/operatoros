@@ -1,6 +1,18 @@
 import { describe, it, expect } from "bun:test";
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  chownSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createFreshDatabase, ensureOperatorOSDirectories, openDatabase, resolveOperatorOSPaths } from "@operatoros/db";
@@ -8,6 +20,76 @@ import { startServer } from "../src/server";
 import { backupScheduler } from "../src/domains/safety";
 import { managedSchoolLogoReference } from "../src/domains/report-branding-logo";
 import { reportFilePath, storeReportFile } from "../src/domains/upp-report-files";
+
+function prepareProductionTestDataTree(paths: ReturnType<typeof resolveOperatorOSPaths>): void {
+  const uid = process.getuid?.();
+  if (uid === undefined) throw new Error("Production lifecycle test requires a Unix UID.");
+  const directories = [paths.dataDir, paths.backupDir, paths.logDir];
+  const files = [paths.databasePath];
+  const entries = [...directories, ...files];
+
+  try {
+    for (const entry of entries) chownSync(entry, uid, 1000);
+  } catch (error) {
+    if (process.env.CI !== "true") throw error;
+    const result = Bun.spawnSync(["sudo", "-n", "chown", `${uid}:1000`, ...entries]);
+    if (result.exitCode !== 0) throw new Error("Unable to assign GID 1000 to the synthetic production data tree.");
+  }
+
+  const groups = new Set([process.getgid?.(), ...(process.getgroups?.() ?? [])]);
+  if (uid === 0 || groups.has(1000)) {
+    for (const directory of directories) chmodSync(directory, 0o2770);
+    for (const file of files) chmodSync(file, 0o660);
+  } else {
+    if (process.env.CI !== "true") throw new Error("Production lifecycle test requires GID 1000 permission management.");
+    const directoryModes = Bun.spawnSync(["sudo", "-n", "chmod", "2770", "--", ...directories]);
+    const fileModes = Bun.spawnSync(["sudo", "-n", "chmod", "0660", "--", ...files]);
+    if (directoryModes.exitCode !== 0 || fileModes.exitCode !== 0) {
+      throw new Error("Unable to apply production modes to the synthetic data tree.");
+    }
+  }
+
+  for (const [path, mode] of [
+    ...directories.map((path) => [path, 0o2770] as const),
+    ...files.map((path) => [path, 0o660] as const),
+  ]) {
+    const stat = lstatSync(path);
+    if (stat.uid !== uid || stat.gid !== 1000 || (stat.mode & 0o7777) !== mode) {
+      throw new Error(
+        `Synthetic production data path contract mismatch: expected uid=${uid}, gid=1000, mode=${mode.toString(8)}; ` +
+          `got uid=${stat.uid}, gid=${stat.gid}, mode=${(stat.mode & 0o7777).toString(8)} at ${path}`,
+      );
+    }
+  }
+}
+
+function productionLifecycleCommand(): string[] {
+  const uid = process.getuid?.();
+  if (uid === undefined) throw new Error("Production lifecycle test requires a Unix UID.");
+  const groups = new Set([process.getgid?.(), ...(process.getgroups?.() ?? [])]);
+  if (uid === 0 || groups.has(1000)) return [process.execPath, "run", "start"];
+  if (process.env.CI !== "true") throw new Error("Production lifecycle test requires GID 1000.");
+
+  const preserved = "ALLOWED_ORIGINS,AUTH_COOKIE_SECRET,BACKUP_DIR,BACKUP_ENCRYPTION_KEY,BACKUP_ENCRYPTION_KEY_ID,COOKIE_SECURE,DATABASE_PATH,DATABASE_URL,ENABLE_DESTRUCTIVE_OPERATIONS,HOST,LOGIN_RATE_LIMIT_GLOBAL,LOGIN_RATE_LIMIT_PER_ACCOUNT,LOGIN_RATE_LIMIT_PER_IP,NODE_ENV,OPERATOROS_DATA_DIR,OPERATOROS_DEV_RELOAD,OPERATOROS_FRONTEND_DIR,OPERATOROS_ISOLATED_TEST,PORT";
+  return [
+    "sudo",
+    "-n",
+    `--preserve-env=${preserved}`,
+    "setpriv",
+    "--reuid",
+    String(uid),
+    "--regid",
+    "1000",
+    "--groups",
+    "1000",
+    "--",
+    "env",
+    `PATH=${process.env.PATH ?? "/usr/bin:/bin"}`,
+    process.execPath,
+    "run",
+    "start",
+  ];
+}
 
 async function waitForReady(url: string, timeoutMs = 3000) {
   const deadline = Date.now() + timeoutMs;
@@ -255,8 +337,9 @@ describe("server lifecycle", () => {
     const paths = resolveOperatorOSPaths({ env: { OPERATOROS_DATA_DIR: dataDir } });
     ensureOperatorOSDirectories(paths);
     createFreshDatabase(paths.databasePath);
+    prepareProductionTestDataTree(paths);
     const lockPath = join(dataDir, ".operatoros-backup-cli.lock");
-    const child = Bun.spawn([process.execPath, "run", "start"], {
+    const child = Bun.spawn(productionLifecycleCommand(), {
       cwd: join(import.meta.dir, "../../.."),
       env: {
         ...process.env,

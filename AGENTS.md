@@ -142,7 +142,7 @@ The established OperatorOS architecture is authoritative:
 - **CI/CD:** Repository-owned GitHub Actions (`.github/workflows/ci.yml`; see [.github/CI.md](.github/CI.md)).
 - **Release Qualification:** CI-qualified, scanned, attested, immutable release artifacts verified by `scripts/docker-candidate-release.py`.
 - **Deployment Script:** Canonical deployment script `scripts/docker-deploy.sh` with exclusive locking, integrity-verified SQLite backups, and project isolation.
-- **Production Runtime Identity:** Host UID/GID `1000:1000` (`mikhailryu`) matching container runtime UID/GID `1000:1000` (`bun`).
+- **Production Runtime Identity:** OperatorOS API and Caddy run as numeric UID/GID `1001:1000` in Docker's current unmapped host namespace. Host UID 1000 (`mikhailryu`) is the trusted host administrator and remains an owner/admin for existing persistent storage. GID 1000 is the runtime primary group; persistent API-data access is granted by named UID ACLs, not group permissions.
 
 The root Bun workflow is `bun install --frozen-lockfile`, `bun run dev`,
 `bun run build`, `bun run start` (after build and local runtime configuration),
@@ -248,8 +248,8 @@ Do not weaken:
 - **Role-Based Authorization:** User permissions, role boundaries, and school/tenant isolation.
 - **Input Validation & Sanitization:** TypeBox DTO schemas at API boundaries; sanitized error messages.
 - **Secret Management:** Local AES-256-GCM `OPOSFULLBACK v1` backups use `BACKUP_ENCRYPTION_KEY` distinct from `AUTH_COOKIE_SECRET` (see [secret-rotation.md](docs/runbooks/secret-rotation.md)); backups remain outside cloud services and the OCI image.
-- **Container Security:** Read-only root filesystems, dropped capabilities, `NoNewPrivileges`, non-root execution (UID/GID `1000:1000`).
-- **Database Access:** Active SQLite storage MUST remain on LUKS2-encrypted storage with local filesystem permissions (`0700` dirs, `0600` files) and strict process boundary checks.
+- **Container Security:** Read-only root filesystems, dropped capabilities, `NoNewPrivileges`, non-root API/Caddy execution (UID/GID `1001:1000`). The optional cloudflared profile retains its separately reviewed identity and secret-file boundary.
+- **Database Access:** Active SQLite/attachment storage MUST remain on LUKS2-encrypted storage. Existing ownership is not migrated. Persistent API data uses named UID 1000 and UID 1001 ACL entries, directories `02770`, and files `0660`; the owning-group ACL entry and other access remain denied. The group-class mode bits are the ACL mask, not a grant to GID 1000. Existing UID 1000-owned Caddy entries retain owner access and grant UID 1001 the named access Caddy requires; group and other remain denied. New Caddy state remains owner-only to UID 1001. UID 1000 is the trusted host administrator and can access Caddy keys through host administration. Do not grant API-data ACLs or GID-based access to Caddy keys. Private temporary material, plaintext deployment snapshots, and secret files retain `0700`/`0600` modes.
 
 An application deployment MUST NOT weaken mandatory application security controls, and MUST NOT silently expand into optional or deferred host-security hardening (such as LUKS auto-unlock/keyslot removal, `/etc/crypttab`, GRUB/initramfs rebuilds, historical media sanitization, unrelated service credential rotation, or host reboots) unless required by a confirmed prerequisite and explicitly authorized. Only the system owner may authorize a narrowly scoped, temporary security exception, recorded with explicit scope, remaining risk, and review condition; temporary exceptions MUST NOT become permanent default policy. Treat accidental secret or key exposure as a targeted rotation incident preserving `BACKUP_ENCRYPTION_PREVIOUS_KEYS`.
 
@@ -411,7 +411,7 @@ Explicit owner authorization MUST be obtained before:
 2. Production database modification, restore, or reset.
 3. Destructive, irreversible, or incompatible database migrations.
 4. Architecture replacement or runtime changes.
-5. Changes to container identity (UID/GID `1000:1000`) or storage ownership.
+5. Changes to the approved container identity (UID/GID `1001:1000`) or storage ownership.
 6. Permission escalation, sudoers modifications, or Docker group changes.
 7. Changes to production network exposure or ingress routes.
 8. Removal of existing supported functionality.
@@ -462,7 +462,7 @@ flowchart LR
 - **Exit condition:** An immutable CI-built artifact for the exact target SHA has passed all qualification gates.
 
 ### Phase 4 — Canonical Deployment
-- Before mutation: complete the deployment preflight (release identity, live server/release/schema, `OPERATOROS_DEPLOY_DIR`/`OPERATOROS_DATA_DIR`, health, LUKS2 storage & UID `1000:1000` isolation, `>= 10 GiB` reserve, recovery prerequisites, and explicit owner authorization). See [ubuntu-server-deployment.md](docs/runbooks/ubuntu-server-deployment.md).
+- Before mutation: complete the deployment preflight (release identity, live server/release/schema, `OPERATOROS_DEPLOY_DIR`/`OPERATOROS_DATA_DIR`, health, LUKS2 storage, UID/GID `1001:1000`, approved GID 1000 membership, unchanged existing owners, exact named-UID ACLs and modes, `>= 10 GiB` reserve, recovery prerequisites, and explicit owner authorization). See [ubuntu-server-deployment.md](docs/runbooks/ubuntu-server-deployment.md).
 - **Exclusivity:** Execute under one responsible context holding `.deploy.lock` (and `.maintenance_lock` during migration); MUST NOT run parallel mutations or restart stopped writers.
 - **Without schema migration:** Run `scripts/docker-deploy.sh deploy` (validates schema compatibility, saves `0600` pre-deploy snapshot in `.snapshots/`, switches release cleanly, verifies health). Do not run unnecessary migrations.
 - **With schema migration:** Run `scripts/docker-deploy.sh migrate` over the direct supported migration path (stops writers + `--restart=no`, checks `scripts/verify-writer-quiescence.py`, creates attachment-aware encrypted backup + independent `restore-disposable`, runs `migrate-operational` + `validate`, activates release, verifies health). MUST NOT bypass writer quiescence or encrypted backup/restore verification.

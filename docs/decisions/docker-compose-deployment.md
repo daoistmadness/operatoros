@@ -22,8 +22,10 @@ intended source schema is defined by
 [`packages/db/src/manifest.ts`](../../packages/db/src/manifest.ts); this record
 does not imply production has migrated to it. Docker Engine and Docker Compose are the single
 canonical production container deployment architecture for OperatorOS on OPRSERVER.
-Production runs under UID/GID 1000:1000 with Caddy reverse proxy, Tailscale HTTPS
-ingress, and persistent LUKS2-backed SQLite storage. Podman and Quadlet alternatives
+Production API and Caddy processes run as UID/GID 1001:1000 with Caddy reverse proxy,
+Tailscale HTTPS ingress, and persistent LUKS2-backed SQLite storage. Host UID 1000 is
+the trusted host administrator and retains existing data ownership; persistent API
+data access is granted to named UIDs without changing owners. Podman and Quadlet alternatives
 are discontinued. Native Bun is the single canonical development runtime. Ongoing preflight, migration, and acceptance rules live in [the Ubuntu server deployment runbook](../runbooks/ubuntu-server-deployment.md).
 
 ## Canonical source files
@@ -59,6 +61,21 @@ available with the Tunnel profile disabled. Caddy stays in place because
 Tailscale Serve currently forwards HTTPS to its loopback listener. SQLite
 remains a host-mounted file-backed database; no database container or schema
 migration is introduced.
+
+The production API and Caddy use numeric UID/GID `1001:1000`; the optional
+`cloudflared` profile retains its separate `1000:1000` identity. Existing
+persistent ownership is not changed. API data directories use mode `02770` and
+durable files use `0660` as the POSIX ACL mask: named UID 1000 and UID 1001
+entries provide their approved access, while the owning-group ACL entry and
+other access remain denied. Existing UID 1000-owned Caddy entries retain owner
+access and grant UID 1001 the named access Caddy requires; group and other
+remain denied. New Caddy state stays owner-only to UID 1001. UID 1000 is trusted
+with host-level administrative access, including Caddy TLS private keys;
+container identity is not a confidentiality boundary against that administrator.
+Do not grant API-data ACLs or GID-based access to Caddy keys. Temporary
+plaintext, scratch, and secret files retain `0700`/`0600`.
+Deployment checks must fail closed on unexpected ACL entries, ownership, modes,
+or mounts.
 
 Cloudflare Tunnel is an optional egress connection, not an application
 dependency. No Cloudflare account resources, Access policies, Workers, R2, D1,

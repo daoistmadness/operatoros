@@ -8,6 +8,7 @@ Notable user-facing changes are recorded here.
 - Align Caddy Alpine BusyBox package pins with the pinned base image's repository ([#489](https://github.com/daoistmadness/operatoros/pull/489)).
 - Align API Alpine BusyBox package pins with the pinned Bun image's repository ([#488](https://github.com/daoistmadness/operatoros/pull/488)).
 - Include bounded, redacted Docker build failure output in candidate qualification logs ([#487](https://github.com/daoistmadness/operatoros/pull/487)).
+- Run the production API and Caddy as UID/GID `1001:1000`, preserve existing data ownership, and qualify named-UID ACL access while denying owning-group and other access.
 - Update transitive `semver` to patched 6.3.2 ([#485](https://github.com/daoistmadness/operatoros/pull/485)).
 - Remove obsolete root-level workbook copies after confirming no repository or owner dependency ([#484](https://github.com/daoistmadness/operatoros/pull/484)).
 - Use deterministic synthetic geometric images for the API school-logo test fixtures ([#483](https://github.com/daoistmadness/operatoros/pull/483)).

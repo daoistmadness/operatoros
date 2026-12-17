@@ -9,7 +9,7 @@ import { actor } from "./core";
 import type { AuthContext } from "../auth/service";
 import { verifyPasswordSync } from "../auth/password";
 import { isFirstAdminSetupRequired, restoreAdministratorCredentialMatches, restoreIdentityState } from "../auth/admin-state";
-import { assertMigrationLedgerShape, compareSchemaVersions, CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, openDatabase, PROTECTED_DATABASE_BASENAME, REQUIRED_TABLES as DATABASE_REQUIRED_TABLES, schemaFingerprint, type SqliteClient } from "@operatoros/db";
+import { assertMigrationLedgerShape, compareSchemaVersions, CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, ensureOperatorOSDataDirectory, ensureOperatorOSDataFile, openDatabase, operatorOSDataDirectoryMode, operatorOSDataFileMode, PROTECTED_DATABASE_BASENAME, REQUIRED_TABLES as DATABASE_REQUIRED_TABLES, schemaFingerprint, type SqliteClient } from "@operatoros/db";
 import { BACKUP_ENVELOPE_MAGIC, BACKUP_ENVELOPE_VERSION, BACKUP_ENCRYPTION_ALGORITHM, backupSha256, decryptBackupFileSync, encryptBackupFileSync, hashBackupFileSync, isEncryptedBackupFile, type BackupEncryptionConfig, type BackupFileVerification } from "../security/backup-crypto";
 import { appendRestoreAudit, restoreAuditReason, type RestoreAuditEvent, type RestoreAuditOutcome } from "./restore-audit";
 import { performRestoreSwap, type RestoreFileSystem } from "./restore-transaction";
@@ -53,7 +53,7 @@ function backupRoot(config: SafetyConfig): string {
   if (basename(path) === PROTECTED_DATABASE_BASENAME) throw new Error("BACKUP_DIR cannot be the protected database.");
   return path;
 }
-function ensureRoot(config: SafetyConfig): string { const path = backupRoot(config); mkdirSync(path, { recursive: true, mode: 0o700 }); chmodSync(path, 0o700); return path; }
+function ensureRoot(config: SafetyConfig): string { const path = backupRoot(config); mkdirSync(path, { recursive: true, mode: operatorOSDataDirectoryMode() }); ensureOperatorOSDataDirectory(path); return path; }
 function sha256(path: string): string { return hashBackupFileSync(path); }
 function rows(context: AuthContext, sql: string, params: any[] = []): Row[] { return context.database.client.query(sql).all(...params) as Row[]; }
 function row(context: AuthContext, sql: string, params: any[] = []): Row | null { return (context.database.client.query(sql).get(...params) as Row | null) ?? null; }
@@ -120,15 +120,16 @@ function verifyBackupArtifact(path: string, expectedSize: number, expectedChecks
 }
 
 function audit(root: string, event: string, values: Record<string, unknown> = {}): void {
-  mkdirSync(root, { recursive: true, mode: 0o700 });
+  mkdirSync(root, { recursive: true, mode: operatorOSDataDirectoryMode() });
+  ensureOperatorOSDataDirectory(root);
   const path = `${root}/backup_operations_audit.jsonl`;
-  appendFileSync(path, `${JSON.stringify({ timestamp: now(), event, ...values })}\n`, { mode: 0o600 });
-  chmodSync(path, 0o600);
+  appendFileSync(path, `${JSON.stringify({ timestamp: now(), event, ...values })}\n`, { mode: operatorOSDataFileMode() });
+  ensureOperatorOSDataFile(path);
 }
 function assertOperationsAuditWritable(root: string): void {
   const path = `${root}/backup_operations_audit.jsonl`;
-  appendFileSync(path, "", { mode: 0o600 });
-  chmodSync(path, 0o600);
+  appendFileSync(path, "", { mode: operatorOSDataFileMode() });
+  ensureOperatorOSDataFile(path);
 }
 function recordRestoreEvent(root: string, event: RestoreAuditEvent, outcome: RestoreAuditOutcome, filename: string, actor: string, operationId: string, snapshot: string | null, reason: string | null): void {
   try { appendRestoreAudit(root, { event, outcome, target_filename: backupFile.test(filename) ? filename : "unknown", authenticated_username: actor, operation_id: operationId, pre_restore_snapshot_filename: snapshot, reason }); }
@@ -354,8 +355,9 @@ function createBackup(context: AuthContext, config: SafetyConfig, trigger: "manu
       encrypted: true, format_version: 1, algorithm: "aes-256-gcm", key_id: config.backupEncryption.activeKeyId,
       source_db_path: basename(active), backup_tool_version: "1.0",
     };
-    writeFileSync(metadataTemporary, `${JSON.stringify(metadata, null, 2)}\n`, { mode: 0o600 });
-    chmodSync(metadataTemporary, 0o600);
+    writeFileSync(metadataTemporary, `${JSON.stringify(metadata, null, 2)}\n`, { mode: operatorOSDataFileMode() });
+    chmodSync(encryptedTemporary, operatorOSDataFileMode());
+    chmodSync(metadataTemporary, operatorOSDataFileMode());
     syncFile(encryptedTemporary);
     syncFile(metadataTemporary);
     renameSync(encryptedTemporary, `${root}/${filename}`);
@@ -994,6 +996,7 @@ function restore(context: AuthContext, config: SafetyConfig, filename: string, b
           if (!config.reportStorageDir) throw Object.assign(new Error("UPP report storage is required to restore referenced files."), { status: 409, code: "UPP_REPORT_STORAGE_UNAVAILABLE" });
           installBackupAttachments(config.reportStorageDir, contents.attachments);
         }
+        chmodSync(candidate, operatorOSDataFileMode());
         return {};
       });
       snapshot = createBackup(context, config, "pre_restore_auto", filename);
