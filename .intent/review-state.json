@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "efc949a197a239e7f1cd7000d9757f4ef904de2f937e314597a28b695bfbff98",
+      "fingerprint": "59f22017f8575ae12207bd858687f91a87eaa780bd5f336fef0d53baf5ea485e",
       "snapshot": {
-        "CHANGELOG.md": "9beabd5df534d7e9b1b4561410c488a2fccd2ed75db21b6da03880ce516c8a71"
+        "CHANGELOG.md": "ec0aafadb95684cc745fcdca4dfc712628b355c85fba4e8d4b8d9f5497a30e76"
       },
-      "head": "333d0ad627ca8c6caf0c7c42b39aab7662018c21",
+      "head": "3613bab37bf2023217bb750f486c4a67fb7d1d50",
       "outcome": "no-change",
-      "reason": "This Docker fix aligns API runtime BusyBox pins with the pinned Bun base; a test locks the expected pin set, and the changelog records the user-visible release note. No agent skill guidance or planning artifacts changed. Evidence: deploy/docker/Containerfile.api, scripts/tests/test_docker_candidate_qualification.py, CHANGELOG.md.",
+      "reason": "Added the GitHub-assigned PR #488 to the Docker package-pin changelog entry. No agent skill guidance or planning artifacts changed. Evidence: CHANGELOG.md.",
       "evidence": [
-        "Changed: CHANGELOG.md at 333d0ad627ca8c6caf0c7c42b39aab7662018c21"
+        "Changed: CHANGELOG.md at 3613bab37bf2023217bb750f486c4a67fb7d1d50"
       ]
     },
     "source:COMMANDS.md": {
