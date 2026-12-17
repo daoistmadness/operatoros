@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "21bdca343b76ab941653aa25d98d04a9a6414d624f3068a0409dc8abdb9def46",
+      "fingerprint": "d951c54fc40be984f2326f0950a4d1f1bac096f441425c7940a8091abd8b7e59",
       "snapshot": {
-        "CHANGELOG.md": "c2ecf0bfc29990996981e52a251af31405f4b63b8234cc32bcde5a53ba2b2cd4"
+        "CHANGELOG.md": "86ee3a34e4a1ff0c3aebefcff44f70879fc765a3374e4af20748257f8af6ff20"
       },
-      "head": "0a3a523be51a54f0bada84b08018fb4bc819ddbf",
+      "head": "c2e365f79f65c2a01b82f059d8dfe2df2266a6e4",
       "outcome": "no-change",
-      "reason": "Reviewed the lockfile and changelog changes: semver is patched from 6.3.1 to 6.3.2 without changing its major or minor API, no Elysia guidance or examples changed, and no skill planning artifacts need updates.",
+      "reason": "Added the assigned PR #485 link to the existing Unreleased security-fix bullet; this changelog reference requires no changes to skill guidance or planning records.",
       "evidence": [
-        "Changed: CHANGELOG.md at 0a3a523be51a54f0bada84b08018fb4bc819ddbf"
+        "Changed: CHANGELOG.md at c2e365f79f65c2a01b82f059d8dfe2df2266a6e4"
       ]
     },
     "source:COMMANDS.md": {
