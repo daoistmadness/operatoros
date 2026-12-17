@@ -10793,16 +10793,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "7b96c0025e60dfa0ecb9dde14b56f4a4147640bb5e8a1ef532fd5739b5743c0e",
+      "fingerprint": "9e9b63aa1066a9e06c9db63859ecdd08bd7acba5a8777185607eab7993a7c26b",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "14dfc7b4a2d80acd49c0f8ecc08d79fb0c50df3c6161c3349b873ed54c0b1b48"
+        "scripts/docker-candidate-qualification.py": "1adb5760aff93c6364da727398a954d9726279fcae888bc3c2bfcde2ab35c28a"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "90f4d31c62d8760eead074d79c933e179eca220e",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: This infrastructure-only change adds bounded redacted diagnostics to the Docker candidate build and a regression test; no agent skill guidance or planning artifacts changed. Evidence: scripts/docker-candidate-qualification.py, scripts/tests/test_docker_candidate_qualification.py, and CHANGELOG.md.",
+      "reason": "Reviewed rollback qualification script and test changes; agent guidance and skill assets are unchanged.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: scripts/docker-candidate-qualification.py at 532c6c16a6123bdd4a21383b74870662cfb3c655"
+        "Changed: scripts/docker-candidate-qualification.py at 90f4d31c62d8760eead074d79c933e179eca220e"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10819,15 +10818,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "ff1098bd7e0ddb71e1f02bb6f1ffd5963bcc85615cf24dde0ad446368c9ced47",
+      "fingerprint": "c1ac9475b983904068cc54ef411b551bd838d123cfc0d615cc414dd8194ec341",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "e4aed79d401151d158631f92aadbba29080fde22e50e1d9c9d863947661b2e7a"
+        "scripts/tests/test_docker_candidate_qualification.py": "2259f38449bafa08ac74b7acb65713c86eaeabfcdfa5044abac55fda2d8b5178"
       },
-      "head": "ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d",
+      "head": "90f4d31c62d8760eead074d79c933e179eca220e",
       "outcome": "no-change",
-      "reason": "Reviewed the API BusyBox minimum-version floor, qualification assertion, and changelog entry; existing release guidance remains accurate and needs no skill changes.",
+      "reason": "Reviewed rollback qualification script and test changes; agent guidance and skill assets are unchanged.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 90f4d31c62d8760eead074d79c933e179eca220e"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
