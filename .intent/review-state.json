@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "8dd1699653cb3062e3f2ef57332cc682d531f54960b7b8453e90d11a9863fbdc",
+      "fingerprint": "dc8723d1bd7d79340cafce88e5e512b2ec8f533a4487bb21990026456b698609",
       "snapshot": {
-        "CHANGELOG.md": "cd2c3b6d5a557bcd6424788c1093b45a6ddf4482477bdf5b8adcc0a1e26dfbf5"
+        "CHANGELOG.md": "bd8cbbd5ec70ba82aaddd255f367da30f9f5a4d336a562db4775ee76758c4538"
       },
-      "head": "187a70f10db35e34e52fa132de9951bbca338458",
+      "head": "207bae77089de0f44b7db58da4cd6d5427116b40",
       "outcome": "no-change",
-      "reason": "Only the API runtime BusyBox pins, their Docker candidate assertion, and changelog changed; the available Elysia guidance is unaffected.",
+      "reason": "Added GitHub-assigned PR #490 to the API Alpine security-fix changelog entry. No agent skill guidance or planning artifacts changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 187a70f10db35e34e52fa132de9951bbca338458"
+        "Changed: CHANGELOG.md at 207bae77089de0f44b7db58da4cd6d5427116b40"
       ]
     },
     "source:COMMANDS.md": {
