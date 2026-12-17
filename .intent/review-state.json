@@ -2942,15 +2942,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "210181d4337155cc8fea24119354475ba49be7e914477dc659321d7ab2d13a16",
+      "fingerprint": "63b0b34ff67fb99a5ab95b228b03c76666f55fa19f511975d8c60f3a77b076b7",
       "snapshot": {
-        "CHANGELOG.md": "f73a65945608fb438b1369f1bea8f4a97db6927dc8828b0e839a54a50d087be7"
+        "CHANGELOG.md": "8a73a87a538146b144e2f2dbb625c469d97e1a47587f3e43e45a03b26afa02d4"
       },
-      "head": "ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d",
+      "head": "ca8fbb6b10c65cac6d41bd169ba659bf98f27c22",
       "outcome": "no-change",
-      "reason": "Reviewed the API BusyBox minimum-version floor, qualification assertion, and changelog entry; existing release guidance remains accurate and needs no skill changes.",
+      "reason": "Recorded GitHub-assigned PR #491 on the BusyBox version-floor changelog entry; no agent skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d"
+        "Changed: CHANGELOG.md at ca8fbb6b10c65cac6d41bd169ba659bf98f27c22"
       ]
     },
     "source:COMMANDS.md": {
