@@ -36,8 +36,18 @@ function prepareProductionTestDataTree(paths: ReturnType<typeof resolveOperatorO
     if (result.exitCode !== 0) throw new Error("Unable to assign GID 1000 to the synthetic production data tree.");
   }
 
-  for (const directory of directories) chmodSync(directory, 0o2770);
-  for (const file of files) chmodSync(file, 0o660);
+  const groups = new Set([process.getgid?.(), ...(process.getgroups?.() ?? [])]);
+  if (uid === 0 || groups.has(1000)) {
+    for (const directory of directories) chmodSync(directory, 0o2770);
+    for (const file of files) chmodSync(file, 0o660);
+  } else {
+    if (process.env.CI !== "true") throw new Error("Production lifecycle test requires GID 1000 permission management.");
+    const directoryModes = Bun.spawnSync(["sudo", "-n", "chmod", "2770", "--", ...directories]);
+    const fileModes = Bun.spawnSync(["sudo", "-n", "chmod", "0660", "--", ...files]);
+    if (directoryModes.exitCode !== 0 || fileModes.exitCode !== 0) {
+      throw new Error("Unable to apply production modes to the synthetic data tree.");
+    }
+  }
 
   for (const [path, mode] of [
     ...directories.map((path) => [path, 0o2770] as const),
@@ -45,7 +55,10 @@ function prepareProductionTestDataTree(paths: ReturnType<typeof resolveOperatorO
   ]) {
     const stat = lstatSync(path);
     if (stat.uid !== uid || stat.gid !== 1000 || (stat.mode & 0o7777) !== mode) {
-      throw new Error(`Synthetic production data path does not satisfy its UID/GID/mode contract: ${path}`);
+      throw new Error(
+        `Synthetic production data path contract mismatch: expected uid=${uid}, gid=1000, mode=${mode.toString(8)}; ` +
+          `got uid=${stat.uid}, gid=${stat.gid}, mode=${(stat.mode & 0o7777).toString(8)} at ${path}`,
+      );
     }
   }
 }

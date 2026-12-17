@@ -746,15 +746,15 @@
       ]
     },
     "source:apps/api/tests/lifecycle.test.ts": {
-      "fingerprint": "0071f60ac3e5384f102bfb99f498e730689a623342aa5373d1e968c5da44e015",
+      "fingerprint": "6f1e661c8fe90ad62730625c7d4bb326c35750922fc0f26b98c7226958395cde",
       "snapshot": {
-        "apps/api/tests/lifecycle.test.ts": "5057761a0659f711cb9e5e4e38b1636bbcb16715aadbe426433d155b785487e2"
+        "apps/api/tests/lifecycle.test.ts": "65f2d11adbad307806f6b1b35da9ee0cff87aea74f8f692e2a2c5bbaf5da3727"
       },
-      "head": "71b5a66637f85c54990554a9e0b9b1415e6d2204",
+      "head": "694ca611ce42906ae8f24c54f59669f68da119b8",
       "outcome": "no-change",
-      "reason": "Reviewed the production SIGTERM test fixture: it applies the required GID 1000 directory/file contract only to its exact synthetic temporary paths and keeps production data-directory validation unchanged. This test-only correction does not change Elysia guidance or planning artifacts; the full API suite passes 570/570.",
+      "reason": "Reviewed the production lifecycle fixture correction: on CI runners outside GID 1000 it uses the repository's established noninteractive-sudo pattern to set the GID and setgid/file modes on only the exact synthetic test paths, then verifies each path. No production code or Elysia/planning guidance changed. Full API suite passes 570/570.",
       "evidence": [
-        "Changed: apps/api/tests/lifecycle.test.ts at 71b5a66637f85c54990554a9e0b9b1415e6d2204"
+        "Changed: apps/api/tests/lifecycle.test.ts at 694ca611ce42906ae8f24c54f59669f68da119b8"
       ]
     },
     "source:apps/web/src/hooks/useBackupQueries.ts": {
