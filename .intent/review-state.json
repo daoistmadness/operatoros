@@ -3,14 +3,14 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "01d062e7286e9e088754e2842255dbf2dcd6bd5b83f8b45ef1d4c48b06ce7cbb",
+      "fingerprint": "56895e064cc1e6014bb0f6b7208fd7c7c5801e3adc1311a6b135802bd0494ddd",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
         "AGENTS.md": "119c1789200aa0240280f89522e6dd358a7c71ef3534e07c85bdd0c2aba81808",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "dbe7d942cbe302c47cc2400caaea175a9cf8cc95319b1181fbdb4c1e05b532f6",
+        "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ec4baf4bfb853f3993a6fff2c0b59e188161ae53",
+      "head": "0a3a523be51a54f0bada84b08018fb4bc819ddbf",
       "outcome": "no-change",
-      "reason": "The root override and Bun lockfile move ExcelJS transitive unzipper from the advisory-affected 0.12.4 to verified patched 0.12.5; no Elysia API or guidance behavior changed.",
+      "reason": "Reviewed the lockfile and changelog changes: semver is patched from 6.3.1 to 6.3.2 without changing its major or minor API, no Elysia guidance or examples changed, and no skill planning artifacts need updates.",
       "evidence": [
-        "Changed: bun.lock, package.json at ec4baf4bfb853f3993a6fff2c0b59e188161ae53"
+        "Changed: bun.lock at 0a3a523be51a54f0bada84b08018fb4bc819ddbf"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "1780126721c8de70fef6885d4a3cf42dfd1250665b111194d5f2033a04e3860c",
+      "fingerprint": "3b3429c136cf855a57e877d216817af4e4b8817431f621efde8cca133fec051f",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
@@ -62,7 +62,7 @@
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "dbe7d942cbe302c47cc2400caaea175a9cf8cc95319b1181fbdb4c1e05b532f6",
+        "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ec4baf4bfb853f3993a6fff2c0b59e188161ae53",
+      "head": "0a3a523be51a54f0bada84b08018fb4bc819ddbf",
       "outcome": "no-change",
-      "reason": "The root override and Bun lockfile move ExcelJS transitive unzipper from the advisory-affected 0.12.4 to verified patched 0.12.5; no Elysia API or guidance behavior changed.",
+      "reason": "Reviewed the lockfile and changelog changes: semver is patched from 6.3.1 to 6.3.2 without changing its major or minor API, no Elysia guidance or examples changed, and no skill planning artifacts need updates.",
       "evidence": [
-        "Changed: bun.lock, package.json at ec4baf4bfb853f3993a6fff2c0b59e188161ae53"
+        "Changed: bun.lock at 0a3a523be51a54f0bada84b08018fb4bc819ddbf"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "7acd00aff952b430e6e0aceb82a0cdf9bf994526261ba91e8203402a6f146a17",
+      "fingerprint": "d951c54fc40be984f2326f0950a4d1f1bac096f441425c7940a8091abd8b7e59",
       "snapshot": {
-        "CHANGELOG.md": "be799a3c12f08c3a8054e05d4889b99f66de7b97247da37ee101b6f37936cf66"
+        "CHANGELOG.md": "86ee3a34e4a1ff0c3aebefcff44f70879fc765a3374e4af20748257f8af6ff20"
       },
-      "head": "051095cfefd892c7518538c0d0308a9061fb667d",
+      "head": "c2e365f79f65c2a01b82f059d8dfe2df2266a6e4",
       "outcome": "no-change",
-      "reason": "The only change is adding assigned PR #484 to the approved changelog line; no skill guidance changed.",
+      "reason": "Added the assigned PR #485 link to the existing Unreleased security-fix bullet; this changelog reference requires no changes to skill guidance or planning records.",
       "evidence": [
-        "Changed: CHANGELOG.md at 051095cfefd892c7518538c0d0308a9061fb667d"
+        "Changed: CHANGELOG.md at c2e365f79f65c2a01b82f059d8dfe2df2266a6e4"
       ]
     },
     "source:COMMANDS.md": {
