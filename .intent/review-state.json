@@ -2926,15 +2926,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "4f318775f94f2eb241639ecd0dfcdbf71e45843f5bfe3d15049503b09155ccce",
+      "fingerprint": "842a0f754cf802b60f4fcd53b0453d3a63c94dee5738fdde95c8d1827568828a",
       "snapshot": {
-        "CHANGELOG.md": "e57c760468974bb4da781a592789b28d1ad18e8541b0296db6ad11dc5251c4b4"
+        "CHANGELOG.md": "abde10c25753a6536ac500f2cee5779360aae023f6ad86aff7072faf883f774a"
       },
-      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
+      "head": "462a6e9e2de61d9bb4ce6b89ca4ec951c662f50e",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Resolved the latest main changes for PR #487 together with CP06; the combined changelog and Docker candidate qualification changes do not alter registered Elysia guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
+        "Changed: CHANGELOG.md at 462a6e9e2de61d9bb4ce6b89ca4ec951c662f50e"
       ]
     },
     "source:COMMANDS.md": {
@@ -10760,15 +10760,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "4f9d91f1e2d46d44e84c41919d305c323b2ea4059537eb2682c02a64cce9a1e8",
+      "fingerprint": "7b96c0025e60dfa0ecb9dde14b56f4a4147640bb5e8a1ef532fd5739b5743c0e",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "35949e3a1d408ce7b6ff5fed9ef1798befcaf4b1013b8536129b4e9afbfed149"
+        "scripts/docker-candidate-qualification.py": "14dfc7b4a2d80acd49c0f8ecc08d79fb0c50df3c6161c3349b873ed54c0b1b48"
       },
-      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
+      "head": "462a6e9e2de61d9bb4ce6b89ca4ec951c662f50e",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Resolved the latest main changes for PR #487 together with CP06; the combined changelog and Docker candidate qualification changes do not alter registered Elysia guidance.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
+        "Changed: scripts/docker-candidate-qualification.py at 462a6e9e2de61d9bb4ce6b89ca4ec951c662f50e"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10785,15 +10785,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "0ef71b9ed8013d37eb69cb9987aebd3bba22ed0f3daacf91b984d2911aa89ada",
+      "fingerprint": "157fd950c3f249200b75eb0bb461b7b9e0ceb7672ff6acd00fcbcb7380d078b4",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "d9e1dee32d856d5a1ab223599d6e7377a6d5c35be997357f2a08179235942005"
+        "scripts/tests/test_docker_candidate_qualification.py": "d666da911d7f3176f7235fdff382bd977cfd8723a5332f2900f5601cf358f016"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "462a6e9e2de61d9bb4ce6b89ca4ec951c662f50e",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "Reviewed PR #487's added candidate qualification regression test; it is infrastructure coverage and does not change registered Intent guidance.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 462a6e9e2de61d9bb4ce6b89ca4ec951c662f50e"
       ]
     },
     "source:scripts/docker-candidate-release.py": {

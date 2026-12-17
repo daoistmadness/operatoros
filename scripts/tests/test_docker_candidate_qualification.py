@@ -17,6 +17,31 @@ spec.loader.exec_module(qualification)
 
 
 class DockerCandidatePathTests(unittest.TestCase):
+    def test_build_failure_log_tail_is_bounded_and_redacts_secrets(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            log_path = Path(temporary) / "build.log"
+            log_path.write_text(
+                "old line\n"
+                + "ordinary diagnostic\n" * 45
+                + "token=synthetic-secret-sentinel\n"
+                + "Authorization: Basic synthetic-auth-sentinel\n"
+                + "GITHUB_TOKEN=synthetic-gh-token\n"
+                + "request https://user:password@registry.example/path?access_token=another-secret\n",
+                encoding="utf-8",
+            )
+
+            tail = qualification.build_failure_log_tail(log_path)
+
+        self.assertLessEqual(len(tail.splitlines()), qualification.BUILD_FAILURE_LOG_LINES)
+        self.assertLessEqual(max(map(len, tail.splitlines())), qualification.BUILD_FAILURE_LINE_CHARS)
+        self.assertNotIn("synthetic-secret-sentinel", tail)
+        self.assertNotIn("synthetic-auth-sentinel", tail)
+        self.assertNotIn("synthetic-gh-token", tail)
+        self.assertNotIn("password", tail)
+        self.assertNotIn("another-secret", tail)
+        self.assertIn("token=[REDACTED]", tail)
+        self.assertIn("https://[REDACTED]", tail)
+
     def test_application_image_requires_the_current_inventory_migration_source(self):
         with patch.object(qualification, "run") as command:
             qualification.verify_application_image("localhost/operatoros-api:synthetic")

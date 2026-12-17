@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Include bounded, redacted Docker build failure output in candidate qualification logs ([#487](https://github.com/daoistmadness/operatoros/pull/487)).
 - Run the production API and Caddy as UID/GID `1001:1000`, preserve existing data ownership, and qualify named-UID ACL access while denying owning-group and other access.
 - Update transitive `semver` to patched 6.3.2 ([#485](https://github.com/daoistmadness/operatoros/pull/485)).
 - Remove obsolete root-level workbook copies after confirming no repository or owner dependency ([#484](https://github.com/daoistmadness/operatoros/pull/484)).
