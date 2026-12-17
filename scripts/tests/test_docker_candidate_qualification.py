@@ -535,6 +535,19 @@ class DockerCandidatePathTests(unittest.TestCase):
 
             self.assertEqual(rollback_target.read_text(encoding="utf-8"), "DO NOT REPLACE\n")
 
+    def test_synthetic_storage_validation_runs_as_root_for_private_fixture_paths(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data_dir = root / "data"
+            deploy_dir = root / "deploy"
+            with patch.object(qualification, "run") as run:
+                qualification.validate_synthetic_runtime_storage(data_dir, deploy_dir)
+
+        command = run.call_args.args[0]
+        self.assertEqual(command[:4], ["sudo", "-n", "bash", "-c"])
+        self.assertEqual(command[-2:], [str(data_dir), str(deploy_dir)])
+        self.assertEqual(run.call_args.kwargs, {"timeout": 30})
+
     def test_private_root_cleanup_removes_only_the_runner_owned_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
             runner_temp = Path(temporary)
