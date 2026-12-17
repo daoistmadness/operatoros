@@ -481,6 +481,60 @@ class DockerCandidatePathTests(unittest.TestCase):
         with patch.object(qualification, "run", side_effect=git):
             self.assertEqual(qualification.rollback_source_commit(branch, "refs/heads/feature"), main)
 
+    def test_rollback_fixture_uses_candidate_recipe_and_preserves_prior_app_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            candidate_context = root / "candidate"
+            rollback_context = root / "rollback"
+            candidate_containerfile = candidate_context / "deploy/docker/Containerfile.api"
+            rollback_containerfile = rollback_context / "deploy/docker/Containerfile.api"
+            candidate_containerfile.parent.mkdir(parents=True)
+            rollback_containerfile.parent.mkdir(parents=True)
+            candidate_containerfile.write_text(
+                "FROM alpine\nRUN apk upgrade\n",
+                encoding="utf-8",
+            )
+            rollback_containerfile.write_text(
+                "FROM alpine\nRUN apk add old-package=1\n",
+                encoding="utf-8",
+            )
+            rollback_app_source = rollback_context / "apps/api/src/server.ts"
+            rollback_app_source.parent.mkdir(parents=True)
+            rollback_app_source.write_text("prior application source\n", encoding="utf-8")
+
+            qualification.prepare_rollback_containerfile(candidate_context, rollback_context)
+
+            self.assertEqual(
+                rollback_containerfile.read_text(encoding="utf-8"),
+                "FROM alpine\nRUN apk upgrade\n",
+            )
+            self.assertEqual(
+                rollback_app_source.read_text(encoding="utf-8"),
+                "prior application source\n",
+            )
+
+    def test_rollback_fixture_rejects_symlinked_containerfiles(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            candidate_context = root / "candidate"
+            rollback_context = root / "rollback"
+            candidate_containerfile = candidate_context / "deploy/docker/Containerfile.api"
+            rollback_containerfile = rollback_context / "deploy/docker/Containerfile.api"
+            candidate_containerfile.parent.mkdir(parents=True)
+            rollback_containerfile.parent.mkdir(parents=True)
+            candidate_containerfile.write_text("FROM alpine\n", encoding="utf-8")
+            rollback_target = root / "outside-containerfile"
+            rollback_target.write_text("DO NOT REPLACE\n", encoding="utf-8")
+            rollback_containerfile.symlink_to(rollback_target)
+
+            with self.assertRaisesRegex(
+                qualification.QualificationFailure,
+                "rollback_containerfile_invalid",
+            ):
+                qualification.prepare_rollback_containerfile(candidate_context, rollback_context)
+
+            self.assertEqual(rollback_target.read_text(encoding="utf-8"), "DO NOT REPLACE\n")
+
     def test_private_root_cleanup_removes_only_the_runner_owned_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
             runner_temp = Path(temporary)
