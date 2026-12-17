@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "cd683c9754ff526b34671ed174a4556953e88329c3d8add7f41ca5a117b1e8ec",
+      "fingerprint": "59f22017f8575ae12207bd858687f91a87eaa780bd5f336fef0d53baf5ea485e",
       "snapshot": {
-        "CHANGELOG.md": "abda1ff262c73cf0d1c534b553b737807907a885297ef827b85cd355f4425df8"
+        "CHANGELOG.md": "ec0aafadb95684cc745fcdca4dfc712628b355c85fba4e8d4b8d9f5497a30e76"
       },
-      "head": "d9ba5de092efd854f79567c8533606c504914500",
+      "head": "3613bab37bf2023217bb750f486c4a67fb7d1d50",
       "outcome": "no-change",
-      "reason": "Updated the Docker candidate diagnostic changelog bullet with GitHub-assigned PR #487; no agent skill guidance or planning artifacts changed. Evidence: CHANGELOG.md.",
+      "reason": "Added the GitHub-assigned PR #488 to the Docker package-pin changelog entry. No agent skill guidance or planning artifacts changed. Evidence: CHANGELOG.md.",
       "evidence": [
-        "Changed: CHANGELOG.md at d9ba5de092efd854f79567c8533606c504914500"
+        "Changed: CHANGELOG.md at 3613bab37bf2023217bb750f486c4a67fb7d1d50"
       ]
     },
     "source:COMMANDS.md": {
@@ -10791,15 +10791,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "157fd950c3f249200b75eb0bb461b7b9e0ceb7672ff6acd00fcbcb7380d078b4",
+      "fingerprint": "9b59ef7b144188d59ab3d7a0d1f139bbb13913c73108692da8547d85b6ee4bb5",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "d666da911d7f3176f7235fdff382bd977cfd8723a5332f2900f5601cf358f016"
+        "scripts/tests/test_docker_candidate_qualification.py": "6b05c7567425260bd56480cefee63f7985a81fcaff12795056e881f88b56c061"
       },
-      "head": "532c6c16a6123bdd4a21383b74870662cfb3c655",
+      "head": "333d0ad627ca8c6caf0c7c42b39aab7662018c21",
       "outcome": "no-change",
-      "reason": "This infrastructure-only change adds bounded redacted diagnostics to the Docker candidate build and a regression test; no agent skill guidance or planning artifacts changed. Evidence: scripts/docker-candidate-qualification.py, scripts/tests/test_docker_candidate_qualification.py, and CHANGELOG.md.",
+      "reason": "This Docker fix aligns API runtime BusyBox pins with the pinned Bun base; a test locks the expected pin set, and the changelog records the user-visible release note. No agent skill guidance or planning artifacts changed. Evidence: deploy/docker/Containerfile.api, scripts/tests/test_docker_candidate_qualification.py, CHANGELOG.md.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 532c6c16a6123bdd4a21383b74870662cfb3c655"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 333d0ad627ca8c6caf0c7c42b39aab7662018c21"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
@@ -11267,15 +11267,15 @@
       ]
     },
     "source:deploy/docker/Containerfile.api": {
-      "fingerprint": "df5a5864e5d2c2c609123eb76c90045456568a864d24d756a147f280bdc673a3",
+      "fingerprint": "faa78d96dac90830363930fc77fdfa36e05f44bf150eef465e1f0d5b36cf5ddb",
       "snapshot": {
-        "deploy/docker/Containerfile.api": "7c07eb6f18a128c2c5edcc684dfcd2f6aabf267ff29f507b75b7f628df39f43e"
+        "deploy/docker/Containerfile.api": "12aae3354d3c3425c01eba14cb5f5ce00e9d1940c32b5adb9495d02e422b06d9"
       },
-      "head": "d9c90cf38e5fd3aa4817915e40e8886f020e135f",
+      "head": "333d0ad627ca8c6caf0c7c42b39aab7662018c21",
       "outcome": "no-change",
-      "reason": "Reviewed the Alpine runtime package pins and Unreleased changelog. This change does not alter library or API contracts, and existing agent-skill guidance remains accurate.",
+      "reason": "This Docker fix aligns API runtime BusyBox pins with the pinned Bun base; a test locks the expected pin set, and the changelog records the user-visible release note. No agent skill guidance or planning artifacts changed. Evidence: deploy/docker/Containerfile.api, scripts/tests/test_docker_candidate_qualification.py, CHANGELOG.md.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at d9c90cf38e5fd3aa4817915e40e8886f020e135f"
+        "Changed: deploy/docker/Containerfile.api at 333d0ad627ca8c6caf0c7c42b39aab7662018c21"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {
