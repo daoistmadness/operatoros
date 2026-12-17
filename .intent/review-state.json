@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "8533588b4136d74820ac8799f4f24a139da4d562d7dc234a68ded7d81afc06ea",
+      "fingerprint": "5cf8a1d960853138f3630aa2d55df540f03b291cee67379c12df3d6c4fcec682",
       "snapshot": {
-        "CHANGELOG.md": "9118dd5c663fe94b65415f5018d46c1d15ec6103d41dc00c02770d6c89291c47"
+        "CHANGELOG.md": "73458c1eb5a9a9c0dcb440bd2d081f4780347c422515a578b3a2aa52272b945c"
       },
-      "head": "6f01301c87592f554539d1d3ef61e2d2f4418c50",
+      "head": "a6441202c4fd2f63b6741dca11a72128cf661c2c",
       "outcome": "no-change",
-      "reason": "Reviewed API container package-index refresh, its qualification regression assertion, and changelog update; the changes use the existing release workflow and need no Intent skill changes.",
+      "reason": "Reviewed the force-refreshed API Alpine index, its candidate qualification assertion, and changelog correction; existing release skills remain accurate and no guidance update is needed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 6f01301c87592f554539d1d3ef61e2d2f4418c50"
+        "Changed: CHANGELOG.md at a6441202c4fd2f63b6741dca11a72128cf661c2c"
       ]
     },
     "source:COMMANDS.md": {
@@ -10791,15 +10791,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "96252218a341ba4c3c8c05cebd62d8219842cedc1aea3dcc64a35f1ad8643ae5",
+      "fingerprint": "35155693b2d6a33e26e040dda84f7b3dd8f7af8c0d0a0245255804a7e7c3937a",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "f6b6edcc7eb237aacb573b465906bb3140d5f3649687e8065e762741e40a9a82"
+        "scripts/tests/test_docker_candidate_qualification.py": "27393df47783b5cb8d40db8f2bd220bbeb5386f5b4264313b360bb7a062dede6"
       },
-      "head": "6f01301c87592f554539d1d3ef61e2d2f4418c50",
+      "head": "a6441202c4fd2f63b6741dca11a72128cf661c2c",
       "outcome": "no-change",
-      "reason": "Reviewed API container package-index refresh, its qualification regression assertion, and changelog update; the changes use the existing release workflow and need no Intent skill changes.",
+      "reason": "Reviewed the force-refreshed API Alpine index, its candidate qualification assertion, and changelog correction; existing release skills remain accurate and no guidance update is needed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 6f01301c87592f554539d1d3ef61e2d2f4418c50"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at a6441202c4fd2f63b6741dca11a72128cf661c2c"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
@@ -11267,15 +11267,15 @@
       ]
     },
     "source:deploy/docker/Containerfile.api": {
-      "fingerprint": "3306f178f86a47d4ab1ae388ca2c3af600b3224a01e3371022ac7ea41c357848",
+      "fingerprint": "0e7e2b208729e1a95fe60fa8f22c1b3c22ececf4f16828fee9c8bd6843322583",
       "snapshot": {
-        "deploy/docker/Containerfile.api": "4cddc9d9aae64c211a8651cf789a76dc3f152db6d62a3a7722786914fca04682"
+        "deploy/docker/Containerfile.api": "fbfec13c90febe976ede449663daa5b444da77dbe8b0f4d1720826a975e151c4"
       },
-      "head": "6f01301c87592f554539d1d3ef61e2d2f4418c50",
+      "head": "a6441202c4fd2f63b6741dca11a72128cf661c2c",
       "outcome": "no-change",
-      "reason": "Reviewed API container package-index refresh, its qualification regression assertion, and changelog update; the changes use the existing release workflow and need no Intent skill changes.",
+      "reason": "Reviewed the force-refreshed API Alpine index, its candidate qualification assertion, and changelog correction; existing release skills remain accurate and no guidance update is needed.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at 6f01301c87592f554539d1d3ef61e2d2f4418c50"
+        "Changed: deploy/docker/Containerfile.api at a6441202c4fd2f63b6741dca11a72128cf661c2c"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {
