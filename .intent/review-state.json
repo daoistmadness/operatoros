@@ -2942,15 +2942,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "7af1b0e17a8f190f8121d52ce63de0af5ed63ab9d3b4c8f8e2706dfbc51c42c7",
+      "fingerprint": "210181d4337155cc8fea24119354475ba49be7e914477dc659321d7ab2d13a16",
       "snapshot": {
-        "CHANGELOG.md": "1624abe70f9fadad9afe550d8b1919979d6a84e75a1bdd0e7abc5e7c76281ee3"
+        "CHANGELOG.md": "f73a65945608fb438b1369f1bea8f4a97db6927dc8828b0e839a54a50d087be7"
       },
-      "head": "fd3d7089e5e8e47fb52f3cf19da53f046f77b059",
+      "head": "ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d",
       "outcome": "no-change",
-      "reason": "Merged upstream main PR #490: reviewed the API Alpine BusyBox r32 force-refresh change, its candidate qualification assertions, and changelog entry together with the CP06 branch. These deployment and CI changes do not change Elysia API behavior or the registered skill guidance.",
+      "reason": "Reviewed the API BusyBox minimum-version floor, qualification assertion, and changelog entry; existing release guidance remains accurate and needs no skill changes.",
       "evidence": [
-        "Changed: CHANGELOG.md at fd3d7089e5e8e47fb52f3cf19da53f046f77b059"
+        "Changed: CHANGELOG.md at ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d"
       ]
     },
     "source:COMMANDS.md": {
@@ -10819,15 +10819,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "35155693b2d6a33e26e040dda84f7b3dd8f7af8c0d0a0245255804a7e7c3937a",
+      "fingerprint": "ff1098bd7e0ddb71e1f02bb6f1ffd5963bcc85615cf24dde0ad446368c9ced47",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "27393df47783b5cb8d40db8f2bd220bbeb5386f5b4264313b360bb7a062dede6"
+        "scripts/tests/test_docker_candidate_qualification.py": "e4aed79d401151d158631f92aadbba29080fde22e50e1d9c9d863947661b2e7a"
       },
-      "head": "fd3d7089e5e8e47fb52f3cf19da53f046f77b059",
+      "head": "ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d",
       "outcome": "no-change",
-      "reason": "Merged upstream main PR #490: reviewed the API Alpine BusyBox r32 force-refresh change, its candidate qualification assertions, and changelog entry together with the CP06 branch. These deployment and CI changes do not change Elysia API behavior or the registered skill guidance.",
+      "reason": "Reviewed the API BusyBox minimum-version floor, qualification assertion, and changelog entry; existing release guidance remains accurate and needs no skill changes.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at fd3d7089e5e8e47fb52f3cf19da53f046f77b059"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
@@ -11297,15 +11297,15 @@
       ]
     },
     "source:deploy/docker/Containerfile.api": {
-      "fingerprint": "c84c3e466eeaddd30dce4b9eb2365120124631b0df8ddcd96871d017322df60f",
+      "fingerprint": "1c91c9e2364d0153438d8e851e5461623a64de193e97ae1f6f85d1ace66ca4b9",
       "snapshot": {
-        "deploy/docker/Containerfile.api": "9a00255926c7b2a7d53fe5999486b894f83a00efb4450a5cbdaa948493c1451c"
+        "deploy/docker/Containerfile.api": "ed5ced29077f1dd4c65638732d220eac37dd6e90248ac0f9b2bcf99393574257"
       },
-      "head": "fd3d7089e5e8e47fb52f3cf19da53f046f77b059",
+      "head": "ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d",
       "outcome": "no-change",
-      "reason": "Merged upstream main PR #490: reviewed the API Alpine BusyBox r32 force-refresh change, its candidate qualification assertions, and changelog entry together with the CP06 branch. These deployment and CI changes do not change Elysia API behavior or the registered skill guidance.",
+      "reason": "Reviewed the API BusyBox minimum-version floor, qualification assertion, and changelog entry; existing release guidance remains accurate and needs no skill changes.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at fd3d7089e5e8e47fb52f3cf19da53f046f77b059"
+        "Changed: deploy/docker/Containerfile.api at ca43d5e7bdbada2d2e2dfb3f813a7e11bdaf2f6d"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {

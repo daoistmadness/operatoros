@@ -91,23 +91,26 @@ class DockerCandidatePathTests(unittest.TestCase):
         ):
             self.assertNotIn(stale_pin, containerfile)
 
-    def test_api_candidate_busybox_pins_use_a_fresh_pinned_bun_base_repository_index(self):
+    def test_api_candidate_busybox_pins_enforce_the_cve_fixed_version_floor(self):
         containerfile = (ROOT / "deploy/docker/Containerfile.api").read_text(encoding="utf-8")
         self.assertIn("RUN apk --force-refresh update \\\n    && apk add --no-cache \\", containerfile)
         self.assertIn("&& rm -rf /var/cache/apk/*", containerfile)
-        for package in (
+        for minimum_pin in (
+            "'busybox>=1.37.0-r32'",
+            "'busybox-binsh>=1.37.0-r32'",
+            "'ssl_client>=1.37.0-r32'",
+        ):
+            self.assertIn(minimum_pin, containerfile)
+
+        for exact_pin in (
             "busybox=1.37.0-r32",
             "busybox-binsh=1.37.0-r32",
             "ssl_client=1.37.0-r32",
-        ):
-            self.assertIn(package, containerfile)
-
-        for stale_pin in (
             "busybox=1.37.0-r31",
             "busybox-binsh=1.37.0-r31",
             "ssl_client=1.37.0-r31",
         ):
-            self.assertNotIn(stale_pin, containerfile)
+            self.assertNotIn(exact_pin, containerfile)
 
     def test_compose_commands_enable_local_profile_by_default(self):
         command = qualification.compose_command(
