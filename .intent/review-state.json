@@ -373,17 +373,15 @@
       ]
     },
     "source:apps/api/tests/backup-cli-restore-safety.test.ts": {
-      "fingerprint": "75a214455091da4c5d2fb8d75570729f1c318bf987bc1cba5167b17f3cbb9803",
+      "fingerprint": "3b59bf7f9bcde7f8e08b48b54169072e710666107208980f45c0bcfcbdb0636e",
       "snapshot": {
-        "apps/api/tests/backup-cli-restore-safety.test.ts": "7c6f1e3cb2d1b0545232ede1da793388831a1aa052fa7ff082892e12df5a53e4"
+        "apps/api/tests/backup-cli-restore-safety.test.ts": "8967e9f1de622b049afd0ec4df287d3778e2474d549df44f4b0eb1c85879800c"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This API test or fixture change isolates test-owned files or bounds API test workers; it does not change an Elysia API contract or introduce a reusable framework task, and the registered Elysia route-testing guidance remains sufficient.",
+      "head": "52bab05c6d81f036c3aaed9bef2475ef64a84f1c",
+      "outcome": "no-change",
+      "reason": "CI test harness fixes only align synthetic server UID/GID setup with the production data guard and give a CPU-bound restore fixture adequate parallel-suite timeout; no Elysia API behavior or skill guidance changed.",
       "evidence": [
-        "apps/api/tests/backup-cli-restore-safety.test.ts was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: apps/api/tests/backup-cli-restore-safety.test.ts at 52bab05c6d81f036c3aaed9bef2475ef64a84f1c"
       ]
     },
     "source:apps/api/src/auth/admin-state.ts": {
@@ -746,15 +744,15 @@
       ]
     },
     "source:apps/api/tests/lifecycle.test.ts": {
-      "fingerprint": "6f1e661c8fe90ad62730625c7d4bb326c35750922fc0f26b98c7226958395cde",
+      "fingerprint": "79099047030b3f4bff3f3137b11514c629a4c8505eada32e91d1971310ca2873",
       "snapshot": {
-        "apps/api/tests/lifecycle.test.ts": "65f2d11adbad307806f6b1b35da9ee0cff87aea74f8f692e2a2c5bbaf5da3727"
+        "apps/api/tests/lifecycle.test.ts": "a1a0949071ef898beb624e3b53271d7c377abdefb4ebce441fe67d1dbd9fe267"
       },
-      "head": "694ca611ce42906ae8f24c54f59669f68da119b8",
+      "head": "52bab05c6d81f036c3aaed9bef2475ef64a84f1c",
       "outcome": "no-change",
-      "reason": "Reviewed the production lifecycle fixture correction: on CI runners outside GID 1000 it uses the repository's established noninteractive-sudo pattern to set the GID and setgid/file modes on only the exact synthetic test paths, then verifies each path. No production code or Elysia/planning guidance changed. Full API suite passes 570/570.",
+      "reason": "CI test harness fixes only align synthetic server UID/GID setup with the production data guard and give a CPU-bound restore fixture adequate parallel-suite timeout; no Elysia API behavior or skill guidance changed.",
       "evidence": [
-        "Changed: apps/api/tests/lifecycle.test.ts at 694ca611ce42906ae8f24c54f59669f68da119b8"
+        "Changed: apps/api/tests/lifecycle.test.ts at 52bab05c6d81f036c3aaed9bef2475ef64a84f1c"
       ]
     },
     "source:apps/web/src/hooks/useBackupQueries.ts": {

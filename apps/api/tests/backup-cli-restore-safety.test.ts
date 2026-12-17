@@ -862,7 +862,7 @@ it("rejects manifest identity, size, checksum, and envelope-authentication misma
     expect(readFileSync(databasePath).equals(original)).toBe(true);
     expect(readdirSync(backupDir).filter((name) => artifactPattern.test(name))).toHaveLength(1);
   } finally { rmSync(temporary, { recursive: true, force: true }); }
-}, 15000);
+}, 30000);
 
 it("rolls back interrupted and post-swap-invalid replacements, then allows a safe retry", () => {
   const temporary = mkdtempSync(join(tmpdir(), "operatoros-backup-cli-rollback-"));

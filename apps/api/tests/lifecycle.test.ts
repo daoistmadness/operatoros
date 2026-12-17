@@ -63,6 +63,34 @@ function prepareProductionTestDataTree(paths: ReturnType<typeof resolveOperatorO
   }
 }
 
+function productionLifecycleCommand(): string[] {
+  const uid = process.getuid?.();
+  if (uid === undefined) throw new Error("Production lifecycle test requires a Unix UID.");
+  const groups = new Set([process.getgid?.(), ...(process.getgroups?.() ?? [])]);
+  if (uid === 0 || groups.has(1000)) return [process.execPath, "run", "start"];
+  if (process.env.CI !== "true") throw new Error("Production lifecycle test requires GID 1000.");
+
+  const preserved = "ALLOWED_ORIGINS,AUTH_COOKIE_SECRET,BACKUP_DIR,BACKUP_ENCRYPTION_KEY,BACKUP_ENCRYPTION_KEY_ID,COOKIE_SECURE,DATABASE_PATH,DATABASE_URL,ENABLE_DESTRUCTIVE_OPERATIONS,HOST,LOGIN_RATE_LIMIT_GLOBAL,LOGIN_RATE_LIMIT_PER_ACCOUNT,LOGIN_RATE_LIMIT_PER_IP,NODE_ENV,OPERATOROS_DATA_DIR,OPERATOROS_DEV_RELOAD,OPERATOROS_FRONTEND_DIR,OPERATOROS_ISOLATED_TEST,PORT";
+  return [
+    "sudo",
+    "-n",
+    `--preserve-env=${preserved}`,
+    "setpriv",
+    "--reuid",
+    String(uid),
+    "--regid",
+    "1000",
+    "--groups",
+    "1000",
+    "--",
+    "env",
+    `PATH=${process.env.PATH ?? "/usr/bin:/bin"}`,
+    process.execPath,
+    "run",
+    "start",
+  ];
+}
+
 async function waitForReady(url: string, timeoutMs = 3000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -311,7 +339,7 @@ describe("server lifecycle", () => {
     createFreshDatabase(paths.databasePath);
     prepareProductionTestDataTree(paths);
     const lockPath = join(dataDir, ".operatoros-backup-cli.lock");
-    const child = Bun.spawn([process.execPath, "run", "start"], {
+    const child = Bun.spawn(productionLifecycleCommand(), {
       cwd: join(import.meta.dir, "../../.."),
       env: {
         ...process.env,
