@@ -94,16 +94,16 @@ class DockerCandidatePathTests(unittest.TestCase):
     def test_api_candidate_busybox_pins_match_the_pinned_bun_base_repository(self):
         containerfile = (ROOT / "deploy/docker/Containerfile.api").read_text(encoding="utf-8")
         for package in (
-            "busybox=1.37.0-r31",
-            "busybox-binsh=1.37.0-r31",
-            "ssl_client=1.37.0-r31",
+            "busybox=1.37.0-r32",
+            "busybox-binsh=1.37.0-r32",
+            "ssl_client=1.37.0-r32",
         ):
             self.assertIn(package, containerfile)
 
         for stale_pin in (
-            "busybox=1.37.0-r32",
-            "busybox-binsh=1.37.0-r32",
-            "ssl_client=1.37.0-r32",
+            "busybox=1.37.0-r31",
+            "busybox-binsh=1.37.0-r31",
+            "ssl_client=1.37.0-r31",
         ):
             self.assertNotIn(stale_pin, containerfile)
 

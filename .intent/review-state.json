@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "0fc7281340a2b041c58a92e4c668e244d02dff0bbfaaaece783b2868ec2b2bc3",
+      "fingerprint": "8dd1699653cb3062e3f2ef57332cc682d531f54960b7b8453e90d11a9863fbdc",
       "snapshot": {
-        "CHANGELOG.md": "dc7fe386330200d0b9453cf6b89166f286a2bc113c3170ad7997dc10a35376b3"
+        "CHANGELOG.md": "cd2c3b6d5a557bcd6424788c1093b45a6ddf4482477bdf5b8adcc0a1e26dfbf5"
       },
-      "head": "75425b54f5d835e403c19e279652b11b80cabdbf",
+      "head": "187a70f10db35e34e52fa132de9951bbca338458",
       "outcome": "no-change",
-      "reason": "Added GitHub-assigned PR #489 to the Caddy Docker package-pin changelog entry. No agent skill guidance or planning artifacts changed.",
+      "reason": "Only the API runtime BusyBox pins, their Docker candidate assertion, and changelog changed; the available Elysia guidance is unaffected.",
       "evidence": [
-        "Changed: CHANGELOG.md at 75425b54f5d835e403c19e279652b11b80cabdbf"
+        "Changed: CHANGELOG.md at 187a70f10db35e34e52fa132de9951bbca338458"
       ]
     },
     "source:COMMANDS.md": {
@@ -10791,15 +10791,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "11e028c83e5ba7e4440bdc263152a377699ba29212d6f31db7d63039609636b2",
+      "fingerprint": "91da2fff31500e1421f8efd71038259849a757d78f5062608c598d0c919a22a9",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "4b8de67d401f9f5c19bb7cbc770ac0772989fc06dd093fd6c15b983ea82a5cfa"
+        "scripts/tests/test_docker_candidate_qualification.py": "344352e93d8016acdc7dcc64e4cd67087d34bea30b9d94cc86a985fdb0244fdd"
       },
-      "head": "0ec59b6b36e72994e2149d18fd7e575278e4bbc2",
+      "head": "187a70f10db35e34e52fa132de9951bbca338458",
       "outcome": "no-change",
-      "reason": "Only the Caddy Alpine BusyBox package pins, their Docker qualification assertion, and changelog changed; the available Elysia guidance is unaffected.",
+      "reason": "Only the API runtime BusyBox pins, their Docker candidate assertion, and changelog changed; the available Elysia guidance is unaffected.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 0ec59b6b36e72994e2149d18fd7e575278e4bbc2"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 187a70f10db35e34e52fa132de9951bbca338458"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
@@ -11267,15 +11267,15 @@
       ]
     },
     "source:deploy/docker/Containerfile.api": {
-      "fingerprint": "faa78d96dac90830363930fc77fdfa36e05f44bf150eef465e1f0d5b36cf5ddb",
+      "fingerprint": "df5a5864e5d2c2c609123eb76c90045456568a864d24d756a147f280bdc673a3",
       "snapshot": {
-        "deploy/docker/Containerfile.api": "12aae3354d3c3425c01eba14cb5f5ce00e9d1940c32b5adb9495d02e422b06d9"
+        "deploy/docker/Containerfile.api": "7c07eb6f18a128c2c5edcc684dfcd2f6aabf267ff29f507b75b7f628df39f43e"
       },
-      "head": "333d0ad627ca8c6caf0c7c42b39aab7662018c21",
+      "head": "187a70f10db35e34e52fa132de9951bbca338458",
       "outcome": "no-change",
-      "reason": "This Docker fix aligns API runtime BusyBox pins with the pinned Bun base; a test locks the expected pin set, and the changelog records the user-visible release note. No agent skill guidance or planning artifacts changed. Evidence: deploy/docker/Containerfile.api, scripts/tests/test_docker_candidate_qualification.py, CHANGELOG.md.",
+      "reason": "Only the API runtime BusyBox pins, their Docker candidate assertion, and changelog changed; the available Elysia guidance is unaffected.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at 333d0ad627ca8c6caf0c7c42b39aab7662018c21"
+        "Changed: deploy/docker/Containerfile.api at 187a70f10db35e34e52fa132de9951bbca338458"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {
