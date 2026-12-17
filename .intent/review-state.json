@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "dc8723d1bd7d79340cafce88e5e512b2ec8f533a4487bb21990026456b698609",
+      "fingerprint": "8533588b4136d74820ac8799f4f24a139da4d562d7dc234a68ded7d81afc06ea",
       "snapshot": {
-        "CHANGELOG.md": "bd8cbbd5ec70ba82aaddd255f367da30f9f5a4d336a562db4775ee76758c4538"
+        "CHANGELOG.md": "9118dd5c663fe94b65415f5018d46c1d15ec6103d41dc00c02770d6c89291c47"
       },
-      "head": "207bae77089de0f44b7db58da4cd6d5427116b40",
+      "head": "6f01301c87592f554539d1d3ef61e2d2f4418c50",
       "outcome": "no-change",
-      "reason": "Added GitHub-assigned PR #490 to the API Alpine security-fix changelog entry. No agent skill guidance or planning artifacts changed.",
+      "reason": "Reviewed API container package-index refresh, its qualification regression assertion, and changelog update; the changes use the existing release workflow and need no Intent skill changes.",
       "evidence": [
-        "Changed: CHANGELOG.md at 207bae77089de0f44b7db58da4cd6d5427116b40"
+        "Changed: CHANGELOG.md at 6f01301c87592f554539d1d3ef61e2d2f4418c50"
       ]
     },
     "source:COMMANDS.md": {
@@ -10791,15 +10791,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "91da2fff31500e1421f8efd71038259849a757d78f5062608c598d0c919a22a9",
+      "fingerprint": "96252218a341ba4c3c8c05cebd62d8219842cedc1aea3dcc64a35f1ad8643ae5",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "344352e93d8016acdc7dcc64e4cd67087d34bea30b9d94cc86a985fdb0244fdd"
+        "scripts/tests/test_docker_candidate_qualification.py": "f6b6edcc7eb237aacb573b465906bb3140d5f3649687e8065e762741e40a9a82"
       },
-      "head": "187a70f10db35e34e52fa132de9951bbca338458",
+      "head": "6f01301c87592f554539d1d3ef61e2d2f4418c50",
       "outcome": "no-change",
-      "reason": "Only the API runtime BusyBox pins, their Docker candidate assertion, and changelog changed; the available Elysia guidance is unaffected.",
+      "reason": "Reviewed API container package-index refresh, its qualification regression assertion, and changelog update; the changes use the existing release workflow and need no Intent skill changes.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 187a70f10db35e34e52fa132de9951bbca338458"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 6f01301c87592f554539d1d3ef61e2d2f4418c50"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
@@ -11267,15 +11267,15 @@
       ]
     },
     "source:deploy/docker/Containerfile.api": {
-      "fingerprint": "df5a5864e5d2c2c609123eb76c90045456568a864d24d756a147f280bdc673a3",
+      "fingerprint": "3306f178f86a47d4ab1ae388ca2c3af600b3224a01e3371022ac7ea41c357848",
       "snapshot": {
-        "deploy/docker/Containerfile.api": "7c07eb6f18a128c2c5edcc684dfcd2f6aabf267ff29f507b75b7f628df39f43e"
+        "deploy/docker/Containerfile.api": "4cddc9d9aae64c211a8651cf789a76dc3f152db6d62a3a7722786914fca04682"
       },
-      "head": "187a70f10db35e34e52fa132de9951bbca338458",
+      "head": "6f01301c87592f554539d1d3ef61e2d2f4418c50",
       "outcome": "no-change",
-      "reason": "Only the API runtime BusyBox pins, their Docker candidate assertion, and changelog changed; the available Elysia guidance is unaffected.",
+      "reason": "Reviewed API container package-index refresh, its qualification regression assertion, and changelog update; the changes use the existing release workflow and need no Intent skill changes.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at 187a70f10db35e34e52fa132de9951bbca338458"
+        "Changed: deploy/docker/Containerfile.api at 6f01301c87592f554539d1d3ef61e2d2f4418c50"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {
