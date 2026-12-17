@@ -3,14 +3,14 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "a9accce8a97fa99b8f32bb99ac31ef5c6ab04b02d1403796b3be9be72b4a13a0",
+      "fingerprint": "4bc24e8cb9f2d26d9da3161ca89b15d75ad0ce1a1d06919df706bd463412ca25",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
         "AGENTS.md": "3be4f3c256c1ad3dfe62a835ba26263c2f0b5f74f163de2c319068a552c0d20b",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "dbe7d942cbe302c47cc2400caaea175a9cf8cc95319b1181fbdb4c1e05b532f6",
+        "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: AGENTS.md, docs/reference/security-model.md at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: AGENTS.md, docs/reference/security-model.md at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "72ea3aca97af4d1664e8cb235905aa9e3f448b7386e8ae33469c2636ecb91956",
+      "fingerprint": "2993e7cdf55c6ba41e21da01caa6fb017b26a39540a45223676fe7e6d25ce648",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
@@ -62,7 +62,7 @@
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
         "apps/api/package.json": "dacc66c75a9bdb00ed9fd68694630f7d96357000cbc9fd175804e6e9a18ad84f",
-        "bun.lock": "dbe7d942cbe302c47cc2400caaea175a9cf8cc95319b1181fbdb4c1e05b532f6",
+        "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
         "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: AGENTS.md, docs/reference/security-model.md at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: AGENTS.md, docs/reference/security-model.md at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -212,11 +212,11 @@
       "snapshot": {
         "apps/api/src/config.ts": "66c24d515cc738ba153a85a2471602481a4e923bb086d3a91e58c7c91e15a2cf"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: apps/api/src/config.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: apps/api/src/config.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:apps/api/src/domains/restore-transaction.ts": {
@@ -236,11 +236,11 @@
       "snapshot": {
         "apps/api/src/domains/safety.ts": "0a6ddd01d67360011f623b0b3db8bba74fa538f3a0b9a8c4d978db67691e0f4c"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: apps/api/src/domains/safety.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: apps/api/src/domains/safety.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:apps/api/tests/restore-rename-failure.test.ts": {
@@ -365,11 +365,11 @@
       "snapshot": {
         "apps/api/src/backup-cli.ts": "63a0d032a93ab7cbecf38fe19c2115e61d4052ae773910d69e414aa33d302036"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: apps/api/src/backup-cli.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: apps/api/src/backup-cli.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:apps/api/tests/backup-cli-restore-safety.test.ts": {
@@ -403,11 +403,11 @@
       "snapshot": {
         "apps/api/src/auth/service.ts": "3af3de9efb707f8be1a6d0a8c09789631b73f3e4e7bf74709a8c8e3d85f77e0c"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: apps/api/src/auth/service.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: apps/api/src/auth/service.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:apps/api/tests/restore-administrator.test.ts": {
@@ -573,11 +573,11 @@
       "snapshot": {
         "apps/api/src/domains/restore-audit.ts": "365b167a03e33c8a5c06e0c5d6cd0445e52a98c794c189bcc47f65b001403df6"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: apps/api/src/domains/restore-audit.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: apps/api/src/domains/restore-audit.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:README.md": {
@@ -690,11 +690,11 @@
       "snapshot": {
         "apps/api/src/domains/backup-operation-lock.ts": "91e4cf02d337274f406711e83d6a6ccf9fdd3ade8ed6461a93ce3478015a2584"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: apps/api/src/domains/backup-operation-lock.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: apps/api/src/domains/backup-operation-lock.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:apps/api/src/domains/durable-files.ts": {
@@ -1653,11 +1653,11 @@
       "snapshot": {
         "apps/api/tests/data-layer.test.ts": "6ad0f6bfa7e9eabb2e2b73e964773feeaabe9e9a10cfccc3157a907e47938ad0"
       },
-      "head": "12715fb0a567127002aec0bdfea0cb0e686ad4e8",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "The CP06 regression test now creates each disposable database inside a private temporary directory and removes that exact directory in finally. It does not change Elysia APIs or the Elysia skill guidance.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: apps/api/tests/data-layer.test.ts at 12715fb0a567127002aec0bdfea0cb0e686ad4e8"
+        "Changed: apps/api/tests/data-layer.test.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:docs/architecture/INGESTION_DEPENDENCY_STRATEGY.md": {
@@ -2926,15 +2926,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "9575f3b251733ca27fbb664a0b5fd09f3c44bb3f675d1ae6f4404a9577431e22",
+      "fingerprint": "4f318775f94f2eb241639ecd0dfcdbf71e45843f5bfe3d15049503b09155ccce",
       "snapshot": {
-        "CHANGELOG.md": "86565eb6d479df0914ef2b1bded7924f4047b766898220a1352fc4e34ccaba22"
+        "CHANGELOG.md": "e57c760468974bb4da781a592789b28d1ad18e8541b0296db6ad11dc5251c4b4"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: CHANGELOG.md at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: CHANGELOG.md at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:COMMANDS.md": {
@@ -4720,11 +4720,11 @@
       "snapshot": {
         "docs/runbooks/backup-restore.md": "95d186840bf231c00a86595934f6e453e77e4be34fb5a2e4ac2094d2b60c15d0"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: docs/runbooks/backup-restore.md at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: docs/runbooks/backup-restore.md at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:docs/runbooks/data-reset.md": {
@@ -4794,11 +4794,11 @@
       "snapshot": {
         "docs/runbooks/ubuntu-server-deployment.md": "d0ff77271ebebd93c15800380a220bc38beb9d7130448121c6935b59b79c144e"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:docs/security/ROTATION_RUNBOOK.md": {
@@ -5269,11 +5269,11 @@
       "snapshot": {
         "packages/db/src/bootstrap.ts": "689e1f52298a977f60a3c530eb8a73d52ad35766711c664be29ce21a7d621ef7"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: packages/db/src/bootstrap.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: packages/db/src/bootstrap.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:packages/db/src/index.ts": {
@@ -5281,11 +5281,11 @@
       "snapshot": {
         "packages/db/src/index.ts": "0694eb0851702097f6d23e3565f2d3b7856577f292b7b5e5945a17252f6809c0"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: packages/db/src/index.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: packages/db/src/index.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:packages/db/src/manifest.ts": {
@@ -5621,11 +5621,11 @@
       "snapshot": {
         "apps/api/src/domains/upp-report-files.ts": "273401cdce6d2a58adc742ee35854fc77487970cf5e092a9632a1d65786fc75f"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: apps/api/src/domains/upp-report-files.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: apps/api/src/domains/upp-report-files.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:apps/api/src/domains/upp-reports.ts": {
@@ -10486,11 +10486,11 @@
       "snapshot": {
         "packages/db/src/data-dir.ts": "a7ec679e32bb377df77369b7c00a18dfe4574655a1a8e02bf12afeb0ed32ee79"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: packages/db/src/data-dir.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: packages/db/src/data-dir.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:packages/db/src/dev-db-cli.ts": {
@@ -10522,11 +10522,11 @@
       "snapshot": {
         "packages/db/src/sqlite-client.ts": "e38b2ea7e772999fb6f84ec3b37b69ffae5a2717b77d5b9bbf0e3bb3703e3c7c"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: packages/db/src/sqlite-client.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: packages/db/src/sqlite-client.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:packages/db/tests/attendance-uniqueness.test.ts": {
@@ -10729,11 +10729,11 @@
       "snapshot": {
         "deploy/docker/docker-compose.yml": "e3935c63839ad140e9de51c564364d9426195bb56b51bda28324b333ac778332"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: deploy/docker/docker-compose.yml at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: deploy/docker/docker-compose.yml at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:docs/decisions/docker-compose-deployment.md": {
@@ -10741,11 +10741,11 @@
       "snapshot": {
         "docs/decisions/docker-compose-deployment.md": "c21a24c8215737ac12283419bca6710db937d4952309165580ca9ebe804fe69e"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: docs/decisions/docker-compose-deployment.md at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: docs/decisions/docker-compose-deployment.md at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:scripts/check-backup-dir.ts": {
@@ -10766,11 +10766,11 @@
       "snapshot": {
         "scripts/docker-candidate-qualification.py": "35949e3a1d408ce7b6ff5fed9ef1798befcaf4b1013b8536129b4e9afbfed149"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: scripts/docker-candidate-qualification.py at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10803,11 +10803,11 @@
       "snapshot": {
         "scripts/docker-candidate-release.py": "d875bb397af07c549acf359c67222d7b7dc9af51a6b5e6734afc94962c40328e"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: scripts/docker-candidate-release.py at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
@@ -10815,11 +10815,11 @@
       "snapshot": {
         "scripts/tests/test_docker_candidate_release.py": "3e1ec9eadff432b78c46bdfd18292c53c52e354858a2089c523b817537e6b570"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
@@ -11267,11 +11267,11 @@
       "snapshot": {
         "deploy/docker/Containerfile.api": "e4b2aa04ee2c977cc04546df67c967cb23b540eb7a0ca5714c04218b45a7d31d"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: deploy/docker/Containerfile.api at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {
@@ -11291,11 +11291,11 @@
       "snapshot": {
         "scripts/docker-deploy.sh": "d89c1923b4a8a1467e4b41109fe3f2d841cfdd2f131783d957b4456275c4c9e6"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: scripts/docker-deploy.sh at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: scripts/docker-deploy.sh at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:scripts/podman-dev.sh": {
@@ -11339,11 +11339,11 @@
       "snapshot": {
         "scripts/tests/test_docker_deploy.py": "d5330243db3fcfb5109fd3bc1548e07960824cc55d0c9bcd691860e6ccf46353"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: scripts/tests/test_docker_deploy.py at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {
@@ -13139,11 +13139,11 @@
       "snapshot": {
         "scripts/docker-candidate-recovery.py": "743e21fd1cbedfbf72d1a4026532c216c3abdab64fe557ac14076464b2584a37"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: scripts/docker-candidate-recovery.py at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: scripts/docker-candidate-recovery.py at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     },
     "source:scripts/tests/test_docker_candidate_recovery.py": {
@@ -13847,11 +13847,11 @@
       "snapshot": {
         "packages/db/tests/data-dir.test.ts": "f5c22fdd44497f1571e18f6bbad491943eb31f506b24f2b71c3893aa7d6c522c"
       },
-      "head": "72ff5deb02223fa96fb2c1c7bcf684071f9257c0",
+      "head": "06e6930f85eb88b9290ffdf118c6016b408a81f0",
       "outcome": "no-change",
-      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The other changed source and test files implement this runtime policy and are outside the Elysia skill package.",
+      "reason": "Reviewed CP06 production runtime identity, persistent API-data ACL, and deployment-preflight changes against the mapped Elysia skill and planning records. These changes do not alter Elysia route, validation, lifecycle, or testing guidance; the existing skill artifacts remain accurate. The changed source, tests, runbooks, and changelog implement this runtime policy and are outside the Elysia skill package.",
       "evidence": [
-        "Changed: packages/db/tests/data-dir.test.ts at 72ff5deb02223fa96fb2c1c7bcf684071f9257c0"
+        "Changed: packages/db/tests/data-dir.test.ts at 06e6930f85eb88b9290ffdf118c6016b408a81f0"
       ]
     }
   }

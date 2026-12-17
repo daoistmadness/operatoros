@@ -5,6 +5,7 @@ Notable user-facing changes are recorded here.
 ## [Unreleased]
 
 - Run the production API and Caddy as UID/GID `1001:1000`, preserve existing data ownership, and qualify named-UID ACL access while denying owning-group and other access.
+- Update transitive `semver` to patched 6.3.2 ([#485](https://github.com/daoistmadness/operatoros/pull/485)).
 - Remove obsolete root-level workbook copies after confirming no repository or owner dependency ([#484](https://github.com/daoistmadness/operatoros/pull/484)).
 - Use deterministic synthetic geometric images for the API school-logo test fixtures ([#483](https://github.com/daoistmadness/operatoros/pull/483)).
 - Type the Inventory SQLite mutation test result using the existing row generic ([#482](https://github.com/daoistmadness/operatoros/pull/482)).
