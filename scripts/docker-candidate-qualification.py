@@ -36,6 +36,17 @@ CADDY_SOURCE_IMAGE = (
 )
 COMMIT = re.compile(r"[0-9a-f]{40}")
 IMAGE_REF = re.compile(r"[a-zA-Z0-9._/:@-]+")
+BUILD_FAILURE_LOG_BYTES = 16 * 1024
+BUILD_FAILURE_LOG_LINES = 40
+BUILD_FAILURE_LINE_CHARS = 500
+BUILD_SECRET_PATTERNS = (
+    re.compile(r"(?i)(\bAuthorization\s*[:=]\s*)[^\r\n]+"),
+    re.compile(r"(?i)(\b[\w.-]*(?:token|password|passwd|secret|api[_-]?key)\s*[:=]\s*)[^\s,;]+"),
+    re.compile(r"(?i)(\bBearer\s+)[A-Za-z0-9._~+/-]+=*"),
+    re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]+|AKIA[0-9A-Z]{16})\b"),
+    re.compile(r"(?i)(https?://)[^/\s@]+@"),
+    re.compile(r"(?i)([?&](?:token|access_token|key|password|signature|sig)=)[^&\s]+"),
+)
 
 
 class QualificationFailure(RuntimeError):
@@ -90,7 +101,34 @@ def run_logged(args: list[str], log_path: Path, *, cwd: Path, timeout: int = 180
             timeout=timeout,
         )
     if completed.returncode != 0:
+        details = build_failure_log_tail(log_path)
+        if details:
+            sys.stderr.write("Docker build failed; bounded, redacted output follows:\n")
+            sys.stderr.write(details + "\n")
         raise QualificationFailure("build_failed")
+
+
+def build_failure_log_tail(log_path: Path) -> str:
+    try:
+        with log_path.open("rb") as log:
+            log.seek(0, os.SEEK_END)
+            size = log.tell()
+            log.seek(max(0, size - BUILD_FAILURE_LOG_BYTES))
+            raw = log.read(BUILD_FAILURE_LOG_BYTES).decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+
+    lines = raw.splitlines()[-BUILD_FAILURE_LOG_LINES:]
+    safe_lines: list[str] = []
+    for line in lines:
+        line = line[:BUILD_FAILURE_LINE_CHARS]
+        for pattern in BUILD_SECRET_PATTERNS:
+            if pattern.groups:
+                line = pattern.sub(r"\1[REDACTED]", line)
+            else:
+                line = pattern.sub("[REDACTED]", line)
+        safe_lines.append(line)
+    return "\n".join(safe_lines).strip()
 
 
 def caddy_build_command(image: str, source: str) -> list[str]:

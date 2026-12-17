@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "d951c54fc40be984f2326f0950a4d1f1bac096f441425c7940a8091abd8b7e59",
+      "fingerprint": "cd683c9754ff526b34671ed174a4556953e88329c3d8add7f41ca5a117b1e8ec",
       "snapshot": {
-        "CHANGELOG.md": "86ee3a34e4a1ff0c3aebefcff44f70879fc765a3374e4af20748257f8af6ff20"
+        "CHANGELOG.md": "abda1ff262c73cf0d1c534b553b737807907a885297ef827b85cd355f4425df8"
       },
-      "head": "c2e365f79f65c2a01b82f059d8dfe2df2266a6e4",
+      "head": "d9ba5de092efd854f79567c8533606c504914500",
       "outcome": "no-change",
-      "reason": "Added the assigned PR #485 link to the existing Unreleased security-fix bullet; this changelog reference requires no changes to skill guidance or planning records.",
+      "reason": "Updated the Docker candidate diagnostic changelog bullet with GitHub-assigned PR #487; no agent skill guidance or planning artifacts changed. Evidence: CHANGELOG.md.",
       "evidence": [
-        "Changed: CHANGELOG.md at c2e365f79f65c2a01b82f059d8dfe2df2266a6e4"
+        "Changed: CHANGELOG.md at d9ba5de092efd854f79567c8533606c504914500"
       ]
     },
     "source:COMMANDS.md": {
@@ -10766,15 +10766,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "c3a86b49616a8a68d81ab41f0b849516a8f82e34d82016e1ad8828795e13c09d",
+      "fingerprint": "2a9e964ff6f9e389b5108d3dbeee202d859e10daa27cbfdfc73a1f794c7c1931",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "b6afb44342da4cf1b449194d847725ebbd44004ffdd89f533c4c34aa9c51d376"
+        "scripts/docker-candidate-qualification.py": "6494d22dcfde9466bb1a5a1a922029d8b3fd7583bffee384a59ef62008199a3c"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "532c6c16a6123bdd4a21383b74870662cfb3c655",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "This infrastructure-only change adds bounded redacted diagnostics to the Docker candidate build and a regression test; no agent skill guidance or planning artifacts changed. Evidence: scripts/docker-candidate-qualification.py, scripts/tests/test_docker_candidate_qualification.py, and CHANGELOG.md.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: scripts/docker-candidate-qualification.py at 532c6c16a6123bdd4a21383b74870662cfb3c655"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10791,15 +10791,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "0ef71b9ed8013d37eb69cb9987aebd3bba22ed0f3daacf91b984d2911aa89ada",
+      "fingerprint": "157fd950c3f249200b75eb0bb461b7b9e0ceb7672ff6acd00fcbcb7380d078b4",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "d9e1dee32d856d5a1ab223599d6e7377a6d5c35be997357f2a08179235942005"
+        "scripts/tests/test_docker_candidate_qualification.py": "d666da911d7f3176f7235fdff382bd977cfd8723a5332f2900f5601cf358f016"
       },
-      "head": "ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3",
+      "head": "532c6c16a6123bdd4a21383b74870662cfb3c655",
       "outcome": "no-change",
-      "reason": "Reviewed Gate A inventory persistence and recovery qualification changes; no Elysia skill guidance or planning artifacts require updates because the changes alter application inventory receipt behavior and release rehearsal/recovery orchestration without changing Elysia APIs or repository skill policy.",
+      "reason": "This infrastructure-only change adds bounded redacted diagnostics to the Docker candidate build and a regression test; no agent skill guidance or planning artifacts changed. Evidence: scripts/docker-candidate-qualification.py, scripts/tests/test_docker_candidate_qualification.py, and CHANGELOG.md.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at ddfdc283d6b8a19d9ee7ed57c16b907f3867ead3"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 532c6c16a6123bdd4a21383b74870662cfb3c655"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
