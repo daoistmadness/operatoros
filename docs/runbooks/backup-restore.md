@@ -26,7 +26,13 @@ Backup creation:
 
 The connection layer sets `PRAGMA foreign_keys = ON` and does not configure WAL. A freshly bootstrapped database therefore uses SQLite's default rollback journal; an existing database may still be in WAL mode. Backup uses the checkpoint-then-serialize path, not the separate SQLite online-backup API. That path is supported only with the single API process described below.
 
-Backup directories use mode `0700`; backup, metadata, and audit files use `0600`. The directory must not be web-served or inside the frontend. The live SQLite database remains unencrypted.
+Production backup directories use mode `02770`; encrypted artifacts, metadata,
+and durable audit files use `0660` as the ACL mask so named UID 1000 and UID
+1001 entries preserve maintenance and API access without granting the owning
+group or other identities access. Development retains
+`0700`/`0600`. Plaintext snapshots and other temporary material remain in
+private `0700` directories with `0600` files. The directory must not be
+web-served or inside the frontend. The live SQLite database remains unencrypted.
 
 Only complete `backup_<timestamp>.sqlite3` and `.meta.json` pairs plus
 `backup_operations_audit.jsonl` and `backup_restore_audit.jsonl` belong in the

@@ -12,9 +12,10 @@ using `deploy/docker/docker-compose.yml` and `scripts/docker-deploy.sh`. Release
 CI-built, verified, immutable artifacts attested by the canonical GitHub Actions workflow.
 
 The Docker Compose production architecture was formally accepted by owner directive on
-2026-11-24. Podman and Quadlet deployment paths are discontinued. Production operates under
-the host service identity UID/GID 1000:1000, with persistent SQLite storage mounted from
-the configured `OPERATOROS_DATA_DIR` and ingress routed through Caddy and Tailscale HTTPS
+2026-11-24. Podman and Quadlet deployment paths are discontinued. Production API and Caddy
+processes use UID/GID `1001:1000`. Host UID 1000 is the trusted administrator and remains
+the owner of existing persistent storage. Persistent SQLite storage is mounted from
+the configured `OPERATOROS_DATA_DIR` and ingress is routed through Caddy and Tailscale HTTPS
 (`https://oprserver.taile856.ts.net:8447`).
 
 ### Architectural parameters
@@ -23,15 +24,32 @@ the configured `OPERATOROS_DATA_DIR` and ingress routed through Caddy and Tailsc
 | --- | --- | --- |
 | **Container engine** | Docker Engine 28.0+ | Standard Ubuntu Docker daemon |
 | **Orchestration** | Docker Compose | Managed via `deploy/docker/docker-compose.yml` |
-| **Host identity** | UID/GID `1000:1000` (`mikhailryu`) | Canonical host user account; UID 1001/1002 migration removed |
-| **Container runtime user** | UID/GID `1000:1000` (`bun` / user 1000) | Matches host user `1000:1000` for seamless bind-mount access to persistent SQLite volume |
-| **Persistent storage** | Encrypted host data root (`OPERATOROS_DATA_DIR=/var/lib/operatoros/data`) | Ext4 host directory on LUKS2-backed volume (`dm_crypt-0`, `>= 10 GiB` reserve); mounted read-write to `/var/lib/operatoros/data` |
+| **Host administrator** | UID/GID `1000:1000` (`mikhailryu`) | Trusted host administrator and existing owner of persistent data; may access Caddy TLS private keys through host administration |
+| **API and Caddy runtime user** | UID/GID `1001:1000` | Numeric non-root identity in Docker's current unmapped host namespace; named UID ACLs provide the approved persistent API-data access |
+| **Persistent storage** | Encrypted host data root (`OPERATOROS_DATA_DIR=/var/lib/operatoros/data`) | Existing ownership remains unchanged; API data directories are `02770`, durable files `0660` as the ACL mask, named UID 1000/1001 entries grant access, owning-group and other ACL entries remain denied; root reserve is `>= 10 GiB` |
 | **Database** | SQLite 3.54.1 `operatoros.sqlite` | The [migration manifest](../../packages/db/src/manifest.ts) defines the current source target. Dated production acceptance is recorded in the [Docker Compose deployment decision](../decisions/docker-compose-deployment.md); verify the exact deployment receipt before migration. |
 | **Deployment root** | `OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy` | Houses releases, `current` symlink, `api.env` (`0600`), and release-specific Compose/Caddy files |
 | **Reverse proxy** | Caddy `2.11.9-alpine` | Binds to `127.0.0.1:18088` (loopback only) |
 | **Application service** | Elysia API and SPA (Bun 1.4.5) | Binds to `127.0.0.1:18090` (mapped to internal `8090`); SPA assets ship in the same immutable image |
 | **HTTPS ingress** | Tailscale Serve | Forwards `https://oprserver.taile856.ts.net:8447` to `http://127.0.0.1:18088` |
 | **Network posture** | Private tailnet only | Loopback-only service binds; no public WAN exposure |
+
+### Persistent access policy
+
+The API data tree preserves existing file owners. Its access ACL must grant the
+required permissions to named UIDs 1000 and 1001; the owning-group and other
+entries must be empty. Directories use `02770` and files use `0660` as the ACL
+mask. Directories also carry default named-UID ACL entries so new API files
+retain UID 1000 maintenance access. These group-class mode bits are ACL masks,
+not a grant to every member of GID 1000.
+
+Existing Caddy data/config entries owned by UID 1000 receive only the named
+UID 1001 access required by Caddy; group and other remain denied. Caddy-created
+private state stays owner-only (`0700` directories and `0600` files). Caddy's
+bind mounts remain separate from the API container. UID 1000 is the trusted host
+administrator and can access Caddy state through host administration; ordinary
+status checks use the existing Caddy health path and public certificates use
+the existing verified tailnet TLS endpoint.
 
 ## Canonical deployment procedures
 
@@ -51,7 +69,7 @@ The `verify` command validates a candidate archive and does not use storage root
 Before production mutation, verify only the checks applicable to the deployment scope:
 
 1. **Release requirements (Phase 3):** Approved exact source SHA; mandatory CI and `docker_qualification=true` completion; immutable archive SHA-256 and `gh attestation verify`; `scripts/docker-deploy.sh verify` `PASS` (matching application/Caddy image config digests, runtime identity, SBOM, and 0 CRITICAL/HIGH Trivy scan); schema compatibility. The app image contains the SPA; no separate client archive or `client/release.json` is used.
-2. **Production host requirements:** Correct host (`oprserver`); current live release symlink and live SQLite schema; authoritative Compose, `ALLOWED_ORIGINS`, and `0600` `api.env`; current `/health` and `/ready`; encrypted LUKS2 active storage + `1000:1000` permissions; minimum `10 GiB` free-space reserve on `/`; valid recovery custody; exclusive operational ownership (no active `.deploy.lock` / `.maintenance_lock`).
+2. **Production host requirements:** Correct host (`oprserver`); current live release symlink and live SQLite schema; authoritative Compose, `ALLOWED_ORIGINS`, and `0600` `api.env`; current `/health` and `/ready`; encrypted LUKS2 active storage; approved GID 1000 membership; unchanged existing owners; exact named UID 1000/1001 API access ACLs, Caddy UID 1001 ACLs only on existing UID 1000 Caddy state, denied owning-group/other entries, required ACL masks and modes; exact active RW data mounts and read-only Caddyfile mount; minimum `10 GiB` free-space reserve on `/`; valid recovery custody; exclusive operational ownership (no active `.deploy.lock` / `.maintenance_lock`).
 3. **Migration-specific requirements (omit when schema is unchanged):** Verified direct upgrade path from current live schema; confirmed writer shutdown & quiescence; fresh consistent attachment-aware encrypted backup and independent `restore-disposable`; post-migration `integrity_check`, `foreign_key_check`, and existing record/attachment preservation.
 
 ### Evidence lifecycle and reuse
@@ -104,7 +122,7 @@ scripts/docker-deploy.sh deploy <candidate-archive.tar> <source-sha> [deploy-dir
 The automated deployment procedure executes the following steps:
 1. **Lock and maintenance check:** Acquires the exclusive deployment lock (`<deploy-dir>/.deploy.lock`) and fails closed if an interrupted maintenance lock (`<deploy-dir>/.maintenance_lock`) exists.
 2. **Verification:** Verifies the archive envelope and inner checksums against the target source SHA.
-3. **Configuration resolution:** Resolves the authoritative `docker-compose.yml` and `api.env` (`0600` with mandatory secrets) and validates `docker compose config --quiet`.
+3. **Configuration resolution:** Resolves the authoritative `docker-compose.yml` and `api.env` (`0600` with mandatory secrets), validates effective service identities and exact mount sources/access modes, and verifies the production ACL/mode preflight before changing release state.
 4. **Extraction & image loading:** Loads the embedded container image tarballs into Docker (`docker load`).
 5. **Pre-deploy schema compatibility validation:** Runs `db-cli.ts validate` inside the candidate API image; fails closed if a schema migration is required.
 6. **Protected pre-deploy SQLite snapshot:** Creates a `0600` SQLite online backup snapshot inside `<data-dir>/.snapshots/` (`0700`), leaving `<data-dir>/backups/` strictly for encrypted backups.
@@ -123,7 +141,7 @@ scripts/docker-deploy.sh migrate <candidate-archive.tar> <source-sha> <target-sc
 `migrate` runs the complete operational migration, validation, and release activation sequence
 under one continuous deployment lock and writer-exclusion boundary (fail-closed at every step):
 1. **Lock & verification:** Acquires `<deploy-dir>/.deploy.lock`, rejects any leftover `.maintenance_lock`, and verifies `<candidate-archive.tar>` against `<source-sha>`.
-2. **Authoritative configuration resolution:** Resolves `docker-compose.yml` and `api.env` (`0600`, required `BACKUP_ENCRYPTION_KEY`, `BACKUP_ENCRYPTION_KEY_ID`, `AUTH_COOKIE_SECRET`) and validates `docker compose config --quiet`.
+2. **Authoritative configuration resolution:** Resolves `docker-compose.yml` and `api.env` (`0600`, required `BACKUP_ENCRYPTION_KEY`, `BACKUP_ENCRYPTION_KEY_ID`, `AUTH_COOKIE_SECRET`), validates effective service identities and exact mount sources/access modes, and verifies the production ACL/mode preflight before migration.
 3. **Image loading & maintenance boundary:** Loads candidate images and creates `<deploy-dir>/.maintenance_lock` (`0600`).
 4. **Writer shutdown & restart exclusion:** Stops `operatoros-api` via `docker compose --profile local stop`, sets `--restart=no` on `operatoros-api` to prevent daemon restart during maintenance, and rejects any other running container mounting `<data-dir>`.
 5. **Independent writer quiescence verification:** Verifies via `scripts/verify-writer-quiescence.py` that zero processes hold open handles on `operatoros.sqlite*` (`lsof` and `/proc/*/fd`), no `-journal` or non-empty `-wal` sidecar exists, and a non-blocking `BEGIN EXCLUSIVE` SQLite lock probe succeeds.
@@ -159,7 +177,14 @@ scripts/docker-deploy.sh rollback /var/lib/operatoros/deploy
 Rollback checks `scripts/verify-rollback-schema.py` before mutating symlinks, refuses to
 roll back if the live database is newer than the previous release's expected schema, restores
 the `current` symlink and Compose configuration, restarts the previous containers, and
-validates endpoint health. Never automatically restore an older production database over committed records, discard committed data, destructively revert schema, delete attachments, or restart an incompatible prior release against a migrated database; preserve the database and report `RECOVERY REQUIRED` for explicit owner authorization.
+validates endpoint health. It also validates effective Compose mounts and current storage ACLs
+against the prior runtime identity before changing `current`. If UID 1000 cannot access
+UID-1001-owned Caddy state needed by the previous runtime, rollback stops before changing the
+release pointer; obtain an owner-approved exact named-UID ACL recovery plan first. Never
+automatically restore an older production database over committed records, discard committed
+data, destructively revert schema, delete attachments, or restart an incompatible prior
+release against a migrated database; preserve the database and report `RECOVERY REQUIRED`
+for explicit owner authorization.
 
 ## Excel Admission Lockout and Interrupted Import Recovery
 

@@ -145,7 +145,7 @@ architecture review.
 
 Distinguish clearly between:
 
-- **Mandatory application deployment requirements:** Active SQLite/attachment storage on LUKS2-encrypted storage, UID/GID `1000:1000` (`0700`/`0600`) OS isolation, cookie/origin/CORS controls, and AES-256-GCM encrypted backups (`BACKUP_ENCRYPTION_KEY != AUTH_COOKIE_SECRET`).
+- **Mandatory application deployment requirements:** Active SQLite/attachment storage on LUKS2-encrypted storage; API/Caddy UID/GID `1001:1000`; unchanged existing data ownership; production API directories `02770` and durable files `0660`; private temporary/plaintext material and secret files `0700`/`0600`; cookie/origin/CORS controls; and AES-256-GCM encrypted backups (`BACKUP_ENCRYPTION_KEY != AUTH_COOKIE_SECRET`). UID 1000 is the trusted host administrator and can access host-managed Caddy TLS keys through administrative authority; service UID isolation does not protect secrets from that administrator.
 - **Established infrastructure prerequisites:** Valid LUKS header/recovery custody and isolated `docker-compose.yml` / Tailscale Serve loopback bindings.
 - **Recommended host-security hardening (separate from application releases):** Removing unattended boot LUKS unlock keyscripts (`passdev`/keyfiles), modifying `/etc/crypttab`/GRUB/initramfs, historical disk sanitization, unrelated container credential rotation, and host reboots. Do not expand an ordinary application deployment into host hardening without a confirmed dependency and explicit owner authorization.
 
@@ -159,7 +159,7 @@ Distinguish clearly between:
 ### Security exception governance
 
 1. Only the explicit system owner may authorize a temporary security exception.
-2. Any permitted exception MUST remain narrowly scoped to active LUKS2-backed runtime storage with OS `0600`/`0700` isolation and verified interactive recovery credentials intact.
+2. Any permitted exception MUST remain narrowly scoped to active LUKS2-backed runtime storage with verified interactive recovery credentials intact. The approved API-data ACL policy grants named UID 1000/1001 entries only; owning-group and other ACL entries remain denied. Private temporary, plaintext, and secret files remain `0600`/`0700`.
 3. Exceptions MUST document exact scope, remaining physical/residual risks, and review conditions (such as a post-deploy hardening window), and MUST NOT silently convert a temporary operational exception (such as the S56 deferred-hardening exception) into permanent default policy.
 
 ### Credential exposure incident handling

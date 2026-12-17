@@ -235,7 +235,7 @@ def image_revision(image: str) -> str:
 def verify_application_image(image: str) -> None:
     contract = r"""
 set -eu
-test "$(id -u):$(id -g)" = "1000:1000"
+test "$(id -u):$(id -g)" = "1001:1000"
 test -f /app/apps/api/src/import/excel-reader.worker.ts
 test -f /app/apps/api/src/backup-cli.ts
 test -f /app/apps/api/src/cli/admin-recovery.ts
@@ -257,9 +257,60 @@ test -z "$forbidden_dir"
         [
             "docker", "run", "--rm", "--network", "none", "--read-only",
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-            "--user", "1000:1000", "--entrypoint", "sh", image, "-ec", contract,
+            "--user", "1001:1000", "--entrypoint", "sh", image, "-ec", contract,
         ],
         timeout=60,
+    )
+
+
+def prepare_synthetic_runtime_acls(data_dir: Path, deploy_dir: Path) -> None:
+    script = r"""
+import os, pathlib, struct, sys
+
+def blob(entries):
+    return struct.pack("<I", 2) + b"".join(struct.pack("<HHI", *entry) for entry in entries)
+
+def set_acl(path, entries, default=False):
+    os.setxattr(path, "system.posix_acl_default" if default else "system.posix_acl_access", blob(entries), follow_symlinks=False)
+
+api_directory = [(1, 7, 0xffffffff), (2, 7, 1000), (2, 7, 1001), (4, 0, 0xffffffff), (16, 7, 0xffffffff), (32, 0, 0xffffffff)]
+api_file = [(1, 6, 0xffffffff), (2, 6, 1000), (2, 6, 1001), (4, 0, 0xffffffff), (16, 6, 0xffffffff), (32, 0, 0xffffffff)]
+caddy_directory = [(1, 7, 0xffffffff), (2, 7, 1001), (4, 0, 0xffffffff), (16, 7, 0xffffffff), (32, 0, 0xffffffff)]
+
+data = pathlib.Path(sys.argv[1])
+deploy = pathlib.Path(sys.argv[2])
+for path in [data, *data.rglob("*")]:
+    if path.is_symlink():
+        raise SystemExit("synthetic API data contains a symlink")
+    if path.is_dir():
+        os.chmod(path, 0o2770, follow_symlinks=False)
+        set_acl(path, api_directory)
+        set_acl(path, api_directory, default=True)
+        os.chmod(path, 0o2770, follow_symlinks=False)
+    elif path.is_file():
+        os.chmod(path, 0o660, follow_symlinks=False)
+        set_acl(path, api_file)
+        os.chmod(path, 0o660, follow_symlinks=False)
+    else:
+        raise SystemExit("synthetic API data contains a special file")
+
+for path in (deploy / "caddy-data", deploy / "caddy-config"):
+    if path.is_symlink() or not path.is_dir():
+        raise SystemExit("synthetic Caddy storage path is invalid")
+    os.chmod(path, 0o2770, follow_symlinks=False)
+    set_acl(path, caddy_directory)
+    os.chmod(path, 0o2770, follow_symlinks=False)
+"""
+    run(["sudo", "-n", sys.executable, "-c", script, str(data_dir), str(deploy_dir)], timeout=30)
+
+
+def validate_synthetic_runtime_storage(data_dir: Path, deploy_dir: Path) -> None:
+    command = (
+        'source "$1"; validate_runtime_storage_access "$2" "$3" "1001:1000" "false"'
+    )
+    run(
+        ["bash", "-c", command, "bash", str(ROOT / "scripts/docker-deploy.sh"), str(data_dir), str(deploy_dir)],
+        timeout=30,
     )
 
 
@@ -1090,6 +1141,9 @@ def qualify(args: argparse.Namespace) -> int:
         run(["sudo", "chown", "-R", "1000:1000", "--", str(data_dir)], timeout=30)
         stage = "synthetic_deploy_directory_ownership"
         run(["sudo", "chown", "-R", "1000:1000", "--", str(deploy_dir)], timeout=30)
+        stage = "synthetic_shared_storage_permissions"
+        prepare_synthetic_runtime_acls(data_dir, deploy_dir)
+        validate_synthetic_runtime_storage(data_dir, deploy_dir)
         stage = "synthetic_database_post_ownership_verification"
         report["synthetic_database"]["after_container_ownership"] = synthetic_database_status(
             data_dir, expected_schema, as_root=True

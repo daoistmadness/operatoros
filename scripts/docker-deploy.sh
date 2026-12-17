@@ -333,6 +333,8 @@ PY
 
 validate_compose_config() {
   local compose_file="$1"
+  local expected_identity="${2:-1001:1000}"
+  local rollback_compatibility="${3:-false}"
   if ! run_compose -p operatoros -f "$compose_file" config --quiet; then
     printf 'Error: Compose configuration validation failed for %s\n' "$compose_file" >&2
     return 1
@@ -341,6 +343,265 @@ validate_compose_config() {
     printf 'Error: Compose file %s does not define operatoros-api service\n' "$compose_file" >&2
     return 1
   fi
+  local effective_config
+  if ! effective_config="$(run_compose -p operatoros -f "$compose_file" --profile local config --format json)"; then
+    printf 'Error: Could not render effective production Compose configuration for %s\n' "$compose_file" >&2
+    return 1
+  fi
+  if ! python3 /dev/fd/3 "$OPERATOROS_DATA_DIR" "$OPERATOROS_DEPLOY_DIR" "$expected_identity" 3<<'PY' <<<"$effective_config"
+import json, os, pathlib, sys
+
+try:
+    config = json.load(sys.stdin)
+    services = config["services"]
+    data_dir = pathlib.Path(sys.argv[1]).resolve()
+    deploy_dir = pathlib.Path(sys.argv[2]).resolve()
+    expected_identity = sys.argv[3]
+    if any(services[name].get("user") != expected_identity for name in ("operatoros-api", "operatoros-caddy")):
+        raise ValueError
+
+    expected = {
+        "operatoros-api": {"/var/lib/operatoros/data": data_dir},
+        "operatoros-caddy": {"/data": deploy_dir / "caddy-data", "/config": deploy_dir / "caddy-config"},
+    }
+    for name, destinations in expected.items():
+        volumes = services[name].get("volumes", [])
+        binds = {item.get("target"): item for item in volumes if item.get("type") == "bind"}
+        wanted_targets = set(destinations) | ({"/etc/caddy/Caddyfile"} if name == "operatoros-caddy" else set())
+        if len(binds) != len(volumes) or set(binds) != wanted_targets:
+            raise ValueError
+        for target, source in destinations.items():
+            if (
+                pathlib.Path(binds[target].get("source", "")).resolve() != source.resolve()
+                or binds[target].get("read_only", False) is True
+            ):
+                raise ValueError
+        if name == "operatoros-caddy":
+            caddyfile_mount = binds["/etc/caddy/Caddyfile"]
+            caddyfile_source = pathlib.Path(caddyfile_mount.get("source", "")).resolve()
+            expected_caddyfile = pathlib.Path(os.environ["OPERATOROS_CADDYFILE"]).resolve()
+            if caddyfile_mount.get("read_only") is not True or caddyfile_source != expected_caddyfile:
+                raise ValueError
+except (KeyError, TypeError, ValueError, json.JSONDecodeError, OSError):
+    raise SystemExit("Error: Effective Compose identity or persistent mounts do not match the approved CP06 contract.")
+PY
+  then
+    return 1
+  fi
+  validate_runtime_storage_access "$OPERATOROS_DATA_DIR" "$OPERATOROS_DEPLOY_DIR" "$expected_identity" "$rollback_compatibility"
+}
+
+validate_runtime_storage_access() {
+  python3 /dev/fd/3 "$1" "$2" "${3:-1001:1000}" "${4:-false}" 3<<'PY'
+import errno, grp, os, pathlib, pwd, socket, stat, struct, sys
+
+data_root = pathlib.Path(sys.argv[1]).resolve()
+deploy_root = pathlib.Path(sys.argv[2]).resolve()
+runtime_identity = sys.argv[3]
+rollback_compatibility = sys.argv[4] == "true"
+shared_gid = 1000
+allowed_owners = {0, 1000, 1001}
+ACL_ACCESS = "system.posix_acl_access"
+ACL_DEFAULT = "system.posix_acl_default"
+ACL_TAGS = {0x01, 0x02, 0x04, 0x08, 0x10, 0x20}
+ACL_UNDEFINED_ID = 0xFFFFFFFF
+
+def fail(path, reason):
+    raise SystemExit(f"Error: Production storage preflight rejected {path}: {reason}")
+
+def inspect(path, owners=allowed_owners):
+    try:
+        metadata = path.lstat()
+    except OSError:
+        fail(path, "path is missing or cannot be inspected")
+    if stat.S_ISLNK(metadata.st_mode):
+        fail(path, "symlink is not allowed")
+    if metadata.st_uid not in owners or metadata.st_gid != shared_gid:
+        fail(path, "owner or group differs from the approved identity contract")
+    return metadata, stat.S_IMODE(metadata.st_mode)
+
+def read_acl(path, attribute, *, required):
+    try:
+        raw = os.getxattr(path, attribute, follow_symlinks=False)
+    except OSError as error:
+        if not required and error.errno in (errno.ENODATA, errno.ENOTSUP, errno.EOPNOTSUPP):
+            return None
+        fail(path, f"required {attribute} could not be verified")
+    if len(raw) < 4 or (len(raw) - 4) % 8 or struct.unpack_from("<I", raw)[0] != 2:
+        fail(path, f"{attribute} is malformed or unsupported")
+    entries = {}
+    for offset in range(4, len(raw), 8):
+        tag, permissions, identifier = struct.unpack_from("<HHI", raw, offset)
+        if tag not in ACL_TAGS or permissions > 7:
+            fail(path, f"{attribute} contains an unsupported entry")
+        if tag in (0x01, 0x04, 0x10, 0x20):
+            identifier = ACL_UNDEFINED_ID
+        key = (tag, identifier)
+        if key in entries:
+            fail(path, f"{attribute} contains duplicate entries")
+        entries[key] = permissions
+    required_base = {(0x01, ACL_UNDEFINED_ID), (0x04, ACL_UNDEFINED_ID), (0x20, ACL_UNDEFINED_ID)}
+    if not required_base.issubset(entries):
+        fail(path, f"{attribute} is missing required base entries")
+    return entries
+
+def require_acl(path, *, owner_permissions, named_users, mask, default=False, inherited_file_execute=False):
+    attribute = ACL_DEFAULT if default else ACL_ACCESS
+    entries = read_acl(path, attribute, required=True)
+    expected = {
+        (0x01, ACL_UNDEFINED_ID): owner_permissions,
+        (0x04, ACL_UNDEFINED_ID): 0,
+        (0x10, ACL_UNDEFINED_ID): mask,
+        (0x20, ACL_UNDEFINED_ID): 0,
+    }
+    named_keys = {(0x02, uid) for uid in named_users}
+    expected_keys = set(expected) | named_keys
+    if set(entries) != expected_keys or any(entries[key] != value for key, value in expected.items()):
+        fail(path, f"{attribute} does not match the least-privilege UID access policy")
+    raw_named = {uid: entries[(0x02, uid)] for uid in named_users}
+    permitted_raw = {
+        uid: {permissions, permissions | 1} if inherited_file_execute else {permissions}
+        for uid, permissions in named_users.items()
+    }
+    if any(raw_named[uid] not in permitted for uid, permitted in permitted_raw.items()):
+        fail(path, f"{attribute} contains permissions outside the approved UID access policy")
+    effective_named = {
+        uid: entries[(0x02, uid)] & entries[(0x10, ACL_UNDEFINED_ID)]
+        for uid in named_users
+    }
+    if effective_named != named_users:
+        fail(path, f"{attribute} does not match the least-privilege UID access policy")
+
+def require_no_acl(path, attribute):
+    entries = read_acl(path, attribute, required=False)
+    if entries is not None:
+        fail(path, f"unexpected {attribute} is outside the approved access policy")
+
+def verify_tree(root, kind):
+    canonical_roots = (
+        root == pathlib.Path("/var/lib/operatoros/data")
+        or root == pathlib.Path("/var/lib/operatoros/deploy/caddy-data")
+        or root == pathlib.Path("/var/lib/operatoros/deploy/caddy-config")
+    )
+    metadata, mode = inspect(root, owners={1000} if canonical_roots else {1000, 1001})
+    if not stat.S_ISDIR(metadata.st_mode):
+        fail(root, "mount root must be a directory")
+    stack = [(root, False, True)]
+    while stack:
+        path, private, is_root = stack.pop()
+        relative = path.relative_to(root)
+        if kind == "api" and relative.parts and relative.parts[0] == ".snapshots":
+            private = True
+        if kind == "api" and relative.parts and any(
+            part.startswith(".operatoros-") and part != ".operatoros-backup-cli.lock"
+            for part in relative.parts
+        ):
+            fail(path, "interrupted private operation scratch must be handled before deployment")
+        entry, mode = inspect(path)
+        if entry.st_gid != shared_gid or entry.st_uid not in (1000, 1001):
+            fail(path, "existing owner and group identities must remain in the approved set")
+        if stat.S_ISDIR(entry.st_mode):
+            if private:
+                if mode != 0o700 or entry.st_uid != 1000:
+                    fail(path, "protected snapshots must remain UID 1000 mode 0700")
+                require_no_acl(path, ACL_ACCESS)
+                require_no_acl(path, ACL_DEFAULT)
+            elif kind == "api":
+                if mode != 0o2770:
+                    fail(path, f"persistent API directories must use ACL-masked mode 02770 (found {mode:04o})")
+                require_acl(
+                    path,
+                    owner_permissions=7,
+                    named_users={1000: 7, 1001: 7},
+                    mask=7,
+                )
+                require_acl(
+                    path,
+                    owner_permissions=7,
+                    named_users={1000: 7, 1001: 7},
+                    mask=7,
+                    default=True,
+                )
+            else:
+                if rollback_compatibility and runtime_identity == "1000:1000" and entry.st_uid == 1001:
+                    if mode != 0o2770:
+                        fail(path, "UID 1000 rollback requires named-user access to service-owned Caddy directories")
+                    require_acl(path, owner_permissions=7, named_users={1000: 7}, mask=7)
+                elif rollback_compatibility and runtime_identity == "1000:1000" and entry.st_uid == 1000:
+                    if mode == 0o0700:
+                        require_no_acl(path, ACL_ACCESS)
+                    elif mode == 0o2770:
+                        require_acl(path, owner_permissions=7, named_users={1001: 7}, mask=7)
+                    else:
+                        fail(path, "UID 1000 rollback requires owner-only or reviewed named-user Caddy directory access")
+                elif entry.st_uid == 1000:
+                    if mode != 0o2770:
+                        fail(path, "owner-1000 Caddy directories require a named UID 1001 access ACL")
+                    require_acl(path, owner_permissions=7, named_users={1001: 7}, mask=7)
+                else:
+                    if mode != 0o0700:
+                        fail(path, "new Caddy directories must remain owner-only")
+                    require_no_acl(path, ACL_ACCESS)
+                require_no_acl(path, ACL_DEFAULT)
+            try:
+                children = list(path.iterdir())
+            except OSError:
+                fail(path, "directory cannot be enumerated safely")
+            stack.extend((child, private, False) for child in children)
+        elif stat.S_ISREG(entry.st_mode):
+            if private:
+                if mode != 0o600 or entry.st_uid != 1000:
+                    fail(path, "protected snapshots must remain UID 1000 mode 0600")
+                require_no_acl(path, ACL_ACCESS)
+            elif kind == "api":
+                if mode != 0o0660:
+                    fail(path, "durable API files must use ACL-masked mode 0660")
+                require_acl(
+                    path,
+                    owner_permissions=6,
+                    named_users={1000: 6, 1001: 6},
+                    mask=6,
+                    inherited_file_execute=True,
+                )
+            elif rollback_compatibility and runtime_identity == "1000:1000" and entry.st_uid == 1001:
+                if mode != 0o0660:
+                    fail(path, "UID 1000 rollback requires named-user access to service-owned Caddy files")
+                require_acl(path, owner_permissions=6, named_users={1000: 6}, mask=6)
+            elif rollback_compatibility and runtime_identity == "1000:1000" and entry.st_uid == 1000:
+                if mode == 0o0600:
+                    require_no_acl(path, ACL_ACCESS)
+                elif mode == 0o0660:
+                    require_acl(path, owner_permissions=6, named_users={1001: 6}, mask=6)
+                else:
+                    fail(path, "UID 1000 rollback requires owner-only or reviewed named-user Caddy file access")
+            elif entry.st_uid == 1000:
+                if mode != 0o0660:
+                    fail(path, "owner-1000 Caddy files require a named UID 1001 access ACL")
+                require_acl(path, owner_permissions=6, named_users={1001: 6}, mask=6)
+            else:
+                if mode != 0o0600:
+                    fail(path, "new Caddy files must remain owner-only")
+                require_no_acl(path, ACL_ACCESS)
+            require_no_acl(path, ACL_DEFAULT)
+        else:
+            fail(path, "only regular files and directories are allowed")
+
+verify_tree(data_root, "api")
+verify_tree(deploy_root / "caddy-data", "caddy")
+verify_tree(deploy_root / "caddy-config", "caddy")
+
+if data_root == pathlib.Path("/var/lib/operatoros/data") and deploy_root == pathlib.Path("/var/lib/operatoros/deploy"):
+    if socket.gethostname().split(".", 1)[0] != "oprserver":
+        raise SystemExit("Error: Canonical production storage may only be used on oprserver.")
+    try:
+        admin = pwd.getpwuid(1000)
+        group = grp.getgrgid(shared_gid)
+    except KeyError:
+        raise SystemExit("Error: Approved UID/GID 1000 host identity is missing.")
+    members = {entry.pw_name for entry in pwd.getpwall() if entry.pw_gid == shared_gid} | set(group.gr_mem)
+    if admin.pw_name != "mikhailryu" or members != {admin.pw_name}:
+        raise SystemExit("Error: GID 1000 has unapproved host account membership.")
+PY
 }
 
 stop_and_exclude_writers() {
@@ -448,6 +709,8 @@ backup_sqlite_hot() {
   fi
   mkdir -p "$snapshot_dir" || sudo -n mkdir -p "$snapshot_dir"
   chmod 0700 "$snapshot_dir" || sudo -n chmod 0700 "$snapshot_dir"
+  python3 -c 'import errno,os,sys; p=sys.argv[1]; [(os.removexattr(p,a,follow_symlinks=False) if a in os.listxattr(p,follow_symlinks=False) else None) for a in ("system.posix_acl_access","system.posix_acl_default")]' "$snapshot_dir" \
+    || sudo -n python3 -c 'import errno,os,sys; p=sys.argv[1]; [(os.removexattr(p,a,follow_symlinks=False) if a in os.listxattr(p,follow_symlinks=False) else None) for a in ("system.posix_acl_access","system.posix_acl_default")]' "$snapshot_dir"
   local backup_file="$snapshot_dir/${prefix}_$(date -u +%Y-%m-%dT%H-%M-%SZ).sqlite3"
   printf 'Creating protected SQLite hot snapshot at %s...\n' "$backup_file"
   (
@@ -458,6 +721,8 @@ backup_sqlite_hot() {
     sudo -n python3 -c "import sqlite3, sys; s=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro', uri=True); d=sqlite3.connect(sys.argv[2]); s.backup(d); d.close(); s.close()" "$db_file" "$backup_file"
   )
   chmod 0600 "$backup_file" || sudo -n chmod 0600 "$backup_file"
+  python3 -c 'import os,sys; p=sys.argv[1]; a="system.posix_acl_access"; os.removexattr(p,a,follow_symlinks=False) if a in os.listxattr(p,follow_symlinks=False) else None' "$backup_file" \
+    || sudo -n python3 -c 'import os,sys; p=sys.argv[1]; a="system.posix_acl_access"; os.removexattr(p,a,follow_symlinks=False) if a in os.listxattr(p,follow_symlinks=False) else None' "$backup_file"
   printf 'Verifying SQLite snapshot integrity and foreign keys...\n'
   python3 -c "import sqlite3, sys; con=sqlite3.connect(sys.argv[1]); res=con.execute('PRAGMA integrity_check').fetchone()[0]; fk=con.execute('PRAGMA foreign_key_check').fetchall(); con.close(); assert res == 'ok', f'Integrity check failed: {res}'; assert fk == [], f'Foreign key check failed: {fk}'" "$backup_file" \
     || sudo -n python3 -c "import sqlite3, sys; con=sqlite3.connect(sys.argv[1]); res=con.execute('PRAGMA integrity_check').fetchone()[0]; fk=con.execute('PRAGMA foreign_key_check').fetchall(); con.close(); assert res == 'ok', f'Integrity check failed: {res}'; assert fk == [], f'Foreign key check failed: {fk}'" "$backup_file"
@@ -1060,6 +1325,23 @@ cmd_rollback() {
     printf 'Error: No docker-compose.yml found in previous release %s or fallback %s\n' "$prev_release" "$fallback_compose" >&2
     return 1
   fi
+
+  local rollback_api_env_file rollback_identity effective_rollback_compose
+  rollback_api_env_file="$(resolve_api_env_file "$compose_file" "$deploy_dir")" || true
+  export_compose_env "$compose_file" "$deploy_dir" "$data_dir" "" "" "${rollback_api_env_file:-}"
+  if ! effective_rollback_compose="$(run_compose -p operatoros -f "$compose_file" --profile local config --format json)"; then
+    printf 'Error: Could not render the previous release Compose configuration. Rollback rejected before changing release state.\n' >&2
+    return 1
+  fi
+  rollback_identity="$(python3 -c 'import json,sys; s=json.load(sys.stdin)["services"]; ids=[s[n].get("user") for n in ("operatoros-api","operatoros-caddy")]; print(ids[0] if ids[0] == ids[1] and ids[0] in {"1000:1000","1001:1000"} else "INVALID")' <<<"$effective_rollback_compose")" || return 1
+  if [[ "$rollback_identity" == "INVALID" ]]; then
+    printf 'Error: Previous release runtime identity is outside the approved rollback contract.\n' >&2
+    return 1
+  fi
+  validate_compose_config "$compose_file" "$rollback_identity" true || {
+    printf 'Error: Previous release identity, mounts, or storage access preflight failed. Rollback rejected before changing release state.\n' >&2
+    return 1
+  }
 
   local api_image caddy_image
   api_image="$(python3 - "$prev_release/manifest.json" <<'PY'

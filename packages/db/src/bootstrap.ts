@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { assertDatabasePath, schemaFingerprint, validateDatabase } from "./connection";
 import { CURRENT_SCHEMA_FINGERPRINT, CURRENT_SCHEMA_VERSION, S58_SCHEMA_FINGERPRINT, S58_SCHEMA_VERSION, S59_SCHEMA_VERSION, S60_SCHEMA_FINGERPRINT, S60_SCHEMA_VERSION, S61_SCHEMA_VERSION } from "./manifest";
 import { openSqliteConnection, type SqliteClient } from "./sqlite-client";
+import { ensureOperatorOSDataDirectory, ensureOperatorOSDataFile, operatorOSDataDirectoryMode, operatorOSDataFileMode } from "./data-dir";
 
 const schemaSql = readFileSync(new URL("./s47-schema.sql", import.meta.url), "utf8");
 const employeeSql = readFileSync(new URL("./s48-migration.sql", import.meta.url), "utf8");
@@ -121,12 +122,14 @@ export function installS55InventorySchema(client: SqliteClient): void {
 export function createFreshDatabase(path: string): void {
   assertDatabasePath(path);
   if (existsSync(path)) throw new Error("DATABASE_ALREADY_EXISTS");
-  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  mkdirSync(dirname(path), { recursive: true, mode: operatorOSDataDirectoryMode() });
+  ensureOperatorOSDataDirectory(dirname(path));
   let client: SqliteClient | undefined;
   let reserved = false;
   try {
-    closeSync(openSync(path, "wx", 0o600));
+    closeSync(openSync(path, "wx", operatorOSDataFileMode()));
     reserved = true;
+    ensureOperatorOSDataFile(path);
     client = openSqliteConnection(path, { fileMustExist: true }).client;
     client.exec("PRAGMA foreign_keys = ON");
     client.transaction(() => {

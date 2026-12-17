@@ -1,4 +1,5 @@
-import { appendFileSync, chmodSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync } from "node:fs";
+import { ensureOperatorOSDataDirectory, ensureOperatorOSDataFile, operatorOSDataDirectoryMode, operatorOSDataFileMode } from "@operatoros/db";
 
 /** Append-only lifecycle history read by `GET /api/admin/backups/recovery-history`. */
 export type RestoreAuditEvent = "restore_requested" | "restore_denied" | "restore_started" | "restore_completed" | "restore_rolled_back" | "restore_failed";
@@ -13,7 +14,8 @@ export function appendRestoreAudit(root: string, record: {
   pre_restore_snapshot_filename: string | null;
   reason: string | null;
 }): void {
-  mkdirSync(root, { recursive: true, mode: 0o700 });
+  mkdirSync(root, { recursive: true, mode: operatorOSDataDirectoryMode() });
+  ensureOperatorOSDataDirectory(root);
   const path = `${root}/backup_restore_audit.jsonl`;
   const line = `${JSON.stringify({
     timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
@@ -25,9 +27,9 @@ export function appendRestoreAudit(root: string, record: {
     request_context: { operation_id: record.operation_id },
     pre_restore_snapshot_filename: record.pre_restore_snapshot_filename,
   })}\n`;
-  appendFileSync(path, "", { mode: 0o600 });
-  chmodSync(path, 0o600);
-  appendFileSync(path, line, { mode: 0o600 });
+  appendFileSync(path, "", { mode: operatorOSDataFileMode() });
+  ensureOperatorOSDataFile(path);
+  appendFileSync(path, line, { mode: operatorOSDataFileMode() });
 }
 
 export function restoreAuditReason(error: unknown): string {
