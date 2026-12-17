@@ -2942,15 +2942,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "63b0b34ff67fb99a5ab95b228b03c76666f55fa19f511975d8c60f3a77b076b7",
+      "fingerprint": "19e7291626d423db53da5dffcde169e5800a48ff8891fd9814221969d9c1fe53",
       "snapshot": {
-        "CHANGELOG.md": "8a73a87a538146b144e2f2dbb625c469d97e1a47587f3e43e45a03b26afa02d4"
+        "CHANGELOG.md": "551d1458c4df1a9c21966e9fffb9a6829c180a32d40136751842477f61275610"
       },
-      "head": "ca8fbb6b10c65cac6d41bd169ba659bf98f27c22",
+      "head": "80cbac900d31e43eb323d12ba95b2f74504bfe1e",
       "outcome": "no-change",
-      "reason": "Recorded GitHub-assigned PR #491 on the BusyBox version-floor changelog entry; no agent skill guidance changed.",
+      "reason": "Reviewed the synthetic shared-storage validator privilege and regression test; no agent guidance or skill assets changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at ca8fbb6b10c65cac6d41bd169ba659bf98f27c22"
+        "Changed: CHANGELOG.md at 80cbac900d31e43eb323d12ba95b2f74504bfe1e"
       ]
     },
     "source:COMMANDS.md": {
@@ -10793,15 +10793,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "9e9b63aa1066a9e06c9db63859ecdd08bd7acba5a8777185607eab7993a7c26b",
+      "fingerprint": "a10fb925c9f2c41c070250ed2b10f3aae544e7ab45abe1262dbcf1889f62aa58",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "1adb5760aff93c6364da727398a954d9726279fcae888bc3c2bfcde2ab35c28a"
+        "scripts/docker-candidate-qualification.py": "e45e3d04cd91dee8f4b5999d71dc496ce86526d2a23851b86965bf5fc73520a5"
       },
-      "head": "90f4d31c62d8760eead074d79c933e179eca220e",
+      "head": "80cbac900d31e43eb323d12ba95b2f74504bfe1e",
       "outcome": "no-change",
-      "reason": "Reviewed rollback qualification script and test changes; agent guidance and skill assets are unchanged.",
+      "reason": "Reviewed the synthetic shared-storage validator privilege and regression test; no agent guidance or skill assets changed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 90f4d31c62d8760eead074d79c933e179eca220e"
+        "Changed: scripts/docker-candidate-qualification.py at 80cbac900d31e43eb323d12ba95b2f74504bfe1e"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10818,15 +10818,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "c1ac9475b983904068cc54ef411b551bd838d123cfc0d615cc414dd8194ec341",
+      "fingerprint": "b97a338315b1cc0a7871423bb3a9e7315fef6f4c88b1d2c8378eeb4e62173c7a",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "2259f38449bafa08ac74b7acb65713c86eaeabfcdfa5044abac55fda2d8b5178"
+        "scripts/tests/test_docker_candidate_qualification.py": "cf2695e0f5efeb44d7b75e2ddd4928a0d81809047d891757edd1e34832043c6f"
       },
-      "head": "90f4d31c62d8760eead074d79c933e179eca220e",
+      "head": "80cbac900d31e43eb323d12ba95b2f74504bfe1e",
       "outcome": "no-change",
-      "reason": "Reviewed rollback qualification script and test changes; agent guidance and skill assets are unchanged.",
+      "reason": "Reviewed the synthetic shared-storage validator privilege and regression test; no agent guidance or skill assets changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 90f4d31c62d8760eead074d79c933e179eca220e"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 80cbac900d31e43eb323d12ba95b2f74504bfe1e"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
