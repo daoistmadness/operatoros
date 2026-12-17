@@ -2928,15 +2928,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "f9a6cecded77371df3c7ddf04cc97cf94ce5176d834c5cec0167a523658f6921",
+      "fingerprint": "0fc7281340a2b041c58a92e4c668e244d02dff0bbfaaaece783b2868ec2b2bc3",
       "snapshot": {
-        "CHANGELOG.md": "a6c76ab22cab8bdf7ccf169dbbde5f67a1c86db3854fccb892f47f5434f81681"
+        "CHANGELOG.md": "dc7fe386330200d0b9453cf6b89166f286a2bc113c3170ad7997dc10a35376b3"
       },
-      "head": "0ec59b6b36e72994e2149d18fd7e575278e4bbc2",
+      "head": "75425b54f5d835e403c19e279652b11b80cabdbf",
       "outcome": "no-change",
-      "reason": "Only the Caddy Alpine BusyBox package pins, their Docker qualification assertion, and changelog changed; the available Elysia guidance is unaffected.",
+      "reason": "Added GitHub-assigned PR #489 to the Caddy Docker package-pin changelog entry. No agent skill guidance or planning artifacts changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 0ec59b6b36e72994e2149d18fd7e575278e4bbc2"
+        "Changed: CHANGELOG.md at 75425b54f5d835e403c19e279652b11b80cabdbf"
       ]
     },
     "source:COMMANDS.md": {
