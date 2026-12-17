@@ -746,15 +746,15 @@
       ]
     },
     "source:apps/api/tests/lifecycle.test.ts": {
-      "fingerprint": "8b3817df9aeb4bf1694fb32478eddc1cabc3aef5c42bc374ac1c9d6552c3bdc2",
+      "fingerprint": "0071f60ac3e5384f102bfb99f498e730689a623342aa5373d1e968c5da44e015",
       "snapshot": {
-        "apps/api/tests/lifecycle.test.ts": "58e8e640fdb17dcc6de8801a537dd2025266c51fc95531e6a9ad8c046b1525d8"
+        "apps/api/tests/lifecycle.test.ts": "5057761a0659f711cb9e5e4e38b1636bbcb16715aadbe426433d155b785487e2"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "71b5a66637f85c54990554a9e0b9b1415e6d2204",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "Reviewed the production SIGTERM test fixture: it applies the required GID 1000 directory/file contract only to its exact synthetic temporary paths and keeps production data-directory validation unchanged. This test-only correction does not change Elysia guidance or planning artifacts; the full API suite passes 570/570.",
       "evidence": [
-        "Changed: apps/api/tests/lifecycle.test.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+        "Changed: apps/api/tests/lifecycle.test.ts at 71b5a66637f85c54990554a9e0b9b1415e6d2204"
       ]
     },
     "source:apps/web/src/hooks/useBackupQueries.ts": {
