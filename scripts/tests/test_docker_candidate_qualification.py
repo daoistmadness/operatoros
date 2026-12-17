@@ -93,6 +93,8 @@ class DockerCandidatePathTests(unittest.TestCase):
 
     def test_api_candidate_busybox_pins_match_the_pinned_bun_base_repository(self):
         containerfile = (ROOT / "deploy/docker/Containerfile.api").read_text(encoding="utf-8")
+        self.assertIn("RUN apk update \\\n    && apk add --no-cache \\", containerfile)
+        self.assertIn("&& rm -rf /var/cache/apk/*", containerfile)
         for package in (
             "busybox=1.37.0-r32",
             "busybox-binsh=1.37.0-r32",
