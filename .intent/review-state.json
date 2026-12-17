@@ -1649,15 +1649,15 @@
       ]
     },
     "source:apps/api/tests/data-layer.test.ts": {
-      "fingerprint": "ea8dd869ed5d6305b8be35bca520f141a62f69800f64debaad864f685e6907e4",
+      "fingerprint": "0ffa8453d49291f2254fbd26a31b1699b0bbfec002f6d2d688b29a702d4af7d9",
       "snapshot": {
-        "apps/api/tests/data-layer.test.ts": "5132dcc48ede2959dc9fc80d0a42ca3b3894455b43c605ba6028d4bf54b84059"
+        "apps/api/tests/data-layer.test.ts": "6ad0f6bfa7e9eabb2e2b73e964773feeaabe9e9a10cfccc3157a907e47938ad0"
       },
-      "head": "c9d826c503cfd98826ffac5033f968785c9c8d30",
+      "head": "12715fb0a567127002aec0bdfea0cb0e686ad4e8",
       "outcome": "no-change",
-      "reason": "Reviewed the merged Inventory Step 6 changes and current main-side resolutions. The work remains application/API/database implementation; the only installed skill is Elysia v2 and does not match the application Elysia 1.4.29, so no guidance or planning artifacts need changes. Validation: mise run check:full, hk check --all, and bun run security:audit passed.",
+      "reason": "The CP06 regression test now creates each disposable database inside a private temporary directory and removes that exact directory in finally. It does not change Elysia APIs or the Elysia skill guidance.",
       "evidence": [
-        "Changed: apps/api/tests/data-layer.test.ts at c9d826c503cfd98826ffac5033f968785c9c8d30"
+        "Changed: apps/api/tests/data-layer.test.ts at 12715fb0a567127002aec0bdfea0cb0e686ad4e8"
       ]
     },
     "source:docs/architecture/INGESTION_DEPENDENCY_STRATEGY.md": {
