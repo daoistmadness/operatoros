@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Align API Alpine BusyBox package pins with the pinned Bun image's repository.
 - Include bounded, redacted Docker build failure output in candidate qualification logs ([#487](https://github.com/daoistmadness/operatoros/pull/487)).
 - Update transitive `semver` to patched 6.3.2 ([#485](https://github.com/daoistmadness/operatoros/pull/485)).
 - Remove obsolete root-level workbook copies after confirming no repository or owner dependency ([#484](https://github.com/daoistmadness/operatoros/pull/484)).
