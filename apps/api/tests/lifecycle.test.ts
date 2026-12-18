@@ -1,5 +1,6 @@
 import { describe, it, expect } from "bun:test";
 import { createHash } from "node:crypto";
+import { createServer, type Socket } from "node:net";
 import {
   chmodSync,
   chownSync,
@@ -93,30 +94,68 @@ function productionLifecycleCommand(): string[] {
 
 async function waitForReady(url: string, timeoutMs = 3000) {
   const deadline = Date.now() + timeoutMs;
+  let lastFailure: string | undefined;
   while (Date.now() < deadline) {
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) break;
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: AbortSignal.timeout(remainingMs) });
       if (res.ok) return res;
-    } catch {}
-    await Bun.sleep(25);
+      lastFailure = `HTTP ${res.status}`;
+    } catch (error) {
+      lastFailure = Date.now() >= deadline || (error instanceof Error && error.name === "TimeoutError")
+        ? "request deadline exceeded"
+        : error instanceof Error ? `request failed (${error.name})` : "request failed";
+    }
+    const delayMs = Math.min(25, Math.max(0, deadline - Date.now()));
+    if (delayMs > 0) await Bun.sleep(delayMs);
   }
-  throw new Error("candidate not ready within timeout");
+  throw new Error(`candidate not ready within ${timeoutMs}ms${lastFailure ? `: ${lastFailure}` : ""}`);
 }
 
 describe("server lifecycle", () => {
+  it("keeps readiness polling within its deadline when a health request stalls", async () => {
+    const sockets = new Set<Socket>();
+    const stalledServer = createServer((socket) => {
+      sockets.add(socket);
+      socket.once("close", () => sockets.delete(socket));
+    });
+    await new Promise<void>((resolve, reject) => {
+      stalledServer.once("error", reject);
+      stalledServer.listen(0, "127.0.0.1", resolve);
+    });
+    const address = stalledServer.address();
+    if (!address || typeof address === "string") throw new Error("stalled readiness fixture did not bind a TCP port");
+
+    try {
+      const outcome = await Promise.race([
+        waitForReady(`http://127.0.0.1:${address.port}/health`, 100).then(
+          () => "ready",
+          (error: unknown) => error instanceof Error ? error.message : "request failed",
+        ),
+        Bun.sleep(1000).then(() => "still pending"),
+      ]);
+      expect(outcome).toContain("candidate not ready within 100ms");
+      expect(outcome).toContain("request deadline exceeded");
+    } finally {
+      for (const socket of sockets) socket.destroy();
+      await new Promise<void>((resolve, reject) => {
+        stalledServer.close((error) => error ? reject(error) : resolve());
+      });
+    }
+  }, 3000);
+
   it("start -> health -> stop -> restart on same port, no leaks", async () => {
     const s1 = await startServer({ port: 0, databasePath: undefined });
     const url1 = `http://${s1.hostname}:${s1.port}/health`;
     const res = await waitForReady(url1);
     expect(((await res.json()) as { status: string }).status).toBe("ok");
     await s1.stop();
-    await Bun.sleep(50);
 
     const s2 = await startServer({ port: s1.port, databasePath: undefined });
     const res2 = await waitForReady(`http://${s2.hostname}:${s2.port}/health`);
     expect(res2.status).toBe(200);
     await s2.stop();
-    await Bun.sleep(50);
   }, 15000);
 
   it("runs Elysia stop hooks before closing the database", async () => {

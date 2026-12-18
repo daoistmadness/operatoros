@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Bound lifecycle readiness requests, remove redundant post-stop sleeps, and clean private API test temp roots through Bun teardown hooks ([#503](https://github.com/daoistmadness/operatoros/pull/503)).
 - Make `mise run doctor` enforce development database readiness and add an explicit guarded forward-migration command for backed-up development databases.
 - Require API Alpine BusyBox packages to meet the CVE-fixed r32 floor for [CVE-2026-140044](https://security.alpinelinux.org/vuln/CVE-2026-140044) ([#490](https://github.com/daoistmadness/operatoros/pull/490)).
 - Allow the API image to use later fixed Alpine BusyBox revisions as the pinned Alpine branch advances ([#491](https://github.com/daoistmadness/operatoros/pull/491)).
