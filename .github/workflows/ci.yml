@@ -163,6 +163,7 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_context.py"
           python3 -m unittest discover -s scripts/tests -p "test_release_bundle.py"
+          python3 -m unittest discover -s scripts/tests -p "test_gold_standard_gate.py"
           python3 -m unittest discover -s scripts/tests -p "test_embedded_runtime.py"
           python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_qualification.py"
           python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_release.py"
@@ -451,6 +452,12 @@ jobs:
         )
       )
     needs: [preflight, release, result]
+    outputs:
+      source_sha: ${{ steps.candidate-evidence.outputs.source_sha }}
+      tree_sha: ${{ steps.candidate-evidence.outputs.tree_sha }}
+      run_id: ${{ steps.candidate-evidence.outputs.run_id }}
+      run_attempt: ${{ steps.candidate-evidence.outputs.run_attempt }}
+      archive_sha256: ${{ steps.candidate-evidence.outputs.archive_sha256 }}
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -546,6 +553,50 @@ jobs:
                   summary.write(f"- `{role}` config digest: `{image['config_digest']}`; scan `{image['scan_sha256']}`; SBOM `{image['sbom_sha256']}`\n")
               summary.write("- Reports are in the checksummed archive and identify the exact application and Caddy config digests.\n\n")
           PY
+      - name: Export verified candidate artifact identity
+        id: candidate-evidence
+        env:
+          CANDIDATE_ROOT: ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          root = pathlib.Path(os.environ["CANDIDATE_ROOT"])
+          context = json.loads((root / "qualification-context.json").read_text(encoding="utf-8"))
+          finalized = json.loads((root / "release-evidence.json").read_text(encoding="utf-8"))
+          verified = json.loads((root / "release-verification.json").read_text(encoding="utf-8"))
+          candidate = context.get("candidate", {})
+          digest = finalized.get("archive_sha256")
+          source = os.environ["GITHUB_SHA"]
+          tree = subprocess.run(
+              ["git", "rev-parse", "HEAD^{tree}"], check=True, capture_output=True, text=True
+          ).stdout.strip()
+          if (
+              finalized.get("status") != "PASS"
+              or verified.get("status") != "PASS"
+              or finalized.get("source_commit") != source
+              or verified.get("source_commit") != source
+              or finalized.get("archive_sha256") != verified.get("archive_sha256")
+              or not isinstance(digest, str)
+              or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+              or candidate.get("sha") != source
+              or candidate.get("tree_sha") != tree
+              or str(context.get("run_id")) != os.environ["GITHUB_RUN_ID"]
+              or str(context.get("run_attempt")) != os.environ["GITHUB_RUN_ATTEMPT"]
+          ):
+              raise SystemExit("verified Docker candidate identity is incomplete or inconsistent")
+          outputs = pathlib.Path(os.environ["GITHUB_OUTPUT"])
+          with outputs.open("a", encoding="utf-8") as stream:
+              stream.write(f"source_sha={source}\n")
+              stream.write(f"tree_sha={tree}\n")
+              stream.write(f"run_id={context['run_id']}\n")
+              stream.write(f"run_attempt={context['run_attempt']}\n")
+              stream.write(f"archive_sha256={digest}\n")
+          PY
       - name: Rehearse forward recovery from the verified candidate archive
         env:
           CANDIDATE_ROOT: ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}
@@ -612,6 +663,10 @@ jobs:
     name: Isolated Docker candidate consumer
     if: always() && needs.docker-candidate-qualification.result == 'success'
     needs: [docker-candidate-qualification]
+    outputs:
+      source_sha: ${{ steps.consumer-evidence.outputs.source_sha }}
+      tree_sha: ${{ steps.consumer-evidence.outputs.tree_sha }}
+      archive_sha256: ${{ steps.consumer-evidence.outputs.archive_sha256 }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -663,6 +718,44 @@ jobs:
               summary.write(f"- Archive SHA-256: `{report['archive_sha256']}`\n")
               summary.write(f"- Bun: `{report['runtime']['bun']}`; SQLite: `{report['runtime']['sqlite']}`; FTS5: `{report['runtime']['fts5']}`\n")
               summary.write("- Imported image IDs, Compose startup, health/readiness, SPA/security routes, synthetic SQLite restart persistence, and cleanup passed.\n\n")
+          PY
+      - name: Export independently consumed candidate identity
+        id: consumer-evidence
+        env:
+          CONSUMER_ROOT: ${{ runner.temp }}/operatoros-docker-consumer-${{ github.run_id }}-${{ github.run_attempt }}
+          CONSUMER_REPORT: ${{ runner.temp }}/operatoros-docker-consumer-report-${{ github.run_id }}-${{ github.run_attempt }}.json
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import subprocess
+
+          root = pathlib.Path(os.environ["CONSUMER_ROOT"])
+          context = json.loads((root / "consumer-context.json").read_text(encoding="utf-8"))
+          report = json.loads(pathlib.Path(os.environ["CONSUMER_REPORT"]).read_text(encoding="utf-8"))
+          candidate = context.get("candidate", {})
+          digest = report.get("archive_sha256")
+          source = os.environ["GITHUB_SHA"]
+          tree = subprocess.run(
+              ["git", "rev-parse", "HEAD^{tree}"], check=True, capture_output=True, text=True
+          ).stdout.strip()
+          if (
+              report.get("status") != "PASS"
+              or report.get("source_commit") != source
+              or not isinstance(digest, str)
+              or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+              or candidate.get("sha") != source
+              or candidate.get("tree_sha") != tree
+              or str(context.get("run_id")) != os.environ["GITHUB_RUN_ID"]
+              or str(context.get("run_attempt")) != os.environ["GITHUB_RUN_ATTEMPT"]
+          ):
+              raise SystemExit("consumed Docker candidate identity is incomplete or inconsistent")
+          with pathlib.Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
+              stream.write(f"source_sha={source}\n")
+              stream.write(f"tree_sha={tree}\n")
+              stream.write(f"archive_sha256={digest}\n")
           PY
       - name: Retain sanitized Docker consumer report
         if: always()
@@ -829,6 +922,54 @@ jobs:
           E2E_SELECTED: ${{ needs.changes.outputs.run-e2e }}
           E2E_JOB_RESULT: ${{ needs.e2e-full.result }}
         run: bash .github/scripts/validate-e2e-result.sh
+
+  gold-standard:
+    name: gold-standard
+    if: >-
+      always() && (
+        github.event_name == 'pull_request' ||
+        github.event_name == 'merge_group' ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      )
+    needs:
+      - preflight
+      - api
+      - frontend
+      - changes
+      - e2e-full
+      - result
+      - docker-candidate-qualification
+      - docker-candidate-consumer
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      checks: read
+      contents: read
+    steps:
+      - name: Check out the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Evaluate revision-bound qualification evidence
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GOLD_STANDARD_NEEDS: ${{ toJSON(needs) }}
+          GOLD_STANDARD_REPORT: ${{ runner.temp }}/operatoros-gold-standard-${{ github.run_id }}-${{ github.run_attempt }}.json
+        run: >-
+          python3 .github/scripts/gold-standard-gate.py
+          --event "$GITHUB_EVENT_PATH"
+          --output "$GOLD_STANDARD_REPORT"
+          --summary "$GITHUB_STEP_SUMMARY"
+      - name: Retain aggregate qualification evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: operatoros-gold-standard-observation-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/operatoros-gold-standard-${{ github.run_id }}-${{ github.run_attempt }}.json
+          if-no-files-found: warn
+          retention-days: 14
 
   audit:
     if: github.event.schedule == '17 3 * * 1'
