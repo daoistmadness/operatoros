@@ -56,9 +56,10 @@ Optional browser tooling is external to the workspace:
 
 ## Development
 
-- `mise run doctor` — inspect the active toolchain, checkout and development database status.
+- `mise run doctor` — check the active toolchain, checkout and development database readiness.
 - `./start-dev.sh --check` — validate startup prerequisites without starting services.
 - `make dev-db-status` — inspect the managed development database.
+- `make dev-db-migrate CONFIRM=MIGRATE BACKUP_VERIFIED=YES` — explicitly migrate a backed-up, recognized development database after stopping all writers.
 - `make dev-sessions-status` — inspect managed development sessions.
 
 The default development root is resolved under `XDG_DATA_HOME` (or
