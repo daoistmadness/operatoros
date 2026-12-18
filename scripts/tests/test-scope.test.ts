@@ -23,6 +23,19 @@ function fixture() {
   return root;
 }
 
+function turboTasks() {
+  const result = Bun.spawnSync(["bun", "run", "turbo:check", "--", "--dry=json"], {
+    cwd: repository, env: cleanEnv, stdout: "pipe", stderr: "pipe",
+  });
+  if (result.exitCode !== 0) throw new Error(result.stderr.toString() || result.stdout.toString());
+  const output = result.stdout.toString();
+  const start = output.indexOf("{");
+  if (start < 0) throw new Error("Turbo dry-run did not return JSON");
+  return (JSON.parse(output.slice(start)) as { tasks: { taskId: string; command: string }[] }).tasks
+    .filter((task) => task.command !== "<NONEXISTENT>")
+    .map((task) => task.taskId);
+}
+
 describe("test scope decisions", () => {
   test.each([
     ["docs/guide.md", "DOCUMENTATION_ONLY"], ["apps/api/src/auth/session.ts", "BACKEND_AUTH"],
@@ -61,6 +74,64 @@ describe("test scope decisions", () => {
     expect(buildScope(["apps/web/src/routes/x.tsx"]).frontend_build_required).toBe(true);
     expect(buildScope(["apps/api/src/auth/session.ts"]).api_drift_required).toBe(true);
   });
+  test("specialized validation selection remains broader than the Turbo package graph", () => {
+    const frontend = buildScope(["apps/web/src/features/sample.tsx"]);
+    expect(frontend.risk_categories).toContain("FRONTEND_FEATURE");
+    expect(frontend.frontend_changed).toBe(true);
+
+    const api = buildScope(["apps/api/src/health.ts"]);
+    expect(api.risk_categories).toContain("BACKEND_UNIT");
+    expect(api.backend_full_passes_required).toBe(1);
+
+    const shared = buildScope(["packages/ui/src/button.tsx"]);
+    expect(shared.ui_changed).toBe(true);
+    expect(shared.frontend_changed).toBe(true);
+    expect(shared.backend_changed).toBe(false);
+
+    const schema = buildScope(["packages/db/src/migrations/0001.sql"]);
+    expect(schema.schema_sensitive).toBe(true);
+    expect(schema.backend_full_passes_required).toBe(2);
+
+    const generatedContract = buildScope([
+      "packages/contracts/src/index.ts",
+      "apps/web/src/generated/openapi/schema.ts",
+    ]);
+    expect(generatedContract.schema_sensitive).toBe(true);
+    expect(generatedContract.api_drift_required).toBe(true);
+    expect(generatedContract.frontend_build_required).toBe(true);
+
+    for (const path of [
+      "package.json", "turbo.json", "mise.toml", "bun.lock", ".github/workflows/ci.yml",
+      "deploy/docker/Containerfile.api", "scripts/docker-deploy.sh",
+    ]) {
+      const scope = buildScope([path]);
+      expect(scope.risk_categories).toContain("UNKNOWN_HIGH_RISK");
+      expect(scope.schema_sensitive).toBe(true);
+      expect(scope.backend_full_passes_required).toBe(2);
+      expect(scope.api_drift_required).toBe(true);
+      expect(scope.frontend_build_required).toBe(true);
+    }
+
+    const docs = buildScope(["docs/guides/testing.md"]);
+    expect(docs.documentation_only).toBe(true);
+    expect(docs.schema_sensitive || docs.frontend_changed || docs.backend_changed).toBe(false);
+
+    const mergeCandidate = buildScope([
+      "apps/api/src/auth/session.ts",
+      "packages/db/src/schema.ts",
+      "apps/web/src/generated/openapi/schema.ts",
+      "docs/guides/testing.md",
+    ]);
+    expect(mergeCandidate.backend_full_passes_required).toBe(2);
+    expect(mergeCandidate.browser_scenarios).toContain("auth");
+    expect(mergeCandidate.api_drift_required).toBe(true);
+    expect(mergeCandidate.frontend_build_required).toBe(true);
+
+    const release = readFileSync(join(repository, "scripts/test-tier.sh"), "utf8").split("  release)")[1]!;
+    expect(release).toContain("reliable_change_context=no");
+    expect(release).toContain('[[ -n "${TEST_BASE_REVISION:-}" || -n "${TEST_CHANGED_FILES:-}" ]] && reliable_change_context=yes');
+    expect(release).toContain('[[ "$schema_sensitive" == yes || "$reliable_change_context" == no || "${RELEASE_DOUBLE_BACKEND:-0}" == 1 ]] && passes=2');
+  });
   test("multiple files are order independent and preserve every risk", () => {
     const paths = ["docs/guide.md", "apps/web/src/routes/x.tsx", "apps/api/src/auth/session.ts"];
     const scope = buildScope(paths);
@@ -93,6 +164,36 @@ describe("test scope decisions", () => {
     const release = runner.split("  release)")[1]!;
     for (const required of ["fresh-db-parity", "backend_full", "bun run test", "bun run build", "e2e-validate", "e2e-smoke", "e2e-clean", "passes=2", "schema_sensitive", "RELEASE_DOUBLE_BACKEND"]) expect(release).toContain(required);
     expect(runner).toContain("test-tier-environment.sh"); expect(runner).not.toContain("protected_db_snapshot.py");
+  });
+  test("root task aliases preserve workspace and root-only validation", () => {
+    const rootPackage = JSON.parse(readFileSync(join(repository, "package.json"), "utf8")) as {
+      scripts: Record<string, string>;
+    };
+    expect(rootPackage.scripts.test).toContain("turbo run test");
+    expect(rootPackage.scripts.test).toContain("--force");
+    expect(rootPackage.scripts.test).toContain("bun test --parallel=2 scripts/tests");
+    expect(rootPackage.scripts.typecheck).toContain("turbo run typecheck");
+    expect(rootPackage.scripts.typecheck).toContain("--force");
+    expect(rootPackage.scripts.typecheck).toContain("bun run typecheck:launcher");
+    expect(rootPackage.scripts.build).toContain("turbo run build");
+    expect(rootPackage.scripts.build).toContain("--force");
+
+    const mise = readFileSync(join(repository, "mise.toml"), "utf8");
+    const testTask = mise.split("[tasks.test]")[1]?.split("\n[tasks.")[0] ?? "";
+    expect(testTask).toContain('run = "bun run test"');
+    expect(testTask).not.toContain("scripts/tests");
+
+    const tasks = turboTasks();
+    const selected = (task: string) => tasks.filter((taskId) => taskId.endsWith(`#${task}`)).sort();
+    expect(selected("test")).toEqual([
+      "@operatoros/api#test", "@operatoros/contracts#test", "@operatoros/db#test",
+      "@operatoros/excel#test", "@operatoros/ui#test", "@operatoros/web#test",
+    ]);
+    expect(selected("typecheck")).toEqual([
+      "@operatoros/agent-skills#typecheck", "@operatoros/api#typecheck", "@operatoros/contracts#typecheck",
+      "@operatoros/db#typecheck", "@operatoros/excel#typecheck", "@operatoros/ui#typecheck", "@operatoros/web#typecheck",
+    ]);
+    expect(selected("build")).toEqual(["@operatoros/web#build"]);
   });
   test("test tiers retain the mise-pinned Node runtime after sanitizing PATH", () => {
     const runner = readFileSync(join(repository, "scripts/test-tier.sh"), "utf8");

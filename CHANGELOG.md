@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Route root workspace test, typecheck, and build tasks through Turbo; keep specialized validation selection and cache policy intact. (PR pending)
 - Give every linked Worktrunk worktree isolated SQLite, temporary, cache, artifact, port, and Compose project resources, with a visible resource doctor. (#505)
 - Document the six-loop stabilization roadmap, safe Worktrunk task workflow, evidence-based PR checklist, and active seven-check merge requirements. (#504)
 - Bound lifecycle readiness requests, remove redundant post-stop sleeps, and clean private API test temp roots through Bun teardown hooks ([#503](https://github.com/daoistmadness/operatoros/pull/503)).

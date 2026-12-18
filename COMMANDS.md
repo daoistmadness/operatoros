@@ -18,8 +18,16 @@ the locked toolchain.
 | Start the app | `mise run dev` | Prepares the development database, builds and watches the SPA, and serves it alongside the API. Open the loopback URL printed at readiness. Press Ctrl-C in that terminal to stop the listener and watcher. |
 | Get fast feedback | `mise run test:fast` | Selects local checks from changed paths. |
 | Check a product change | `mise run check` | Runs lint, compiler and architecture checks, boundary checks, type checking and the aggregate tests. |
-| Run just the test suites | `mise run test` | Runs workspace unit and integration suites and script tests. Playwright runs separately. |
-| Build locally | `mise run build` | Generates the web workspace’s SPA assets for Elysia. Release artifact construction belongs to protected-main CI. |
+| Run just the test suites | `mise run test` | Runs Turbo workspace tests and the root script suite once. Playwright runs separately. |
+| Typecheck | `mise exec -- bun run typecheck` | Runs Turbo workspace typechecks and the development launcher check. |
+| Build locally | `mise run build` | Runs the Turbo build graph and generates the web workspace’s SPA assets for Elysia. Release artifact construction belongs to protected-main CI. |
+
+Turbo owns application workspace scheduling for `typecheck`, `test`, and
+`build`. Root aliases force fresh execution; `turbo:check` and affected checks
+retain the task cache policy in `turbo.json`. The changed-path test tier remains
+the policy authority for schema parity, generated contracts, root and CI
+configuration, E2E, Docker, deployment, and other risk-sensitive selection.
+Turbo's package graph does not replace that selector.
 
 Use development data only. For concurrent stacks give each an unused loopback
 `PORT` and a dedicated absolute `OPERATOROS_DATA_DIR`. Never point development
@@ -200,9 +208,12 @@ Canonical OPRSERVER production roots reside on LUKS2-encrypted storage (`OPERATO
 
 ## Lower-level ownership commands
 
-- `bun run turbo:check` — run the full Turbo task graph.
+- `bun run turbo:check` — run the full Turbo typecheck, test, and build task graph using the configured cache policy.
 - `bun run test:turbo` — verify Turbo invalidation behavior.
-- `bun run check` — run the root Bun static and package-test authority.
+- `bun run test` — force fresh Turbo workspace tests, then run root script tests once.
+- `bun run typecheck` — force fresh Turbo workspace typechecks, then check development launchers.
+- `bun run build` — force fresh Turbo workspace builds.
+- `bun run check` — run the root static, typecheck, architecture, boundary, and test checks.
 - `make test-pr` — ordinary PR gate.
 - `make test-release` — release, startup, script, and test-infrastructure gate.
 - `./scripts/verify-browser.sh` — run the browser smoke test against a live local stack.

@@ -64,10 +64,7 @@ run = "bun scripts/worktree-resources.ts doctor"
 
 [tasks.test]
 description = "Run the Bun automated test suites"
-run = """
-bun run test
-bun test scripts/tests/*.test.ts
-"""
+run = "bun run test"
 
 [tasks.check]
 description = "Run the repository quality and validation checks"
