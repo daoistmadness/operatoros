@@ -2942,13 +2942,13 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "1b0fce163d8f3570b4b54eaa5bdb13822c2f70941fa5129bdbb7b7399451dcdb",
+      "fingerprint": "da421d74b3130fdee496583b1b2f114bd203d46b86a489083be968b4a5cd0ca4",
       "snapshot": {
-        "CHANGELOG.md": "bc0e70266dfb3e294ec9091622e349aa00c076c9df5a02ec2603eb91ff437396"
+        "CHANGELOG.md": "b2fa1db8fcef37d62f68d38929b21caca9b143b741cf2e9af430fb3e0811ba59"
       },
-      "head": "15b40174062605848bf4640de8e82f084a3c204f",
+      "head": "15833eebab0c4a2e6a74cc47b2493dfc3d802ff0",
       "outcome": "out-of-scope",
-      "reason": "The changed CI evaluator, test, and changelog entry implement repository stabilization policy, not library or skill guidance; no relevant skill mapping exists.",
+      "reason": "The changelog entry records this repository CI policy PR; it does not change library or skill guidance.",
       "evidence": [
         "CHANGELOG.md",
         ".github/CI.md"
