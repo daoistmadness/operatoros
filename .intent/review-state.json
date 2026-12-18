@@ -9907,15 +9907,15 @@
       ]
     },
     "source:scripts/tests/test_release_bundle.py": {
-      "fingerprint": "a6c805b6e2ab4eae183f9a13b2d5e1e2c9bb8851f808e292992f5e81062cacc1",
+      "fingerprint": "a6ccfba7636ea836e5e29a469ab8cd1e7619798aa46b2bdd71955d1c771cfbdc",
       "snapshot": {
-        "scripts/tests/test_release_bundle.py": "421974952b784502ee579725575e5b280138c3ed45aa544afa73a80046f2f2b9"
+        "scripts/tests/test_release_bundle.py": "d6871cdafa8ee703634e984b0807ad7b9fc2dde34d21a0aee262b201d5b813fc"
       },
-      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
+      "head": "56300dd5a868806d1811c9bd443ec7787ff65432",
       "outcome": "no-change",
-      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
+      "reason": "The additional candidate-trigger and attestation-boundary assertions verify workflow policy only; they do not change Elysia skill or library guidance.",
       "evidence": [
-        "Changed: scripts/tests/test_release_bundle.py at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
+        "Changed: scripts/tests/test_release_bundle.py at 56300dd5a868806d1811c9bd443ec7787ff65432"
       ]
     },
     "source:apps/web/src/lib/cn.ts": {
