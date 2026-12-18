@@ -147,12 +147,18 @@ The established OperatorOS architecture is authoritative:
 
 The root Bun workflow is `bun install --frozen-lockfile`, `bun run dev`,
 `bun run build`, `bun run start` (after build and local runtime configuration),
-and `bun run test`. In linked task worktrees, run these through the corresponding
-`mise run` tasks or use `mise exec -- <command>` so `.env.worktree` supplies
-isolated resource paths. The aggregate invokes Bun Test with each workspace's
-own configuration, including the isolated happy-dom frontend setup and script
-tests. Bun builds and tests the frontend without Vite or Vitest. One Elysia
-listener serves the API and built SPA. Production uses one immutable
+and `bun run test`. Turbo owns workspace typecheck, test, and build task
+scheduling; the root test alias also runs `scripts/tests`, and the root
+typecheck alias also checks development launchers. These aliases force fresh
+execution. `mise run test` delegates to the root alias once. The specialized
+changed-path test tier remains responsible for schema parity, generated
+contracts, E2E, deployment, and other risk-policy selection that the package
+task graph does not express. In linked task worktrees, run root commands through
+the corresponding `mise run` tasks or use `mise exec -- <command>` so
+`.env.worktree` supplies isolated resource paths. Workspace tasks retain their
+own Bun configuration, including the isolated happy-dom frontend setup. Bun
+builds and tests the frontend without Vite or Vitest. One Elysia listener serves
+the API and built SPA. Production uses one immutable
 application OCI image, with Caddy retained for local/LAN/Tailscale ingress and
 an optional $0 Cloudflare Tunnel profile. Local SQLite and encrypted
 `OPOSFULLBACK v1` backups remain usable without Cloudflare or an internet

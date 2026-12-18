@@ -145,13 +145,20 @@ environment and setup preload. The tests use React DOM directly rather than
 Testing Library, so the preload clears the DOM after each test and components
 that mount roots continue to unmount them in their own `afterEach` hooks.
 
-From the workspace root, `bun run test` invokes each package's Bun Test script
-with its own isolation and preload configuration, then runs `scripts/tests`
-with two workers. This avoids applying the frontend DOM preload to backend
-tests. Playwright E2E specs use their separate runner and remain covered by CI.
-The web package script also runs frontend bundle-report tests. `--isolate`
-gives each frontend file a fresh module registry and global object so top-level
-module mocks cannot leak into neighboring files.
+From the workspace root, `bun run test` runs the Turbo workspace test graph
+with `--force`, then runs `scripts/tests` once with two workers. Turbo schedules
+package tasks; each package retains its Bun Test isolation and preload
+configuration, so the frontend DOM preload is not applied to backend tests.
+`mise run test` delegates to this root alias without running the script suite a
+second time. Root `typecheck` and `build` aliases use the corresponding Turbo
+graphs with forced execution; the launcher typecheck remains a root-only check.
+The package graph handles application task scheduling, while the changed-path
+test tier continues to select schema parity, generated contract, E2E, Docker,
+deployment, and other risk-sensitive validation. Playwright E2E specs use their
+separate runner and remain covered by CI. The web package script also runs
+frontend bundle-report tests. `--isolate` gives each frontend file a fresh
+module registry and global object so top-level module mocks cannot leak into
+neighboring files.
 
 E2E remains serial (`workers: 1`) because one run owns the application stack and
 evidence directory. The launcher creates a unique disposable data root,

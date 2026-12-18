@@ -3,19 +3,19 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "33606dc7c9bcf220b2815feb8212d3d78d8f5ae6fca2f60b38f32a1bb3338f6a",
+      "fingerprint": "26b719690ec13fefde5de0e71df7818766250937fc8c69101b9cd5bf3246f234",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
-        "AGENTS.md": "2db3096afaa056074b88f7beb46d8e4ee82a421cd7e9de29e6c855e0db9aa384",
+        "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
         "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
-        "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
+        "docs/guides/testing.md": "fa77e71dfd5bb07cb129b2c53e195e86c7c4877a51240ff3f0a5ea9c1ccaf661",
         "docs/reference/security-model.md": "81e56864ee2de3c6124121bf18e693d2b0c02ced321124624ae2003a44215baa",
-        "package.json": "ce87d8a514016e219ef506d22964628ade1b1840f50762bf3e94afe874e07296",
+        "package.json": "63405a35d0e787e8ec3c9feff844d0cbdebab4a1e6a7fb7962097226ac002db9",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -44,19 +44,19 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
       "outcome": "no-change",
-      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
       "evidence": [
-        "Changed: AGENTS.md at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+        "Changed: AGENTS.md, docs/guides/testing.md, package.json at ce0845523ef6e1aba636ad73852316409ab179af"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "5c8638164abd0905dfeea6a88fff5172966d91eedac444fb16c26714dd3082d2",
+      "fingerprint": "173d9647a016b379965d9d016f5f4e6c3e6a1d5e9ca4f391df1307d514159c08",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
-        "AGENTS.md": "2db3096afaa056074b88f7beb46d8e4ee82a421cd7e9de29e6c855e0db9aa384",
+        "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
@@ -65,9 +65,9 @@
         "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
         "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
-        "docs/guides/testing.md": "3e0b2dc03c8ef0eda94e1e15ca834257f60674a48411e73c577322b6e0abb459",
+        "docs/guides/testing.md": "fa77e71dfd5bb07cb129b2c53e195e86c7c4877a51240ff3f0a5ea9c1ccaf661",
         "docs/reference/security-model.md": "81e56864ee2de3c6124121bf18e693d2b0c02ced321124624ae2003a44215baa",
-        "package.json": "ce87d8a514016e219ef506d22964628ade1b1840f50762bf3e94afe874e07296",
+        "package.json": "63405a35d0e787e8ec3c9feff844d0cbdebab4a1e6a7fb7962097226ac002db9",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
       "outcome": "no-change",
-      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
       "evidence": [
-        "Changed: AGENTS.md at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+        "Changed: AGENTS.md, docs/guides/testing.md, package.json at ce0845523ef6e1aba636ad73852316409ab179af"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -1410,15 +1410,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "f776452fea1c27478a6cac73d11efdd8dd54e14e5c3d6b3aca22256f51325b55",
+      "fingerprint": "14db978d79a83d2e4caea78430cd7458ef72f776eb6c5238cc175e5ebae92e77",
       "snapshot": {
-        "mise.toml": "a960a0d0963e18bc2c97780048f8d4f15be8ad9cb6428d1a77421a3899534a58"
+        "mise.toml": "aeab9f1995454d2fd04c2bc95213a822cba577be80fa280a904c74cc96e53ff7"
       },
-      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
       "outcome": "no-change",
-      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
       "evidence": [
-        "Changed: mise.toml at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+        "Changed: mise.toml at ce0845523ef6e1aba636ad73852316409ab179af"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2938,27 +2938,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "17395c7edce4e74022425c0523e18f5a7a68e8e7b677348b795641ec1a35c8fd",
+      "fingerprint": "94fd8a4b077d5201aea8aca6bcf821e027d3479f11bbb6d2f15d34cbc35115b4",
       "snapshot": {
-        "CHANGELOG.md": "2f8f56e4a67060119d0f967885a2add2f68d3b660ce65e96724f71fe8de9f258"
+        "CHANGELOG.md": "c63269edd5854e5dc102cb506a00cc41c88123fa9d16e759fbe0290458787311"
       },
-      "head": "ff7d66b40ab97f87c0d7402ee19f5ed26e90b18d",
+      "head": "4126efd9503e3b512a8a227be3eaa00576c6baed",
       "outcome": "no-change",
-      "reason": "This changelog edit adds the assigned PR number only and does not change installed skill guidance.",
+      "reason": "Updated only the changelog entry to include assigned PR #507 after creation; this is the same reviewed root-task orchestration change and does not alter skill guidance or planning artifacts.",
       "evidence": [
-        "Changed: CHANGELOG.md at ff7d66b40ab97f87c0d7402ee19f5ed26e90b18d"
+        "Changed: CHANGELOG.md at 4126efd9503e3b512a8a227be3eaa00576c6baed"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "7e3841ba0fa159fa7e083872a18eebe6ebf30cfabf283d23fb03e802f6bb938c",
+      "fingerprint": "e750badbff7087959e2f2e7b750ccd3454037416d0eaf946a5d53627611ab43e",
       "snapshot": {
-        "COMMANDS.md": "6f6f0eba88a564a52e96a49b4a2d3120e3613e019990f0bf14a0cf2e81369c2f"
+        "COMMANDS.md": "d5e40e909b42c47bd0a7c5cfcffd084493d69ce8c0a3d7c2d27cd1ea1260b940"
       },
-      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
       "outcome": "no-change",
-      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
       "evidence": [
-        "Changed: COMMANDS.md at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+        "Changed: COMMANDS.md at ce0845523ef6e1aba636ad73852316409ab179af"
       ]
     },
     "source:ERRORS.md": {
@@ -7034,15 +7034,15 @@
       ]
     },
     "source:scripts/tests/test-scope.test.ts": {
-      "fingerprint": "d4db845c95a86c22a10d4157cf1aedfc51ef401ff526a23d5286542982273b25",
+      "fingerprint": "bb6345bbe2f188d9dae15d9c5bdee823914c2b710c207c87a58243679c4ff180",
       "snapshot": {
-        "scripts/tests/test-scope.test.ts": "35460fd23f527ff73d1bd455453024c4a8997c7be6e87c4846e1749c16edf494"
+        "scripts/tests/test-scope.test.ts": "cd87470394684cf9f23bfcee6b61015906a7d09430048a8560c18031ddd402c5"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
       "evidence": [
-        "Changed: scripts/tests/test-scope.test.ts at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: scripts/tests/test-scope.test.ts at ce0845523ef6e1aba636ad73852316409ab179af"
       ]
     },
     "source:apps/web/src/components/AppShell.auth-transitions.test.tsx": {
