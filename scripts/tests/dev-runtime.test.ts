@@ -10,7 +10,7 @@ const repository = resolve(import.meta.dir, "../..");
 const env = { ...process.env };
 for (const key of Bun.spawnSync(["git", "rev-parse", "--local-env-vars"], { stdout: "pipe" }).stdout.toString().trim().split("\n")) delete env[key];
 delete env.DATABASE_URL; delete env.PROTECTED_DB_PATH;
-for (const key of ["HOST", "PORT", "FRONTEND_HOST", "BACKEND_HOST", "ALLOWED_ORIGINS", "COOKIE_SECURE", "TRUSTED_PROXY_ADDRESSES", "VITE_TAILNET_HOST", "VITE_HMR_HOST", "VITE_HMR_PROTOCOL", "VITE_HMR_CLIENT_PORT", "VITE_API_BASE_URL", "DEV_API_PROXY_TARGET", "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS", "OPERATOROS_DISABLE_ENV_FILES", "AUTH_COOKIE_SECRET"]) delete env[key];
+for (const key of ["HOST", "PORT", "BACKEND_PORT", "FRONTEND_PORT", "OPERATOROS_API_PORT", "OPERATOROS_HTTP_PORT", "COMPOSE_PROJECT_NAME", "OPERATOROS_WORKTREE_ROOT", "OPERATOROS_WORKTREE_RESOURCE_DIR", "OPERATOROS_WORKTREE_RESOURCE_HOME", "OPERATOROS_WORKTREE_RESOURCE_ID", "OPERATOROS_ARTIFACTS_DIR", "FRONTEND_HOST", "BACKEND_HOST", "ALLOWED_ORIGINS", "COOKIE_SECURE", "TRUSTED_PROXY_ADDRESSES", "VITE_TAILNET_HOST", "VITE_HMR_HOST", "VITE_HMR_PROTOCOL", "VITE_HMR_CLIENT_PORT", "VITE_API_BASE_URL", "DEV_API_PROXY_TARGET", "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS", "OPERATOROS_DISABLE_ENV_FILES", "AUTH_COOKIE_SECRET"]) delete env[key];
 function write(path: string, value: unknown) { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, typeof value === "string" ? value : JSON.stringify(value)); }
 function git(repo: string, ...args: string[]) {
   const result = Bun.spawnSync(["git", "-C", repo, ...args], { env, stdout: "pipe", stderr: "pipe" });
@@ -322,7 +322,7 @@ function preparedLauncherFixture() {
 }
 test("managed launcher applies loopback and exact Tailnet settings despite inherited values", async () => {
   const f = preparedLauncherFixture();
-  for (const path of ["scripts/dev-bun.ts"]) write(join(f.repo, path), readFileSync(join(repository, path), "utf8"));
+  for (const path of ["scripts/dev-bun.ts", "scripts/worktree-resources.ts"]) write(join(f.repo, path), readFileSync(join(repository, path), "utf8"));
   symlinkSync(join(repository, "node_modules"), join(f.repo, "node_modules"));
   write(join(f.repo, "apps/web/build-bun.ts"), `
 export async function buildFrontendAtomic({ publishDir }) {

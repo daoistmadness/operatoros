@@ -4,10 +4,34 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CURRENT_SCHEMA_VERSION, resolveOperatorOSPaths } from "@operatoros/db";
 import { parseTailnetOrigin } from "./operatoros-dev-runtime";
+import { initializeWorktreeResources } from "./worktree-resources";
 import { buildFrontendAtomic } from "../apps/web/build-bun";
 
 const root = join(import.meta.dir, "..");
+const inheritedEnvironment = { ...process.env };
+const worktreeEnvironment = await initializeWorktreeResources(root);
+if (worktreeEnvironment) Object.assign(process.env, worktreeEnvironment);
 const args = process.argv.slice(2);
+const worktreeEnvironmentAlreadyLoaded = worktreeEnvironment
+  && Object.entries(worktreeEnvironment).every(([key, value]) => inheritedEnvironment[key] === value);
+if (worktreeEnvironment && !worktreeEnvironmentAlreadyLoaded) {
+  const child = Bun.spawn([
+    process.execPath,
+    "--no-env-file",
+    "--env-file=.env.worktree",
+    join(root, "scripts/dev-bun.ts"),
+    ...args,
+  ], {
+    cwd: root,
+    env: process.env,
+    stdin: "inherit",
+    stdout: "inherit",
+    stderr: "inherit",
+  });
+  process.once("SIGINT", () => child.kill("SIGINT"));
+  process.once("SIGTERM", () => child.kill("SIGTERM"));
+  process.exit(await child.exited);
+}
 if (args.length > 0) {
   const wrapper = Bun.spawn(["bash", join(root, "start-dev.sh"), ...args], {
     cwd: root, stdin: "inherit", stdout: "inherit", stderr: "inherit",

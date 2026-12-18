@@ -10,6 +10,7 @@ node = "24.19.0"
 
 [env]
 HK_MISE = "1"
+_.file = ".env.worktree"
 
 [tasks.install]
 description = "Install the locked Bun workspace dependencies"
@@ -28,6 +29,7 @@ git rev-parse --show-toplevel >/dev/null 2>&1 || fail "not inside a Git checkout
 git rev-parse --verify 'origin/main^{commit}' >/dev/null 2>&1 || fail "origin/main is unavailable" "git fetch origin main"
 command -v bun >/dev/null 2>&1 || fail "Bun is unavailable" "mise install"
 [ "$(bun --version)" = "1.4.5" ] || fail "Bun 1.4.5 is not active" "put mise's Bun before other Bun installations on PATH, then run mise install"
+bun scripts/worktree-resources.ts doctor || fail "worktree development resources are not isolated" "run mise run worktree:init, then mise run worktree:doctor"
 command -v hk >/dev/null 2>&1 || fail "hk is unavailable" "mise install"
 [ "$(node --version)" = "v24.19.0" ] || fail "Node.js 24.19.0 is not active" "run mise install"
 [ -f bun.lock ] || fail "bun.lock is missing" "restore the repository lockfile"
@@ -51,6 +53,14 @@ printf 'PASS: development data directory=%s\n' "$development_data_dir"
 printf 'PASS: source schema head=%s\n' "$development_schema_head"
 printf 'PASS: development database=%s\n' "$development_database_status"
 """
+
+[tasks."worktree:init"]
+description = "Create or verify this linked worktree's isolated development resources"
+run = "bun scripts/worktree-resources.ts init"
+
+[tasks."worktree:doctor"]
+description = "Verify this worktree's isolated development resources"
+run = "bun scripts/worktree-resources.ts doctor"
 
 [tasks.test]
 description = "Run the Bun automated test suites"

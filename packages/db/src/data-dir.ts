@@ -72,6 +72,7 @@ export interface ResolveDataDirOptions {
   env?: Record<string, string | undefined>;
   repositoryRoot?: string;
   commonDirectory?: string;
+  gitDirectory?: string;
   homeDirectory?: string;
 }
 
@@ -108,6 +109,18 @@ export function repositoryCommonDirectory(repositoryRoot: string): string {
   return resolve(repositoryRoot, output);
 }
 
+function repositoryGitDirectory(repositoryRoot: string): string {
+  const env = { ...process.env };
+  const local = spawnSync("git", ["rev-parse", "--local-env-vars"], { encoding: "utf8", env });
+  if (local.error || local.status !== 0) fail("DATA_DIR_REPOSITORY_ID_UNAVAILABLE", repositoryRoot);
+  for (const key of local.stdout.trim().split("\n")) delete env[key];
+  const result = spawnSync("git", ["-C", repositoryRoot, "rev-parse", "--absolute-git-dir"], { encoding: "utf8", env });
+  if (result.error || result.status !== 0) fail("DATA_DIR_REPOSITORY_ID_UNAVAILABLE", repositoryRoot);
+  const output = result.stdout.trim();
+  if (!output) fail("DATA_DIR_REPOSITORY_ID_UNAVAILABLE", repositoryRoot);
+  return resolve(output);
+}
+
 function repositoryRoot(options: ResolveDataDirOptions): string {
   return resolve(options.repositoryRoot ?? join(dirname(fileURLToPath(import.meta.url)), "../../.."));
 }
@@ -126,8 +139,14 @@ export function resolveOperatorOSPaths(options: ResolveDataDirOptions = {}): Ope
   const selected = explicit || legacy;
   const source = explicit ? "explicit" : legacy ? "legacy" : "default";
   const repo = repositoryRoot(options);
-  const common = options.commonDirectory ? resolve(options.commonDirectory) : selected ? undefined : repositoryCommonDirectory(repo);
-  const repositoryId = common ? createHash("sha256").update(common).digest("hex").slice(0, 16) : undefined;
+  const repositoryIdentity = selected
+    ? undefined
+    : options.gitDirectory
+      ? resolve(options.gitDirectory)
+      : options.commonDirectory
+        ? resolve(options.commonDirectory)
+        : repositoryGitDirectory(repo);
+  const repositoryId = repositoryIdentity ? createHash("sha256").update(repositoryIdentity).digest("hex").slice(0, 16) : undefined;
   const dataDir = selected
     ? absolute(selected, explicit ? OPERATOROS_DATA_DIR_ENV : LEGACY_DATA_DIR_ENV)
     : resolve(defaultDataRoot(env, options.homeDirectory ? absolute(options.homeDirectory, "homeDirectory") : homedir()), "operatoros", "development", repositoryId!);
