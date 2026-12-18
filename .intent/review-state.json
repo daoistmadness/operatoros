@@ -3,10 +3,10 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "26b719690ec13fefde5de0e71df7818766250937fc8c69101b9cd5bf3246f234",
+      "fingerprint": "79d2e3a2b469a624421ba34a86bb103d24a443d3d98137a9e1d6ec6a20feb246",
       "snapshot": {
-        ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
-        ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
+        ".github/CI.md": "ff8632aae955db799166b630c90adf3245adc12522a833ec60d2178f96c14a1f",
+        ".github/workflows/ci.yml": "fca010caa873bbbb906d7e38d3ef96f2addc272774aab533dbfe71962100e18d",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
+      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
       "outcome": "no-change",
-      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
+      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
       "evidence": [
-        "Changed: AGENTS.md, docs/guides/testing.md, package.json at ce0845523ef6e1aba636ad73852316409ab179af"
+        "Changed: .github/CI.md, .github/workflows/ci.yml at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "173d9647a016b379965d9d016f5f4e6c3e6a1d5e9ca4f391df1307d514159c08",
+      "fingerprint": "a7396716a83905f110ff5afd287af2d9f8c2d4ddbb79bd3fd9eab84580ee5152",
       "snapshot": {
-        ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
-        ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
+        ".github/CI.md": "ff8632aae955db799166b630c90adf3245adc12522a833ec60d2178f96c14a1f",
+        ".github/workflows/ci.yml": "fca010caa873bbbb906d7e38d3ef96f2addc272774aab533dbfe71962100e18d",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
+      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
       "outcome": "no-change",
-      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
+      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
       "evidence": [
-        "Changed: AGENTS.md, docs/guides/testing.md, package.json at ce0845523ef6e1aba636ad73852316409ab179af"
+        "Changed: .github/CI.md, .github/workflows/ci.yml at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "e4a3ae41767b2cf75ca0f724739c12cd3e0624a6e513bb787604fbdd07f80468",
+      "fingerprint": "9da7e7502f39be29d538cd2bfc6d4323c71a8e3d3ca32d3afd58274ffca97411",
       "snapshot": {
-        "CHANGELOG.md": "c840e28fad07b1672e145202fcc13c23529ea824a486214d4e192acb4d599656"
+        "CHANGELOG.md": "afa0307957f60606349c7a130218012d32f7dba93e91ebd2340cee77285dcca0"
       },
-      "head": "2ed267281a541b48bf73e8e91d865c0f8cb070d1",
+      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
       "outcome": "no-change",
-      "reason": "Added the assigned PR number to the existing Loop 04 changelog entry; this documentation link does not alter skill guidance.",
+      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
       "evidence": [
-        "Changed: CHANGELOG.md at 2ed267281a541b48bf73e8e91d865c0f8cb070d1"
+        "Changed: CHANGELOG.md at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
       ]
     },
     "source:COMMANDS.md": {
@@ -9907,15 +9907,15 @@
       ]
     },
     "source:scripts/tests/test_release_bundle.py": {
-      "fingerprint": "4be0b3614b604f1908709c79714ed2442370df23d96abad5dd4cc07dadf24ce3",
+      "fingerprint": "a6c805b6e2ab4eae183f9a13b2d5e1e2c9bb8851f808e292992f5e81062cacc1",
       "snapshot": {
-        "scripts/tests/test_release_bundle.py": "df58c1859e461ec40110163cef90428b0c5adb5a57c713fcbabb771354a2e253"
+        "scripts/tests/test_release_bundle.py": "421974952b784502ee579725575e5b280138c3ed45aa544afa73a80046f2f2b9"
       },
-      "head": "97d1acc91e65e6369d55b2b3020473f7ac473255",
+      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
       "outcome": "no-change",
-      "reason": "Reviewed the DEPLOY-03 workflow, CI guide, regression test, changelog, and runbook changes. They do not change Elysia skill guidance or skill planning records.",
+      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
       "evidence": [
-        "Changed: scripts/tests/test_release_bundle.py at 97d1acc91e65e6369d55b2b3020473f7ac473255"
+        "Changed: scripts/tests/test_release_bundle.py at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
       ]
     },
     "source:apps/web/src/lib/cn.ts": {
@@ -13943,6 +13943,30 @@
       "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
         "Changed: scripts/worktree-resources.ts at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+      ]
+    },
+    "source:scripts/docker-candidate-context.py": {
+      "fingerprint": "a3921540dcee3bd7e944d0d365a22cc05283a50cf8f33aa91cae7e64932b289e",
+      "snapshot": {
+        "scripts/docker-candidate-context.py": "94e833054cd859b6d89de1d39ac49f80a2eb738d22e049956acdb69e1e4145a4"
+      },
+      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
+      "outcome": "no-change",
+      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
+      "evidence": [
+        "Changed: scripts/docker-candidate-context.py at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
+      ]
+    },
+    "source:scripts/tests/test_docker_candidate_context.py": {
+      "fingerprint": "a2f3ddfedcf630c056ce6bad3156a585739458dbc2157c446635c7e042b8b6d8",
+      "snapshot": {
+        "scripts/tests/test_docker_candidate_context.py": "883f8bc9054b4313a6549dabb7464f4adbf6ddeda48170aab99d3ea28780b6d7"
+      },
+      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
+      "outcome": "no-change",
+      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
+      "evidence": [
+        "Changed: scripts/tests/test_docker_candidate_context.py at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
       ]
     }
   }
