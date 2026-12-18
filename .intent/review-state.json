@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "9da7e7502f39be29d538cd2bfc6d4323c71a8e3d3ca32d3afd58274ffca97411",
+      "fingerprint": "ac8e63310cbc944f01cd2721a299b2f76804dbb9c8c6592eb63779c44c035af9",
       "snapshot": {
-        "CHANGELOG.md": "afa0307957f60606349c7a130218012d32f7dba93e91ebd2340cee77285dcca0"
+        "CHANGELOG.md": "2d651dbc919b5dd016a28cb36baf49ef967507db4221a2164cf92e4e03deea14"
       },
-      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
+      "head": "e1cd229855cfab89eaa05b26a6a92efd34a9b428",
       "outcome": "no-change",
-      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
+      "reason": "The PR-number changelog annotation records this scoped CI workflow change and does not alter library skill or maintainer guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
+        "Changed: CHANGELOG.md at e1cd229855cfab89eaa05b26a6a92efd34a9b428"
       ]
     },
     "source:COMMANDS.md": {
