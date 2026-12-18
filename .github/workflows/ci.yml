@@ -161,6 +161,7 @@ jobs:
         env:
           OPERATOROS_TEST_ROOTLESS_PODMAN: "1"
         run: |
+          python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_context.py"
           python3 -m unittest discover -s scripts/tests -p "test_release_bundle.py"
           python3 -m unittest discover -s scripts/tests -p "test_embedded_runtime.py"
           python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_qualification.py"
@@ -437,7 +438,18 @@ jobs:
 
   docker-candidate-qualification:
     name: Docker Compose release candidate qualification
-    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.docker_qualification == true
+    if: >-
+      always() && needs.preflight.result == 'success' && (
+        github.event_name == 'pull_request' ||
+        github.event_name == 'merge_group' ||
+        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+        (
+          (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') &&
+          inputs.docker_qualification == true &&
+          needs.release.result == 'success' &&
+          needs.result.result == 'success'
+        )
+      )
     needs: [preflight, release, result]
     runs-on: ubuntu-26.04
     timeout-minutes: 60
@@ -450,6 +462,13 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Capture exact candidate commit and tree
+        env:
+          CANDIDATE_CONTEXT: ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
+        run: >-
+          python3 scripts/docker-candidate-context.py capture
+          --event "$GITHUB_EVENT_PATH"
+          --output "$CANDIDATE_CONTEXT"
       - name: Set up locked toolchain and dependencies
         uses: ./.github/actions/setup-bun
       - name: Fetch current main for rollback fixture
@@ -484,6 +503,19 @@ jobs:
               summary.write("- One application image served the API and SPA through Caddy. Health/readiness, OpenAPI, content negotiation, static caching, and read-only rollback compatibility validation passed.\n")
               summary.write("- The next step scans both archived images, verifies the finalized archive, and rehearses forward recovery from that exact archive.\n\n")
           PY
+      - name: Stage candidate identity in qualification artifact
+        if: success()
+        env:
+          CANDIDATE_ROOT: ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          CANDIDATE_CONTEXT: ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
+        run: install -m 600 "$CANDIDATE_CONTEXT" "$CANDIDATE_ROOT/qualification-context.json"
+      - name: Verify candidate identity after runtime qualification
+        env:
+          CANDIDATE_CONTEXT: ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
+        run: >-
+          python3 scripts/docker-candidate-context.py verify
+          "$CANDIDATE_CONTEXT"
+          --event "$GITHUB_EVENT_PATH"
       - name: Scan and bind Docker image evidence
         env:
           CANDIDATE_ROOT: ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}
@@ -547,6 +579,7 @@ jobs:
           path: |
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/operatoros-docker-candidate.tar
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/operatoros-docker-candidate.tar.sha256
+            ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/qualification-context.json
           if-no-files-found: error
           compression-level: 0
           retention-days: ${{ github.ref == 'refs/heads/main' && 30 || 1 }}
@@ -556,6 +589,7 @@ jobs:
         with:
           name: operatoros-docker-candidate-report-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
+            ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/compose-rehearsal.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/recovery-rehearsal.json
           if-no-files-found: warn
@@ -566,6 +600,7 @@ jobs:
         with:
           name: operatoros-docker-scan-diagnostics-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
+            ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/release-evidence.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/release-diagnostics/*.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/release-diagnostics/*.log
@@ -575,7 +610,7 @@ jobs:
 
   docker-candidate-consumer:
     name: Isolated Docker candidate consumer
-    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.docker_qualification == true
+    if: always() && needs.docker-candidate-qualification.result == 'success'
     needs: [docker-candidate-qualification]
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -594,6 +629,17 @@ jobs:
         with:
           name: operatoros-docker-candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/operatoros-docker-consumer-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify candidate artifact and consumer revision identity
+        env:
+          CONSUMER_ROOT: ${{ runner.temp }}/operatoros-docker-consumer-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          python3 scripts/docker-candidate-context.py capture \
+            --event "$GITHUB_EVENT_PATH" \
+            --output "$CONSUMER_ROOT/consumer-context.json"
+          python3 scripts/docker-candidate-context.py compare \
+            "$CONSUMER_ROOT/qualification-context.json" \
+            "$CONSUMER_ROOT/consumer-context.json"
       - name: Verify and consume the archived Docker release
         env:
           CANDIDATE_ROOT: ${{ runner.temp }}/operatoros-docker-consumer-${{ github.run_id }}-${{ github.run_attempt }}

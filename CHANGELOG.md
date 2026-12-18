@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Run Docker candidate qualification automatically for pull requests, merge groups, and protected-main commits with exact commit/tree identity carried into the isolated consumer (observation mode). (#510)
 - Pin Caddy Alpine BusyBox packages to the current CVE-fixed r35 release and raise the API package floor to r35. (#508)
 - Route root workspace test, typecheck, and build tasks through Turbo; keep specialized validation selection and cache policy intact. (#507)
 - Give every linked Worktrunk worktree isolated SQLite, temporary, cache, artifact, port, and Compose project resources, with a visible resource doctor. (#505)

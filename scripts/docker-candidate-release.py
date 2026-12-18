@@ -706,13 +706,22 @@ def has_persistence_marker(data_dir: Path, marker: str, source_sha: str, *, as_r
 
 
 def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> dict[str, Any]:
+    event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+    github_ref = os.environ.get("GITHUB_REF", "")
+    allowed_event_refs = {
+        "pull_request": re.fullmatch(r"refs/pull/[1-9][0-9]*/merge", github_ref) is not None,
+        "merge_group": github_ref.startswith("refs/heads/gh-readonly-queue/"),
+        "push": github_ref == "refs/heads/main",
+        "workflow_dispatch": github_ref.startswith(("refs/heads/", "refs/tags/")),
+        "workflow_call": github_ref.startswith(("refs/heads/", "refs/tags/")),
+    }
     if (
         os.environ.get("GITHUB_ACTIONS") != "true"
         or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
-        or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+        or not allowed_event_refs.get(event_name, False)
         or os.environ.get("GITHUB_SHA") != source_sha
     ):
-        raise ValueError("Docker candidate consumer requires its matching GitHub-hosted dispatch")
+        raise ValueError("Docker candidate consumer requires a matching GitHub-hosted candidate event")
     runner_temp_raw = os.environ.get("RUNNER_TEMP")
     if not runner_temp_raw:
         raise ValueError("GitHub runner temporary root is missing")

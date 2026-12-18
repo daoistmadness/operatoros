@@ -3,10 +3,10 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "26b719690ec13fefde5de0e71df7818766250937fc8c69101b9cd5bf3246f234",
+      "fingerprint": "ea9b41f429d048dff53d5bac4d7edad0d831fa2f7538c71087e806f800d626d7",
       "snapshot": {
-        ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
-        ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
+        ".github/CI.md": "ff8632aae955db799166b630c90adf3245adc12522a833ec60d2178f96c14a1f",
+        ".github/workflows/ci.yml": "41aa80f2ff02a67638dc03dfbdac82558e20f71ab5dbbbc4a40aaf0591d1c632",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
+      "head": "77797cd35d1a0d5516fea3abdf6de71bc10e1e90",
       "outcome": "no-change",
-      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
+      "reason": "This scoped GitHub Actions workflow and Python regression test change fixes Docker candidate output-path ordering; it does not alter Elysia skill guidance or library maintainer planning.",
       "evidence": [
-        "Changed: AGENTS.md, docs/guides/testing.md, package.json at ce0845523ef6e1aba636ad73852316409ab179af"
+        "Changed: .github/workflows/ci.yml at 77797cd35d1a0d5516fea3abdf6de71bc10e1e90"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "173d9647a016b379965d9d016f5f4e6c3e6a1d5e9ca4f391df1307d514159c08",
+      "fingerprint": "de1c91ed72c15c5e45a115c35dfde5480c6a3407903b0f5955bb2b89fbbf8392",
       "snapshot": {
-        ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
-        ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
+        ".github/CI.md": "ff8632aae955db799166b630c90adf3245adc12522a833ec60d2178f96c14a1f",
+        ".github/workflows/ci.yml": "41aa80f2ff02a67638dc03dfbdac82558e20f71ab5dbbbc4a40aaf0591d1c632",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
+      "head": "77797cd35d1a0d5516fea3abdf6de71bc10e1e90",
       "outcome": "no-change",
-      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
+      "reason": "This scoped GitHub Actions workflow and Python regression test change fixes Docker candidate output-path ordering; it does not alter Elysia skill guidance or library maintainer planning.",
       "evidence": [
-        "Changed: AGENTS.md, docs/guides/testing.md, package.json at ce0845523ef6e1aba636ad73852316409ab179af"
+        "Changed: .github/workflows/ci.yml at 77797cd35d1a0d5516fea3abdf6de71bc10e1e90"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "e4a3ae41767b2cf75ca0f724739c12cd3e0624a6e513bb787604fbdd07f80468",
+      "fingerprint": "ac8e63310cbc944f01cd2721a299b2f76804dbb9c8c6592eb63779c44c035af9",
       "snapshot": {
-        "CHANGELOG.md": "c840e28fad07b1672e145202fcc13c23529ea824a486214d4e192acb4d599656"
+        "CHANGELOG.md": "2d651dbc919b5dd016a28cb36baf49ef967507db4221a2164cf92e4e03deea14"
       },
-      "head": "2ed267281a541b48bf73e8e91d865c0f8cb070d1",
+      "head": "e1cd229855cfab89eaa05b26a6a92efd34a9b428",
       "outcome": "no-change",
-      "reason": "Added the assigned PR number to the existing Loop 04 changelog entry; this documentation link does not alter skill guidance.",
+      "reason": "The PR-number changelog annotation records this scoped CI workflow change and does not alter library skill or maintainer guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 2ed267281a541b48bf73e8e91d865c0f8cb070d1"
+        "Changed: CHANGELOG.md at e1cd229855cfab89eaa05b26a6a92efd34a9b428"
       ]
     },
     "source:COMMANDS.md": {
@@ -9907,15 +9907,15 @@
       ]
     },
     "source:scripts/tests/test_release_bundle.py": {
-      "fingerprint": "4be0b3614b604f1908709c79714ed2442370df23d96abad5dd4cc07dadf24ce3",
+      "fingerprint": "64ade0449609e7e02ade713ec0e3093f7b8280a6b59c03e95d49c818a8ee6443",
       "snapshot": {
-        "scripts/tests/test_release_bundle.py": "df58c1859e461ec40110163cef90428b0c5adb5a57c713fcbabb771354a2e253"
+        "scripts/tests/test_release_bundle.py": "07facbe90c26f85ab7d9662854bbd99eda8c4758b64deb2bfe8d58ded826574d"
       },
-      "head": "97d1acc91e65e6369d55b2b3020473f7ac473255",
+      "head": "77797cd35d1a0d5516fea3abdf6de71bc10e1e90",
       "outcome": "no-change",
-      "reason": "Reviewed the DEPLOY-03 workflow, CI guide, regression test, changelog, and runbook changes. They do not change Elysia skill guidance or skill planning records.",
+      "reason": "This scoped GitHub Actions workflow and Python regression test change fixes Docker candidate output-path ordering; it does not alter Elysia skill guidance or library maintainer planning.",
       "evidence": [
-        "Changed: scripts/tests/test_release_bundle.py at 97d1acc91e65e6369d55b2b3020473f7ac473255"
+        "Changed: scripts/tests/test_release_bundle.py at 77797cd35d1a0d5516fea3abdf6de71bc10e1e90"
       ]
     },
     "source:apps/web/src/lib/cn.ts": {
@@ -10825,29 +10825,27 @@
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "778bd04d0006a4d382d7a2a58c39fb3670cfae34053d7fc81011e45af20b8511",
+      "fingerprint": "ab2b0b0b317a7cf2d60a7036fef905506dbc941730347095331974e509393419",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "d875bb397af07c549acf359c67222d7b7dc9af51a6b5e6734afc94962c40328e"
+        "scripts/docker-candidate-release.py": "b516a90c7746d41791cad6785169244c1c9e2947bbcd328bb4e8d744ecccc9f4"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "7c5415630b58b65f01651fa98dd984a7263cb0d9",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Synthetic Docker qualification metadata inspection only. Framework guidance and application behavior are unchanged.",
+      "reason": "Docker candidate consumer admission is a Python workflow policy change; no packaged skill guidance is mapped or affected.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: scripts/docker-candidate-release.py at cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c"
+        "Changed: scripts/docker-candidate-release.py at 7c5415630b58b65f01651fa98dd984a7263cb0d9"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "e239b1d8fb1142035d859dadbea7eb569674ae21fbeadf9597aa5dcf216d4e8c",
+      "fingerprint": "30db9b4df8ed661a69913cc6d366f1967c5baf8987e045753f09234bcc330c3f",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "3e1ec9eadff432b78c46bdfd18292c53c52e354858a2089c523b817537e6b570"
+        "scripts/tests/test_docker_candidate_release.py": "799dc7ceb3fec4f11279e8fd04448bc0c5a4995bca724acdf0f971d151f48edc"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "7c5415630b58b65f01651fa98dd984a7263cb0d9",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Synthetic Docker qualification metadata inspection only. Framework guidance and application behavior are unchanged.",
+      "reason": "Docker candidate consumer admission is a Python workflow policy change; no packaged skill guidance is mapped or affected.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: scripts/tests/test_docker_candidate_release.py at cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 7c5415630b58b65f01651fa98dd984a7263cb0d9"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
@@ -13943,6 +13941,30 @@
       "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
         "Changed: scripts/worktree-resources.ts at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+      ]
+    },
+    "source:scripts/docker-candidate-context.py": {
+      "fingerprint": "a3921540dcee3bd7e944d0d365a22cc05283a50cf8f33aa91cae7e64932b289e",
+      "snapshot": {
+        "scripts/docker-candidate-context.py": "94e833054cd859b6d89de1d39ac49f80a2eb738d22e049956acdb69e1e4145a4"
+      },
+      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
+      "outcome": "no-change",
+      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
+      "evidence": [
+        "Changed: scripts/docker-candidate-context.py at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
+      ]
+    },
+    "source:scripts/tests/test_docker_candidate_context.py": {
+      "fingerprint": "998a923ebbaa837ca0463cd5f82770210ab11b7a7ab726a8a4dbbd11878c7bee",
+      "snapshot": {
+        "scripts/tests/test_docker_candidate_context.py": "7ff9e1a84967432c8752dd3de9dac7f0d72b9f2258c9c8f6742b9ac57069b744"
+      },
+      "head": "77797cd35d1a0d5516fea3abdf6de71bc10e1e90",
+      "outcome": "no-change",
+      "reason": "This scoped GitHub Actions workflow and Python regression test change fixes Docker candidate output-path ordering; it does not alter Elysia skill guidance or library maintainer planning.",
+      "evidence": [
+        "Changed: scripts/tests/test_docker_candidate_context.py at 77797cd35d1a0d5516fea3abdf6de71bc10e1e90"
       ]
     }
   }

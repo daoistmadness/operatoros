@@ -100,19 +100,33 @@ SQLite 3.54.1, with the finding resolved by the fixed version. Affected or
 mismatched runtime identities are rejected, so a successful workflow can still
 report the candidate as blocked.
 
-The manual `docker_qualification` selector runs a Docker-only Compose
-qualification without starting the Podman candidate or release-bundle jobs. On
-any explicitly selected feature ref, the job rehearses the exact Compose source
-with synthetic SQLite data and random credentials, validates runtime and routes,
-switches to a prior-main API image to rehearse rollback, checks database
-integrity before and after both images, scans the exact API and Caddy images,
-and verifies the final archive checksum and report identities. It retains the
-archive for one day only so a separate GitHub-hosted consumer can load those
-images and run the archived Compose files with synthetic data. The feature run
-receives no attestation permissions. On protected `main`, the archive is
-retained for 30 days; full release validation, E2E, image evidence, and isolated
-consumption must pass before a separate job verifies the source SHA and GitHub
-build provenance. The workflow does not publish to a registry or deploy. See the
+The Docker candidate job now runs automatically for every pull request, merge
+group candidate, and protected `main` push. It conservatively qualifies all
+changes, including documentation-only changes, so unknown or ambiguous paths
+cannot skip runtime checks. Pull request evidence identifies the GitHub
+integration candidate separately from the PR head and base; merge-group evidence
+identifies the exact group head and base; protected-main evidence identifies the
+exact pushed commit. The job records the candidate commit and Git tree, verifies
+the checkout again after qualification, and passes this identity with the
+checksummed archive to a separate GitHub-hosted consumer. The consumer verifies
+that its checkout and run identity match the qualification artifact before
+loading the exact images. These Docker jobs are observation-mode checks and are
+not required status contexts yet; a failure is recorded as a failure and is not
+a qualification pass.
+
+The candidate job uses the existing Docker Compose qualification with synthetic
+SQLite data and random credentials, validates runtime and routes, switches to a
+prior-main API image to rehearse rollback, checks database integrity before and
+after both images, scans the exact API and Caddy images, and verifies the final
+archive checksum and report identities. PR and merge-group candidate artifacts
+are retained for one day; protected-main artifacts are retained for 30 days.
+The workflow does not publish to a registry or deploy. PR jobs receive no
+production secrets, attestation permissions, or publishing credentials and do
+not use `pull_request_target`. Manual and reusable qualification paths remain
+available; those runs also require full release validation and E2E to pass.
+Only a protected-main manual or reusable run can reach the separate attestation
+job, which receives `id-token: write` and `attestations: write` after Compose
+qualification and isolated consumption succeed. See the
 [Docker release candidate procedure](../docs/runbooks/release-bundles.md#prepare-a-docker-host-change).
 
 The confirmed `deployment-rehearsal.yml` entry point is restricted to `main`

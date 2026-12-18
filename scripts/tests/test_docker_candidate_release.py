@@ -298,14 +298,73 @@ class DockerCandidateReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "separate static client bundle"):
             release.validate_manifest(files, SOURCE, require_security=False)
 
-    def test_consumer_refuses_to_run_outside_a_matching_hosted_dispatch(self):
+    def test_consumer_refuses_to_run_outside_a_matching_hosted_candidate_event(self):
         with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {}, clear=True):
-            with self.assertRaisesRegex(ValueError, "GitHub-hosted dispatch"):
+            with self.assertRaisesRegex(ValueError, "GitHub-hosted candidate event"):
                 release.consume_archive(
                     Path(temporary) / "candidate.tar",
                     SOURCE,
                     Path(temporary) / "consumer-report.json",
                 )
+
+    def test_consumer_accepts_matching_automatic_candidate_events(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            runner_temp = Path(temporary).resolve()
+            missing_archive = runner_temp / "missing-candidate.tar"
+            for event, ref in (
+                ("pull_request", "refs/pull/510/merge"),
+                ("merge_group", "refs/heads/gh-readonly-queue/main/pr-510-abc123"),
+                ("push", "refs/heads/main"),
+                ("workflow_dispatch", "refs/heads/main"),
+                ("workflow_call", "refs/heads/main"),
+            ):
+                with self.subTest(event=event), patch.dict(
+                    os.environ,
+                    {
+                        "GITHUB_ACTIONS": "true",
+                        "RUNNER_ENVIRONMENT": "github-hosted",
+                        "GITHUB_EVENT_NAME": event,
+                        "GITHUB_SHA": SOURCE,
+                        "GITHUB_REF": ref,
+                        "GITHUB_RUN_ID": "50278092383",
+                        "RUNNER_TEMP": str(runner_temp),
+                    },
+                    clear=True,
+                ):
+                    result = release.consume_archive(
+                        missing_archive,
+                        SOURCE,
+                        runner_temp / f"{event}-consumer-report.json",
+                    )
+                    self.assertEqual(result["failure_stage"], "candidate_archive_verification")
+
+    def test_consumer_rejects_wrong_sha_event_ref_and_runner(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            runner_temp = str(Path(temporary).resolve())
+            base = {
+                "GITHUB_ACTIONS": "true",
+                "RUNNER_ENVIRONMENT": "github-hosted",
+                "GITHUB_EVENT_NAME": "pull_request",
+                "GITHUB_SHA": SOURCE,
+                "GITHUB_REF": "refs/pull/510/merge",
+                "RUNNER_TEMP": runner_temp,
+            }
+            invalid_contexts = (
+                {"GITHUB_EVENT_NAME": "pull_request_target"},
+                {"GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/develop"},
+                {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_REF": "refs/heads/main"},
+                {"GITHUB_EVENT_NAME": "merge_group", "GITHUB_REF": "refs/heads/main"},
+                {"GITHUB_SHA": "b" * 40},
+                {"RUNNER_ENVIRONMENT": "self-hosted"},
+            )
+            for invalid in invalid_contexts:
+                with self.subTest(invalid=invalid), patch.dict(os.environ, base | invalid, clear=True):
+                    with self.assertRaisesRegex(ValueError, "matching GitHub-hosted candidate event"):
+                        release.consume_archive(
+                            Path(temporary) / "missing-candidate.tar",
+                            SOURCE,
+                            Path(temporary) / "consumer-report.json",
+                        )
 
     def test_trivy_failure_retains_bounded_diagnostics_only_on_failure(self):
         with tempfile.TemporaryDirectory() as temporary:

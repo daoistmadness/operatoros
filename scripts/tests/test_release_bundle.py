@@ -1602,9 +1602,27 @@ class ReleasePipelineAndDeploymentRehearsalTests(unittest.TestCase):
         self.assertIn('  workflow_call:\n    inputs:', workflow)
         self.assertIn('default: true', workflow.split('  workflow_dispatch:\n')[1].split('  schedule:')[0])
         job = workflow.split('  docker-candidate-qualification:\n')[1].split('\n\n  docker-candidate-consumer:')[0]
-        self.assertIn("if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.docker_qualification == true", job)
+        self.assertIn("always() && needs.preflight.result == 'success'", job)
+        self.assertIn("github.event_name == 'pull_request'", job)
+        self.assertIn("github.event_name == 'merge_group'", job)
+        self.assertIn("github.ref == 'refs/heads/main'", job)
+        self.assertIn("inputs.docker_qualification == true", job)
+        self.assertIn("needs.release.result == 'success'", job)
+        self.assertIn("needs.result.result == 'success'", job)
         self.assertIn('needs: [preflight, release, result]', job)
         self.assertIn('ref: ${{ github.sha }}', job)
+        self.assertIn('scripts/docker-candidate-context.py capture', job)
+        self.assertIn('scripts/docker-candidate-context.py verify', job)
+        self.assertIn('CANDIDATE_CONTEXT: ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json', job)
+        self.assertIn('--output "$CANDIDATE_CONTEXT"', job)
+        self.assertIn('install -m 600 "$CANDIDATE_CONTEXT" "$CANDIDATE_ROOT/qualification-context.json"', job)
+        self.assertLess(job.index('Build and rehearse Docker candidate'), job.index('Stage candidate identity in qualification artifact'))
+        self.assertLess(job.index('Stage candidate identity in qualification artifact'), job.index('Verify candidate identity after runtime qualification'))
+        self.assertNotIn('paths:', job)
+        self.assertNotIn('paths-ignore:', job)
+        self.assertNotIn('pull_request_target', job)
+        self.assertNotIn('id-token: write', job)
+        self.assertNotIn('attestations: write', job)
         self.assertLess(job.index('Build and rehearse Docker candidate'), job.index('Scan and bind Docker image evidence'))
         release = workflow.split('  release:\n')[1].split('  docker-candidate-qualification:')[0]
         self.assertIn("github.event_name == 'workflow_call'", release)
@@ -2264,6 +2282,9 @@ class ReleaseQualificationWorkflowTests(unittest.TestCase):
         candidate = workflow.split('  docker-candidate-qualification:\n', 1)[1].split(
             '\n\n  docker-candidate-attestation:', 1
         )[0]
+        self.assertIn("github.event_name == 'pull_request'", candidate)
+        self.assertIn("github.event_name == 'merge_group'", candidate)
+        self.assertIn("github.ref == 'refs/heads/main'", candidate)
         self.assertIn("github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call'", candidate)
         self.assertIn("inputs.docker_qualification == true", candidate)
         self.assertNotIn("codex/loop19-docker-startup-20261121", candidate)
@@ -2286,10 +2307,11 @@ class ReleaseQualificationWorkflowTests(unittest.TestCase):
         consumer = workflow.split('  docker-candidate-consumer:\n', 1)[1].split(
             '\n\n  docker-candidate-attestation:', 1
         )[0]
-        self.assertIn("github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call'", consumer)
+        self.assertIn("if: always() && needs.docker-candidate-qualification.result == 'success'", consumer)
         self.assertIn('needs: [docker-candidate-qualification]', consumer)
         self.assertIn('contents: read', consumer)
         self.assertNotIn('id-token:', consumer)
+        self.assertIn('scripts/docker-candidate-context.py compare', consumer)
         self.assertIn('scripts/docker-candidate-release.py consume', consumer)
         self.assertIn('operatoros-docker-candidate.tar', consumer)
 
@@ -2307,6 +2329,9 @@ class ReleaseQualificationWorkflowTests(unittest.TestCase):
         self.assertIn('--source-digest "$GITHUB_SHA"', attestation)
         self.assertIn('--deny-self-hosted-runners', attestation)
         self.assertIn('docker-candidate-release.py', attestation)
+        self.assertNotIn("github.event_name == 'pull_request'", attestation)
+        self.assertNotIn("github.event_name == 'merge_group'", attestation)
+        self.assertNotIn("github.event_name == 'push'", attestation)
         self.assertNotIn('\n  release-bundle:\n', workflow)
 
     def test_collect_client_bundle_files_excludes_frontend_assets_manifest(self):
