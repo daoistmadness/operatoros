@@ -20,6 +20,13 @@ from urllib.request import Request, urlopen
 
 CODEQL_APP_ID = 57789
 CODEQL_CHECK_NAME = "CodeQL"
+GITHUB_ACTIONS_APP_ID = 15368
+CODEQL_ANALYSIS_JOB_NAMES = (
+    "Analyze (actions)",
+    "Analyze (javascript-typescript)",
+    "Analyze (python)",
+)
+CODEQL_ANALYSIS_EVIDENCE_TYPE = "github_managed_codeql_analysis_jobs"
 CODEQL_TIMEOUT_SECONDS = 300
 CODEQL_POLL_SECONDS = 15
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
@@ -140,6 +147,58 @@ def valid_docker_artifact_identity(
     )
 
 
+def valid_protected_main_codeql_evidence(codeql: Any, source_sha: str) -> bool:
+    if not isinstance(codeql, dict):
+        return False
+    jobs = codeql.get("analysis_jobs")
+    if (
+        codeql.get("name") != CODEQL_CHECK_NAME
+        or codeql.get("evidence_type") != CODEQL_ANALYSIS_EVIDENCE_TYPE
+        or codeql.get("app_id") != GITHUB_ACTIONS_APP_ID
+        or codeql.get("head_sha") != source_sha
+        or codeql.get("state") != "completed"
+        or codeql.get("conclusion") != "success"
+        or not isinstance(codeql.get("check_suite_id"), (str, int))
+        or not isinstance(jobs, list)
+        or len(jobs) != len(CODEQL_ANALYSIS_JOB_NAMES)
+    ):
+        return False
+
+    jobs_by_name: dict[str, dict[str, Any]] = {}
+    for job in jobs:
+        if (
+            not isinstance(job, dict)
+            or not isinstance(job.get("name"), str)
+            or job.get("name") in jobs_by_name
+        ):
+            return False
+        jobs_by_name[job.get("name")] = job
+    if set(jobs_by_name) != set(CODEQL_ANALYSIS_JOB_NAMES):
+        return False
+
+    suite_ids: set[str] = set()
+    for name in CODEQL_ANALYSIS_JOB_NAMES:
+        job = jobs_by_name[name]
+        suite_id = job.get("check_suite_id")
+        run_id = job.get("check_run_id")
+        url = job.get("url")
+        if (
+            job.get("app_id") != GITHUB_ACTIONS_APP_ID
+            or job.get("head_sha") != source_sha
+            or job.get("state") != "completed"
+            or job.get("conclusion") != "success"
+            or not isinstance(suite_id, (str, int))
+            or not str(suite_id)
+            or not isinstance(run_id, int)
+            or run_id < 1
+            or not isinstance(url, str)
+            or not url.startswith("https://github.com/daoistmadness/operatoros/actions/runs/")
+        ):
+            return False
+        suite_ids.add(str(suite_id))
+    return len(suite_ids) == 1 and str(codeql.get("check_suite_id")) in suite_ids
+
+
 def evaluate(evidence: dict[str, Any]) -> dict[str, Any]:
     """Return a fail-closed decision from normalized, revision-bound check evidence."""
     candidate = evidence.get("candidate")
@@ -163,6 +222,8 @@ def evaluate(evidence: dict[str, Any]) -> dict[str, Any]:
         failures.append({"check": "candidate", "reason": "candidate or source identity is invalid"})
     if not is_sha(base_sha):
         failures.append({"check": "candidate", "reason": "base revision is missing or invalid"})
+    if event_name == "push" and source_sha != candidate_sha:
+        failures.append({"check": "candidate", "reason": "protected-main source revision does not match the pushed commit"})
     if event_name in {"pull_request", "merge_group"}:
         if candidate.get("current_base_revision") != base_sha:
             failures.append({"check": "candidate", "reason": "candidate was qualified against a stale or unverifiable base revision"})
@@ -208,6 +269,17 @@ def evaluate(evidence: dict[str, Any]) -> dict[str, Any]:
     codeql = checks.get(CODEQL_CHECK_NAME)
     if not isinstance(codeql, dict):
         failures.append({"check": CODEQL_CHECK_NAME, "reason": "required check evidence is missing"})
+    elif (
+        event_name == "push"
+        and codeql.get("evidence_type") == CODEQL_ANALYSIS_EVIDENCE_TYPE
+    ):
+        if not valid_protected_main_codeql_evidence(codeql, source_sha or ""):
+            failures.append(
+                {
+                    "check": CODEQL_CHECK_NAME,
+                    "reason": "protected-main CodeQL analysis jobs are missing, stale, incomplete, or unsuccessful",
+                }
+            )
     else:
         if codeql.get("app_id") != CODEQL_APP_ID or codeql.get("name") != CODEQL_CHECK_NAME:
             failures.append({"check": CODEQL_CHECK_NAME, "reason": "check source is not the configured GitHub Code Scanning app"})
@@ -390,23 +462,28 @@ def repository_api_path(api_url: str, repository: str) -> str:
     return f"{api_url.rstrip('/')}/repos/{repository}"
 
 
-def github_check_runs(api_url: str, repository: str, revision: str, token: str) -> list[dict[str, Any]]:
+def github_check_runs(
+    api_url: str,
+    repository: str,
+    revision: str,
+    token: str,
+    *,
+    app_id: int = CODEQL_APP_ID,
+    check_name: str | None = CODEQL_CHECK_NAME,
+) -> list[dict[str, Any]]:
     if not is_sha(revision):
         raise ValueError("CodeQL source revision is invalid")
     repository_path = repository_api_path(api_url, repository)
-    query = urlencode(
-        {
-            "app_id": CODEQL_APP_ID,
-            "check_name": CODEQL_CHECK_NAME,
-            "filter": "all",
-            "per_page": 100,
-        }
-    )
+    query_values = {"app_id": app_id, "filter": "all", "per_page": 100}
+    if check_name is not None:
+        query_values["check_name"] = check_name
+    query = urlencode(query_values)
     url = f"{repository_path}/commits/{revision}/check-runs?{query}"
     expected_path = urlparse(url).path
     expected_origin = (urlparse(api_url).scheme, urlparse(api_url).netloc)
     collected: list[dict[str, Any]] = []
     expected_count: int | None = None
+    observed_count = 0
     for _ in range(10):
         request = Request(
             url,
@@ -426,13 +503,14 @@ def github_check_runs(api_url: str, repository: str, revision: str, token: str) 
         if not isinstance(total_count, int):
             raise ValueError("GitHub Checks API response is missing its result count")
         expected_count = total_count
+        observed_count += len(runs)
         collected.extend(
             run
             for run in runs
             if isinstance(run, dict)
-            and run.get("name") == CODEQL_CHECK_NAME
+            and (check_name is None or run.get("name") == check_name)
             and isinstance(run.get("app"), dict)
-            and run["app"].get("id") == CODEQL_APP_ID
+            and run["app"].get("id") == app_id
         )
         next_page = re.search(r'<([^>]+)>;\s*rel="next"', link_header)
         if next_page is None:
@@ -444,9 +522,104 @@ def github_check_runs(api_url: str, repository: str, revision: str, token: str) 
         url = next_url
     else:
         raise ValueError("GitHub Checks API pagination exceeded its bounded page limit")
-    if expected_count is not None and expected_count > len(collected):
-        raise ValueError("GitHub Checks API returned an incomplete CodeQL result list")
+    if expected_count is not None and expected_count > observed_count:
+        raise ValueError("GitHub Checks API returned an incomplete check result list")
     return collected
+
+
+def protected_main_codeql_evidence(
+    *, api_url: str, repository: str, source_sha: str, token: str
+) -> dict[str, Any]:
+    runs = github_check_runs(
+        api_url,
+        repository,
+        source_sha,
+        token,
+        app_id=GITHUB_ACTIONS_APP_ID,
+        check_name=None,
+    )
+    analysis_runs = [
+        run
+        for run in runs
+        if isinstance(run.get("name"), str) and run["name"].startswith("Analyze (")
+    ]
+    unexpected_names = sorted(
+        {run["name"] for run in analysis_runs} - set(CODEQL_ANALYSIS_JOB_NAMES)
+    )
+    if unexpected_names:
+        return {
+            "name": CODEQL_CHECK_NAME,
+            "evidence_type": CODEQL_ANALYSIS_EVIDENCE_TYPE,
+            "app_id": GITHUB_ACTIONS_APP_ID,
+            "head_sha": source_sha,
+            "state": "unexpected",
+            "unexpected_jobs": unexpected_names,
+        }
+
+    selected_runs = {
+        name: newest_check([run for run in analysis_runs if run.get("name") == name])
+        for name in CODEQL_ANALYSIS_JOB_NAMES
+    }
+    missing_names = [name for name, run in selected_runs.items() if run is None]
+    if missing_names:
+        return {
+            "name": CODEQL_CHECK_NAME,
+            "evidence_type": CODEQL_ANALYSIS_EVIDENCE_TYPE,
+            "app_id": GITHUB_ACTIONS_APP_ID,
+            "head_sha": source_sha,
+            "state": "missing",
+            "missing_jobs": missing_names,
+        }
+
+    runs = [selected_runs[name] for name in CODEQL_ANALYSIS_JOB_NAMES]
+    suite_ids = [
+        run.get("check_suite", {}).get("id")
+        if isinstance(run, dict) and isinstance(run.get("check_suite"), dict)
+        else None
+        for run in runs
+    ]
+    if any(not isinstance(suite_id, int) for suite_id in suite_ids) or len(set(suite_ids)) != 1:
+        return {
+            "name": CODEQL_CHECK_NAME,
+            "evidence_type": CODEQL_ANALYSIS_EVIDENCE_TYPE,
+            "app_id": GITHUB_ACTIONS_APP_ID,
+            "head_sha": source_sha,
+            "state": "mismatched",
+            "reason": "CodeQL analysis jobs do not belong to one check suite",
+        }
+
+    jobs = [
+        {
+            "name": run.get("name"),
+            "app_id": run.get("app", {}).get("id") if isinstance(run.get("app"), dict) else None,
+            "head_sha": run.get("head_sha"),
+            "check_suite_id": run.get("check_suite", {}).get("id") if isinstance(run.get("check_suite"), dict) else None,
+            "state": run.get("status"),
+            "conclusion": run.get("conclusion"),
+            "check_run_id": run.get("id"),
+            "url": run.get("html_url"),
+        }
+        for run in runs
+    ]
+    if any(run.get("head_sha") != source_sha for run in runs):
+        state, conclusion = "stale", None
+    elif any(run.get("status") != "completed" for run in runs):
+        state, conclusion = "in_progress", None
+    else:
+        conclusions = {run.get("conclusion") for run in runs}
+        conclusion = "success" if conclusions == {"success"} else next(iter(conclusions), None)
+        state = "completed"
+
+    return {
+        "name": CODEQL_CHECK_NAME,
+        "evidence_type": CODEQL_ANALYSIS_EVIDENCE_TYPE,
+        "app_id": GITHUB_ACTIONS_APP_ID,
+        "head_sha": source_sha,
+        "check_suite_id": suite_ids[0],
+        "state": state,
+        "conclusion": conclusion,
+        "analysis_jobs": jobs,
+    }
 
 
 def current_base_revision(api_url: str, repository: str, base_ref: str, token: str) -> str:
@@ -485,12 +658,28 @@ def newest_check(runs: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 
 def wait_for_codeql(
-    *, api_url: str, repository: str, source_sha: str, token: str, timeout_seconds: int = CODEQL_TIMEOUT_SECONDS
+    *,
+    api_url: str,
+    repository: str,
+    source_sha: str,
+    token: str,
+    event_name: str,
+    timeout_seconds: int = CODEQL_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
     deadline = time.monotonic() + timeout_seconds
+    main_evidence: dict[str, Any] | None = None
     while True:
         try:
             run = newest_check(github_check_runs(api_url, repository, source_sha, token))
+            if run is None and event_name == "push":
+                main_evidence = protected_main_codeql_evidence(
+                    api_url=api_url,
+                    repository=repository,
+                    source_sha=source_sha,
+                    token=token,
+                )
+                if main_evidence.get("state") in {"completed", "stale", "mismatched", "unexpected"}:
+                    return main_evidence
         except (HTTPError, URLError, TimeoutError, ValueError) as error:
             if isinstance(error, HTTPError):
                 reason = f"GitHub Checks API returned HTTP {error.code}"
@@ -500,7 +689,14 @@ def wait_for_codeql(
                 reason = "GitHub Checks API request timed out"
             else:
                 reason = str(error)
-            return {"name": CODEQL_CHECK_NAME, "app_id": CODEQL_APP_ID, "head_sha": source_sha, "state": "api_error", "reason": reason}
+            return {
+                "name": CODEQL_CHECK_NAME,
+                "evidence_type": CODEQL_ANALYSIS_EVIDENCE_TYPE if event_name == "push" else None,
+                "app_id": GITHUB_ACTIONS_APP_ID if event_name == "push" else CODEQL_APP_ID,
+                "head_sha": source_sha,
+                "state": "api_error",
+                "reason": reason,
+            }
         if run is not None:
             state = run.get("status")
             conclusion = run.get("conclusion")
@@ -553,6 +749,10 @@ def wait_for_codeql(
                     "url": run.get("html_url"),
                 }
         if time.monotonic() >= deadline:
+            if run is None and event_name == "push" and main_evidence is not None:
+                if main_evidence.get("state") == "in_progress":
+                    return {**main_evidence, "state": "pending_timeout"}
+                return main_evidence
             return {
                 "name": CODEQL_CHECK_NAME,
                 "app_id": CODEQL_APP_ID,
@@ -703,6 +903,7 @@ def main() -> int:
                 repository=os.environ.get("GITHUB_REPOSITORY", ""),
                 source_sha=source_sha,
                 token=token,
+                event_name=candidate.get("event") or "",
                 timeout_seconds=max(1, args.codeql_timeout_seconds),
             )
         if candidate.get("event") in {"pull_request", "merge_group"} and token:
