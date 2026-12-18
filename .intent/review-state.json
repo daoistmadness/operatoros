@@ -2941,15 +2941,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "02c9000135a6273f6cb32f7246dfb938f6a900fb46352d8800a76774859afcfe",
+      "fingerprint": "fb10f712c3250c1d74bec9064a11da9d91ba2071083161c96cdfe3db48fb72ce",
       "snapshot": {
-        "CHANGELOG.md": "fda5d39bb8b9cd531c57ce23d4b4a0e8704ef790a5f40810ff7b2a44248783e4"
+        "CHANGELOG.md": "843f7cf333a2d4bc699e22ca7344bc7e4bf6645e51ce8ecaa5a335f8a04368fc"
       },
-      "head": "73eb49992c9506e6cfd9618c157bf897b4260f55",
+      "head": "db62d468cbb94d49a789c0cfb9adfbd922c2ed95",
       "outcome": "no-change",
-      "reason": "Loop 02 changes cover API lifecycle tests, the private test-root fixture, and the changelog; no skill guidance or mapping changed.",
+      "reason": "Loop 02 changelog now references PR #503; no skill guidance or mapping changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 73eb49992c9506e6cfd9618c157bf897b4260f55"
+        "Changed: CHANGELOG.md at db62d468cbb94d49a789c0cfb9adfbd922c2ed95"
       ]
     },
     "source:COMMANDS.md": {
