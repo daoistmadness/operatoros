@@ -363,8 +363,21 @@ def validate_synthetic_runtime_storage(data_dir: Path, deploy_dir: Path) -> None
     command = (
         'source "$1"; validate_runtime_storage_access "$2" "$3" "1001:1000" "false"'
     )
+    # The private CI root belongs to the runner, but the synthetic deploy root
+    # is intentionally mode 0700 and owned by UID 1000. Run this read-only
+    # metadata check as root so the runner UID cannot block traversal first.
     run(
-        ["bash", "-c", command, "bash", str(ROOT / "scripts/docker-deploy.sh"), str(data_dir), str(deploy_dir)],
+        [
+            "sudo",
+            "-n",
+            "bash",
+            "-c",
+            command,
+            "bash",
+            str(ROOT / "scripts/docker-deploy.sh"),
+            str(data_dir),
+            str(deploy_dir),
+        ],
         timeout=30,
     )
 
