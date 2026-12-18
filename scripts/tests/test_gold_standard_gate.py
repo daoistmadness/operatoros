@@ -4,6 +4,7 @@ import importlib.util
 import subprocess
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / ".github/scripts/gold-standard-gate.py"
@@ -157,6 +158,87 @@ class GoldStandardGateTests(unittest.TestCase):
             {"id": 2, "started_at": "2026-12-18T10:05:00Z", "status": "in_progress", "conclusion": None},
         ]
         self.assertEqual(gate.newest_check(runs)["id"], 2)
+
+    def protected_main_codeql_evidence(self) -> dict:
+        self.evidence["candidate"]["event"] = "push"
+        self.evidence["candidate"]["source_revision"] = self.candidate_sha
+        return {
+            "name": gate.CODEQL_CHECK_NAME,
+            "evidence_type": "github_managed_codeql_analysis_jobs",
+            "app_id": gate.GITHUB_ACTIONS_APP_ID,
+            "head_sha": self.candidate_sha,
+            "state": "completed",
+            "conclusion": "success",
+            "check_suite_id": 456,
+            "analysis_jobs": [
+                {
+                    "name": name,
+                    "app_id": gate.GITHUB_ACTIONS_APP_ID,
+                    "head_sha": self.candidate_sha,
+                    "check_suite_id": 456,
+                    "state": "completed",
+                    "conclusion": "success",
+                    "check_run_id": index,
+                    "url": f"https://github.com/daoistmadness/operatoros/actions/runs/42/job/{index}",
+                }
+                for index, name in enumerate(gate.CODEQL_ANALYSIS_JOB_NAMES, start=1)
+            ],
+        }
+
+    def test_protected_main_accepts_exact_codeql_analysis_jobs(self) -> None:
+        self.evidence["checks"][gate.CODEQL_CHECK_NAME] = self.protected_main_codeql_evidence()
+        self.assertEqual(self.result()["decision"], "ELIGIBLE_OBSERVED")
+
+    def test_protected_main_reads_codeql_jobs_from_one_exact_actions_suite(self) -> None:
+        runs = [
+            {
+                "id": index,
+                "name": name,
+                "app": {"id": gate.GITHUB_ACTIONS_APP_ID},
+                "head_sha": self.candidate_sha,
+                "check_suite": {"id": 456},
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2026-12-18T12:40:00Z",
+                "html_url": f"https://github.com/daoistmadness/operatoros/actions/runs/42/job/{index}",
+            }
+            for index, name in enumerate(gate.CODEQL_ANALYSIS_JOB_NAMES, start=1)
+        ]
+        with patch.object(gate, "github_check_runs", side_effect=[[], runs]) as check_runs:
+            evidence = gate.wait_for_codeql(
+                api_url="https://api.github.com",
+                repository="daoistmadness/operatoros",
+                source_sha=self.candidate_sha,
+                token="test-token",
+                event_name="push",
+                timeout_seconds=1,
+            )
+        self.assertTrue(gate.valid_protected_main_codeql_evidence(evidence, self.candidate_sha))
+        self.assertEqual(check_runs.call_count, 2)
+        self.assertEqual(evidence["check_suite_id"], 456)
+
+    def test_protected_main_blocks_missing_or_failed_codeql_analysis_jobs(self) -> None:
+        mutations = (
+            ("missing job", lambda codeql: codeql["analysis_jobs"].pop()),
+            ("failed", lambda codeql: codeql["analysis_jobs"][0].update(conclusion="failure")),
+            ("cancelled", lambda codeql: codeql["analysis_jobs"][0].update(conclusion="cancelled")),
+            ("skipped", lambda codeql: codeql["analysis_jobs"][0].update(conclusion="skipped")),
+            ("stale revision", lambda codeql: codeql["analysis_jobs"][0].update(head_sha="e" * 40)),
+            ("wrong app", lambda codeql: codeql["analysis_jobs"][0].update(app_id=gate.CODEQL_APP_ID)),
+            ("different suite", lambda codeql: codeql["analysis_jobs"][0].update(check_suite_id=789)),
+            ("wrong aggregate suite", lambda codeql: codeql.update(check_suite_id=789)),
+        )
+        for mutation_name, mutate in mutations:
+            with self.subTest(mutation=mutation_name):
+                codeql = self.protected_main_codeql_evidence()
+                self.evidence["checks"][gate.CODEQL_CHECK_NAME] = codeql
+                mutate(codeql)
+                self.assertEqual(self.result()["decision"], "BLOCKED_OBSERVED")
+
+    def test_pull_request_cannot_use_protected_main_codeql_evidence(self) -> None:
+        self.evidence["checks"][gate.CODEQL_CHECK_NAME] = self.protected_main_codeql_evidence()
+        self.evidence["candidate"]["event"] = "pull_request"
+        self.assertEqual(self.result()["decision"], "BLOCKED_OBSERVED")
 
     def test_documentation_only_evidence_allows_explicit_docker_and_codeql_inapplicability(self) -> None:
         non_runtime = gate.make_non_runtime_evidence(

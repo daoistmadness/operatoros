@@ -3,9 +3,9 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "c1e4cf672848a384c8ff531012d1365de2ac182382cdc064dfbfdbc046009457",
+      "fingerprint": "cd90da7426963ca52706b46f25b4a18e6db7568524f24493d8f244267337865a",
       "snapshot": {
-        ".github/CI.md": "b1032b077d8e321877b4b896adf9aa59542efe05ef7cb6153389ad6d3624fef8",
+        ".github/CI.md": "5a3130af6a984dc996d73e52c48125c88645cb1f7527a5f81fad006d752759f8",
         ".github/workflows/ci.yml": "f228200e22c15dfd76de9ab530a0502026c142cf563b77981809468f35a34c6c",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
@@ -44,19 +44,17 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "15b40174062605848bf4640de8e82f084a3c204f",
+      "head": "64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0",
       "outcome": "no-change",
-      "reason": "Loop 04C changes repository CI policy and its canonical CI documentation; no Elysia guidance or skill files changed, and the skill review reported no problems.",
+      "reason": "Loop 04 CodeQL gate correction changes CI policy, its focused tests, and CI documentation only; the Elysia skill and planning records need no guidance change.",
       "evidence": [
-        ".github/CI.md",
-        ".github/workflows/ci.yml",
-        "intent maintainer review --base origin/main --json"
+        "Changed: .github/CI.md at 64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "a6299ff3a9b0d25f88852700082a67240840881b70f08329fadf8cc09f3463c9",
+      "fingerprint": "46dca0f4e08492a8247d5cf12836f1dfb6fc207439bf2890118ae219203a44ba",
       "snapshot": {
-        ".github/CI.md": "b1032b077d8e321877b4b896adf9aa59542efe05ef7cb6153389ad6d3624fef8",
+        ".github/CI.md": "5a3130af6a984dc996d73e52c48125c88645cb1f7527a5f81fad006d752759f8",
         ".github/workflows/ci.yml": "f228200e22c15dfd76de9ab530a0502026c142cf563b77981809468f35a34c6c",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
@@ -98,13 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "15b40174062605848bf4640de8e82f084a3c204f",
+      "head": "64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0",
       "outcome": "no-change",
-      "reason": "This CI gate task does not create or update a skill batch or planning records; _artifacts remain unchanged.",
+      "reason": "Loop 04 CodeQL gate correction changes CI policy, its focused tests, and CI documentation only; the Elysia skill and planning records need no guidance change.",
       "evidence": [
-        "_artifacts/domain_map.yaml",
-        "_artifacts/skill_spec.md",
-        "_artifacts/skill_tree.yaml"
+        "Changed: .github/CI.md at 64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2942,16 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "da421d74b3130fdee496583b1b2f114bd203d46b86a489083be968b4a5cd0ca4",
+      "fingerprint": "e425f44b52d067c572dd721e9924895348577a14cac39acf9e6990f6ec612de4",
       "snapshot": {
-        "CHANGELOG.md": "b2fa1db8fcef37d62f68d38929b21caca9b143b741cf2e9af430fb3e0811ba59"
+        "CHANGELOG.md": "dc75c957b06865a2dcb828276f49397e961648b35ba74357a9318c63dfaff2bf"
       },
-      "head": "15833eebab0c4a2e6a74cc47b2493dfc3d802ff0",
-      "outcome": "out-of-scope",
-      "reason": "The changelog entry records this repository CI policy PR; it does not change library or skill guidance.",
+      "head": "ca04d94faf57520088dc65b8310b605d5df3ab7e",
+      "outcome": "no-change",
+      "reason": "The PR-number changelog update records this CI policy correction; it does not change library or agent-skill guidance.",
       "evidence": [
-        "CHANGELOG.md",
-        ".github/CI.md"
+        "Changed: CHANGELOG.md at ca04d94faf57520088dc65b8310b605d5df3ab7e"
       ]
     },
     "source:COMMANDS.md": {
@@ -13973,29 +13968,27 @@
       ]
     },
     "source:.github/scripts/gold-standard-gate.py": {
-      "fingerprint": "2ddcbe6be1aab9df047b363c69d40d33331139d2c7512d7a357df0f1a8ab6ded",
+      "fingerprint": "e2133215d57f423098860011b0ad386f96cd7f0f3b7a1fda232868460dc3c057",
       "snapshot": {
-        ".github/scripts/gold-standard-gate.py": "59f2441fa63e5d4ed0f4db7340fb324052a73fd39eac3a92435d5d5b3517055d"
+        ".github/scripts/gold-standard-gate.py": "2cfa97c508738d720e0d335c560ec166039865de96740eefac8e8501e6e7cb05"
       },
-      "head": "15b40174062605848bf4640de8e82f084a3c204f",
-      "outcome": "out-of-scope",
-      "reason": "The changed CI evaluator, test, and changelog entry implement repository stabilization policy, not library or skill guidance; no relevant skill mapping exists.",
+      "head": "64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0",
+      "outcome": "no-change",
+      "reason": "Loop 04 CodeQL gate correction changes CI policy, its focused tests, and CI documentation only; the Elysia skill and planning records need no guidance change.",
       "evidence": [
-        ".github/scripts/gold-standard-gate.py",
-        ".github/CI.md"
+        "Changed: .github/scripts/gold-standard-gate.py at 64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0"
       ]
     },
     "source:scripts/tests/test_gold_standard_gate.py": {
-      "fingerprint": "a7f0e617b2374fd89685d5fb3b339cc13ad8e196210eebf934107cf5de42bd6f",
+      "fingerprint": "1904ce8612f87a6b8db706029acf3d32fd3e9c9d62f6f76e83705e05cafdd84b",
       "snapshot": {
-        "scripts/tests/test_gold_standard_gate.py": "22d3a71d8d7094ab328440a12e5cec3cf71339d579c7972606e0a81be4490107"
+        "scripts/tests/test_gold_standard_gate.py": "3298e41bfc2b05305a1a8c79b4307ad1a8c62fe75cddfb7dd6c27d223d47c7c6"
       },
-      "head": "15b40174062605848bf4640de8e82f084a3c204f",
-      "outcome": "out-of-scope",
-      "reason": "The changed CI evaluator, test, and changelog entry implement repository stabilization policy, not library or skill guidance; no relevant skill mapping exists.",
+      "head": "64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0",
+      "outcome": "no-change",
+      "reason": "Loop 04 CodeQL gate correction changes CI policy, its focused tests, and CI documentation only; the Elysia skill and planning records need no guidance change.",
       "evidence": [
-        "scripts/tests/test_gold_standard_gate.py",
-        ".github/CI.md"
+        "Changed: scripts/tests/test_gold_standard_gate.py at 64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0"
       ]
     }
   }
