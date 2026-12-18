@@ -464,11 +464,11 @@ jobs:
           persist-credentials: false
       - name: Capture exact candidate commit and tree
         env:
-          CANDIDATE_ROOT: ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          CANDIDATE_CONTEXT: ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
         run: >-
           python3 scripts/docker-candidate-context.py capture
           --event "$GITHUB_EVENT_PATH"
-          --output "$CANDIDATE_ROOT/qualification-context.json"
+          --output "$CANDIDATE_CONTEXT"
       - name: Set up locked toolchain and dependencies
         uses: ./.github/actions/setup-bun
       - name: Fetch current main for rollback fixture
@@ -503,12 +503,18 @@ jobs:
               summary.write("- One application image served the API and SPA through Caddy. Health/readiness, OpenAPI, content negotiation, static caching, and read-only rollback compatibility validation passed.\n")
               summary.write("- The next step scans both archived images, verifies the finalized archive, and rehearses forward recovery from that exact archive.\n\n")
           PY
-      - name: Verify candidate identity after runtime qualification
+      - name: Stage candidate identity in qualification artifact
+        if: success()
         env:
           CANDIDATE_ROOT: ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          CANDIDATE_CONTEXT: ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
+        run: install -m 600 "$CANDIDATE_CONTEXT" "$CANDIDATE_ROOT/qualification-context.json"
+      - name: Verify candidate identity after runtime qualification
+        env:
+          CANDIDATE_CONTEXT: ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
         run: >-
           python3 scripts/docker-candidate-context.py verify
-          "$CANDIDATE_ROOT/qualification-context.json"
+          "$CANDIDATE_CONTEXT"
           --event "$GITHUB_EVENT_PATH"
       - name: Scan and bind Docker image evidence
         env:
@@ -583,7 +589,7 @@ jobs:
         with:
           name: operatoros-docker-candidate-report-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/qualification-context.json
+            ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/compose-rehearsal.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/recovery-rehearsal.json
           if-no-files-found: warn
@@ -594,7 +600,7 @@ jobs:
         with:
           name: operatoros-docker-scan-diagnostics-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/qualification-context.json
+            ${{ runner.temp }}/operatoros-docker-candidate-context-${{ github.run_id }}-${{ github.run_attempt }}.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/release-evidence.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/release-diagnostics/*.json
             ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/release-diagnostics/*.log
