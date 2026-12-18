@@ -3,10 +3,10 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "ea9b41f429d048dff53d5bac4d7edad0d831fa2f7538c71087e806f800d626d7",
+      "fingerprint": "c1e4cf672848a384c8ff531012d1365de2ac182382cdc064dfbfdbc046009457",
       "snapshot": {
-        ".github/CI.md": "ff8632aae955db799166b630c90adf3245adc12522a833ec60d2178f96c14a1f",
-        ".github/workflows/ci.yml": "41aa80f2ff02a67638dc03dfbdac82558e20f71ab5dbbbc4a40aaf0591d1c632",
+        ".github/CI.md": "b1032b077d8e321877b4b896adf9aa59542efe05ef7cb6153389ad6d3624fef8",
+        ".github/workflows/ci.yml": "f228200e22c15dfd76de9ab530a0502026c142cf563b77981809468f35a34c6c",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
@@ -44,18 +44,20 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "77797cd35d1a0d5516fea3abdf6de71bc10e1e90",
+      "head": "15b40174062605848bf4640de8e82f084a3c204f",
       "outcome": "no-change",
-      "reason": "This scoped GitHub Actions workflow and Python regression test change fixes Docker candidate output-path ordering; it does not alter Elysia skill guidance or library maintainer planning.",
+      "reason": "Loop 04C changes repository CI policy and its canonical CI documentation; no Elysia guidance or skill files changed, and the skill review reported no problems.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 77797cd35d1a0d5516fea3abdf6de71bc10e1e90"
+        ".github/CI.md",
+        ".github/workflows/ci.yml",
+        "intent maintainer review --base origin/main --json"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "de1c91ed72c15c5e45a115c35dfde5480c6a3407903b0f5955bb2b89fbbf8392",
+      "fingerprint": "a6299ff3a9b0d25f88852700082a67240840881b70f08329fadf8cc09f3463c9",
       "snapshot": {
-        ".github/CI.md": "ff8632aae955db799166b630c90adf3245adc12522a833ec60d2178f96c14a1f",
-        ".github/workflows/ci.yml": "41aa80f2ff02a67638dc03dfbdac82558e20f71ab5dbbbc4a40aaf0591d1c632",
+        ".github/CI.md": "b1032b077d8e321877b4b896adf9aa59542efe05ef7cb6153389ad6d3624fef8",
+        ".github/workflows/ci.yml": "f228200e22c15dfd76de9ab530a0502026c142cf563b77981809468f35a34c6c",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +98,13 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "77797cd35d1a0d5516fea3abdf6de71bc10e1e90",
+      "head": "15b40174062605848bf4640de8e82f084a3c204f",
       "outcome": "no-change",
-      "reason": "This scoped GitHub Actions workflow and Python regression test change fixes Docker candidate output-path ordering; it does not alter Elysia skill guidance or library maintainer planning.",
+      "reason": "This CI gate task does not create or update a skill batch or planning records; _artifacts remain unchanged.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 77797cd35d1a0d5516fea3abdf6de71bc10e1e90"
+        "_artifacts/domain_map.yaml",
+        "_artifacts/skill_spec.md",
+        "_artifacts/skill_tree.yaml"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2938,15 +2942,16 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "ac8e63310cbc944f01cd2721a299b2f76804dbb9c8c6592eb63779c44c035af9",
+      "fingerprint": "1b0fce163d8f3570b4b54eaa5bdb13822c2f70941fa5129bdbb7b7399451dcdb",
       "snapshot": {
-        "CHANGELOG.md": "2d651dbc919b5dd016a28cb36baf49ef967507db4221a2164cf92e4e03deea14"
+        "CHANGELOG.md": "bc0e70266dfb3e294ec9091622e349aa00c076c9df5a02ec2603eb91ff437396"
       },
-      "head": "e1cd229855cfab89eaa05b26a6a92efd34a9b428",
-      "outcome": "no-change",
-      "reason": "The PR-number changelog annotation records this scoped CI workflow change and does not alter library skill or maintainer guidance.",
+      "head": "15b40174062605848bf4640de8e82f084a3c204f",
+      "outcome": "out-of-scope",
+      "reason": "The changed CI evaluator, test, and changelog entry implement repository stabilization policy, not library or skill guidance; no relevant skill mapping exists.",
       "evidence": [
-        "Changed: CHANGELOG.md at e1cd229855cfab89eaa05b26a6a92efd34a9b428"
+        "CHANGELOG.md",
+        ".github/CI.md"
       ]
     },
     "source:COMMANDS.md": {
@@ -13965,6 +13970,32 @@
       "reason": "This scoped GitHub Actions workflow and Python regression test change fixes Docker candidate output-path ordering; it does not alter Elysia skill guidance or library maintainer planning.",
       "evidence": [
         "Changed: scripts/tests/test_docker_candidate_context.py at 77797cd35d1a0d5516fea3abdf6de71bc10e1e90"
+      ]
+    },
+    "source:.github/scripts/gold-standard-gate.py": {
+      "fingerprint": "2ddcbe6be1aab9df047b363c69d40d33331139d2c7512d7a357df0f1a8ab6ded",
+      "snapshot": {
+        ".github/scripts/gold-standard-gate.py": "59f2441fa63e5d4ed0f4db7340fb324052a73fd39eac3a92435d5d5b3517055d"
+      },
+      "head": "15b40174062605848bf4640de8e82f084a3c204f",
+      "outcome": "out-of-scope",
+      "reason": "The changed CI evaluator, test, and changelog entry implement repository stabilization policy, not library or skill guidance; no relevant skill mapping exists.",
+      "evidence": [
+        ".github/scripts/gold-standard-gate.py",
+        ".github/CI.md"
+      ]
+    },
+    "source:scripts/tests/test_gold_standard_gate.py": {
+      "fingerprint": "a7f0e617b2374fd89685d5fb3b339cc13ad8e196210eebf934107cf5de42bd6f",
+      "snapshot": {
+        "scripts/tests/test_gold_standard_gate.py": "22d3a71d8d7094ab328440a12e5cec3cf71339d579c7972606e0a81be4490107"
+      },
+      "head": "15b40174062605848bf4640de8e82f084a3c204f",
+      "outcome": "out-of-scope",
+      "reason": "The changed CI evaluator, test, and changelog entry implement repository stabilization policy, not library or skill guidance; no relevant skill mapping exists.",
+      "evidence": [
+        "scripts/tests/test_gold_standard_gate.py",
+        ".github/CI.md"
       ]
     }
   }
