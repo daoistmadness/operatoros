@@ -1,13 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { chmodSync, existsSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createFreshDatabase } from "./bootstrap";
 import { assertDatabasePath, openDatabase, REQUIRED_TABLES, validateDatabase } from "./connection";
 import { assertDatabaseMigrationSafe, repositoryCommonDirectory, resolveOperatorOSPaths, type OperatorOSPaths } from "./data-dir";
 import { compareSchemaVersions, CURRENT_SCHEMA_VERSION, SCHEMA_MIGRATIONS } from "./manifest";
+import { migrateExistingDatabase } from "./migrate-existing";
 import { openSqliteConnection, type SqliteClient } from "./sqlite-client";
 
 function fail(code: string): never { throw new Error(code); }
@@ -72,21 +73,41 @@ function json(path: string): Record<string, unknown> | undefined {
   try { const value = JSON.parse(readFileSync(path, "utf8")); return value && typeof value === "object" && !Array.isArray(value) ? value : undefined; }
   catch { return undefined; }
 }
-function prepare(paths: OperatorOSPaths, repo: string): void {
-  mkdirSync(paths.dataDir, { recursive: true, mode: 0o700 }); chmodSync(paths.dataDir, 0o700);
+function metadataFor(paths: OperatorOSPaths, repo: string): Record<string, unknown> {
   let common: string;
   try { common = repositoryCommonDirectory(repo); } catch { fail("DEVELOPMENT_DATABASE_REPOSITORY_ID_UNAVAILABLE"); }
   const hash = createHash("sha256").update(common).digest("hex");
   const path = join(paths.dataDir, "database.json");
+  const entry = kind(path);
+  if (entry === "invalid") fail("DEVELOPMENT_DATABASE_METADATA_INVALID");
+  const metadata = entry === "file" ? json(path) : undefined;
+  if (entry === "file" && (
+    metadata?.application !== "OperatorOS" || metadata.database_relative_filename !== "operatoros.sqlite" || metadata.git_common_directory_hash !== hash
+  )) fail("DEVELOPMENT_DATABASE_METADATA_INVALID");
+  return metadata ?? {
+    format_version: 1, application: "OperatorOS", repository_instance_id: hash.slice(0, 16),
+    git_common_directory_hash: hash, created_at: new Date().toISOString(), database_relative_filename: "operatoros.sqlite",
+    schema_expectation: CURRENT_SCHEMA_VERSION, persistence_classification: "PERSISTENT_LOCAL_DEVELOPMENT_DATABASE",
+  };
+}
+function prepare(paths: OperatorOSPaths, repo: string): void {
+  mkdirSync(paths.dataDir, { recursive: true, mode: 0o700 }); chmodSync(paths.dataDir, 0o700);
+  const path = join(paths.dataDir, "database.json");
   if (kind(path) === "missing") {
-    writeFileSync(path, `${JSON.stringify({
-      format_version: 1, application: "OperatorOS", repository_instance_id: hash.slice(0, 16),
-      git_common_directory_hash: hash, created_at: new Date().toISOString(), database_relative_filename: "operatoros.sqlite",
-      schema_expectation: CURRENT_SCHEMA_VERSION, persistence_classification: "PERSISTENT_LOCAL_DEVELOPMENT_DATABASE",
-    }, null, 2)}\n`, { flag: "wx", mode: 0o600 });
+    writeFileSync(path, `${JSON.stringify(metadataFor(paths, repo), null, 2)}\n`, { flag: "wx", mode: 0o600 });
   } else {
-    const metadata = kind(path) === "file" ? json(path) : undefined;
-    if (metadata?.application !== "OperatorOS" || metadata.database_relative_filename !== "operatoros.sqlite" || metadata.git_common_directory_hash !== hash) fail("DEVELOPMENT_DATABASE_METADATA_INVALID");
+    metadataFor(paths, repo);
+  }
+}
+function updateMetadataSchema(paths: OperatorOSPaths, repo: string): void {
+  const path = join(paths.dataDir, "database.json");
+  const metadata = { ...metadataFor(paths, repo), schema_expectation: CURRENT_SCHEMA_VERSION };
+  const temporary = join(paths.dataDir, `.database-${randomBytes(12).toString("hex")}.tmp`);
+  try {
+    writeFileSync(temporary, `${JSON.stringify(metadata, null, 2)}\n`, { flag: "wx", mode: 0o600 });
+    renameSync(temporary, path);
+  } finally {
+    rmSync(temporary, { force: true });
   }
 }
 function refuseLegacy(paths: OperatorOSPaths): void {
@@ -116,14 +137,66 @@ function requireUnused(path: string): void {
   if (result.status !== 0 && result.status !== 1) fail("DEVELOPMENT_DATABASE_OPEN_HANDLE_CHECK_FAILED");
 }
 
+function assertDevelopmentDatabaseRoot(paths: OperatorOSPaths): void {
+  const selected = resolve(paths.dataDir);
+  const protectedRoots = ["/var/lib/operatoros/data", "/mnt/podman-data"];
+  const within = (root: string, path: string) => {
+    const value = relative(root, path);
+    return value === "" || (value !== ".." && !value.startsWith(`..${sep}`) && !isAbsolute(value));
+  };
+  for (const root of protectedRoots) {
+    const protectedPath = resolve(root);
+    if (within(protectedPath, selected) || within(selected, protectedPath)) {
+      fail("DEVELOPMENT_DATABASE_PROTECTED_ROOT");
+    }
+  }
+}
+
+function migrateDevelopmentDatabase(paths: OperatorOSPaths, repo: string, confirm: string, backupVerified: string): string {
+  if (confirm !== "MIGRATE") fail("DEVELOPMENT_DATABASE_MIGRATION_CONFIRMATION_REQUIRED");
+  assertDevelopmentDatabaseRoot(paths);
+  assertDatabaseMigrationSafe(paths);
+  if (layout(paths) !== "CANONICAL" || kind(paths.databasePath) !== "file") fail("DEVELOPMENT_DATABASE_CANONICAL_DATABASE_REQUIRED");
+  if (kind(join(paths.dataDir, "database.json")) !== "file") fail("DEVELOPMENT_DATABASE_METADATA_REQUIRED");
+  const metadata = metadataFor(paths, repo);
+  if (metadata.format_version !== 1 || metadata.persistence_classification !== "PERSISTENT_LOCAL_DEVELOPMENT_DATABASE") {
+    fail("DEVELOPMENT_DATABASE_METADATA_INVALID");
+  }
+  requireUnused(paths.databasePath);
+
+  const before = inspectDevelopmentDatabase(paths.databasePath);
+  const beforeCompatibility = compatibility("CANONICAL", before);
+  if (beforeCompatibility !== "COMPATIBLE" && beforeCompatibility !== "NEEDS_FORWARD_MIGRATION") {
+    fail(`DEVELOPMENT_DATABASE_NOT_MIGRATABLE:${beforeCompatibility}`);
+  }
+
+  let result: "MIGRATED" | "NOOP";
+  if (beforeCompatibility === "NEEDS_FORWARD_MIGRATION") {
+    if (backupVerified !== "YES") fail("DEVELOPMENT_DATABASE_BACKUP_VERIFICATION_REQUIRED");
+    result = migrateExistingDatabase(paths.databasePath);
+  } else {
+    result = "NOOP";
+  }
+
+  const after = inspectDevelopmentDatabase(paths.databasePath);
+  if (compatibility("CANONICAL", after) !== "COMPATIBLE" || after.integrity !== "ok" || after.foreign_key_violations !== 0) {
+    fail("DEVELOPMENT_DATABASE_POST_MIGRATION_VALIDATION_FAILED");
+  }
+  updateMetadataSchema(paths, repo);
+  return JSON.stringify({ result, previous_schema_head: before.schema_head, schema_head: after.schema_head, compatibility: "COMPATIBLE" });
+}
+
 export function devDatabaseCommand(args: string[], env: NodeJS.ProcessEnv = process.env): string {
   const [command, ...options] = args;
-  if (!command || !["ensure", "status", "path", "reset", "candidates", "adopt"].includes(command)) fail("DEVELOPMENT_DATABASE_ARGUMENT_INVALID");
+  if (!command || !["ensure", "status", "path", "reset", "candidates", "adopt", "migrate"].includes(command)) fail("DEVELOPMENT_DATABASE_ARGUMENT_INVALID");
   const { values } = parseArgs({ args: options, options: {
     repo: { type: "string" }, "data-dir": { type: "string" }, "expected-schema": { type: "string" },
     runtime: { type: "string" }, session: { type: "string" }, confirm: { type: "string", default: "" },
+    "backup-verified": { type: "string", default: "" },
+    "require-compatible": { type: "boolean", default: false },
   } });
   if (!values.repo) fail("DEVELOPMENT_DATABASE_ARGUMENT_INVALID");
+  if (values["require-compatible"] && command !== "status") fail("DEVELOPMENT_DATABASE_ARGUMENT_INVALID");
   if (command !== "path" && values["expected-schema"] !== CURRENT_SCHEMA_VERSION) fail("SCHEMA_VERSION_EXPECTATION_MISMATCH");
   const repo = resolve(values.repo);
   const paths = resolveOperatorOSPaths({ repositoryRoot: repo, env: { ...env, ...(values["data-dir"] === undefined ? {} : { OPERATOROS_DATA_DIR: values["data-dir"] }) } });
@@ -133,12 +206,17 @@ export function devDatabaseCommand(args: string[], env: NodeJS.ProcessEnv = proc
     const value = layout(paths);
     const state = ["CANONICAL", "LEGACY"].includes(value) ? inspectDevelopmentDatabase(value === "LEGACY" ? paths.legacyDatabasePath : paths.databasePath) : { exists: false, schema_head: null };
     const metadata = kind(join(paths.dataDir, "database.json")) === "file" ? json(join(paths.dataDir, "database.json")) : undefined;
+    const databaseCompatibility = compatibility(value, state);
+    if (values["require-compatible"] && !["MISSING", "COMPATIBLE"].includes(databaseCompatibility)) {
+      fail(`DEVELOPMENT_DATABASE_NOT_READY:${databaseCompatibility}`);
+    }
     return JSON.stringify({ ...state, path: paths.databasePath, legacy_path: paths.legacyDatabasePath, layout: value,
-      migration_required: value === "LEGACY", expected_schema_head: CURRENT_SCHEMA_VERSION, compatibility: compatibility(value, state),
+      migration_required: value === "LEGACY", expected_schema_head: CURRENT_SCHEMA_VERSION, compatibility: databaseCompatibility,
       manifest_consistency: kind(join(paths.dataDir, "database.json")) === "missing" ? "MISSING" : metadata ? metadata.schema_expectation === CURRENT_SCHEMA_VERSION ? "CURRENT" : "STALE" : "INVALID",
       protected: false, persistence_classification: "PERSISTENT_LOCAL_DEVELOPMENT_DATABASE",
     });
   }
+  if (command === "migrate") return migrateDevelopmentDatabase(paths, repo, values.confirm, values["backup-verified"]);
   // All mutating commands refuse legacy layouts and older schema heads. No startup migration.
   refuseLegacy(paths);
   prepare(paths, repo);

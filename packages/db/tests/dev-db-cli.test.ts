@@ -3,9 +3,23 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createFreshDatabase } from "../src/bootstrap";
+import {
+  createFreshDatabase,
+  installS47Schema,
+  installS48EmployeeSchema,
+  installS49SchoolUnitSchema,
+  installS50StaffMonthlyActivitySchema,
+  installS51UppReportsSchema,
+  installS52StudentAdminSchema,
+  installS53StudentVerificationSchema,
+  installS54BospReminderSchema,
+  installS55InventorySchema,
+  installS56StaffPtkSchema,
+  installS57InventoryMasterDataSchema,
+} from "../src/bootstrap";
+import { schemaFingerprint } from "../src/connection";
 import { devDatabaseCommand, inspectDevelopmentDatabase } from "../src/dev-db-cli";
-import { CURRENT_SCHEMA_VERSION } from "../src/manifest";
+import { CURRENT_SCHEMA_VERSION, S57_SCHEMA_FINGERPRINT } from "../src/manifest";
 import { openSqliteConnection } from "../src/sqlite-client";
 
 const roots: string[] = [];
@@ -41,6 +55,38 @@ function fixture() {
   return { root, repo, data, runtime, database, env, run, seed, session };
 }
 
+function seedSupportedS57(f: ReturnType<typeof fixture>) {
+  f.run("ensure");
+  rmSync(f.database);
+  const db = openSqliteConnection(f.database).client;
+  try {
+    db.exec("PRAGMA foreign_keys = ON");
+    db.transaction(() => {
+      installS47Schema(db);
+      installS48EmployeeSchema(db);
+      installS49SchoolUnitSchema(db);
+      installS50StaffMonthlyActivitySchema(db);
+      installS51UppReportsSchema(db);
+      installS52StudentAdminSchema(db);
+      installS53StudentVerificationSchema(db);
+      installS54BospReminderSchema(db);
+      installS55InventorySchema(db);
+      installS56StaffPtkSchema(db);
+      installS57InventoryMasterDataSchema(db);
+      expect(schemaFingerprint(db)).toBe(S57_SCHEMA_FINGERPRINT);
+      db.run(
+        "INSERT INTO operatoros_schema_migrations (version,predecessor,schema_fingerprint,protected_fingerprints,approved_by,applied_at) VALUES ('20261127_s57','20261126_s56',?,'{}','SYNTHETIC_FIXTURE','2026-11-27T00:00:00Z')",
+        [S57_SCHEMA_FINGERPRINT],
+      );
+      db.run(
+        "INSERT INTO inventory_funding_sources (code,display_name,normalized_name,is_active,sort_order) VALUES ('SYNTHETIC_KEEP','Synthetic Source','synthetic source',1,99)",
+      );
+    }).immediate();
+  } finally {
+    db.close();
+  }
+}
+
 describe("development DB CLI canonical authority", () => {
   test("explicit checkout identity overrides inherited Git hook environment", () => {
     const f = fixture(), other = fixture(), prior = process.env.GIT_DIR;
@@ -69,6 +115,59 @@ describe("development DB CLI canonical authority", () => {
     expect(status.schema_checksum_valid).toBe(true); expect(status.administrator_configured).toBe(false);
     expect(status.manifest_consistency).toBe("CURRENT");
     const before = hash(f.database); f.run("ensure"); expect(hash(f.database)).toBe(before);
+  });
+  test("readiness status accepts missing/current databases and rejects older schemas without mutation", () => {
+    const f = fixture();
+    expect(JSON.parse(f.run("status", "--require-compatible")).compatibility).toBe("MISSING");
+    f.seed();
+    expect(JSON.parse(f.run("status", "--require-compatible")).compatibility).toBe("COMPATIBLE");
+    rmSync(f.database);
+    f.seed(f.database, "20261127_s57");
+    const before = hash(f.database);
+    expect(JSON.parse(f.run("status")).compatibility).toBe("NEEDS_FORWARD_MIGRATION");
+    expect(() => f.run("status", "--require-compatible")).toThrow(
+      "DEVELOPMENT_DATABASE_NOT_READY:NEEDS_FORWARD_MIGRATION",
+    );
+    expect(hash(f.database)).toBe(before);
+  });
+  test("explicit migration requires confirmation and backup verification, then preserves data", () => {
+    const f = fixture(); seedSupportedS57(f); const before = hash(f.database);
+    expect(() => f.run("migrate")).toThrow("DEVELOPMENT_DATABASE_MIGRATION_CONFIRMATION_REQUIRED");
+    expect(() => f.run("migrate", "--confirm", "MIGRATE")).toThrow("DEVELOPMENT_DATABASE_BACKUP_VERIFICATION_REQUIRED");
+    expect(hash(f.database)).toBe(before);
+
+    const migrated = JSON.parse(f.run("migrate", "--confirm", "MIGRATE", "--backup-verified", "YES"));
+    expect(migrated).toEqual({ result: "MIGRATED", previous_schema_head: "20261127_s57", schema_head: CURRENT_SCHEMA_VERSION, compatibility: "COMPATIBLE" });
+    expect(inspectDevelopmentDatabase(f.database).schema_checksum_valid).toBe(true);
+    const current = openSqliteConnection(f.database, { readonly: true }).client;
+    try {
+      expect(current.query("SELECT code,display_name FROM inventory_funding_sources WHERE code='SYNTHETIC_KEEP'").get()).toEqual({ code: "SYNTHETIC_KEEP", display_name: "Synthetic Source" });
+      expect(current.query("PRAGMA integrity_check").get()).toEqual({ integrity_check: "ok" });
+      expect(current.query("PRAGMA foreign_key_check").all()).toEqual([]);
+    } finally { current.close(); }
+    expect(JSON.parse(readFileSync(join(f.data, "database.json"), "utf8")).schema_expectation).toBe(CURRENT_SCHEMA_VERSION);
+    expect(JSON.parse(f.run("migrate", "--confirm", "MIGRATE")).result).toBe("NOOP");
+  });
+  test("explicit migration refuses an open database and protected production roots", () => {
+    const f = fixture(); seedSupportedS57(f); const before = hash(f.database);
+    const handle = openSqliteConnection(f.database, { readonly: true }).client;
+    try {
+      expect(() => f.run("migrate", "--confirm", "MIGRATE", "--backup-verified", "YES")).toThrow("DEVELOPMENT_DATABASE_BUSY");
+    } finally { handle.close(); }
+    expect(hash(f.database)).toBe(before);
+
+    expect(() => devDatabaseCommand([
+      "migrate", "--repo", f.repo, "--data-dir", "/var/lib/operatoros/data", "--expected-schema", CURRENT_SCHEMA_VERSION,
+      "--confirm", "MIGRATE", "--backup-verified", "YES",
+    ], f.env)).toThrow("DEVELOPMENT_DATABASE_PROTECTED_ROOT");
+    expect(hash(f.database)).toBe(before);
+  });
+  test("explicit migration refuses databases without managed repository metadata", () => {
+    const f = fixture(); seedSupportedS57(f); const before = hash(f.database);
+    rmSync(join(f.data, "database.json"));
+    expect(() => f.run("migrate", "--confirm", "MIGRATE", "--backup-verified", "YES")).toThrow("DEVELOPMENT_DATABASE_METADATA_REQUIRED");
+    expect(hash(f.database)).toBe(before);
+    expect(existsSync(join(f.data, "database.json"))).toBe(false);
   });
   test.each(["20260724_s42", "20260725_s43"])("ensure/reset preserve and refuse %s", (version) => {
     const f = fixture(); f.seed(f.database, version); const before = hash(f.database);

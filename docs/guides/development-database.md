@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-17
 ---
 
 # Persistent development database
@@ -24,6 +24,21 @@ databases are never selected or merged automatically.
 Startup refuses legacy-only, dual-file, invalid, busy, unsupported, or older-schema
 layouts. It does not migrate the database. Inspect it with `make dev-db-status`
 and consult the database runbook before any migration.
+
+For a recognized older canonical development database, use the documented
+backup-and-restore preflight and then run
+`make dev-db-migrate CONFIRM=MIGRATE BACKUP_VERIFIED=YES`. This is an explicit
+forward migration through the existing schema manifest. The target refuses an
+active managed session, open database handles, SQLite sidecars, unsupported
+schemas, missing or mismatched database ownership metadata, and production or
+quarantine data roots. The confirmation token records
+that the encrypted backup was restored and validated; the target does not
+inspect or create that backup. Startup still never migrates automatically.
+
+`mise run doctor` accepts a missing database for first-run setup and a compatible
+current database. It fails when the persistent database needs migration or has
+an unsupported state, matching the development launcher instead of reporting a
+misleading pass.
 
 ## If the setup/admin-creation screen reappears unexpectedly
 

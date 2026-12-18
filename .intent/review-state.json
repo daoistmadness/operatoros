@@ -1413,15 +1413,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "848432defe8ba4068b2916b100ea65d81c03ea3494f5651ff15bffdfcf98c553",
+      "fingerprint": "1baed715274e53c022a43a070ea5bad6f8ca09bbaac98c34be89cbe2aa564cac",
       "snapshot": {
-        "mise.toml": "768b8c725268f013d58c4bf563390051e9fcd4c466dc9f63608f77bb62ead43e"
+        "mise.toml": "c47a92af10bc91d97ba219efe0b578f85fc9858a89efc6825a5112ebdbb94ec1"
       },
-      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
+      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
       "outcome": "no-change",
-      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
+      "reason": "No skill guidance changed: the only installed skill is Elysia-specific and does not cover SQLite development-database operations; the authoritative procedure is in the database guide and runbook. The guarded S57 migration and preservation tests, typecheck, test:fast, hk, and docs checks pass.",
       "evidence": [
-        "Changed: mise.toml at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
+        "Changed: mise.toml at 52af70db5aea49c651ac581a45811d2fefd84687"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2942,27 +2942,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "63b0b34ff67fb99a5ab95b228b03c76666f55fa19f511975d8c60f3a77b076b7",
+      "fingerprint": "ec7e6cf137218d884cc7812bc95ca251b933dda0229a73c53d984edc4bc101ba",
       "snapshot": {
-        "CHANGELOG.md": "8a73a87a538146b144e2f2dbb625c469d97e1a47587f3e43e45a03b26afa02d4"
+        "CHANGELOG.md": "b0eee2b13e7cb38f92f17bb074b98440e3ee8db74ec3721f70eb06a9231ec64b"
       },
-      "head": "ca8fbb6b10c65cac6d41bd169ba659bf98f27c22",
+      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
       "outcome": "no-change",
-      "reason": "Recorded GitHub-assigned PR #491 on the BusyBox version-floor changelog entry; no agent skill guidance changed.",
+      "reason": "No skill guidance changed: the only installed skill is Elysia-specific and does not cover SQLite development-database operations; the authoritative procedure is in the database guide and runbook. The guarded S57 migration and preservation tests, typecheck, test:fast, hk, and docs checks pass.",
       "evidence": [
-        "Changed: CHANGELOG.md at ca8fbb6b10c65cac6d41bd169ba659bf98f27c22"
+        "Changed: CHANGELOG.md at 52af70db5aea49c651ac581a45811d2fefd84687"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "26bb53ee81311c4afcf45f385e55f25a28057185c5bea487a864169f4ea7ca30",
+      "fingerprint": "a2b5f1d441a5ff8c9d1e81d0e716bfd857f9aa4bebd33d6d992968b9e7213530",
       "snapshot": {
-        "COMMANDS.md": "05247ebabe7f5bf4e356f34e8e49ab72c55d1e5188cf76363b3e28ff7f5a747a"
+        "COMMANDS.md": "2813edd93b18884d691653aff5656e1af560984d51d70150fae499b06d891464"
       },
-      "head": "83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f",
+      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
       "outcome": "no-change",
-      "reason": "DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
+      "reason": "No skill guidance changed: the only installed skill is Elysia-specific and does not cover SQLite development-database operations; the authoritative procedure is in the database guide and runbook. The guarded S57 migration and preservation tests, typecheck, test:fast, hk, and docs checks pass.",
       "evidence": [
-        "Changed: COMMANDS.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
+        "Changed: COMMANDS.md at 52af70db5aea49c651ac581a45811d2fefd84687"
       ]
     },
     "source:ERRORS.md": {
@@ -3992,15 +3992,15 @@
       ]
     },
     "source:docs/guides/development-database.md": {
-      "fingerprint": "469c52cd782d95b2b06d7c2be7f97f05e606eae8ee931292a6660bdf196c3491",
+      "fingerprint": "7e11e13918435634dbfcb2241a06d1d97bac27d3580a146f629ddcf05c4a598d",
       "snapshot": {
-        "docs/guides/development-database.md": "95d5ea5f377b7302f5ba2a40d8fa135229d5770e3dcd6e63b54907f9afd3a1bc"
+        "docs/guides/development-database.md": "d8f63ef4bb9bba60f03506970cc3e8bcd864aed68ce786ddc0b3f8801f89b641"
       },
-      "head": "29225b490daba1c2ec3a97d4f8897581bde8141c",
+      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
       "outcome": "no-change",
-      "reason": "Reviewed the final startup refusal wording against dev-db-cli and start-dev.sh. It describes existing fail-closed behavior.",
+      "reason": "No skill guidance changes: the only registered OperatorOS skill is Elysia-specific and does not cover development SQLite migrations. The new safety gates are fully documented in the database guide and runbook; the focused S57 migration/preservation tests and DB typecheck pass.",
       "evidence": [
-        "Changed: docs/guides/development-database.md at 29225b490daba1c2ec3a97d4f8897581bde8141c"
+        "Changed: docs/guides/development-database.md at 52af70db5aea49c651ac581a45811d2fefd84687"
       ]
     },
     "source:docs/guides/offline-install.md": {
@@ -4757,15 +4757,15 @@
       ]
     },
     "source:docs/runbooks/database-operations.md": {
-      "fingerprint": "e228b6a5e10276eb2f1ba1b6364b4440d95ea10b536139084b00bd6215cd15a2",
+      "fingerprint": "bbe38b0371841edc6c665334adef27c9d906622356846cfcd9fcd38afe95c261",
       "snapshot": {
-        "docs/runbooks/database-operations.md": "016e2a949fa308688f122e0a67f452836643a0807e5868c69ee371b70cd69ebb"
+        "docs/runbooks/database-operations.md": "d4c69ea45d7ba7fe7f21125de1d886ebf3ee9ff3470bca00a612c0fb3054a907"
       },
-      "head": "a813404c021ce524c24701d954961c89976c1b85",
+      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
       "outcome": "no-change",
-      "reason": "This PR changes application code, S59 funding initialization, tests, and database-operation documentation; no package skill guidance applies or needs updating.",
+      "reason": "No skill guidance changes: the only registered OperatorOS skill is Elysia-specific and does not cover development SQLite migrations. The new safety gates are fully documented in the database guide and runbook; the focused S57 migration/preservation tests and DB typecheck pass.",
       "evidence": [
-        "Changed: docs/runbooks/database-operations.md at a813404c021ce524c24701d954961c89976c1b85"
+        "Changed: docs/runbooks/database-operations.md at 52af70db5aea49c651ac581a45811d2fefd84687"
       ]
     },
     "source:docs/runbooks/log-rotation.md": {
@@ -10519,15 +10519,15 @@
       ]
     },
     "source:packages/db/src/dev-db-cli.ts": {
-      "fingerprint": "a67235b2af711a4f1585c3fadc629e9455ea54a83f7600a81486909c413d6867",
+      "fingerprint": "306079d586a98305a8010f637c3dd124cc43003338ea4a78383b808479dc473b",
       "snapshot": {
-        "packages/db/src/dev-db-cli.ts": "7da9ca21847e6469e709af3645aa5c0c5f28796c9ca00322192c0729fb80507c"
+        "packages/db/src/dev-db-cli.ts": "48166ab398c0784a4529a3ffe1e9c126f14d3df82b32ffd41673514c94d16c4e"
       },
-      "head": "4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8",
+      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
       "outcome": "no-change",
-      "reason": "The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "No skill guidance changes: the only registered OperatorOS skill is Elysia-specific and does not cover development SQLite migrations. The new safety gates are fully documented in the database guide and runbook; the focused S57 migration/preservation tests and DB typecheck pass.",
       "evidence": [
-        "Changed: packages/db/src/dev-db-cli.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
+        "Changed: packages/db/src/dev-db-cli.ts at 52af70db5aea49c651ac581a45811d2fefd84687"
       ]
     },
     "source:packages/db/src/protected-snapshot-cli.ts": {
@@ -10570,15 +10570,15 @@
       ]
     },
     "source:packages/db/tests/dev-db-cli.test.ts": {
-      "fingerprint": "4a8314c7b4e1a9b4b6d04b9e332ab3f6985b15fdc65e7c9e1ff6ccec8942ec36",
+      "fingerprint": "73a98efe00ca2b3450291a3a7674e7eeb979008a4ad06a091535e785aac662f6",
       "snapshot": {
-        "packages/db/tests/dev-db-cli.test.ts": "1c3ead0b400f3efbfbe34b8f137ab83a4c0ff27fe11e45363595edcb0366c5a5"
+        "packages/db/tests/dev-db-cli.test.ts": "81b3425af4473c7a911304c6c29a19cbb681c1b646ed266051bba6a9366fb06b"
       },
-      "head": "e778e876785a384a86516ef3918d40039f951275",
+      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
       "outcome": "no-change",
-      "reason": "This BOSP funding feature changes OperatorOS app, database migration, and regression tests only; the sole installed guidance skill is Elysia v2 and no skill guidance applies or needs updating.",
+      "reason": "No skill guidance changed: the only installed skill is Elysia-specific and does not cover SQLite development-database operations; the authoritative procedure is in the database guide and runbook. The guarded S57 migration and preservation tests, typecheck, test:fast, hk, and docs checks pass.",
       "evidence": [
-        "Changed: packages/db/tests/dev-db-cli.test.ts at e778e876785a384a86516ef3918d40039f951275"
+        "Changed: packages/db/tests/dev-db-cli.test.ts at 52af70db5aea49c651ac581a45811d2fefd84687"
       ]
     },
     "source:packages/db/tests/protected-snapshot-cli.test.ts": {
@@ -13912,6 +13912,18 @@
       "reason": "Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree.",
       "evidence": [
         "Changed: packages/db/tests/data-dir.test.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e"
+      ]
+    },
+    "source:Makefile": {
+      "fingerprint": "1f5022fcce25f601f7667e9be73613e0e0157d3a3b545f71f3efd539728656a3",
+      "snapshot": {
+        "Makefile": "93ecb884b15150e103a17d290e0e4a729972d2e2ec08e4bdab42e9006e793abf"
+      },
+      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
+      "outcome": "no-change",
+      "reason": "No skill guidance changed: the only installed skill is Elysia-specific and does not cover SQLite development-database operations; the authoritative procedure is in the database guide and runbook. The guarded S57 migration and preservation tests, typecheck, test:fast, hk, and docs checks pass.",
+      "evidence": [
+        "Changed: Makefile at 52af70db5aea49c651ac581a45811d2fefd84687"
       ]
     }
   }

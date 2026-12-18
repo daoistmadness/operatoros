@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-17
 ---
 
 # Database operations
@@ -105,4 +105,28 @@ encrypted backup with `OPERATOROS_DATA_DIR=<absolute-development-data-dir> bun
 apps/api/src/backup-cli.ts backup`. Do not print secrets. Restore the artifact
 to an empty temporary directory with
 `bun apps/api/src/backup-cli.ts restore-disposable <encrypted-backup-file>
-<absolute-temporary-data-dir>`, then validate it with `bun packages/db/src/db-cli.ts validate --data-dir <absolute-temporary-data-dir>`. Ordinary startup never migrates. The development launcher uses Bun for session and port management and never invokes Python during startup.
+<absolute-temporary-data-dir>`. The restore command verifies the encrypted
+artifact and its recognized source schema. If that schema is older than the
+current schema, rehearse the upgrade on this disposable copy with
+`bun packages/db/src/db-cli.ts migrate-existing --data-dir
+<absolute-temporary-data-dir>`, then run
+`bun packages/db/src/db-cli.ts validate --data-dir
+<absolute-temporary-data-dir>`. `migrate-existing` is restricted to a directory
+under the OS temporary root. Remove only that disposable restore directory
+after validation; keep the encrypted backup. Ordinary startup never migrates.
+The development launcher uses Bun for session and port management and never
+invokes Python during startup.
+
+After the disposable restore validates, stop all development writers and run
+`make dev-db-migrate CONFIRM=MIGRATE BACKUP_VERIFIED=YES` from the repository
+root. The target requires no managed development session, and the database CLI
+also rejects open handles, SQLite sidecars, noncanonical layouts, unsupported
+schema fingerprints, missing or mismatched development ownership metadata, and
+the production and Podman-quarantine roots. It invokes
+the existing transactional forward migration runner, validates the resulting
+schema and integrity, and updates the local database manifest. `BACKUP_VERIFIED=YES`
+is an operator confirmation that the encrypted backup restore, disposable
+forward migration, and validation above succeeded; it is not a substitute for
+those steps. Finish with
+`make dev-db-status` and `mise run doctor`. Current-schema databases report
+`NOOP`; ordinary startup remains migration-free.

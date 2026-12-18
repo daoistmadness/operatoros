@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Make `mise run doctor` enforce development database readiness and add an explicit guarded forward-migration command for backed-up development databases.
 - Require API Alpine BusyBox packages to meet the CVE-fixed r32 floor for [CVE-2026-140044](https://security.alpinelinux.org/vuln/CVE-2026-140044) ([#490](https://github.com/daoistmadness/operatoros/pull/490)).
 - Allow the API image to use later fixed Alpine BusyBox revisions as the pinned Alpine branch advances ([#491](https://github.com/daoistmadness/operatoros/pull/491)).
 - Align Caddy Alpine BusyBox package pins with the pinned base image's repository ([#489](https://github.com/daoistmadness/operatoros/pull/489)).

@@ -1,4 +1,4 @@
-.PHONY: e2e-smoke e2e-critical e2e-readiness e2e-release e2e-full e2e-clean e2e-validate fresh-db-parity test-fast test-pr test-release test-scope dev-db-path dev-db-status dev-db-reset dev-db-candidates dev-db-adopt dev-sessions-status
+.PHONY: e2e-smoke e2e-critical e2e-readiness e2e-release e2e-full e2e-clean e2e-validate fresh-db-parity test-fast test-pr test-release test-scope dev-db-path dev-db-status dev-db-reset dev-db-migrate dev-db-candidates dev-db-adopt dev-sessions-status
 
 test-scope:
 	@bun scripts/test-scope.ts
@@ -51,6 +51,12 @@ dev-sessions-status:
 dev-db-reset:
 	@bun scripts/operatoros-dev-runtime.ts require-no-active-session --runtime "$(CURDIR)/.runtime/operatoros-dev" --repo "$(CURDIR)"
 	@DATA_DIR="$$(bun packages/db/src/data-dir-cli.ts --repo "$(CURDIR)" --format data-dir)" && SOURCE_SCHEMA="$$(bun packages/db/src/schema-version-cli.ts --format current)" && bun packages/db/src/dev-db-cli.ts reset --repo "$(CURDIR)" --data-dir "$$DATA_DIR" --expected-schema "$$SOURCE_SCHEMA" --confirm "$(CONFIRM)"
+
+dev-db-migrate:
+	@test "$(CONFIRM)" = "MIGRATE" || (echo "CONFIRM=MIGRATE is required" >&2; exit 2)
+	@test "$(BACKUP_VERIFIED)" = "YES" || (echo "BACKUP_VERIFIED=YES is required after encrypted backup restore validation" >&2; exit 2)
+	@bun scripts/operatoros-dev-runtime.ts require-no-active-session --runtime "$(CURDIR)/.runtime/operatoros-dev" --repo "$(CURDIR)"
+	@development_data_dir="$$(bun packages/db/src/data-dir-cli.ts --repo "$(CURDIR)" --format data-dir)" && source_schema="$$(bun packages/db/src/schema-version-cli.ts --format current)" && bun packages/db/src/dev-db-cli.ts migrate --repo "$(CURDIR)" --data-dir "$$development_data_dir" --expected-schema "$$source_schema" --confirm "$(CONFIRM)" --backup-verified "$(BACKUP_VERIFIED)"
 
 dev-db-candidates:
 	@DATA_DIR="$$(bun packages/db/src/data-dir-cli.ts --repo "$(CURDIR)" --format data-dir)" && SOURCE_SCHEMA="$$(bun packages/db/src/schema-version-cli.ts --format current)" && bun packages/db/src/dev-db-cli.ts candidates --repo "$(CURDIR)" --runtime "$(CURDIR)/.runtime/operatoros-dev" --data-dir "$$DATA_DIR" --expected-schema "$$SOURCE_SCHEMA"
