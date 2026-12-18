@@ -92,6 +92,7 @@ A task is complete when:
 - The requested functionality works.
 - Existing behavior remains intact unless explicitly changed.
 - The implementation follows project conventions.
+- Change scope is controlled: follow G09 to report and track unrelated bugs separately; keep their fixes out of this change.
 - Relevant tests pass, or limitations are clearly reported.
 - No unnecessary features or abstractions were added.
 - Duplicated knowledge is minimized.
@@ -303,7 +304,9 @@ Mandatory principles:
 - Compatibility before convenience.
 - Stability before optimization (YAGNI, DRY).
 
-Do not introduce speculative abstractions, unnecessary dependencies, duplicated utilities, parallel implementations, new frameworks, or unrelated refactoring. Do not expand a feature request into an infrastructure or architectural redesign. A newly discovered unrelated issue should be reported separately unless it directly prevents safe completion of the authorized task.
+Do not introduce speculative abstractions, unnecessary dependencies, duplicated utilities, parallel implementations, new frameworks, or unrelated refactoring. Do not expand a feature request into an infrastructure or architectural redesign.
+
+If you find a bug unrelated to the changes you're making, mention it briefly and open a new issue to track it. Do not stop to fix it, and do not bundle the fix into the current change. If it prevents safe completion of the authorized task, stop under G16 and report the exact blocker; do not take on the unrelated fix within this change.
 
 ### G10 — Production deployment safety
 
@@ -341,6 +344,9 @@ Application rollback and database recovery are separate operations (see [databas
 Follow the repository Git and merge policies in this document and [CONTRIBUTING.md](CONTRIBUTING.md):
 
 - Work on authorized feature branches or clean worktrees (`codex/<topic>` branched from up-to-date `origin/main`).
+- Use Worktrunk for development worktree lifecycle: one task, one branch, one worktree, one PR. Worktrunk is a development-workspace tool only; do not install or configure it on OPRSERVER.
+- Worktree isolation does not isolate databases, ports, Docker resources, environment files, or generated artifacts. Before each application or test execution in a task worktree, explicitly set a unique absolute `OPERATOROS_DATA_DIR` with a dedicated synthetic database, a unique unused `PORT` where applicable, isolated runtime environment configuration, unique Docker Compose project and applicable resources for any execution that uses Docker, and isolated generated-artifact paths. Until Loop 03 passes, this per-worktree resource setup is mandatory. Never point development or tests at production storage.
+- Integrate only through the protected GitHub PR process; never use `wt merge` for protected integration. Remove only the current task's worktree after verifying its GitHub PR is merged, the merge commit is integrated into remote `main`, the task worktree is clean, no unique unmerged work remains, and unique ignored or untracked material is preserved or confirmed disposable. Use Worktrunk safe defaults; never force-remove uncommitted or unmerged work.
 - If the shared checkout is dirty, use a separate worktree under `~/code/worktrees/operatoros/`.
 - Stage explicit named paths only. Never use broad `git add .` or `git commit -a`.
 - Never amend, rebase, squash locally, force-push, or push directly to `main`.
@@ -348,6 +354,7 @@ Follow the repository Git and merge policies in this document and [CONTRIBUTING.
 - Authorized PRs use GitHub squash merge with `--match-head-commit`; auto-merge may wait for checks.
 - Zero human approvals does not remove technical gates. CI required checks are mandatory: `preflight`, `frontend`, `api`, `Select E2E scope`, `E2E full regression`, `E2E regression result`, and `CodeQL`.
 - Follow two-attempt focused correction limit before escalating.
+- Worktrunk does not reclaim Docker images, build caches, containers, or volumes. Never use `docker system prune -a` or `docker compose down -v` as cleanup shortcuts. Docker disk reclamation requires a separate scoped plan and authorization.
 - When the primary checkout is behind upstream, synchronize through the safe fast-forward procedure. Do not remove the `PRIMARY_CHECKOUT_BEHIND_ORIGIN` safeguard or introduce hidden automatic Git mutations.
 - Protect `~/code/repos/operatoros`, `~/code/worktrees/operatoros/`, and `~/.local/share/operatoros/development/`. Prune only clean integrated worktrees after verifying merged-main: inspect `wt step prune --dry-run --min-age=0s` before `--foreground`.
 - Owner-approved exact-path dependency cleanup exception: removal of an individually enumerated, reproducible, ignored dependency directory is permitted within a registered development worktree or validation checkout only after verifying its canonical path, that the directory contains no tracked or unique local material, a valid lockfile, recoverability of required packages, and absence of active use. This permits removal of that generated dependency directory as a unit; it does not authorize removing a worktree, Git metadata, source, lockfiles, evidence, or any other ignored path. Each operation requires explicit owner authorization and resource-specific preflight.
@@ -379,6 +386,7 @@ Rules (see [documentation-system.md](docs/decisions/documentation-system.md)):
 ### G14 — Validation efficiency, evidence reuse, and quota conservation
 
 Use existing validation tiers proportionate to the change:
+- During the approved stabilization program, introduce new CI checks in observation mode first and keep existing required protections active. Do not make a new check required until its assigned loop passes its acceptance criteria and the ruleset transition has explicit authorization.
 
 - **Documentation-only changes:** `mise run test:fast`, `bun .github/scripts/check-markdown-links.ts`, `bun .github/scripts/check-markdown-organization.ts`, and `bun .github/scripts/check-current-developer-docs.ts`. Do not run full release gates for doc-only edits.
 - **Fast iteration:** `mise run test:fast` (changed-path classifier).
@@ -421,6 +429,8 @@ Explicit owner authorization MUST be obtained before:
 Fail-closed escalation protocol: if a mandatory gate fails, agents MUST stop before unsafe continuation and: (1) identify the exact failed prerequisite, command, or missing access/permission; (2) preserve committed data; (3) hold or recover a verified safe compatible state; and (4) report the smallest corrective action and exact required authorization—never vague blockers.
 
 ### G17 — Finite execution and stop conditions
+
+During the approved six-loop stabilization program, feature work is prohibited. Execute only the currently authorized loop and stop when it passes; do not start a later loop automatically. The program is: 01 baseline audit; 02 deterministic testing; 03 development foundation and orchestration; 04 CI/CD and Docker enforcement; 05 release, deployment and recovery; 06 Gold Standard certification. Preserve all engineering safety objectives and loop-specific authorization boundaries.
 
 Every task MUST have finite scope and clear exit criteria. Agents MUST stop and report when:
 

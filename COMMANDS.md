@@ -26,6 +26,75 @@ Use development data only. For concurrent stacks give each an unused loopback
 or tests at operational storage or select a database through an inherited
 `DATABASE_URL`. See the [development guide](docs/guides/development.md).
 
+### Isolated task worktrees (Worktrunk; development only)
+
+Use one task, one branch, one Worktrunk worktree, and one GitHub PR. Worktrunk
+commands below follow the official [wt list](https://worktrunk.dev/list/),
+[wt switch](https://worktrunk.dev/switch/), and
+[wt remove](https://worktrunk.dev/remove/) documentation. Worktrunk is a
+development-workspace tool only; do not install or configure it on OPRSERVER.
+
+Inspect, create, and resume a task worktree:
+
+```bash
+wt list
+git fetch origin main
+wt switch --create codex/<topic> --base origin/main
+wt switch codex/<topic>
+```
+
+Before each application or test execution, configure this task worktree with a
+unique absolute `OPERATOROS_DATA_DIR` containing a dedicated synthetic
+database, a unique unused `PORT` where applicable, isolated environment
+configuration, and isolated generated-artifact paths. For any application or test
+execution that uses Docker, also use a unique Compose project and applicable
+unique resource names. Worktree isolation alone does not provide these boundaries.
+Never use production storage. Until Loop 03 verifies automatic worktree resource
+isolation, this explicit per-worktree setup is mandatory.
+
+Integrate changes only through the protected GitHub PR process. Never use
+`wt merge` to integrate into a protected branch. Remove only the current task's
+worktree after verifying the PR is merged, its merge commit is integrated into
+remote `main`, the local branch still equals the PR head, the worktree is clean,
+and no unique unmerged work remains. These checks distinguish the task PR from
+any extra branch commits or local edits:
+
+```bash
+set -euo pipefail
+BRANCH=codex/my-topic
+PR=123
+TASK_WORKTREE_PATH=/absolute/path/to/task-worktree
+PR_STATE=$(gh pr view "$PR" --json state --jq .state)
+test "$PR_STATE" = MERGED
+gh pr view "$PR" --json state,mergedAt,headRefOid,mergeCommit
+MERGE_SHA=$(gh pr view "$PR" --json mergeCommit --jq .mergeCommit.oid)
+PR_HEAD=$(gh pr view "$PR" --json headRefOid --jq .headRefOid)
+REMOTE_STATUS=$(gh api "repos/daoistmadness/operatoros/compare/${MERGE_SHA}...main" --jq .status)
+test "$(git -C "$TASK_WORKTREE_PATH" rev-parse HEAD)" = "$PR_HEAD"
+test -z "$(git -C "$TASK_WORKTREE_PATH" status --porcelain)"
+test "$REMOTE_STATUS" = ahead || test "$REMOTE_STATUS" = identical
+git -C "$TASK_WORKTREE_PATH" status --short --ignored
+```
+
+Stop here and inspect the output before removal. The PR must be merged, the merge
+commit must be on remote `main`, the local branch must equal the PR head, and the
+worktree must be clean. Preserve or confirm disposable all ignored and untracked
+material; if any unique work remains or any check fails, keep the worktree and
+stop. Never force-remove uncommitted or unmerged work.
+
+After that separate review confirms the worktree is safe to remove, run:
+
+```bash
+wt remove --foreground --no-delete-branch "$BRANCH"
+```
+
+If Worktrunk refuses removal, preserve the worktree and stop.
+
+Worktrunk does not reclaim Docker images, build caches, containers, or volumes.
+Never use `docker system prune -a` or `docker compose down -v` as cleanup
+shortcuts. Docker disk reclamation requires a separate scoped plan and
+authorization.
+
 ### Before opening a PR
 
 For product changes run the root check and fast tier above, then run

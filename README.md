@@ -260,10 +260,11 @@ The repository enforces strict continuous integration workflows on GitHub Action
 Per the active branch protection ruleset for `main`, merging requires all of the following checks to report success from trusted GitHub integrations:
 1. `api` (GitHub Actions CI)
 2. `frontend` (GitHub Actions CI)
-3. `Select E2E scope` (GitHub Actions E2E)
-4. `E2E full regression` (GitHub Actions E2E)
-5. `E2E regression result` (GitHub Actions E2E)
-6. `CodeQL` (GitHub Code Scanning)
+3. `preflight` (GitHub Actions CI)
+4. `Select E2E scope` (GitHub Actions E2E)
+5. `E2E full regression` (GitHub Actions E2E)
+6. `E2E regression result` (GitHub Actions E2E)
+7. `CodeQL` (GitHub Code Scanning)
 
 ### Local Quality & Verification Commands
 
