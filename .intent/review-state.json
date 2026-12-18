@@ -2939,15 +2939,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "fbe095ce3fec49c9a57a5e3c0eef653539da3f48d087ee9c53886ed5a66dcbbe",
+      "fingerprint": "6950d5f838b3b0f3c29c6db4211f0466642f935ee7c1ee8158ec68cf685c0237",
       "snapshot": {
-        "CHANGELOG.md": "7fcf3e63be17ecfdcc3e1f75e0c618aeed6a825f3abd29c3bb1b35f6d1ad23e7"
+        "CHANGELOG.md": "52e993ebad27506554da826b70b7b1bb5056ddda171d6dfd000bf6a3b14c1e8a"
       },
-      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
+      "head": "44dda0e79ada10f5edbc5403425943c8a5000f9d",
       "outcome": "no-change",
-      "reason": "The changelog records this repository workflow update. It does not change the Elysia skill or its package-specific instructions.",
+      "reason": "The changelog edit adds the assigned PR number to the existing workflow-governance entry. It does not change Elysia implementation guidance or package facts.",
       "evidence": [
-        "Reviewed the single Unreleased workflow-governance entry at 24cee45795931f6a43d6dd5b197e2f8d247277ad"
+        "Reviewed CHANGELOG.md at 44dda0e79ada10f5edbc5403425943c8a5000f9d; the only change since the recorded review is the required reference to PR #504."
       ]
     },
     "source:COMMANDS.md": {
