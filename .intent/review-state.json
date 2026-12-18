@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "fc72e460a5dc597602b61fd3cf0e32941f71629c2ff9f4d5aa73a52726cf1cdf",
+      "fingerprint": "17395c7edce4e74022425c0523e18f5a7a68e8e7b677348b795641ec1a35c8fd",
       "snapshot": {
-        "CHANGELOG.md": "803ff66c8c51881639e55fadb917efec037cdb82f3e13dee397605817213df7b"
+        "CHANGELOG.md": "2f8f56e4a67060119d0f967885a2add2f68d3b660ce65e96724f71fe8de9f258"
       },
-      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "head": "ff7d66b40ab97f87c0d7402ee19f5ed26e90b18d",
       "outcome": "no-change",
-      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "reason": "This changelog edit adds the assigned PR number only and does not change installed skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+        "Changed: CHANGELOG.md at ff7d66b40ab97f87c0d7402ee19f5ed26e90b18d"
       ]
     },
     "source:COMMANDS.md": {
