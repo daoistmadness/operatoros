@@ -1,6 +1,9 @@
 import importlib.util
+import os
 from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
@@ -8,6 +11,11 @@ SPEC = importlib.util.spec_from_file_location(
 )
 context = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(context)
+QUALIFICATION_SPEC = importlib.util.spec_from_file_location(
+    "docker_candidate_qualification", ROOT / "scripts/docker-candidate-qualification.py"
+)
+qualification = importlib.util.module_from_spec(QUALIFICATION_SPEC)
+QUALIFICATION_SPEC.loader.exec_module(qualification)
 
 SHA = "a" * 40
 TREE = "b" * 40
@@ -30,6 +38,27 @@ def build(event_name, event, *, sha=SHA, ref="refs/pull/12/merge", checkout=SHA,
 
 
 class DockerCandidateContextTests(unittest.TestCase):
+    def test_external_context_file_leaves_qualification_output_root_available(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            runner_temp = Path(temporary).resolve()
+            candidate_root = runner_temp / "operatoros-docker-candidate-test"
+            context_path = runner_temp / "operatoros-docker-candidate-context-test.json"
+            with patch.dict(
+                os.environ,
+                {
+                    "GITHUB_ACTIONS": "true",
+                    "RUNNER_ENVIRONMENT": "github-hosted",
+                    "RUNNER_TEMP": str(runner_temp),
+                },
+            ):
+                context.write_context(context_path, {"candidate": {}})
+                self.assertFalse(candidate_root.exists())
+                output, private_root = qualification.ensure_ci_root(candidate_root)
+
+            self.assertEqual(output, candidate_root)
+            self.assertTrue(output.is_dir())
+            self.assertTrue(private_root.is_dir())
+
     def test_pull_request_records_merge_candidate_and_separate_head_and_base(self):
         value = build(
             "pull_request",
