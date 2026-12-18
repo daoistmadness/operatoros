@@ -10825,29 +10825,27 @@
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "778bd04d0006a4d382d7a2a58c39fb3670cfae34053d7fc81011e45af20b8511",
+      "fingerprint": "ab2b0b0b317a7cf2d60a7036fef905506dbc941730347095331974e509393419",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "d875bb397af07c549acf359c67222d7b7dc9af51a6b5e6734afc94962c40328e"
+        "scripts/docker-candidate-release.py": "b516a90c7746d41791cad6785169244c1c9e2947bbcd328bb4e8d744ecccc9f4"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "7c5415630b58b65f01651fa98dd984a7263cb0d9",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Synthetic Docker qualification metadata inspection only. Framework guidance and application behavior are unchanged.",
+      "reason": "Docker candidate consumer admission is a Python workflow policy change; no packaged skill guidance is mapped or affected.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: scripts/docker-candidate-release.py at cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c"
+        "Changed: scripts/docker-candidate-release.py at 7c5415630b58b65f01651fa98dd984a7263cb0d9"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "e239b1d8fb1142035d859dadbea7eb569674ae21fbeadf9597aa5dcf216d4e8c",
+      "fingerprint": "30db9b4df8ed661a69913cc6d366f1967c5baf8987e045753f09234bcc330c3f",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "3e1ec9eadff432b78c46bdfd18292c53c52e354858a2089c523b817537e6b570"
+        "scripts/tests/test_docker_candidate_release.py": "799dc7ceb3fec4f11279e8fd04448bc0c5a4995bca724acdf0f971d151f48edc"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "7c5415630b58b65f01651fa98dd984a7263cb0d9",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Synthetic Docker qualification metadata inspection only. Framework guidance and application behavior are unchanged.",
+      "reason": "Docker candidate consumer admission is a Python workflow policy change; no packaged skill guidance is mapped or affected.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: scripts/tests/test_docker_candidate_release.py at cbcfd139e19387dc7f251d0d3cd6d12416a1ab7c"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 7c5415630b58b65f01651fa98dd984a7263cb0d9"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
