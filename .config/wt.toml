@@ -1,0 +1,3 @@
+# Prepare isolated development resources before a new task worktree is used.
+[pre-start]
+resources = "mise run worktree:init"

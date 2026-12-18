@@ -15,11 +15,11 @@ the locked toolchain.
 
 | During development | Command | What it does |
 |---|---|---|
-| Start the app | `bun run dev` | Prepares the development database, builds and watches the SPA, and serves it alongside the API. Open the loopback URL printed at readiness. Press Ctrl-C in that terminal to stop the listener and watcher. |
+| Start the app | `mise run dev` | Prepares the development database, builds and watches the SPA, and serves it alongside the API. Open the loopback URL printed at readiness. Press Ctrl-C in that terminal to stop the listener and watcher. |
 | Get fast feedback | `mise run test:fast` | Selects local checks from changed paths. |
-| Check a product change | `bun run check` | Runs lint, compiler and architecture checks, boundary checks, type checking and the aggregate tests. |
-| Run just the test suites | `bun run test` | Runs workspace unit and integration suites and script tests. Playwright runs separately. |
-| Build locally | `bun run build` | Generates the web workspace’s SPA assets for Elysia. Release artifact construction belongs to protected-main CI. |
+| Check a product change | `mise run check` | Runs lint, compiler and architecture checks, boundary checks, type checking and the aggregate tests. |
+| Run just the test suites | `mise run test` | Runs workspace unit and integration suites and script tests. Playwright runs separately. |
+| Build locally | `mise run build` | Generates the web workspace’s SPA assets for Elysia. Release artifact construction belongs to protected-main CI. |
 
 Use development data only. For concurrent stacks give each an unused loopback
 `PORT` and a dedicated absolute `OPERATOROS_DATA_DIR`. Never point development
@@ -43,14 +43,27 @@ wt switch --create codex/<topic> --base origin/main
 wt switch codex/<topic>
 ```
 
-Before each application or test execution, configure this task worktree with a
-unique absolute `OPERATOROS_DATA_DIR` containing a dedicated synthetic
-database, a unique unused `PORT` where applicable, isolated environment
-configuration, and isolated generated-artifact paths. For any application or test
-execution that uses Docker, also use a unique Compose project and applicable
-unique resource names. Worktree isolation alone does not provide these boundaries.
-Never use production storage. Until Loop 03 verifies automatic worktree resource
-isolation, this explicit per-worktree setup is mandatory.
+The Worktrunk `pre-start` hook creates a private, ignored `.env.worktree` for each
+new task worktree. Approve the project's hook commands with `wt config approvals
+add` after reviewing them. The generated configuration assigns a unique absolute
+`OPERATOROS_DATA_DIR`, loopback application and Compose ports, temporary and
+cache directories, a Compose project name, and an artifact root. It does not
+copy databases, environment files, secrets, or production data. `mise.toml`
+loads this configuration for managed commands; `bun run dev` initializes and
+loads it directly. For an existing linked worktree, run:
+
+```bash
+mise run worktree:init
+mise run worktree:doctor
+```
+
+Run `mise run worktree:doctor` before application or test execution. Worktree
+isolation alone does not cover resources created outside these configured paths;
+runtime or tests using Docker must use a development/test Compose definition
+that honors the generated project name and uses unique resource names. The
+production deployment Compose file and scripts are not development commands.
+Run root Bun commands through `mise run` or `mise exec -- <command>` so resource
+paths are loaded. Never use production storage.
 
 Integrate changes only through the protected GitHub PR process. Never use
 `wt merge` to integrate into a protected branch. Remove only the current task's

@@ -147,8 +147,10 @@ The established OperatorOS architecture is authoritative:
 
 The root Bun workflow is `bun install --frozen-lockfile`, `bun run dev`,
 `bun run build`, `bun run start` (after build and local runtime configuration),
-and `bun run test`. The aggregate invokes Bun Test with each workspace's own
-configuration, including the isolated happy-dom frontend setup and script
+and `bun run test`. In linked task worktrees, run these through the corresponding
+`mise run` tasks or use `mise exec -- <command>` so `.env.worktree` supplies
+isolated resource paths. The aggregate invokes Bun Test with each workspace's
+own configuration, including the isolated happy-dom frontend setup and script
 tests. Bun builds and tests the frontend without Vite or Vitest. One Elysia
 listener serves the API and built SPA. Production uses one immutable
 application OCI image, with Caddy retained for local/LAN/Tailscale ingress and
@@ -233,7 +235,9 @@ Development and testing must use:
 - Separate runtime configuration (`OPERATOROS_DATA_DIR` owns the data root; `OPERATOROS_DEV_DATA_DIR` is deprecated).
 - A single loopback development port per stack, selected with `PORT`.
 - Disposable test databases where appropriate.
-- Existing managed development commands (`mise run dev`, `./start-dev.sh`).
+- Existing managed development commands (`mise run dev`; use `./start-dev.sh --check` for startup preflight).
+- In each linked Worktrunk worktree, use its generated ignored `.env.worktree` for a unique data root, temporary and cache paths, application and Compose ports, project identity, and generated artifacts. Run `mise run worktree:doctor` before runtime or test execution; initialize existing worktrees with `mise run worktree:init`.
+- Run application and test commands in linked worktrees through `mise run` or `mise exec -- <command>` so the generated resource environment is loaded. `bun run dev` also initializes and loads that configuration directly.
 
 Agents MUST **never** write to the production database at `/var/lib/operatoros/data/operatoros.sqlite` (or any live path referenced by `OPERATOROS_DATA_DIR` / legacy `/mnt/podman-data/` quarantine). Do not allow development commands, test fixtures, database resets, migration experiments, or seed operations to target production storage. Do not bypass existing development startup safeguards or select a development database from ambient `DATABASE_URL`. Production changes require separate, explicit authorization.
 
@@ -345,7 +349,7 @@ Follow the repository Git and merge policies in this document and [CONTRIBUTING.
 
 - Work on authorized feature branches or clean worktrees (`codex/<topic>` branched from up-to-date `origin/main`).
 - Use Worktrunk for development worktree lifecycle: one task, one branch, one worktree, one PR. Worktrunk is a development-workspace tool only; do not install or configure it on OPRSERVER.
-- Worktree isolation does not isolate databases, ports, Docker resources, environment files, or generated artifacts. Before each application or test execution in a task worktree, explicitly set a unique absolute `OPERATOROS_DATA_DIR` with a dedicated synthetic database, a unique unused `PORT` where applicable, isolated runtime environment configuration, unique Docker Compose project and applicable resources for any execution that uses Docker, and isolated generated-artifact paths. Until Loop 03 passes, this per-worktree resource setup is mandatory. Never point development or tests at production storage.
+- Worktree isolation does not by itself isolate databases, ports, Docker resources, environment files, or generated artifacts. The Worktrunk `pre-start` hook creates an ignored `.env.worktree` with per-worktree resource identities; `mise.toml` loads it for managed commands, and `bun run dev` initializes and loads it directly. Run `mise run worktree:doctor` before runtime or test execution. For existing linked worktrees, run `mise run worktree:init` once. The resource setup creates no database or credentials and never copies `.env`, secrets, or production data. Never point development or tests at production storage.
 - Integrate only through the protected GitHub PR process; never use `wt merge` for protected integration. Remove only the current task's worktree after verifying its GitHub PR is merged, the merge commit is integrated into remote `main`, the task worktree is clean, no unique unmerged work remains, and unique ignored or untracked material is preserved or confirmed disposable. Use Worktrunk safe defaults; never force-remove uncommitted or unmerged work.
 - If the shared checkout is dirty, use a separate worktree under `~/code/worktrees/operatoros/`.
 - Stage explicit named paths only. Never use broad `git add .` or `git commit -a`.

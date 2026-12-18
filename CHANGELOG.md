@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Give every linked Worktrunk worktree isolated SQLite, temporary, cache, artifact, port, and Compose project resources, with a visible resource doctor. (#505)
 - Document the six-loop stabilization roadmap, safe Worktrunk task workflow, evidence-based PR checklist, and active seven-check merge requirements. (#504)
 - Bound lifecycle readiness requests, remove redundant post-stop sleeps, and clean private API test temp roots through Bun teardown hooks ([#503](https://github.com/daoistmadness/operatoros/pull/503)).
 - Make `mise run doctor` enforce development database readiness and add an explicit guarded forward-migration command for backed-up development databases.

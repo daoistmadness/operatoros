@@ -54,6 +54,35 @@ describe("canonical local data paths", () => {
     expect(value.repositoryId).toHaveLength(16);
   });
 
+  it("keeps linked worktree defaults separate while preserving the primary worktree identity", () => {
+    const primary = resolveOperatorOSPaths({
+      env: { XDG_DATA_HOME: "/tmp/operatoros-xdg" },
+      repositoryRoot,
+      commonDirectory,
+      gitDirectory: commonDirectory,
+      homeDirectory: "/tmp/operatoros-home",
+    });
+    const taskA = resolveOperatorOSPaths({
+      env: { XDG_DATA_HOME: "/tmp/operatoros-xdg" },
+      repositoryRoot,
+      commonDirectory,
+      gitDirectory: `${commonDirectory}/worktrees/task-a`,
+      homeDirectory: "/tmp/operatoros-home",
+    });
+    const taskB = resolveOperatorOSPaths({
+      env: { XDG_DATA_HOME: "/tmp/operatoros-xdg" },
+      repositoryRoot,
+      commonDirectory,
+      gitDirectory: `${commonDirectory}/worktrees/task-b`,
+      homeDirectory: "/tmp/operatoros-home",
+    });
+
+    expect(primary.dataDir).toBe(paths({ XDG_DATA_HOME: "/tmp/operatoros-xdg" }).dataDir);
+    expect(taskA.dataDir).not.toBe(primary.dataDir);
+    expect(taskB.dataDir).not.toBe(primary.dataDir);
+    expect(taskA.dataDir).not.toBe(taskB.dataDir);
+  });
+
   it("uses the legacy root only when the canonical root is absent", () => {
     const legacy = paths({ OPERATOROS_DEV_DATA_DIR: "/tmp/operatoros-legacy" });
     const canonical = paths({ OPERATOROS_DATA_DIR: "/tmp/operatoros-current", OPERATOROS_DEV_DATA_DIR: "/tmp/operatoros-legacy" });

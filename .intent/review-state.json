@@ -3,11 +3,11 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "e3b988af04fe02f3a774d6cc19673aeb663140c138e823ca3f84a8208a8f367f",
+      "fingerprint": "33606dc7c9bcf220b2815feb8212d3d78d8f5ae6fca2f60b38f32a1bb3338f6a",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
-        "AGENTS.md": "b6161979279357ef83ad8d9de232252b11df7271f3f678e5654fa482cc376c3a",
+        "AGENTS.md": "2db3096afaa056074b88f7beb46d8e4ee82a421cd7e9de29e6c855e0db9aa384",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
         "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
@@ -44,20 +44,19 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
       "outcome": "no-change",
-      "reason": "AGENTS.md changes define repository worktree, merge, resource-isolation, stabilization, and unrelated-issue governance. They do not change Elysia implementation guidance, package/version facts, or the mapped backend behavior. The Elysia skill already points readers to AGENTS.md as a project-wide source.",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
-        "Reviewed the current skill and its mapped-source scope against the AGENTS.md diff at 24cee45795931f6a43d6dd5b197e2f8d247277ad",
-        "The diff changes engineering workflow policy only; package manifests, Elysia source notes, framework references, and runtime behavior are unchanged."
+        "Changed: AGENTS.md at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "dfab74f4c2dbb78de36754456952861d1a561cde7c3416c5f02fd5ab2d8ffc8e",
+      "fingerprint": "5c8638164abd0905dfeea6a88fff5172966d91eedac444fb16c26714dd3082d2",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
-        "AGENTS.md": "b6161979279357ef83ad8d9de232252b11df7271f3f678e5654fa482cc376c3a",
+        "AGENTS.md": "2db3096afaa056074b88f7beb46d8e4ee82a421cd7e9de29e6c855e0db9aa384",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
@@ -97,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
       "outcome": "no-change",
-      "reason": "The planning records describe the @operatoros/agent-skills Elysia skill batch. This change does not add, remove, or revise a skill or its package plan; the six-loop stabilization roadmap is repository engineering policy recorded in AGENTS.md and the external program evidence.",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
-        "Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; their registered skill remains unchanged at 24cee45795931f6a43d6dd5b197e2f8d247277ad"
+        "Changed: AGENTS.md at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -1411,15 +1410,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "1baed715274e53c022a43a070ea5bad6f8ca09bbaac98c34be89cbe2aa564cac",
+      "fingerprint": "f776452fea1c27478a6cac73d11efdd8dd54e14e5c3d6b3aca22256f51325b55",
       "snapshot": {
-        "mise.toml": "c47a92af10bc91d97ba219efe0b578f85fc9858a89efc6825a5112ebdbb94ec1"
+        "mise.toml": "a960a0d0963e18bc2c97780048f8d4f15be8ad9cb6428d1a77421a3899534a58"
       },
-      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
       "outcome": "no-change",
-      "reason": "No skill guidance changed: the only installed skill is Elysia-specific and does not cover SQLite development-database operations; the authoritative procedure is in the database guide and runbook. The guarded S57 migration and preservation tests, typecheck, test:fast, hk, and docs checks pass.",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
-        "Changed: mise.toml at 52af70db5aea49c651ac581a45811d2fefd84687"
+        "Changed: mise.toml at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -1497,15 +1496,15 @@
       ]
     },
     "source:scripts/tests/dev-runtime.test.ts": {
-      "fingerprint": "e6b22c80ca104f056a569038b33943450cf6f6741d4e17abe82ec121aa1f5011",
+      "fingerprint": "197b05d1e47d077486182dfd6db2c60f7234e093d348b9e0a73f3cff412ca651",
       "snapshot": {
-        "scripts/tests/dev-runtime.test.ts": "abb8d5480da6f4faa533616872fc446fe1737b8fa16731773eece618ca38166d"
+        "scripts/tests/dev-runtime.test.ts": "7cc1b45e9d4356d4bfb0035d8c516beaf784688ad9b96cfa61f3e5e95142ceba"
       },
-      "head": "e265aa5635bc34c00b4912ae888282fefc3f2cdc",
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
       "outcome": "no-change",
-      "reason": "Resolved review findings in release bundle packaging, frontend serving cache/reload guards, and dev runtime child classification; no Elysia skill guidance affected.",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
-        "Changed: scripts/tests/dev-runtime.test.ts at e265aa5635bc34c00b4912ae888282fefc3f2cdc"
+        "Changed: scripts/tests/dev-runtime.test.ts at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     },
     "source:scripts/validate-wsl-bun.sh": {
@@ -2939,27 +2938,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "6950d5f838b3b0f3c29c6db4211f0466642f935ee7c1ee8158ec68cf685c0237",
+      "fingerprint": "17395c7edce4e74022425c0523e18f5a7a68e8e7b677348b795641ec1a35c8fd",
       "snapshot": {
-        "CHANGELOG.md": "52e993ebad27506554da826b70b7b1bb5056ddda171d6dfd000bf6a3b14c1e8a"
+        "CHANGELOG.md": "2f8f56e4a67060119d0f967885a2add2f68d3b660ce65e96724f71fe8de9f258"
       },
-      "head": "44dda0e79ada10f5edbc5403425943c8a5000f9d",
+      "head": "ff7d66b40ab97f87c0d7402ee19f5ed26e90b18d",
       "outcome": "no-change",
-      "reason": "The changelog edit adds the assigned PR number to the existing workflow-governance entry. It does not change Elysia implementation guidance or package facts.",
+      "reason": "This changelog edit adds the assigned PR number only and does not change installed skill guidance.",
       "evidence": [
-        "Reviewed CHANGELOG.md at 44dda0e79ada10f5edbc5403425943c8a5000f9d; the only change since the recorded review is the required reference to PR #504."
+        "Changed: CHANGELOG.md at ff7d66b40ab97f87c0d7402ee19f5ed26e90b18d"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "709090dd1b12bc01f31ad093d073f4c501ec15d13354ce52139ccb79472606f8",
+      "fingerprint": "7e3841ba0fa159fa7e083872a18eebe6ebf30cfabf283d23fb03e802f6bb938c",
       "snapshot": {
-        "COMMANDS.md": "f433e77f54e05ac7beb553bb4712fc5e44d9a10efe801cb3851df5e134c7bc19"
+        "COMMANDS.md": "6f6f0eba88a564a52e96a49b4a2d3120e3613e019990f0bf14a0cf2e81369c2f"
       },
-      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
       "outcome": "no-change",
-      "reason": "The command reference documents task worktrees and safe GitHub integration. It does not change Elysia usage, API implementation commands, or the skill package.",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
-        "Reviewed the Worktrunk and explicit resource-isolation command guidance; Elysia task commands and package references are unchanged."
+        "Changed: COMMANDS.md at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     },
     "source:ERRORS.md": {
@@ -7133,15 +7132,15 @@
       ]
     },
     "source:.gitignore": {
-      "fingerprint": "cd2512d8e1b816be481e4691ea689103cdd0c181a54573f9ec812c39fdcb4d9f",
+      "fingerprint": "1dbd92df4df7fa6f631afd7ff51d854de42ae870e3a2e67492c1fc23dd83e65a",
       "snapshot": {
-        ".gitignore": "ed05f7be4098a3f431b304aea48a1e1c5ba06844f54d1b8646bf464645d90d20"
+        ".gitignore": "e77b0a77ff5c4a6bdc4af89522390d994b6cf78847b7f4d61f8dfd1c7b88061a"
       },
-      "head": "80c86ce66bbbd73fede6addf3624944cae7bf7d3",
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
       "outcome": "no-change",
-      "reason": "Vendor trimmed SheetJS fork and implement lazy loading (#352)",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
-        "Changed: .gitignore at 80c86ce66bbbd73fede6addf3624944cae7bf7d3"
+        "Changed: .gitignore at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     },
     "source:apps/api/src/security/http.ts": {
@@ -10503,16 +10502,15 @@
       ]
     },
     "source:packages/db/src/data-dir.ts": {
-      "fingerprint": "2b2eeb8d56934dbfffb5fa1a561354d5403a153b1941f3a9814ca11ca27ef337",
+      "fingerprint": "c8554b2a48628f5b6ac993bd98d21f1cbd0bae3abe8fa641f4045274cf7562ee",
       "snapshot": {
-        "packages/db/src/data-dir.ts": "a7ec679e32bb377df77369b7c00a18dfe4574655a1a8e02bf12afeb0ed32ee79"
+        "packages/db/src/data-dir.ts": "50ba809c9e4a1508009e34a2e164820ba697b18af5c124937590b3b3694068bd"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: The Node OCI runtime remains a proposal and does not change the supported Bun/Elysia v1 guidance. The server fix uses Elysia app.stop(true) to run lifecycle hooks and is covered by the lifecycle test and exact-image Node smoke; no installed guidance is inaccurate.",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
-        "Changed: packages/db/src/data-dir.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: packages/db/src/data-dir.ts at 4c2ccb4fb73e8a08ca3694b3d39f3234b2a247c8"
+        "Changed: packages/db/src/data-dir.ts at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     },
     "source:packages/db/src/dev-db-cli.ts": {
@@ -12183,15 +12181,15 @@
       ]
     },
     "source:scripts/dev-bun.ts": {
-      "fingerprint": "e3d262f53c408e1f265985d5acbbf3eadbbf91b6ef59a59ea28a34cf727ed9b5",
+      "fingerprint": "d132b3cf8620092d3f271031a98f3923809480227d6dff4efa91986fdf20ecd8",
       "snapshot": {
-        "scripts/dev-bun.ts": "d1f5590c948da9d65d27e19737df93d81872ccdaa865613db70ba5ffd865e825"
+        "scripts/dev-bun.ts": "1e68bd633cd9272d2ca3148aaaaba59c1b28aede28e9a55108e8964e57092fdd"
       },
-      "head": "7ec42a3dc79655eeb318a20bd6afab22386ab643",
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
       "outcome": "no-change",
-      "reason": "Checked that the single-listener launcher preserves its existing command-line preflight, starts no services for --check, and reports the actual shared application port. The change is confined to application tooling.",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
-        "Changed: scripts/dev-bun.ts at 7ec42a3dc79655eeb318a20bd6afab22386ab643"
+        "Changed: scripts/dev-bun.ts at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     },
     "source:docs/session/2026-11-29-bun-frontend-phase-1.md": {
@@ -13900,15 +13898,15 @@
       ]
     },
     "source:packages/db/tests/data-dir.test.ts": {
-      "fingerprint": "949170534edcbf45c16df5da9001346973366d73263f0992319e3ec56dc96f85",
+      "fingerprint": "fadb2107892aa123f0dbc790cf95bee224e2bf83e9ddefe880554ed822caca56",
       "snapshot": {
-        "packages/db/tests/data-dir.test.ts": "f5c22fdd44497f1571e18f6bbad491943eb31f506b24f2b71c3893aa7d6c522c"
+        "packages/db/tests/data-dir.test.ts": "c3e095b02f2b455723063481eb5171889b31354d4c16ff91f0079045de573dfa"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
       "outcome": "no-change",
-      "reason": "Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree.",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
       "evidence": [
-        "Changed: packages/db/tests/data-dir.test.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e"
+        "Changed: packages/db/tests/data-dir.test.ts at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     },
     "source:Makefile": {
@@ -13921,6 +13919,30 @@
       "reason": "No skill guidance changed: the only installed skill is Elysia-specific and does not cover SQLite development-database operations; the authoritative procedure is in the database guide and runbook. The guarded S57 migration and preservation tests, typecheck, test:fast, hk, and docs checks pass.",
       "evidence": [
         "Changed: Makefile at 52af70db5aea49c651ac581a45811d2fefd84687"
+      ]
+    },
+    "source:.config/wt.toml": {
+      "fingerprint": "f93a47619c9ccd80c3dae73a92322a8c35257ae8a90db87c53df2c99cffade2b",
+      "snapshot": {
+        ".config/wt.toml": "605f6a27c91ce1db1607295e28d54e7b57f1006c01916e443ee6fa75d526bcb9"
+      },
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "outcome": "no-change",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "evidence": [
+        "Changed: .config/wt.toml at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+      ]
+    },
+    "source:scripts/worktree-resources.ts": {
+      "fingerprint": "2f123887e9d8202fc579a5a53a63e20fd8c115e9c0aac731cd51e5f1b7c05bc1",
+      "snapshot": {
+        "scripts/worktree-resources.ts": "bffbbd99a65dd47ce76c381a26653c33d7b62118abe9151c871c86b92b0f6bf7"
+      },
+      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "outcome": "no-change",
+      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "evidence": [
+        "Changed: scripts/worktree-resources.ts at 90f1ff3b4aea0a5452329c126c69521d63793b31"
       ]
     }
   }

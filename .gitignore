@@ -46,6 +46,7 @@ backups/
 # Python & Environment
 __pycache__/
 *.py[cod]
+.env.worktree
 .venv/
 backend/.venv/
 
