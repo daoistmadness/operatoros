@@ -4757,15 +4757,15 @@
       ]
     },
     "source:docs/runbooks/database-operations.md": {
-      "fingerprint": "bbe38b0371841edc6c665334adef27c9d906622356846cfcd9fcd38afe95c261",
+      "fingerprint": "698657c3b7393f2f1f38b0ac5e87fcd0706461082c4bc954e0ee2fdc23bcbc4b",
       "snapshot": {
-        "docs/runbooks/database-operations.md": "d4c69ea45d7ba7fe7f21125de1d886ebf3ee9ff3470bca00a612c0fb3054a907"
+        "docs/runbooks/database-operations.md": "948bb326d48cf292ba9e016c3b8c20f52f8251abed9dfa55e1322e6ad69e8bde"
       },
-      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
+      "head": "41a57824880520d96a074b6008a79a5022253312",
       "outcome": "no-change",
-      "reason": "No skill guidance changes: the only registered OperatorOS skill is Elysia-specific and does not cover development SQLite migrations. The new safety gates are fully documented in the database guide and runbook; the focused S57 migration/preservation tests and DB typecheck pass.",
+      "reason": "Compared the local SQLite development migration safeguards in packages/db/src/dev-db-cli.ts, packages/db/tests/dev-db-cli.test.ts, docs/guides/development-database.md, and docs/runbooks/database-operations.md with the registered Elysia skill and all three Intent planning records. This changes OperatorOS development database operations, not Elysia API behavior or the Elysia skill task, so the skill and planning records remain accurate. mise run test:fast and repository Markdown/current developer documentation checks passed; the pre-push hook also passed Intent structural validation.",
       "evidence": [
-        "Changed: docs/runbooks/database-operations.md at 52af70db5aea49c651ac581a45811d2fefd84687"
+        "Changed: docs/runbooks/database-operations.md at 41a57824880520d96a074b6008a79a5022253312"
       ]
     },
     "source:docs/runbooks/log-rotation.md": {
