@@ -3,11 +3,11 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "b94714f3253d73beb6863110c53120f15c19822ee1c0e3cbb940028b78912ebe",
+      "fingerprint": "e3b988af04fe02f3a774d6cc19673aeb663140c138e823ca3f84a8208a8f367f",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
-        "AGENTS.md": "3be4f3c256c1ad3dfe62a835ba26263c2f0b5f74f163de2c319068a552c0d20b",
+        "AGENTS.md": "b6161979279357ef83ad8d9de232252b11df7271f3f678e5654fa482cc376c3a",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
         "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
@@ -44,20 +44,20 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the lockfile and changelog changes: semver is patched from 6.3.1 to 6.3.2 without changing its major or minor API, no Elysia guidance or examples changed, and no skill planning artifacts need updates.",
+      "reason": "AGENTS.md changes define repository worktree, merge, resource-isolation, stabilization, and unrelated-issue governance. They do not change Elysia implementation guidance, package/version facts, or the mapped backend behavior. The Elysia skill already points readers to AGENTS.md as a project-wide source.",
       "evidence": [
-        "Changed: AGENTS.md, apps/api/package.json, docs/reference/security-model.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: bun.lock at 0a3a523be51a54f0bada84b08018fb4bc819ddbf"
+        "Reviewed the current skill and its mapped-source scope against the AGENTS.md diff at 24cee45795931f6a43d6dd5b197e2f8d247277ad",
+        "The diff changes engineering workflow policy only; package manifests, Elysia source notes, framework references, and runtime behavior are unchanged."
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "d8d04ddcea97b946c71ca5a4034dc1677b3d56fa6f321eb6aea74acb86765be6",
+      "fingerprint": "dfab74f4c2dbb78de36754456952861d1a561cde7c3416c5f02fd5ab2d8ffc8e",
       "snapshot": {
         ".github/CI.md": "6a9d5fdfeb0655985bf8ee4ef16db471d61376ea82424406d441e98a9646c4b8",
         ".github/workflows/ci.yml": "678c62e64501cf09f7e0547bb28f8e2f52516d96aebad951b8949d8e4937d661",
-        "AGENTS.md": "3be4f3c256c1ad3dfe62a835ba26263c2f0b5f74f163de2c319068a552c0d20b",
+        "AGENTS.md": "b6161979279357ef83ad8d9de232252b11df7271f3f678e5654fa482cc376c3a",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
@@ -97,12 +97,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Reviewed the lockfile and changelog changes: semver is patched from 6.3.1 to 6.3.2 without changing its major or minor API, no Elysia guidance or examples changed, and no skill planning artifacts need updates.",
+      "reason": "The planning records describe the @operatoros/agent-skills Elysia skill batch. This change does not add, remove, or revise a skill or its package plan; the six-loop stabilization roadmap is repository engineering policy recorded in AGENTS.md and the external program evidence.",
       "evidence": [
-        "Changed: AGENTS.md, apps/api/package.json, docs/reference/security-model.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: bun.lock at 0a3a523be51a54f0bada84b08018fb4bc819ddbf"
+        "Reviewed _artifacts/domain_map.yaml, _artifacts/skill_spec.md, and _artifacts/skill_tree.yaml; their registered skill remains unchanged at 24cee45795931f6a43d6dd5b197e2f8d247277ad"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -594,15 +593,15 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "eac5f71e5b3b60bc62594a8721fea45f746a33a612081b117eff7c726b3b78cc",
+      "fingerprint": "f78909a9b8685eaab8c329b45e25d8458a4d2128ab048eb982ee80440fe35ace",
       "snapshot": {
-        "README.md": "694597a525695ed6a89c3e8d8b753fa462b7fb443052291278e154361e837681"
+        "README.md": "9e84915fe858fe0c2d6e589a7e72973cc2f49c466679304517bf986446837877"
       },
-      "head": "d68d444879f96e6201468a1d1550aa12fd67f376",
+      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
       "outcome": "no-change",
-      "reason": "README and COMMANDS point to existing scripts; changelog describes discovery only. No Elysia guidance changed.",
+      "reason": "The README change corrects the repository required-check list to include the existing preflight check. This is CI governance, not Elysia framework or package guidance.",
       "evidence": [
-        "Changed: README.md at d68d444879f96e6201468a1d1550aa12fd67f376"
+        "Compared the README diff with .github/CI.md and the current workflow check identities; no Elysia-specific facts or skill sources changed."
       ]
     },
     "source:apps/api/src/backup-cli-runner.ts": {
@@ -2862,16 +2861,15 @@
       ]
     },
     "source:.github/pull_request_template.md": {
-      "fingerprint": "5d9df5366dac33614a76c8b4201356320a7d4620039a6607fb1d3505fb4cd687",
+      "fingerprint": "a44a4cd3871aa233eb716b7cd5e6447c9381eb4b21b96faed87600cf1a85b507",
       "snapshot": {
-        ".github/pull_request_template.md": "aac14aec53407d5cf9aba2cb85ba63666a8aba9bd45fea3bd614ca0eced0f808"
+        ".github/pull_request_template.md": "b994c0d30294f14bf9cf816c89f7c6989811a4128f2e1bc2f511f1392eb97c45"
       },
-      "head": "f94501faaf26c27da7c56cc6bf80c5b918dbeb24",
-      "outcome": "out-of-scope",
-      "reason": "The visible PR summary instruction and changelog checklist do not affect Elysia implementation behavior or skill recommendations.",
+      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
+      "outcome": "no-change",
+      "reason": "The PR checklist is repository-wide contribution governance and does not alter the Elysia skill or its package-specific instructions.",
       "evidence": [
-        ".github/pull_request_template.md",
-        "The template records repository-wide PR steps"
+        "Reviewed the 18-item Definition of Done diff; it contains generic change, QA, release, and deployment evidence requirements and no Elysia-specific guidance."
       ]
     },
     "source:.github/scripts/check-changelog.ts": {
@@ -2941,27 +2939,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "fb10f712c3250c1d74bec9064a11da9d91ba2071083161c96cdfe3db48fb72ce",
+      "fingerprint": "fbe095ce3fec49c9a57a5e3c0eef653539da3f48d087ee9c53886ed5a66dcbbe",
       "snapshot": {
-        "CHANGELOG.md": "843f7cf333a2d4bc699e22ca7344bc7e4bf6645e51ce8ecaa5a335f8a04368fc"
+        "CHANGELOG.md": "7fcf3e63be17ecfdcc3e1f75e0c618aeed6a825f3abd29c3bb1b35f6d1ad23e7"
       },
-      "head": "db62d468cbb94d49a789c0cfb9adfbd922c2ed95",
+      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
       "outcome": "no-change",
-      "reason": "Loop 02 changelog now references PR #503; no skill guidance or mapping changed.",
+      "reason": "The changelog records this repository workflow update. It does not change the Elysia skill or its package-specific instructions.",
       "evidence": [
-        "Changed: CHANGELOG.md at db62d468cbb94d49a789c0cfb9adfbd922c2ed95"
+        "Reviewed the single Unreleased workflow-governance entry at 24cee45795931f6a43d6dd5b197e2f8d247277ad"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "a2b5f1d441a5ff8c9d1e81d0e716bfd857f9aa4bebd33d6d992968b9e7213530",
+      "fingerprint": "709090dd1b12bc01f31ad093d073f4c501ec15d13354ce52139ccb79472606f8",
       "snapshot": {
-        "COMMANDS.md": "2813edd93b18884d691653aff5656e1af560984d51d70150fae499b06d891464"
+        "COMMANDS.md": "f433e77f54e05ac7beb553bb4712fc5e44d9a10efe801cb3851df5e134c7bc19"
       },
-      "head": "52af70db5aea49c651ac581a45811d2fefd84687",
+      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
       "outcome": "no-change",
-      "reason": "No skill guidance changed: the only installed skill is Elysia-specific and does not cover SQLite development-database operations; the authoritative procedure is in the database guide and runbook. The guarded S57 migration and preservation tests, typecheck, test:fast, hk, and docs checks pass.",
+      "reason": "The command reference documents task worktrees and safe GitHub integration. It does not change Elysia usage, API implementation commands, or the skill package.",
       "evidence": [
-        "Changed: COMMANDS.md at 52af70db5aea49c651ac581a45811d2fefd84687"
+        "Reviewed the Worktrunk and explicit resource-isolation command guidance; Elysia task commands and package references are unchanged."
       ]
     },
     "source:ERRORS.md": {
