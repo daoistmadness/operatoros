@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "f873be254bfe990db2c2af0d30c64ec4bce25f8d54b5abf9efc4a01656161ef1",
+      "fingerprint": "e425f44b52d067c572dd721e9924895348577a14cac39acf9e6990f6ec612de4",
       "snapshot": {
-        "CHANGELOG.md": "2f3f52a2403a61aa87cb95ede74c2060614b0be98505f93f47c321b4384a8e79"
+        "CHANGELOG.md": "dc75c957b06865a2dcb828276f49397e961648b35ba74357a9318c63dfaff2bf"
       },
-      "head": "64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0",
+      "head": "ca04d94faf57520088dc65b8310b605d5df3ab7e",
       "outcome": "no-change",
-      "reason": "Loop 04 CodeQL gate correction changes CI policy, its focused tests, and CI documentation only; the Elysia skill and planning records need no guidance change.",
+      "reason": "The PR-number changelog update records this CI policy correction; it does not change library or agent-skill guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0"
+        "Changed: CHANGELOG.md at ca04d94faf57520088dc65b8310b605d5df3ab7e"
       ]
     },
     "source:COMMANDS.md": {

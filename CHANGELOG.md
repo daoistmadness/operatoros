@@ -5,7 +5,7 @@ Notable user-facing changes are recorded here.
 ## [Unreleased]
 
 - Observe a fail-closed `gold-standard` result for exact candidate checks, Docker qualification, and CodeQL without changing required checks. (#511)
-- Verify protected-main CodeQL analysis jobs against the exact pushed revision when GitHub does not emit the umbrella check.
+- Verify protected-main CodeQL analysis jobs against the exact pushed revision when GitHub does not emit the umbrella check. (#512)
 - Run Docker candidate qualification automatically for pull requests, merge groups, and protected-main commits with exact commit/tree identity carried into the isolated consumer (observation mode). (#510)
 - Pin Caddy Alpine BusyBox packages to the current CVE-fixed r35 release and raise the API package floor to r35. (#508)
 - Route root workspace test, typecheck, and build tasks through Turbo; keep specialized validation selection and cache policy intact. (#507)
