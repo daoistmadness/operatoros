@@ -30,7 +30,7 @@ FROM docker.io/oven/bun:1.4.5-alpine@sha256:0a00c7befef11ec66adbc46655c642741081
 
 RUN apk --force-refresh update \
     && apk add --no-cache \
-    'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+    'busybox>=1.37.0-r35' 'busybox-binsh>=1.37.0-r35' 'ssl_client>=1.37.0-r35' \
     libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
     flock=2.42.3-r1 lsof=4.99.6-r0 zlib=1.4-r0 \
     && rm -rf /var/cache/apk/*

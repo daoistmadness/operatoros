@@ -76,15 +76,18 @@ class DockerCandidatePathTests(unittest.TestCase):
         )
         self.assertIn("FROM ${CADDY_SOURCE_IMAGE}", containerfile)
         for package in (
-            "busybox=1.37.0-r31",
-            "busybox-binsh=1.37.0-r31",
-            "ssl_client=1.37.0-r31",
+            "busybox=1.37.0-r35",
+            "busybox-binsh=1.37.0-r35",
+            "ssl_client=1.37.0-r35",
             "libcrypto3=3.5.10-r0",
             "libssl3=3.5.10-r0",
         ):
             self.assertIn(package, containerfile)
 
         for stale_pin in (
+            "busybox=1.37.0-r31",
+            "busybox-binsh=1.37.0-r31",
+            "ssl_client=1.37.0-r31",
             "busybox=1.37.0-r32",
             "busybox-binsh=1.37.0-r32",
             "ssl_client=1.37.0-r32",
@@ -96,13 +99,16 @@ class DockerCandidatePathTests(unittest.TestCase):
         self.assertIn("RUN apk --force-refresh update \\\n    && apk add --no-cache \\", containerfile)
         self.assertIn("&& rm -rf /var/cache/apk/*", containerfile)
         for minimum_pin in (
-            "'busybox>=1.37.0-r32'",
-            "'busybox-binsh>=1.37.0-r32'",
-            "'ssl_client>=1.37.0-r32'",
+            "'busybox>=1.37.0-r35'",
+            "'busybox-binsh>=1.37.0-r35'",
+            "'ssl_client>=1.37.0-r35'",
         ):
             self.assertIn(minimum_pin, containerfile)
 
         for exact_pin in (
+            "busybox=1.37.0-r35",
+            "busybox-binsh=1.37.0-r35",
+            "ssl_client=1.37.0-r35",
             "busybox=1.37.0-r32",
             "busybox-binsh=1.37.0-r32",
             "ssl_client=1.37.0-r32",
