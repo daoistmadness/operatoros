@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "927b950a4f6d15a823d9046c245b44a8d7ed97998e6b2647757aa70859159627",
+      "fingerprint": "8aeeca6909d8d45e1a616c730d297ab2e681edf415c115fad7e6f713a9610786",
       "snapshot": {
-        "CHANGELOG.md": "57f8da5ec9c21e28ba17768d58504af7b2eaa4be501c7e08c736652e4ec414f6"
+        "CHANGELOG.md": "22a3c0e1ec425ea9ce25603147fbb6bb0dd8a24e408b7db19476a75271d6c162"
       },
-      "head": "a359ae81546e05cff2d6d1910c551d9f94ecd667",
+      "head": "abe533a47a82d0e54e851892d186112bb99a0454",
       "outcome": "no-change",
-      "reason": "Documentation-only update: required-check list and trust-boundary record changed; no skill guidance or examples changed.",
+      "reason": "Documentation-only changelog PR-number reference; no skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at a359ae81546e05cff2d6d1910c551d9f94ecd667"
+        "Changed: CHANGELOG.md at abe533a47a82d0e54e851892d186112bb99a0454"
       ]
     },
     "source:COMMANDS.md": {

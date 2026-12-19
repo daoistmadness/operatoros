@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Make `Docker Compose release candidate qualification` and the `gold-standard` aggregate required `main` ruleset checks, and document the owner-accepted workflow trust-boundary risk.
+- Make `Docker Compose release candidate qualification` and the `gold-standard` aggregate required `main` ruleset checks, and document the owner-accepted workflow trust-boundary risk. (#522)
 - Refresh Trivy vulnerability databases before Docker candidate scans, retain exact image and package evidence, and rescan the latest protected-main candidate daily; re-enable weekly Bun, Docker, Docker Compose, and GitHub Actions update PRs. (#513)
 - Observe a fail-closed `gold-standard` result for exact candidate checks, Docker qualification, and CodeQL without changing required checks. (#511)
 - Verify protected-main CodeQL analysis jobs against the exact pushed revision when GitHub does not emit the umbrella check. (#512)
