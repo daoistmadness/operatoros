@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timedelta, timezone
 import hashlib
 import importlib.util
 import io
@@ -43,6 +44,8 @@ qualification = load_module(
     "docker_candidate_qualification", ROOT / "scripts/docker-candidate-qualification.py"
 )
 SCANNER = release_bundle.SCANNER
+DB_DOWNLOAD_MAX_AGE = timedelta(hours=2)
+CLOCK_SKEW = timedelta(minutes=5)
 
 
 def sha256(data: bytes) -> str:
@@ -61,6 +64,21 @@ def ensure_private_diagnostics(candidate_root: Path) -> Path:
         path.mkdir(mode=0o700)
     path.chmod(0o700)
     return path
+
+
+def write_private_report(directory: Path, name: str, data: bytes) -> Path:
+    if directory.is_symlink():
+        raise ValueError("scheduled scan report directory must not be a symlink")
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    metadata = directory.lstat()
+    if not stat.S_ISDIR(metadata.st_mode) or metadata.st_uid != os.getuid():
+        raise ValueError("scheduled scan report directory is not owned by the runner")
+    directory.chmod(0o700)
+    target = directory / name
+    descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    with os.fdopen(descriptor, "wb") as output:
+        output.write(data)
+    return target
 
 
 def safe_relative(name: str) -> PurePosixPath:
@@ -272,7 +290,9 @@ def validate_manifest(files: dict[str, bytes], source_sha: str, *, require_secur
     return manifest
 
 
-def validate_security_reports(files: dict[str, bytes], manifest: dict[str, Any]) -> None:
+def validate_security_reports(
+    files: dict[str, bytes], manifest: dict[str, Any], *, require_fresh_database: bool = True
+) -> None:
     evidence = manifest.get("security_evidence")
     scanner = evidence.get("scanner") if isinstance(evidence, dict) else None
     if not isinstance(scanner, dict) or scanner.get("image") != SCANNER:
@@ -280,6 +300,11 @@ def validate_security_reports(files: dict[str, bytes], manifest: dict[str, Any])
     scanner_version = scanner.get("version")
     if not isinstance(scanner_version, str) or not scanner_version.strip():
         raise ValueError("candidate scanner version is missing")
+    database = evidence.get("vulnerability_database")
+    if require_fresh_database:
+        if not isinstance(database, dict):
+            raise ValueError("candidate vulnerability database evidence is missing")
+        validate_vulnerability_database(database)
     image_evidence = evidence.get("images")
     if not isinstance(image_evidence, dict) or set(image_evidence) != {"api", "caddy"}:
         raise ValueError("candidate image security evidence is incomplete")
@@ -340,7 +365,7 @@ def run_trivy(
             "-v", f"{reports}:/reports:rw",
             "-v", f"{cache}:/trivy-cache:rw",
             SCANNER, "image", "--input", "/image.tar", "--scanners", "vuln",
-            *pkg_args,
+            "--skip-db-update", *pkg_args,
             "--format", format_name, "--output", f"/reports/{filename}",
         ]
         try:
@@ -363,9 +388,98 @@ def run_trivy(
     return outputs[0], outputs[1]
 
 
+def parse_timestamp(value: Any, field: str) -> datetime:
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"Trivy vulnerability database {field} is missing")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise ValueError(f"Trivy vulnerability database {field} is malformed") from error
+    if parsed.tzinfo is None:
+        raise ValueError(f"Trivy vulnerability database {field} must include a timezone")
+    return parsed.astimezone(timezone.utc)
+
+
+def normalize_vulnerability_database(metadata: dict[str, Any], *, checked_at: datetime | None = None) -> dict[str, Any]:
+    version = metadata.get("Version")
+    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+        raise ValueError("Trivy vulnerability database version is missing or invalid")
+    checked = checked_at or datetime.now(timezone.utc)
+    normalized = {
+        "version": version,
+        "updated_at": parse_timestamp(metadata.get("UpdatedAt"), "UpdatedAt").isoformat().replace("+00:00", "Z"),
+        "next_update": parse_timestamp(metadata.get("NextUpdate"), "NextUpdate").isoformat().replace("+00:00", "Z"),
+        "downloaded_at": parse_timestamp(metadata.get("DownloadedAt"), "DownloadedAt").isoformat().replace("+00:00", "Z"),
+        "checked_at": checked.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+    }
+    validate_vulnerability_database(normalized)
+    return normalized
+
+
+def validate_vulnerability_database(database: dict[str, Any], *, require_current: bool = True) -> None:
+    version = database.get("version")
+    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+        raise ValueError("Trivy vulnerability database version is missing or invalid")
+    updated_at = parse_timestamp(database.get("updated_at"), "UpdatedAt")
+    next_update = parse_timestamp(database.get("next_update"), "NextUpdate")
+    downloaded_at = parse_timestamp(database.get("downloaded_at"), "DownloadedAt")
+    checked_at = parse_timestamp(database.get("checked_at"), "checked_at")
+    if updated_at > downloaded_at + CLOCK_SKEW:
+        raise ValueError("Trivy vulnerability database update time is inconsistent")
+    if downloaded_at > checked_at + CLOCK_SKEW:
+        raise ValueError("Trivy vulnerability database download time is in the future")
+    if checked_at - downloaded_at > DB_DOWNLOAD_MAX_AGE:
+        raise ValueError("Trivy vulnerability database download is stale")
+    if next_update <= checked_at:
+        raise ValueError("Trivy vulnerability database is past its next-update deadline")
+    if require_current:
+        now = datetime.now(timezone.utc)
+        if now - downloaded_at > DB_DOWNLOAD_MAX_AGE:
+            raise ValueError("Trivy vulnerability database is stale at candidate verification")
+        if next_update <= now:
+            raise ValueError("Trivy vulnerability database expired before candidate verification")
+
+
+def refresh_vulnerability_database(cache: Path, candidate_root: Path) -> dict[str, Any]:
+    cache.mkdir(mode=0o700, parents=True, exist_ok=True)
+    cache.chmod(0o700)
+    uid_gid = f"{os.getuid()}:{os.getgid()}"
+    command = [
+        "docker", "run", "--rm", "--user", uid_gid,
+        "-e", "TRIVY_CACHE_DIR=/trivy-cache", "-e", "HOME=/tmp",
+        "-v", f"{cache}:/trivy-cache:rw",
+        SCANNER, "image", "--download-db-only",
+    ]
+    try:
+        completed = subprocess.run(command, capture_output=True, text=True, check=False, timeout=900)
+    except subprocess.TimeoutExpired as error:
+        diagnostics = ensure_private_diagnostics(candidate_root)
+        (diagnostics / "trivy-db-timeout.log").write_text(
+            "pinned Trivy vulnerability database refresh exceeded its 900-second timeout\n", encoding="utf-8"
+        )
+        raise ValueError("pinned Trivy vulnerability database refresh timed out") from error
+    if completed.returncode != 0:
+        diagnostics = ensure_private_diagnostics(candidate_root)
+        (diagnostics / "trivy-db-refresh.log").write_text(
+            (completed.stdout + "\n" + completed.stderr)[-16_384:], encoding="utf-8"
+        )
+        raise ValueError("pinned Trivy vulnerability database refresh failed")
+    metadata_path = cache / "db" / "metadata.json"
+    if metadata_path.is_symlink() or not metadata_path.is_file():
+        raise ValueError("pinned Trivy did not produce vulnerability database metadata")
+    try:
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise ValueError("pinned Trivy vulnerability database metadata is malformed") from error
+    if not isinstance(metadata, dict):
+        raise ValueError("pinned Trivy vulnerability database metadata has an invalid shape")
+    return normalize_vulnerability_database(metadata)
+
+
 def collect_security_evidence(
     files: dict[str, bytes], manifest: dict[str, Any], source_sha: str,
     scanner_version: str,
+    vulnerability_database: dict[str, Any],
     scan: Callable[[str, bytes, str], tuple[bytes, bytes]],
 ) -> tuple[dict[str, bytes], dict[str, Any]]:
     api = manifest["api_image"]
@@ -398,6 +512,7 @@ def collect_security_evidence(
     ]
     updated_manifest["security_evidence"] = {
         "scanner": {"image": SCANNER, "version": scanner_version.strip()},
+        "vulnerability_database": vulnerability_database,
         "source_commit": source_sha,
         "images": image_evidence,
     }
@@ -407,7 +522,9 @@ def collect_security_evidence(
     return new_files, updated_manifest
 
 
-def verify_archive(path: Path, source_sha: str) -> tuple[dict[str, bytes], dict[str, Any], str]:
+def verify_archive(
+    path: Path, source_sha: str, *, require_fresh_database: bool = True
+) -> tuple[dict[str, bytes], dict[str, Any], str]:
     if path.is_symlink() or not path.is_file():
         raise ValueError("candidate archive is not a regular file")
     data = path.read_bytes()
@@ -418,7 +535,7 @@ def verify_archive(path: Path, source_sha: str) -> tuple[dict[str, bytes], dict[
         raise ValueError("candidate archive checksum sidecar mismatch")
     files = read_candidate(path)
     manifest = validate_manifest(files, source_sha, require_security=True)
-    validate_security_reports(files, manifest)
+    validate_security_reports(files, manifest, require_fresh_database=require_fresh_database)
     if manifest.get("security_evidence", {}).get("source_commit") != source_sha:
         raise ValueError("security evidence source does not match the candidate")
     return files, manifest, digest
@@ -479,6 +596,7 @@ def finalize(path: Path, source_sha: str, report_path: Path | None = None) -> di
     with tempfile.TemporaryDirectory(prefix="operatoros-docker-scan.", dir=path.parent) as temporary:
         scan_root = Path(temporary)
         cache = scan_root / "cache"
+        vulnerability_database = refresh_vulnerability_database(cache, path.parent)
 
         def scan_image(role: str, image_archive: bytes, expected_digest: str) -> tuple[bytes, bytes]:
             input_path = scan_root / f"{role}.docker.tar"
@@ -498,7 +616,7 @@ def finalize(path: Path, source_sha: str, report_path: Path | None = None) -> di
             return scan_bytes, sbom_bytes
 
         final_files, _ = collect_security_evidence(
-            files, manifest, source_sha, scanner.stdout, scan_image
+            files, manifest, source_sha, scanner.stdout, vulnerability_database, scan_image
         )
     write_archive(path, final_files)
     _verified_files, checked_manifest, archive_sha256 = verify_archive(path, source_sha)
@@ -506,6 +624,7 @@ def finalize(path: Path, source_sha: str, report_path: Path | None = None) -> di
         report["artifact"]["sha256"] = archive_sha256
         report["security_evidence"] = {
             "scanner": checked_manifest["security_evidence"]["scanner"],
+            "vulnerability_database": checked_manifest["security_evidence"]["vulnerability_database"],
             "images": {
                 role: {
                     "config_digest": item["config_digest"],
@@ -522,8 +641,88 @@ def finalize(path: Path, source_sha: str, report_path: Path | None = None) -> di
         "source_commit": source_sha,
         "archive_sha256": archive_sha256,
         "scanner": checked_manifest["security_evidence"]["scanner"],
+        "vulnerability_database": checked_manifest["security_evidence"]["vulnerability_database"],
         "images": checked_manifest["security_evidence"]["images"],
     }
+
+
+def rescan_archive(path: Path, source_sha: str, report_path: Path) -> dict[str, Any]:
+    report: dict[str, Any] = {
+        "status": "FAIL",
+        "source_commit": source_sha,
+        "deployed_artifact": {
+            "digest": "UNKNOWN",
+            "reason": "No recorded deployed digest is available without production access.",
+        },
+    }
+    try:
+        files, manifest, archive_digest = verify_archive(path, source_sha, require_fresh_database=False)
+        report["archive_sha256"] = archive_digest
+        scanner = subprocess.run(
+            ["docker", "run", "--rm", SCANNER, "--version"],
+            capture_output=True, text=True, check=False, timeout=120,
+        )
+        if scanner.returncode != 0 or not scanner.stdout.strip():
+            raise ValueError("pinned Trivy scanner did not report its version")
+        report_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="operatoros-docker-rescan.", dir=report_path.parent) as temporary:
+            scan_root = Path(temporary)
+            cache = scan_root / "cache"
+            evidence_dir = report_path.parent / f"{report_path.stem}-reports"
+            database = refresh_vulnerability_database(cache, report_path.parent)
+            report["scanner"] = {"image": SCANNER, "version": scanner.stdout.strip()}
+            report["vulnerability_database"] = database
+
+            def scan_image(role: str, image_archive: bytes, expected_digest: str) -> tuple[bytes, bytes]:
+                input_path = scan_root / f"{role}.docker.tar"
+                input_path.write_bytes(image_archive)
+                reports = scan_root / role
+                scan_bytes, sbom_bytes = run_trivy(role, input_path, reports, cache, report_path.parent)
+                scan_evidence_path = write_private_report(evidence_dir, f"{role}.scan.json", scan_bytes)
+                sbom_evidence_path = write_private_report(evidence_dir, f"{role}.sbom.cdx.json", sbom_bytes)
+                report.setdefault("images", {})[role] = {
+                    "config_digest": expected_digest,
+                    "scan_sha256": sha256(scan_bytes),
+                    "sbom_sha256": sha256(sbom_bytes),
+                    "scan_report_path": scan_evidence_path.relative_to(report_path.parent).as_posix(),
+                    "sbom_report_path": sbom_evidence_path.relative_to(report_path.parent).as_posix(),
+                }
+                try:
+                    release_bundle.security_reports(reports, {"image_id": expected_digest})
+                except ValueError as error:
+                    diagnostics = ensure_private_diagnostics(report_path.parent)
+                    (diagnostics / f"{role}-scan.json").write_bytes(scan_bytes)
+                    (diagnostics / f"{role}-sbom.cdx.json").write_bytes(sbom_bytes)
+                    (diagnostics / f"{role}-policy-failure.txt").write_text(
+                        str(error)[:16_384] + "\n", encoding="utf-8"
+                    )
+                    raise
+                return scan_bytes, sbom_bytes
+
+            rescanned_files, rescanned_manifest = collect_security_evidence(
+                files, manifest, source_sha, scanner.stdout, database, scan_image
+            )
+            validate_security_reports(rescanned_files, rescanned_manifest)
+            report.update({
+                "status": "PASS",
+                "scanner": rescanned_manifest["security_evidence"]["scanner"],
+                "vulnerability_database": database,
+                "images": {
+                    role: {
+                        **image,
+                        "scan_report_path": f"{report_path.stem}-reports/{role}.scan.json",
+                        "sbom_report_path": f"{report_path.stem}-reports/{role}.sbom.cdx.json",
+                    }
+                    for role, image in rescanned_manifest["security_evidence"]["images"].items()
+                },
+            })
+    except (OSError, tarfile.TarError, json.JSONDecodeError, subprocess.TimeoutExpired, ValueError) as error:
+        report["failure"] = str(error)[:500]
+    report_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    temporary_report = report_path.with_suffix(report_path.suffix + ".candidate")
+    temporary_report.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary_report.replace(report_path)
+    return report
 
 
 def extract_candidate(archive_path: Path, source_sha: str, destination: Path) -> dict[str, Any]:
@@ -1052,6 +1251,10 @@ def main(argv: list[str] | None = None) -> int:
     consumer.add_argument("archive", type=Path)
     consumer.add_argument("source_sha")
     consumer.add_argument("--report", type=Path, required=True)
+    rescan = sub.add_parser("rescan")
+    rescan.add_argument("archive", type=Path)
+    rescan.add_argument("source_sha")
+    rescan.add_argument("--report", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "finalize":
@@ -1061,6 +1264,8 @@ def main(argv: list[str] | None = None) -> int:
             result = {"source_commit": args.source_sha, "archive_sha256": digest, "manifest": manifest}
         elif args.command == "extract":
             result = extract_candidate(args.archive, args.source_sha, args.destination)
+        elif args.command == "rescan":
+            result = rescan_archive(args.archive, args.source_sha, args.report)
         elif args.command == "image-digests":
             entries = docker_image_entries(args.archive.read_bytes(), set(args.references))
             result = {

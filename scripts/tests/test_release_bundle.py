@@ -1602,7 +1602,8 @@ class ReleasePipelineAndDeploymentRehearsalTests(unittest.TestCase):
         self.assertIn('  workflow_call:\n    inputs:', workflow)
         self.assertIn('default: true', workflow.split('  workflow_dispatch:\n')[1].split('  schedule:')[0])
         job = workflow.split('  docker-candidate-qualification:\n')[1].split('\n\n  docker-candidate-consumer:')[0]
-        self.assertIn("always() && needs.preflight.result == 'success'", job)
+        self.assertIn("always() && (", job)
+        self.assertIn("needs.preflight.result == 'success'", job)
         self.assertIn("github.event_name == 'pull_request'", job)
         self.assertIn("github.event_name == 'merge_group'", job)
         self.assertIn("github.ref == 'refs/heads/main'", job)

@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Refresh Trivy vulnerability databases before Docker candidate scans, retain exact image and package evidence, and rescan the latest protected-main candidate daily; re-enable weekly Bun, Docker, Docker Compose, and GitHub Actions update PRs. (#513)
 - Observe a fail-closed `gold-standard` result for exact candidate checks, Docker qualification, and CodeQL without changing required checks. (#511)
 - Verify protected-main CodeQL analysis jobs against the exact pushed revision when GitHub does not emit the umbrella check. (#512)
 - Run Docker candidate qualification automatically for pull requests, merge groups, and protected-main commits with exact commit/tree identity carried into the isolated consumer (observation mode). (#510)

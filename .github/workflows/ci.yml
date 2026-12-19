@@ -24,9 +24,14 @@ on:
         type: boolean
         required: false
         default: true
+      container_security_scan:
+        description: Rescan the latest successful protected-main Docker candidate with a fresh vulnerability database
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: "17 4 * * 3"
-    - cron: "17 3 * * 1"
+    - cron: "17 3 * * *"
 
 permissions:
   contents: read
@@ -42,7 +47,7 @@ concurrency:
 jobs:
   preflight:
     name: preflight
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.container_security_scan == true)
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -167,6 +172,7 @@ jobs:
           python3 -m unittest discover -s scripts/tests -p "test_embedded_runtime.py"
           python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_qualification.py"
           python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_release.py"
+          python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_scheduled_scan.py"
           python3 -m unittest discover -s scripts/tests -p "test_operatoros_deploy.py"
           python3 -m unittest discover -s scripts/tests -p "test_docker_deploy.py"
           python3 -m unittest discover -s scripts/tests -p "test_docker_candidate_recovery.py"
@@ -365,7 +371,7 @@ jobs:
           test -f "$consumer_dir/$skill_path"
 
   release:
-    if: github.event.schedule == '17 4 * * 3' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call'
+    if: github.event.schedule == '17 4 * * 3' || (github.event_name == 'workflow_dispatch' && inputs.container_security_scan != true) || github.event_name == 'workflow_call'
     name: Full release validation
     runs-on: ubuntu-26.04
     timeout-minutes: 60
@@ -440,15 +446,28 @@ jobs:
   docker-candidate-qualification:
     name: Docker Compose release candidate qualification
     if: >-
-      always() && needs.preflight.result == 'success' && (
-        github.event_name == 'pull_request' ||
-        github.event_name == 'merge_group' ||
-        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      always() && (
         (
-          (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') &&
-          inputs.docker_qualification == true &&
+          needs.preflight.result == 'success' &&
+          (
+            github.event_name == 'pull_request' ||
+            github.event_name == 'merge_group' ||
+            (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+            (
+              (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') &&
+              inputs.docker_qualification == true &&
+              inputs.container_security_scan != true &&
+              needs.release.result == 'success' &&
+              needs.result.result == 'success'
+            )
+          )
+        ) ||
+        (
+          github.event.schedule == '17 4 * * 3' &&
+          github.ref == 'refs/heads/main' &&
+          needs.preflight.result == 'skipped' &&
           needs.release.result == 'success' &&
-          needs.result.result == 'success'
+          needs.result.result == 'skipped'
         )
       )
     needs: [preflight, release, result]
@@ -549,6 +568,8 @@ jobs:
               summary.write(f"- Source: `{evidence['source_commit']}`\n")
               summary.write(f"- Final archive SHA-256: `{evidence['archive_sha256']}`\n")
               summary.write(f"- Pinned Trivy image: `{evidence['scanner']['image']}`\n")
+              database = evidence["vulnerability_database"]
+              summary.write(f"- Trivy database: version `{database['version']}`, updated `{database['updated_at']}`, downloaded `{database['downloaded_at']}`, next update `{database['next_update']}`, checked `{database['checked_at']}`\n")
               for role, image in evidence["images"].items():
                   summary.write(f"- `{role}` config digest: `{image['config_digest']}`; scan `{image['scan_sha256']}`; SBOM `{image['sbom_sha256']}`\n")
               summary.write("- Reports are in the checksummed archive and identify the exact application and Caddy config digests.\n\n")
@@ -766,6 +787,105 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+  scheduled-container-scan:
+    name: Daily protected-main container rescan
+    if: >-
+      (github.event.schedule == '17 3 * * *' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.container_security_scan == true)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Check out the current protected-main source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Select the newest exact-main candidate and successful qualification
+        id: candidate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          python3 scripts/docker-candidate-scheduled-scan.py select
+          --repository "$GITHUB_REPOSITORY"
+          --source-sha "$GITHUB_SHA"
+          --output "$RUNNER_TEMP/operatoros-scheduled-candidate-selection.json"
+      - name: Download the exact qualification artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.candidate.outputs.artifact_id }}
+          path: ${{ runner.temp }}/operatoros-scheduled-container-candidate
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.candidate.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify artifact, workflow attempt, source tree, and image identities
+        env:
+          CANDIDATE_DIR: ${{ runner.temp }}/operatoros-scheduled-container-candidate
+        run: >-
+          python3 scripts/docker-candidate-scheduled-scan.py verify
+          --selection "$RUNNER_TEMP/operatoros-scheduled-candidate-selection.json"
+          --artifact-dir "$CANDIDATE_DIR"
+          --source-sha "$GITHUB_SHA"
+          --tree-sha "$(git rev-parse HEAD^{tree})"
+          --repository "$GITHUB_REPOSITORY"
+      - name: Refresh Trivy database and rescan both exact candidate images
+        env:
+          CANDIDATE_DIR: ${{ runner.temp }}/operatoros-scheduled-container-candidate
+          SCAN_REPORT: ${{ runner.temp }}/operatoros-scheduled-container-scan.json
+        run: >-
+          python3 scripts/docker-candidate-release.py rescan
+          "$CANDIDATE_DIR/operatoros-docker-candidate.tar"
+          "$GITHUB_SHA"
+          --report "$SCAN_REPORT"
+      - name: Report scheduled container scan evidence
+        if: always()
+        env:
+          SELECTION: ${{ runner.temp }}/operatoros-scheduled-candidate-selection.json
+          SCAN_REPORT: ${{ runner.temp }}/operatoros-scheduled-container-scan.json
+        run: |
+          python3 - "$SELECTION" "$SCAN_REPORT" "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          selection_path, report_path, summary_path = map(pathlib.Path, sys.argv[1:])
+          selection = json.loads(selection_path.read_text()) if selection_path.is_file() else {}
+          report = json.loads(report_path.read_text()) if report_path.is_file() else {}
+          with summary_path.open("a", encoding="utf-8") as summary:
+              summary.write("## Scheduled protected-main container security scan\n\n")
+              summary.write(f"- Status: `{report.get('status', 'FAIL')}`; remediation tracking: [issue #499](https://github.com/daoistmadness/operatoros/issues/499).\n")
+              summary.write(f"- Source: `{report.get('source_commit', selection.get('source_sha', 'UNKNOWN'))}`; source run: `{selection.get('run_id', 'UNKNOWN')}` attempt `{selection.get('run_attempt', 'UNKNOWN')}`.\n")
+              summary.write(f"- Source workflow event: `{selection.get('event', 'UNKNOWN')}`.\n")
+              summary.write(f"- Candidate artifact ID: `{selection.get('artifact_id', 'UNKNOWN')}`; archive SHA-256: `{report.get('archive_sha256', 'UNKNOWN')}`.\n")
+              summary.write(f"- Deployed artifact digest: `{report.get('deployed_artifact', {}).get('digest', 'UNKNOWN')}`. No production endpoint was accessed.\n")
+              if report.get("failure"):
+                  summary.write(f"- Failure: `{str(report['failure'])[:500]}`.\n")
+              database = report.get("vulnerability_database", {})
+              if database:
+                  summary.write(f"- Trivy database: version `{database.get('version', 'UNKNOWN')}`, updated `{database.get('updated_at', 'UNKNOWN')}`, downloaded `{database.get('downloaded_at', 'UNKNOWN')}`, next update `{database.get('next_update', 'UNKNOWN')}`.\n")
+              for role, image in report.get("images", {}).items():
+                  summary.write(f"- `{role}` config digest: `{image.get('config_digest', 'UNKNOWN')}`; scan SHA-256: `{image.get('scan_sha256', 'UNKNOWN')}`; SBOM SHA-256: `{image.get('sbom_sha256', 'UNKNOWN')}`.\n")
+              summary.write("\n")
+          PY
+      - name: Retain scheduled scan evidence and diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: operatoros-scheduled-container-scan-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/operatoros-scheduled-candidate-selection.json
+            ${{ runner.temp }}/operatoros-scheduled-container-scan.json
+            ${{ runner.temp }}/operatoros-scheduled-container-scan-reports/
+            ${{ runner.temp }}/operatoros-scheduled-container-candidate/qualification-context.json
+            ${{ runner.temp }}/operatoros-scheduled-container-candidate/operatoros-docker-candidate.tar.sha256
+            ${{ runner.temp }}/release-diagnostics/*.log
+            ${{ runner.temp }}/release-diagnostics/*.json
+            ${{ runner.temp }}/release-diagnostics/*.txt
+          if-no-files-found: warn
+          retention-days: 90
+
   docker-candidate-attestation:
     name: Protected-main Docker candidate attestation
     if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && github.ref == 'refs/heads/main' && inputs.docker_qualification == true
@@ -814,7 +934,7 @@ jobs:
             --deny-self-hosted-runners
 
   changes:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.container_security_scan == true)
     name: Select E2E scope
     needs: [preflight]
     runs-on: ubuntu-26.04
@@ -832,7 +952,7 @@ jobs:
 
   e2e-full:
     name: E2E full regression
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.container_security_scan == true)
     needs: [preflight]
     runs-on: ubuntu-26.04
     timeout-minutes: 25
@@ -907,7 +1027,7 @@ jobs:
 
   result:
     name: E2E regression result
-    if: always() && github.event_name != 'schedule'
+    if: always() && github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.container_security_scan == true)
     needs: [changes, e2e-full]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -972,7 +1092,7 @@ jobs:
           retention-days: 14
 
   audit:
-    if: github.event.schedule == '17 3 * * 1'
+    if: github.event.schedule == '17 3 * * *' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:

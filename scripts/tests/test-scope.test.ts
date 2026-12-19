@@ -462,20 +462,38 @@ describe("E2E workflow scope selection", () => {
     expect(workflow.on.pull_request).toBeDefined();
     expect(workflow.on.merge_group).toBeDefined();
     expect(workflow.jobs.preflight?.name).toBe("preflight");
-    expect(workflow.jobs.preflight?.if).toBe("github.event_name != 'schedule'");
+    expect(workflow.jobs.preflight?.if).toContain("github.event_name != 'schedule'");
+    expect(workflow.jobs.preflight?.if).toContain("inputs.container_security_scan == true");
     expect(workflow.jobs.preflight?.steps?.some((step) => step.run === "bun run skills:validate")).toBe(true);
     expect(workflow.jobs.preflight?.steps?.some((step) => step.run === "bunx --no-install --package @tanstack/intent intent maintainer check --base FETCH_HEAD --github-summary")).toBe(true);
     expect(workflow.jobs.api?.needs).toEqual(["preflight"]);
     expect(workflow.jobs.changes?.needs).toEqual(["preflight"]);
     expect(workflow.jobs["e2e-full"]?.name).toBe("E2E full regression");
-    expect(workflow.jobs["e2e-full"]?.if).toBe("github.event_name != 'schedule'");
+    expect(workflow.jobs["e2e-full"]?.if).toContain("github.event_name != 'schedule'");
     expect(workflow.jobs["e2e-full"]?.needs).toEqual(["preflight"]);
     expect(workflow.jobs["e2e-full"]?.steps?.some((step) => step.run === "timeout 900 make e2e-smoke")).toBe(true);
     expect(workflow.jobs.api?.steps?.some((step) => step.run?.includes("bun run turbo:check"))).toBe(true);
     expect(workflow.jobs.api?.steps?.some((step) => step.run === "bun run test:security")).toBe(false);
-    expect(workflow.jobs.audit?.if).toBe("github.event.schedule == '17 3 * * 1'");
-    expect(workflow.jobs.result?.if).toBe("always() && github.event_name != 'schedule'");
+    expect(workflow.jobs.audit?.if).toBe("github.event.schedule == '17 3 * * *' && github.ref == 'refs/heads/main'");
+    expect(workflow.jobs.result?.if).toContain("always() && github.event_name != 'schedule'");
     expect(workflow.jobs.result?.needs).toEqual(["changes", "e2e-full"]);
+  });
+  test("scheduled container scan is main-only and downloads the API-selected artifact id", () => {
+    const workflow = Bun.YAML.parse(readFileSync(join(repository, ".github/workflows/ci.yml"), "utf8")) as {
+      on: Record<string, unknown>;
+      jobs: Record<string, {
+        if?: string;
+        permissions?: Record<string, string>;
+        steps?: { uses?: string; with?: Record<string, string> }[];
+      }>;
+    };
+    const job = workflow.jobs["scheduled-container-scan"];
+    const download = job.steps?.find(({ uses }) => uses?.startsWith("actions/download-artifact@"));
+    expect(workflow.on.pull_request_target).toBeUndefined();
+    expect(job.if).toContain("refs/heads/main");
+    expect(job.permissions).toEqual({ actions: "read", contents: "read" });
+    expect(download?.with?.["artifact-ids"]).toBe("${{ steps.candidate.outputs.artifact_id }}");
+    expect(download?.with?.["run-id"]).toBe("${{ steps.candidate.outputs.run_id }}");
   });
   test("preflight falls back to the event SHA when a push has a zero before SHA", () => {
     const workflow = Bun.YAML.parse(readFileSync(join(repository, ".github/workflows/ci.yml"), "utf8")) as {

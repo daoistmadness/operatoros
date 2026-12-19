@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import shutil
 import sqlite3
@@ -985,8 +986,15 @@ class TestFailClosedOperationalMigration(unittest.TestCase):
             ).encode()
             return scan, sbom
 
+        checked = datetime.now(timezone.utc)
         signed_files, _ = release.collect_security_evidence(
-            files, manifest, self.SOURCE_SHA, "0.69.3", fake_scan
+            files, manifest, self.SOURCE_SHA, "0.69.3", {
+                "version": 2,
+                "updated_at": (checked - timedelta(hours=1)).isoformat().replace("+00:00", "Z"),
+                "next_update": (checked + timedelta(hours=12)).isoformat().replace("+00:00", "Z"),
+                "downloaded_at": (checked - timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
+                "checked_at": checked.isoformat().replace("+00:00", "Z"),
+            }, fake_scan
         )
         archive_path = self.work / "operatoros-docker-candidate.tar"
         release.write_archive(archive_path, signed_files)
