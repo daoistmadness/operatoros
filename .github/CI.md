@@ -2,7 +2,7 @@
 
 ## Workflows
 
-[`ci.yml`](workflows/ci.yml) is the single repository-owned workflow. On every PR, merge group, and push to `main`, `master`, or `develop`, `preflight` runs before API checks, E2E scope selection, and the complete browser/API smoke suite. The remaining frontend checks run independently. No path exclusions apply. The `main` ruleset requires all seven checks listed under Security settings and rollback for pull requests targeting `main`.
+[`ci.yml`](workflows/ci.yml) is the single repository-owned workflow. On every PR, merge group, and push to `main`, `master`, or `develop`, `preflight` runs before API checks, E2E scope selection, and the complete browser/API smoke suite. The remaining frontend checks run independently. No path exclusions apply. The `main` ruleset requires all nine checks listed under Security settings and rollback for pull requests targeting `main`.
 
 Pull-request label changes also trigger the workflow so `skip-changelog` takes effect immediately. Any label change reruns the required jobs.
 
@@ -29,11 +29,11 @@ The previous merged-main E2E run `39458747765` measured `6m22s` inside the regre
 
 All Linux jobs use GitHub-hosted `ubuntu-26.04` x64. Pull-request CI checks the disposable development database through `mise run doctor`; the full release tier also runs doctor weekly or by manual request.
 
-The `gold-standard` job runs after the required application, E2E, and Docker jobs on pull requests, merge groups, and protected-main pushes. It records an observation result and does not replace or add to the seven required ruleset checks. It fails on failed, cancelled, skipped, missing, or stale evidence. Workflow job results are bound to the current run's candidate commit. Pull requests and merge groups require the GitHub Code Scanning app (`57789`) check to match the source commit. On protected-main pushes, GitHub's managed CodeQL setup emits per-language `Analyze (...)` jobs from the GitHub Actions app (`15368`) rather than the Code Scanning umbrella check. The evaluator requires the exact current set (`Analyze (actions)`, `Analyze (javascript-typescript)`, and `Analyze (python)`) to be successful on the pushed commit and part of the same check suite. It waits up to five minutes and fails closed if either evidence form is missing or cannot be read.
+The `gold-standard` job runs after the required application, E2E, and Docker jobs on pull requests, merge groups, and protected-main pushes. It records the aggregate result and is one of the nine required ruleset checks. It fails on failed, cancelled, skipped, missing, or stale evidence. Workflow job results are bound to the current run's candidate commit. Pull requests and merge groups require the GitHub Code Scanning app (`57789`) check to match the source commit. On protected-main pushes, GitHub's managed CodeQL setup emits per-language `Analyze (...)` jobs from the GitHub Actions app (`15368`) rather than the Code Scanning umbrella check. The evaluator requires the exact current set (`Analyze (actions)`, `Analyze (javascript-typescript)`, and `Analyze (python)`) to be successful on the pushed commit and part of the same check suite. It waits up to five minutes and fails closed if either evidence form is missing or cannot be read.
 
 The evaluator accepts a Docker or CodeQL inapplicable result only when the exact base-to-candidate diff contains allowlisted Markdown documentation, and the proof matches the candidate commit, tree, base, and changed-path digest. Empty, unknown, binary, workflow, source, dependency, runtime, database, deployment, or Docker changes remain applicable. The Docker qualification job currently runs for every pull request, merge group, and protected-main push, so the documentation-only exception is used only if a future workflow condition explicitly skips it.
 
-The aggregate evidence artifact records each check state, revision, source app, run link, candidate tree, and any inapplicability proof for 14 days. The Docker qualification and independent consumer also expose the exact source commit, tree, workflow run, attempt, and archive digest; the aggregate blocks if those identities are missing or disagree. This observation is not an enforcement boundary while the workflow and evaluator remain editable by the pull request. The trust-boundary and required-check transition are assigned to Loop 04D. The existing `CodeQL` check remains independently required by the main ruleset.
+The aggregate evidence artifact records each check state, revision, source app, run link, candidate tree, and any inapplicability proof for 14 days. The Docker qualification and independent consumer also expose the exact source commit, tree, workflow run, attempt, and archive digest; the aggregate blocks if those identities are missing or disagree. Because this repository is user-owned with no independent workflow source, the workflow and evaluator remain editable by a pull request. Owner risk acceptance was recorded for that residual self-weakening risk before the `Docker Compose release candidate qualification` and `gold-standard` contexts were added to the main ruleset; see the Loop 04 closure evidence. The existing `CodeQL` check remains independently required by the main ruleset.
 
 ## Toolchain and dependency setup
 
@@ -75,10 +75,11 @@ Workflow jobs default to `contents: read`. Docker qualification retains a featur
 
 The active [`main` ruleset](https://github.com/daoistmadness/operatoros/rules/24918867) requires pull requests and strict, up-to-date status checks. It requires zero approving reviews, no code-owner review, and no last-push approval. It has no bypass actors, including administrators, and blocks branch deletion and force-push. This is ruleset enforcement; the classic branch-protection endpoint can return 404 even while these rules apply. The repository has a personal-account owner, so there is no parent organization ruleset.
 
-The active `main` ruleset requires these seven checks from their trusted GitHub integrations:
+The active `main` ruleset requires these nine checks from their trusted GitHub integrations:
 
 - `api`, `frontend`, and `preflight` (GitHub Actions, app ID `15368`);
 - `Select E2E scope`, `E2E full regression`, and `E2E regression result` (GitHub Actions, app ID `15368`);
+- `Docker Compose release candidate qualification` and `gold-standard` (GitHub Actions, app ID `15368`);
 - `CodeQL` (GitHub Code Scanning, app ID `57789`).
 
 `preflight` covers relative Markdown links, Markdown organization and index, the changelog rule, agent-skill validation, and Intent maintainer review. `api` covers frozen installation, the security audit, hk lint/architecture, Turbo workspace typechecks/tests (including security behavior)/production build, development-launcher typecheck, synthetic SQLite migration/fresh-schema tests, runtime health, TypeBox, architecture fixtures, and contract boundaries. `frontend` covers dependency consistency, package-manager regressions, UI/web boundaries, OpenAPI drift, documentation checker fixtures, current developer guidance, and the tarball consumer smoke test. No production credentials or real student data are needed. Weekly/manual full release validation remains an additional gate, not a required PR check that is skipped on ordinary PRs.
@@ -116,9 +117,7 @@ exact pushed commit. The job records the candidate commit and Git tree, verifies
 the checkout again after qualification, and passes this identity with the
 checksummed archive to a separate GitHub-hosted consumer. The consumer verifies
 that its checkout and run identity match the qualification artifact before
-loading the exact images. These Docker jobs are observation-mode checks and are
-not required status contexts yet; a failure is recorded as a failure and is not
-a qualification pass.
+loading the exact images. Both Docker jobs run on every pull request, merge group, and protected-main push; the qualification job is itself a required status context, and the `gold-standard` required aggregate fails when the isolated consumer does not succeed.
 
 Candidate finalization downloads Trivy's vulnerability database once, records
 its schema version, update time, next-update deadline, download time, and scan

@@ -3,11 +3,11 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "9f663b7ac8c5a70933348fcc45ded05a7c6055b17706c9f3f85ea474ef001ea1",
+      "fingerprint": "396995b69ee1faeb60b53e27a0b048de486a219721d3cd93b54ca28caf7d21f1",
       "snapshot": {
-        ".github/CI.md": "4a02261562bf45b201f9ebf3bd67fe78eea094464d55ab96c35f015e6bd7902c",
+        ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
         ".github/workflows/ci.yml": "3ab840a95746b12049a01d6cf082fee5ff0e87370c6af900ac24b915ebb858a4",
-        "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
+        "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
         "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
@@ -44,19 +44,19 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "4509c292fb772d7e85ceab6bcd56c461826a9267",
+      "head": "a359ae81546e05cff2d6d1910c551d9f94ecd667",
       "outcome": "no-change",
-      "reason": "Loop 04E scheduled artifact path correction changes executable workflow and verifier behavior, not Elysia guidance or maintainer artifact planning; current guidance remains accurate.",
+      "reason": "Documentation-only update: required-check list and trust-boundary record changed; no skill guidance or examples changed.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 4509c292fb772d7e85ceab6bcd56c461826a9267"
+        "Changed: .github/CI.md, AGENTS.md at a359ae81546e05cff2d6d1910c551d9f94ecd667"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "139ad66d518c327d3877c2e20a6d3c25cd9fa72a38156fdfb42985ab06d52d1b",
+      "fingerprint": "7fd6b7b80dd1f4480453eb2d24a590e650c71d3f988afc4fe0d17709b2b0a9b0",
       "snapshot": {
-        ".github/CI.md": "4a02261562bf45b201f9ebf3bd67fe78eea094464d55ab96c35f015e6bd7902c",
+        ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
         ".github/workflows/ci.yml": "3ab840a95746b12049a01d6cf082fee5ff0e87370c6af900ac24b915ebb858a4",
-        "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
+        "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
         "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "4509c292fb772d7e85ceab6bcd56c461826a9267",
+      "head": "a359ae81546e05cff2d6d1910c551d9f94ecd667",
       "outcome": "no-change",
-      "reason": "Loop 04E scheduled artifact path correction changes executable workflow and verifier behavior, not Elysia guidance or maintainer artifact planning; current guidance remains accurate.",
+      "reason": "Documentation-only update: required-check list and trust-boundary record changed; no skill guidance or examples changed.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 4509c292fb772d7e85ceab6bcd56c461826a9267"
+        "Changed: .github/CI.md, AGENTS.md at a359ae81546e05cff2d6d1910c551d9f94ecd667"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -592,15 +592,15 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "f78909a9b8685eaab8c329b45e25d8458a4d2128ab048eb982ee80440fe35ace",
+      "fingerprint": "3839821441ab22f339ff3974761558142f6feca5895dc9ad56610dce390ec8e5",
       "snapshot": {
-        "README.md": "9e84915fe858fe0c2d6e589a7e72973cc2f49c466679304517bf986446837877"
+        "README.md": "06a1c76b4e6cde5559434a6a23577780445b90dcf1d4d87db47df14e428ac631"
       },
-      "head": "24cee45795931f6a43d6dd5b197e2f8d247277ad",
+      "head": "a359ae81546e05cff2d6d1910c551d9f94ecd667",
       "outcome": "no-change",
-      "reason": "The README change corrects the repository required-check list to include the existing preflight check. This is CI governance, not Elysia framework or package guidance.",
+      "reason": "Documentation-only update: required-check list and trust-boundary record changed; no skill guidance or examples changed.",
       "evidence": [
-        "Compared the README diff with .github/CI.md and the current workflow check identities; no Elysia-specific facts or skill sources changed."
+        "Changed: README.md at a359ae81546e05cff2d6d1910c551d9f94ecd667"
       ]
     },
     "source:apps/api/src/backup-cli-runner.ts": {
@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "a74f4358efc66fce4799a9ddde2f626a7a92c3fd901d68a92272cc0120315067",
+      "fingerprint": "8aeeca6909d8d45e1a616c730d297ab2e681edf415c115fad7e6f713a9610786",
       "snapshot": {
-        "CHANGELOG.md": "096b8922ed73ecbd5a03d8b790917b2473818a28de5150a0decd347dee33ae7b"
+        "CHANGELOG.md": "22a3c0e1ec425ea9ce25603147fbb6bb0dd8a24e408b7db19476a75271d6c162"
       },
-      "head": "07ff5c12701cd1ad5a1374fa3e4f16617c3d569f",
+      "head": "abe533a47a82d0e54e851892d186112bb99a0454",
       "outcome": "no-change",
-      "reason": "CHANGELOG.md only adds assigned PR #513 reference to the existing Loop 04E entry; no skill guidance changed.",
+      "reason": "Documentation-only changelog PR-number reference; no skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 07ff5c12701cd1ad5a1374fa3e4f16617c3d569f"
+        "Changed: CHANGELOG.md at abe533a47a82d0e54e851892d186112bb99a0454"
       ]
     },
     "source:COMMANDS.md": {

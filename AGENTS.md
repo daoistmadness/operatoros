@@ -362,7 +362,7 @@ Follow the repository Git and merge policies in this document and [CONTRIBUTING.
 - Never amend, rebase, squash locally, force-push, or push directly to `main`.
 - Never use `--admin` or `--no-verify` to bypass failing checks.
 - Authorized PRs use GitHub squash merge with `--match-head-commit`; auto-merge may wait for checks.
-- Zero human approvals does not remove technical gates. CI required checks are mandatory: `preflight`, `frontend`, `api`, `Select E2E scope`, `E2E full regression`, `E2E regression result`, and `CodeQL`.
+- Zero human approvals does not remove technical gates. CI required checks are mandatory: `preflight`, `frontend`, `api`, `Select E2E scope`, `E2E full regression`, `E2E regression result`, `Docker Compose release candidate qualification`, `gold-standard`, and `CodeQL`.
 - Follow two-attempt focused correction limit before escalating.
 - Worktrunk does not reclaim Docker images, build caches, containers, or volumes. Never use `docker system prune -a` or `docker compose down -v` as cleanup shortcuts. Docker disk reclamation requires a separate scoped plan and authorization.
 - When the primary checkout is behind upstream, synchronize through the safe fast-forward procedure. Do not remove the `PRIMARY_CHECKOUT_BEHIND_ORIGIN` safeguard or introduce hidden automatic Git mutations.
@@ -472,7 +472,7 @@ flowchart LR
 - **Exit condition:** Scoped change is implemented, required validation passes, and PR is ready for review.
 
 ### Phase 2 — Merge Protected PR
-- Verify exact reviewed PR HEAD, resolve blocking findings, confirm all required ruleset checks (`preflight`, `api`, `frontend`, `Select E2E scope`, `E2E full regression`, `E2E regression result`, `CodeQL`), preserve `--match-head-commit` squash discipline without `--admin`/`--no-verify` bypass, and verify resulting protected-main commit and post-merge CI (G12).
+- Verify exact reviewed PR HEAD, resolve blocking findings, confirm all required ruleset checks (`preflight`, `api`, `frontend`, `Select E2E scope`, `E2E full regression`, `E2E regression result`, `Docker Compose release candidate qualification`, `gold-standard`, `CodeQL`), preserve `--match-head-commit` squash discipline without `--admin`/`--no-verify` bypass, and verify resulting protected-main commit and post-merge CI (G12).
 - **Note:** Ordinary PR merge and CI pass do **not** qualify a release candidate or authorize production deployment.
 - **Exit condition:** Accepted change exists on protected `main` with established SHA and passing post-merge checks.
 
