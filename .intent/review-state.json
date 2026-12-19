@@ -3,10 +3,10 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "cd90da7426963ca52706b46f25b4a18e6db7568524f24493d8f244267337865a",
+      "fingerprint": "7403c7db502cb079a1aa44b2d83b68643a24e06966f22b42f9722fe29fb35f55",
       "snapshot": {
-        ".github/CI.md": "5a3130af6a984dc996d73e52c48125c88645cb1f7527a5f81fad006d752759f8",
-        ".github/workflows/ci.yml": "f228200e22c15dfd76de9ab530a0502026c142cf563b77981809468f35a34c6c",
+        ".github/CI.md": "4a02261562bf45b201f9ebf3bd67fe78eea094464d55ab96c35f015e6bd7902c",
+        ".github/workflows/ci.yml": "40eb652ee531104282d95f4ae4471a197bfa5a20800818b9dee6746ce4088275",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0",
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
       "outcome": "no-change",
-      "reason": "Loop 04 CodeQL gate correction changes CI policy, its focused tests, and CI documentation only; the Elysia skill and planning records need no guidance change.",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
       "evidence": [
-        "Changed: .github/CI.md at 64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0"
+        "Changed: .github/CI.md, .github/workflows/ci.yml at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "46dca0f4e08492a8247d5cf12836f1dfb6fc207439bf2890118ae219203a44ba",
+      "fingerprint": "80bd79977213e6bf332cb93faddfbb7dc97a3aafe5cb1729f23736499afcb6c6",
       "snapshot": {
-        ".github/CI.md": "5a3130af6a984dc996d73e52c48125c88645cb1f7527a5f81fad006d752759f8",
-        ".github/workflows/ci.yml": "f228200e22c15dfd76de9ab530a0502026c142cf563b77981809468f35a34c6c",
+        ".github/CI.md": "4a02261562bf45b201f9ebf3bd67fe78eea094464d55ab96c35f015e6bd7902c",
+        ".github/workflows/ci.yml": "40eb652ee531104282d95f4ae4471a197bfa5a20800818b9dee6746ce4088275",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0",
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
       "outcome": "no-change",
-      "reason": "Loop 04 CodeQL gate correction changes CI policy, its focused tests, and CI documentation only; the Elysia skill and planning records need no guidance change.",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
       "evidence": [
-        "Changed: .github/CI.md at 64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0"
+        "Changed: .github/CI.md, .github/workflows/ci.yml at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "e425f44b52d067c572dd721e9924895348577a14cac39acf9e6990f6ec612de4",
+      "fingerprint": "a74f4358efc66fce4799a9ddde2f626a7a92c3fd901d68a92272cc0120315067",
       "snapshot": {
-        "CHANGELOG.md": "dc75c957b06865a2dcb828276f49397e961648b35ba74357a9318c63dfaff2bf"
+        "CHANGELOG.md": "096b8922ed73ecbd5a03d8b790917b2473818a28de5150a0decd347dee33ae7b"
       },
-      "head": "ca04d94faf57520088dc65b8310b605d5df3ab7e",
+      "head": "07ff5c12701cd1ad5a1374fa3e4f16617c3d569f",
       "outcome": "no-change",
-      "reason": "The PR-number changelog update records this CI policy correction; it does not change library or agent-skill guidance.",
+      "reason": "CHANGELOG.md only adds assigned PR #513 reference to the existing Loop 04E entry; no skill guidance changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at ca04d94faf57520088dc65b8310b605d5df3ab7e"
+        "Changed: CHANGELOG.md at 07ff5c12701cd1ad5a1374fa3e4f16617c3d569f"
       ]
     },
     "source:COMMANDS.md": {
@@ -7034,15 +7034,15 @@
       ]
     },
     "source:scripts/tests/test-scope.test.ts": {
-      "fingerprint": "bb6345bbe2f188d9dae15d9c5bdee823914c2b710c207c87a58243679c4ff180",
+      "fingerprint": "ad055306ad4f6072e312e54a157d79287dc54ff6c38bed14ee0718f898ebfb61",
       "snapshot": {
-        "scripts/tests/test-scope.test.ts": "cd87470394684cf9f23bfcee6b61015906a7d09430048a8560c18031ddd402c5"
+        "scripts/tests/test-scope.test.ts": "1cd63246f0d2a74273d8e25addbad5d36d2083fcadfb09677b0bdb49cb14a971"
       },
-      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
       "outcome": "no-change",
-      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
       "evidence": [
-        "Changed: scripts/tests/test-scope.test.ts at ce0845523ef6e1aba636ad73852316409ab179af"
+        "Changed: scripts/tests/test-scope.test.ts at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     },
     "source:apps/web/src/components/AppShell.auth-transitions.test.tsx": {
@@ -9907,15 +9907,15 @@
       ]
     },
     "source:scripts/tests/test_release_bundle.py": {
-      "fingerprint": "64ade0449609e7e02ade713ec0e3093f7b8280a6b59c03e95d49c818a8ee6443",
+      "fingerprint": "8a3f4a54ceb2e747d97439dff010f79729a9625cf7e6beda9b92e730d14f1c68",
       "snapshot": {
-        "scripts/tests/test_release_bundle.py": "07facbe90c26f85ab7d9662854bbd99eda8c4758b64deb2bfe8d58ded826574d"
+        "scripts/tests/test_release_bundle.py": "ced33d5165386b9175ae41e79254c418ca0b250230b6cdfdaeddf9483af21c9c"
       },
-      "head": "77797cd35d1a0d5516fea3abdf6de71bc10e1e90",
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
       "outcome": "no-change",
-      "reason": "This scoped GitHub Actions workflow and Python regression test change fixes Docker candidate output-path ordering; it does not alter Elysia skill guidance or library maintainer planning.",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
       "evidence": [
-        "Changed: scripts/tests/test_release_bundle.py at 77797cd35d1a0d5516fea3abdf6de71bc10e1e90"
+        "Changed: scripts/tests/test_release_bundle.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     },
     "source:apps/web/src/lib/cn.ts": {
@@ -10825,27 +10825,27 @@
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "ab2b0b0b317a7cf2d60a7036fef905506dbc941730347095331974e509393419",
+      "fingerprint": "f476c14ef95392442580f0ae5a7ca317a7a8661071745011e4fd519bc1d3b282",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "b516a90c7746d41791cad6785169244c1c9e2947bbcd328bb4e8d744ecccc9f4"
+        "scripts/docker-candidate-release.py": "88e30ae07218f423c36ab491f15defbe681d3fd3bf438636a8c1e68f560d9f2f"
       },
-      "head": "7c5415630b58b65f01651fa98dd984a7263cb0d9",
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
       "outcome": "no-change",
-      "reason": "Docker candidate consumer admission is a Python workflow policy change; no packaged skill guidance is mapped or affected.",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 7c5415630b58b65f01651fa98dd984a7263cb0d9"
+        "Changed: scripts/docker-candidate-release.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "30db9b4df8ed661a69913cc6d366f1967c5baf8987e045753f09234bcc330c3f",
+      "fingerprint": "3adb3ef312efcb38f8640c61ba77d0318b7a4696407f00e14298e4fe9eab63dc",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "799dc7ceb3fec4f11279e8fd04448bc0c5a4995bca724acdf0f971d151f48edc"
+        "scripts/tests/test_docker_candidate_release.py": "6b3406d019ee150086cf3d3a8b5e6132ded2abed7c445b38309009fdc0d5edad"
       },
-      "head": "7c5415630b58b65f01651fa98dd984a7263cb0d9",
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
       "outcome": "no-change",
-      "reason": "Docker candidate consumer admission is a Python workflow policy change; no packaged skill guidance is mapped or affected.",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at 7c5415630b58b65f01651fa98dd984a7263cb0d9"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
@@ -11362,16 +11362,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "92307fbcb26d081155e6f6edacd7c84be41fe4d9a2aa9bc6f9ef69eacb9cec9f",
+      "fingerprint": "89f5ed1b6c3182ec9ce0fa5fd49a9c9ac88e823d5c0f2a30054e473fc2276505",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "b0a4d58634b417c9f8fd307c013c35dc05eba34304fa441b495cbd4ac1d27303"
+        "scripts/tests/test_docker_deploy.py": "290ed9c70fc90b8b1336d07913d4bee9058108e9eaa826ecca746ba126cf7a0a"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: scripts/tests/test_docker_deploy.py at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
+        "Changed: scripts/tests/test_docker_deploy.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {
@@ -13944,27 +13943,27 @@
       ]
     },
     "source:scripts/docker-candidate-context.py": {
-      "fingerprint": "a3921540dcee3bd7e944d0d365a22cc05283a50cf8f33aa91cae7e64932b289e",
+      "fingerprint": "d4f978a091741b68613b8e0b51e57a7fbedd6c90a203eecc6a207e19f70e63bd",
       "snapshot": {
-        "scripts/docker-candidate-context.py": "94e833054cd859b6d89de1d39ac49f80a2eb738d22e049956acdb69e1e4145a4"
+        "scripts/docker-candidate-context.py": "677cde7624250ec245aa92eb4c03b037c2c8b311559f47d0b6ffb46ef42476d1"
       },
-      "head": "4fe8d0506a3c9e443d8856772afa9f758f7fcadb",
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
       "outcome": "no-change",
-      "reason": "Loop 04 Docker qualification wiring, its identity helper and workflow policy tests do not change Elysia skill guidance or library maintainer planning records; no library authoring work was in scope.",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
       "evidence": [
-        "Changed: scripts/docker-candidate-context.py at 4fe8d0506a3c9e443d8856772afa9f758f7fcadb"
+        "Changed: scripts/docker-candidate-context.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     },
     "source:scripts/tests/test_docker_candidate_context.py": {
-      "fingerprint": "998a923ebbaa837ca0463cd5f82770210ab11b7a7ab726a8a4dbbd11878c7bee",
+      "fingerprint": "1bf3fd07b373815e0bc6d2009e60a1ba5d292189bdc911893306f629cbb7f604",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_context.py": "7ff9e1a84967432c8752dd3de9dac7f0d72b9f2258c9c8f6742b9ac57069b744"
+        "scripts/tests/test_docker_candidate_context.py": "e9606ebdb91af43a96f4c036f8ab27ba73773d55209df905e8e983ae4a5c772a"
       },
-      "head": "77797cd35d1a0d5516fea3abdf6de71bc10e1e90",
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
       "outcome": "no-change",
-      "reason": "This scoped GitHub Actions workflow and Python regression test change fixes Docker candidate output-path ordering; it does not alter Elysia skill guidance or library maintainer planning.",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_context.py at 77797cd35d1a0d5516fea3abdf6de71bc10e1e90"
+        "Changed: scripts/tests/test_docker_candidate_context.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     },
     "source:.github/scripts/gold-standard-gate.py": {
@@ -13989,6 +13988,42 @@
       "reason": "Loop 04 CodeQL gate correction changes CI policy, its focused tests, and CI documentation only; the Elysia skill and planning records need no guidance change.",
       "evidence": [
         "Changed: scripts/tests/test_gold_standard_gate.py at 64ef1ec7e49c2bcbe73ef10f78acf54a3285c5b0"
+      ]
+    },
+    "source:.github/dependabot.yml": {
+      "fingerprint": "10f6987c57e002f19ef4b7bdb1ca17cfca6ddfdc1069604a0b2a3b23b4452f30",
+      "snapshot": {
+        ".github/dependabot.yml": "ecfaf3a197b54adbaff867e1e6ad8cd90732effd8c72ec1a8778099bdf13842a"
+      },
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "outcome": "no-change",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "evidence": [
+        "Changed: .github/dependabot.yml at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+      ]
+    },
+    "source:scripts/docker-candidate-scheduled-scan.py": {
+      "fingerprint": "3d22e740d35a8e582dd2d9fd52e3ad3d99f371b2bd23c48c91a89b65f92d42d4",
+      "snapshot": {
+        "scripts/docker-candidate-scheduled-scan.py": "2e713e2151a847fa44b085721dbec7638843391e592595405672abaf2c82f6f7"
+      },
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "outcome": "no-change",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "evidence": [
+        "Changed: scripts/docker-candidate-scheduled-scan.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+      ]
+    },
+    "source:scripts/tests/test_docker_candidate_scheduled_scan.py": {
+      "fingerprint": "12591c1160248ad727a5369d59a89092f57e401b2d3870c46cefafdb549556cb",
+      "snapshot": {
+        "scripts/tests/test_docker_candidate_scheduled_scan.py": "4cfc6ce9a39ffd26dde08c09541ac995ffd2818a019eaa8a950d7faf2930f8a4"
+      },
+      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "outcome": "no-change",
+      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "evidence": [
+        "Changed: scripts/tests/test_docker_candidate_scheduled_scan.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
       ]
     }
   }

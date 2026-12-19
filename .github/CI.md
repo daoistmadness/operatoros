@@ -6,7 +6,7 @@
 
 Pull-request label changes also trigger the workflow so `skip-changelog` takes effect immediately. Any label change reruns the required jobs.
 
-The Monday schedule runs the dependency audit. The Wednesday schedule and manual dispatch run full release validation, including the dependency audit; manual dispatch also runs preflight before the complete browser/API smoke suite. Scheduled release and audit jobs do not depend on preflight. CodeQL, Dependabot Updates, and Dependency Graph are separate GitHub-managed workflows and remain enabled.
+The daily schedule runs the dependency audit and rescans the newest successful push or Wednesday scheduled Docker candidate for the exact current protected-main commit. The scan verifies the source tree, workflow event, run and attempt, artifact identity, and archive digest before refreshing Trivy's vulnerability database and scanning both images. The Wednesday schedule also runs full release validation and a clean Docker candidate qualification. Scheduled release and audit jobs do not depend on preflight. A main-only manual dispatch can run the candidate rescan without repeating full release validation. Dependabot checks Bun, Docker Containerfiles, Docker Compose images, and GitHub Actions weekly; CodeQL and Dependency Graph remain separate GitHub-managed workflows.
 
 A manual dispatch on a non-main ref builds that exact source commit as an
 ephemeral OCI image, generates Trivy SBOM/scan reports, and probes SQLite in
@@ -39,7 +39,7 @@ The aggregate evidence artifact records each check state, revision, source app, 
 
 [`actions/setup-bun`](actions/setup-bun/action.yml) reads the exact Mise version from `min_version` in [`mise.toml`](../mise.toml), downloads the corresponding pinned release asset with the workflow's read-only `contents` token, and verifies the archive and extracted binary against the release's Minisign-verified checksums. CI currently uses Mise 2026.12.6. It then installs the tools in [`mise.toml`](../mise.toml) and [`mise.lock`](../mise.lock), verifies Bun 1.4.5, hk 2.8.1, Node.js 24.19.0, and the Turbo version declared by the root package manifest and lockfile, then runs `bun install --frozen-lockfile` from the repository root. The action works in jobs with a different default working directory. A version change must update the release asset ID and both checksums in the action; the runtime version assertion fails if those values no longer match the repository minimum.
 
-External actions use verified full commit SHAs. The workflow pins `actions/checkout` v7.0.1, `jdx/mise-action` v5.1.1, `actions/cache` v6.1.0, and `actions/upload-artifact` v6.0.0. Dependabot checks GitHub Actions references weekly.
+External actions use verified full commit SHAs. The workflow pins `actions/checkout` v7.0.1, `jdx/mise-action` v5.1.1, `actions/cache` v6.1.0, and `actions/upload-artifact` v6.0.0. Dependabot checks Bun, Docker Containerfiles, and GitHub Actions weekly.
 
 ## Caching
 
@@ -119,6 +119,18 @@ that its checkout and run identity match the qualification artifact before
 loading the exact images. These Docker jobs are observation-mode checks and are
 not required status contexts yet; a failure is recorded as a failure and is not
 a qualification pass.
+
+Candidate finalization downloads Trivy's vulnerability database once, records
+its schema version, update time, next-update deadline, download time, and scan
+time in the immutable candidate manifest, then scans both images against that
+same database snapshot. Candidate verification rejects missing, expired, or
+stale database evidence. The daily rescan keeps the prior artifact immutable
+and retains a separate report with the current database identity, exact image
+config digests, vulnerability reports, package SBOMs, and their hashes. It
+reports the deployed artifact digest as `UNKNOWN` when no repository evidence
+supplies one. The scheduled workflow does not access production. The daily
+scan and weekly rebuild remain observation evidence and do not add required
+checks or publish a production release.
 
 The candidate job uses the existing Docker Compose qualification with synthetic
 SQLite data and random credentials, validates runtime and routes, switches to a
