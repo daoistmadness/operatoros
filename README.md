@@ -264,7 +264,9 @@ Per the active branch protection ruleset for `main`, merging requires all of the
 4. `Select E2E scope` (GitHub Actions E2E)
 5. `E2E full regression` (GitHub Actions E2E)
 6. `E2E regression result` (GitHub Actions E2E)
-7. `CodeQL` (GitHub Code Scanning)
+7. `Docker Compose release candidate qualification` (GitHub Actions Docker)
+8. `gold-standard` (GitHub Actions aggregate qualification)
+9. `CodeQL` (GitHub Code Scanning)
 
 ### Local Quality & Verification Commands
 
