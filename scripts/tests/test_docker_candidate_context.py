@@ -111,6 +111,15 @@ class DockerCandidateContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "limited to protected main"):
             build("push", {"before": BEFORE, "after": SHA}, ref="refs/heads/develop")
 
+    def test_scheduled_qualification_is_limited_to_protected_main(self):
+        value = build("schedule", {}, ref="refs/heads/main")
+        self.assertEqual(value["event_name"], "schedule")
+        self.assertEqual(value["candidate"]["kind"], "protected_main_commit")
+        self.assertEqual(value["candidate"]["sha"], SHA)
+
+        with self.assertRaisesRegex(ValueError, "scheduled Docker qualification is limited"):
+            build("schedule", {}, ref="refs/heads/develop")
+
     def test_manual_and_reusable_workflows_record_exact_selected_revision(self):
         for event_name in ("workflow_dispatch", "workflow_call"):
             with self.subTest(event_name=event_name):

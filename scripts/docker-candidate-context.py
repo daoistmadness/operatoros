@@ -101,6 +101,10 @@ def github_identity(
             "push_before_sha": before,
             "push_after_sha": after,
         }
+    elif event_name == "schedule":
+        if github_ref != "refs/heads/main":
+            raise ValueError("scheduled Docker qualification is limited to protected main")
+        event_identity = {"kind": "protected_main_commit"}
     elif event_name in {"workflow_dispatch", "workflow_call"}:
         event_identity = {
             "kind": "explicit_workflow_revision",

@@ -1,4 +1,5 @@
 from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
 import importlib.util
 import io
 import json
@@ -162,7 +163,132 @@ def report_pair(image_id, *, severity=None):
     return json.dumps(scan).encode(), json.dumps(sbom).encode()
 
 
+def database_evidence():
+    checked = datetime.now(timezone.utc)
+    return {
+        "version": 2,
+        "updated_at": (checked - timedelta(hours=1)).isoformat().replace("+00:00", "Z"),
+        "next_update": (checked + timedelta(hours=12)).isoformat().replace("+00:00", "Z"),
+        "downloaded_at": (checked - timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
+        "checked_at": checked.isoformat().replace("+00:00", "Z"),
+    }
+
+
 class DockerCandidateReleaseTests(unittest.TestCase):
+    def test_refreshes_and_records_trivy_database_identity(self):
+        now = datetime.now(timezone.utc)
+        metadata = {
+            "Version": 2,
+            "UpdatedAt": (now - timedelta(hours=1)).isoformat().replace("+00:00", "Z"),
+            "NextUpdate": (now + timedelta(hours=12)).isoformat().replace("+00:00", "Z"),
+            "DownloadedAt": (now - timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            cache = root / "cache"
+            diagnostics = root / "candidate"
+            diagnostics.mkdir()
+
+            def refresh(command, *, capture_output, text, check, timeout):
+                self.assertEqual(command[-2:], ["image", "--download-db-only"])
+                self.assertIn(release.SCANNER, command)
+                database_dir = cache / "db"
+                database_dir.mkdir(parents=True)
+                (database_dir / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+                return subprocess.CompletedProcess(command, 0, "", "")
+
+            with patch.object(release.subprocess, "run", side_effect=refresh):
+                evidence = release.refresh_vulnerability_database(cache, diagnostics)
+
+        self.assertEqual(evidence["version"], 2)
+        self.assertEqual(evidence["updated_at"], metadata["UpdatedAt"])
+        self.assertEqual(evidence["downloaded_at"], metadata["DownloadedAt"])
+        self.assertTrue(evidence["next_update"] > evidence["checked_at"])
+
+    def test_rescan_keeps_archive_immutable_and_records_new_findings(self):
+        files, manifest, api_digest, caddy_digest = fixture()
+
+        signed_files, _ = release.collect_security_evidence(
+            files, manifest, SOURCE, "Version: synthetic", database_evidence(),
+            lambda role, archive, image_id: report_pair(image_id),
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "candidate.tar"
+            release.write_archive(archive, signed_files)
+            original_archive = archive.read_bytes()
+            scanner_version = subprocess.CompletedProcess([], 0, "Version: synthetic\n", "")
+            for finding in (None, "HIGH"):
+                report_path = root / f"rescan-{finding or 'clean'}.json"
+                expected_digest = {
+                    "api": api_digest,
+                    "caddy": caddy_digest,
+                }
+
+                def rescan(role, *_args):
+                    scan_bytes, sbom_bytes = report_pair(
+                        expected_digest[role], severity=finding if role == "caddy" else None
+                    )
+                    reports = _args[1]
+                    reports.mkdir(parents=True, exist_ok=True)
+                    (reports / "scan.json").write_bytes(scan_bytes)
+                    (reports / "sbom.cdx.json").write_bytes(sbom_bytes)
+                    return scan_bytes, sbom_bytes
+
+                with self.subTest(finding=finding), patch.object(
+                    release.subprocess, "run", return_value=scanner_version
+                ), patch.object(
+                    release, "refresh_vulnerability_database", return_value=database_evidence()
+                ), patch.object(release, "run_trivy", side_effect=rescan):
+                    result = release.rescan_archive(archive, SOURCE, report_path)
+                    self.assertEqual(result["status"], "PASS" if finding is None else "FAIL")
+                    self.assertEqual(archive.read_bytes(), original_archive)
+                    saved_report = json.loads(report_path.read_text(encoding="utf-8"))
+                    self.assertEqual(saved_report["status"], result["status"])
+                    if finding is None:
+                        self.assertEqual(saved_report["images"]["api"]["config_digest"], api_digest)
+                        for role in ("api", "caddy"):
+                            image = saved_report["images"][role]
+                            scan_path = root / image["scan_report_path"]
+                            sbom_path = root / image["sbom_report_path"]
+                            self.assertEqual(release.sha256(scan_path.read_bytes()), image["scan_sha256"])
+                            self.assertEqual(release.sha256(sbom_path.read_bytes()), image["sbom_sha256"])
+                    else:
+                        self.assertIn("unresolved HIGH/CRITICAL", saved_report["failure"])
+                        self.assertEqual(saved_report["vulnerability_database"]["version"], 2)
+                        release.validate_vulnerability_database(saved_report["vulnerability_database"])
+                        diagnostics = root / "release-diagnostics"
+                        self.assertTrue((diagnostics / "caddy-scan.json").is_file())
+                        self.assertTrue((diagnostics / "caddy-sbom.cdx.json").is_file())
+
+    def test_finalization_report_records_trivy_database_freshness(self):
+        files, _manifest, api_digest, caddy_digest = fixture()
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "candidate.tar"
+            release.write_archive(archive, files)
+            report_path = root / "compose-rehearsal.json"
+            report_path.write_text(json.dumps({"artifact": {"sha256": "pending"}}), encoding="utf-8")
+            scanner = subprocess.CompletedProcess([], 0, "Version: synthetic\n", "")
+            database = database_evidence()
+
+            def scan(role, _image_archive, report_dir, *_args):
+                expected_digest = api_digest if role == "api" else caddy_digest
+                scan_json, sbom_json = report_pair(expected_digest)
+                report_dir.mkdir(parents=True, exist_ok=True)
+                (report_dir / "scan.json").write_bytes(scan_json)
+                (report_dir / "sbom.cdx.json").write_bytes(sbom_json)
+                return scan_json, sbom_json
+
+            with patch.object(release.subprocess, "run", return_value=scanner), patch.object(
+                release, "refresh_vulnerability_database", return_value=database
+            ), patch.object(release, "run_trivy", side_effect=scan):
+                release.finalize(archive, SOURCE, report_path)
+
+            summary = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(summary["security_evidence"]["vulnerability_database"], database)
+
+
     def test_verifies_config_digests_from_docker_save_archive(self):
         files, manifest, api_digest, caddy_digest = fixture()
 
@@ -209,7 +335,7 @@ class DockerCandidateReleaseTests(unittest.TestCase):
             return report_pair(expected_id)
 
         packaged, final_manifest = release.collect_security_evidence(
-            files, manifest, SOURCE, "Version: synthetic", scan
+            files, manifest, SOURCE, "Version: synthetic", database_evidence(), scan
         )
 
         self.assertEqual(set(final_manifest["security_evidence"]["images"]), {"api", "caddy"})
@@ -225,7 +351,9 @@ class DockerCandidateReleaseTests(unittest.TestCase):
             return report_pair("sha256:" + "e" * 64)
 
         with self.assertRaisesRegex(ValueError, "Trivy scan image identity mismatch"):
-            release.collect_security_evidence(files, manifest, SOURCE, "Version: synthetic", scan)
+            release.collect_security_evidence(
+                files, manifest, SOURCE, "Version: synthetic", database_evidence(), scan
+            )
 
     def test_rejects_high_severity_findings(self):
         files, manifest, _api_digest, _caddy_digest = fixture()
@@ -234,7 +362,59 @@ class DockerCandidateReleaseTests(unittest.TestCase):
             return report_pair(expected_id, severity="HIGH" if role == "caddy" else None)
 
         with self.assertRaisesRegex(ValueError, "unresolved HIGH/CRITICAL"):
-            release.collect_security_evidence(files, manifest, SOURCE, "Version: synthetic", scan)
+            release.collect_security_evidence(
+                files, manifest, SOURCE, "Version: synthetic", database_evidence(), scan
+            )
+
+    def test_rejects_missing_stale_expired_and_timezone_free_database_evidence(self):
+        current = database_evidence()
+        raw = {
+            "Version": 2,
+            "UpdatedAt": current["updated_at"],
+            "NextUpdate": current["next_update"],
+            "DownloadedAt": current["downloaded_at"],
+        }
+        self.assertEqual(
+            release.normalize_vulnerability_database(raw, checked_at=datetime.fromisoformat(current["checked_at"].replace("Z", "+00:00"))),
+            current,
+        )
+        invalid = [
+            {key: value for key, value in raw.items() if key != "NextUpdate"},
+            raw | {"DownloadedAt": "2026-12-18T00:00:00Z"},
+            raw | {"NextUpdate": "2020-01-01T00:00:00Z"},
+            raw | {"UpdatedAt": "2026-12-19T09:00:00"},
+        ]
+        for metadata in invalid:
+            with self.subTest(metadata=metadata):
+                with self.assertRaises(ValueError):
+                    release.normalize_vulnerability_database(metadata, checked_at=datetime.fromisoformat(current["checked_at"].replace("Z", "+00:00")))
+
+    def test_verification_rejects_a_candidate_whose_database_has_expired(self):
+        files, manifest, _api_digest, _caddy_digest = fixture()
+
+        def scan(_role, _archive, expected_id):
+            return report_pair(expected_id)
+
+        packaged, final_manifest = release.collect_security_evidence(
+            files, manifest, SOURCE, "Version: synthetic", database_evidence(), scan
+        )
+        final_manifest["security_evidence"]["vulnerability_database"]["next_update"] = "2020-01-01T00:00:00Z"
+        packaged["manifest.json"] = (json.dumps(final_manifest, indent=2, sort_keys=True) + "\n").encode()
+        with tempfile.TemporaryDirectory() as temporary:
+            archive_path = Path(temporary) / "candidate.tar"
+            release.write_archive(archive_path, packaged)
+            with self.assertRaisesRegex(ValueError, "past its next-update deadline"):
+                release.verify_archive(archive_path, SOURCE)
+
+    def test_candidate_verification_rejects_a_stale_database_download(self):
+        evidence = database_evidence()
+        now = datetime.now(timezone.utc)
+        evidence["downloaded_at"] = (now - timedelta(hours=3)).isoformat().replace("+00:00", "Z")
+        evidence["checked_at"] = (now - timedelta(hours=2, minutes=59)).isoformat().replace("+00:00", "Z")
+        evidence["updated_at"] = (now - timedelta(hours=4)).isoformat().replace("+00:00", "Z")
+
+        with self.assertRaisesRegex(ValueError, "stale at candidate verification"):
+            release.validate_vulnerability_database(evidence)
 
     def test_verifies_archive_checksum_and_embedded_report_hashes(self):
         files, manifest, api_digest, caddy_digest = fixture()
@@ -242,7 +422,9 @@ class DockerCandidateReleaseTests(unittest.TestCase):
         def scan(_role, _archive, expected_id):
             return report_pair(expected_id)
 
-        packaged, _ = release.collect_security_evidence(files, manifest, SOURCE, "Version: synthetic", scan)
+        packaged, _ = release.collect_security_evidence(
+            files, manifest, SOURCE, "Version: synthetic", database_evidence(), scan
+        )
         with tempfile.TemporaryDirectory() as temporary:
             archive_path = Path(temporary) / "candidate.tar"
             release.write_archive(archive_path, packaged)
@@ -273,7 +455,9 @@ class DockerCandidateReleaseTests(unittest.TestCase):
         def scan(_role, _archive, expected_id):
             return report_pair(expected_id)
 
-        packaged, _ = release.collect_security_evidence(files, manifest, SOURCE, "Version: synthetic", scan)
+        packaged, _ = release.collect_security_evidence(
+            files, manifest, SOURCE, "Version: synthetic", database_evidence(), scan
+        )
         with tempfile.TemporaryDirectory() as temporary:
             archive_path = Path(temporary) / "candidate.tar"
             release.write_archive(archive_path, packaged)
