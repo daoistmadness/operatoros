@@ -230,9 +230,10 @@ def verify_download(selection_path: Path, artifact_dir: Path, source_sha: str, t
         raise ValueError("scheduled scan selection does not match the current checkout")
     if artifact_dir.is_symlink() or not artifact_dir.is_dir():
         raise ValueError("downloaded Docker candidate artifact directory is missing or unsafe")
-    candidate_root = artifact_dir / f"operatoros-docker-candidate-{run_id}-{attempt}"
-    if candidate_root.is_symlink() or not candidate_root.is_dir():
-        raise ValueError("downloaded Docker candidate attempt directory is missing or unsafe")
+    # The source workflow uploads multiple files from one candidate directory.
+    # actions/upload-artifact strips their least common ancestor, so download-artifact
+    # places those files directly in artifact_dir.
+    candidate_root = artifact_dir
     context_path = candidate_root / "qualification-context.json"
     if context_path.is_symlink() or not context_path.is_file():
         raise ValueError("downloaded Docker candidate qualification context is missing or unsafe")

@@ -3,10 +3,10 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "7403c7db502cb079a1aa44b2d83b68643a24e06966f22b42f9722fe29fb35f55",
+      "fingerprint": "9f663b7ac8c5a70933348fcc45ded05a7c6055b17706c9f3f85ea474ef001ea1",
       "snapshot": {
         ".github/CI.md": "4a02261562bf45b201f9ebf3bd67fe78eea094464d55ab96c35f015e6bd7902c",
-        ".github/workflows/ci.yml": "40eb652ee531104282d95f4ae4471a197bfa5a20800818b9dee6746ce4088275",
+        ".github/workflows/ci.yml": "3ab840a95746b12049a01d6cf082fee5ff0e87370c6af900ac24b915ebb858a4",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "head": "4509c292fb772d7e85ceab6bcd56c461826a9267",
       "outcome": "no-change",
-      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "reason": "Loop 04E scheduled artifact path correction changes executable workflow and verifier behavior, not Elysia guidance or maintainer artifact planning; current guidance remains accurate.",
       "evidence": [
-        "Changed: .github/CI.md, .github/workflows/ci.yml at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+        "Changed: .github/workflows/ci.yml at 4509c292fb772d7e85ceab6bcd56c461826a9267"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "80bd79977213e6bf332cb93faddfbb7dc97a3aafe5cb1729f23736499afcb6c6",
+      "fingerprint": "139ad66d518c327d3877c2e20a6d3c25cd9fa72a38156fdfb42985ab06d52d1b",
       "snapshot": {
         ".github/CI.md": "4a02261562bf45b201f9ebf3bd67fe78eea094464d55ab96c35f015e6bd7902c",
-        ".github/workflows/ci.yml": "40eb652ee531104282d95f4ae4471a197bfa5a20800818b9dee6746ce4088275",
+        ".github/workflows/ci.yml": "3ab840a95746b12049a01d6cf082fee5ff0e87370c6af900ac24b915ebb858a4",
         "AGENTS.md": "000dfdc5c2f27552f19142441243a321b2ba9d3b2387718fba41bed5131d5ace",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "head": "4509c292fb772d7e85ceab6bcd56c461826a9267",
       "outcome": "no-change",
-      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "reason": "Loop 04E scheduled artifact path correction changes executable workflow and verifier behavior, not Elysia guidance or maintainer artifact planning; current guidance remains accurate.",
       "evidence": [
-        "Changed: .github/CI.md, .github/workflows/ci.yml at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+        "Changed: .github/workflows/ci.yml at 4509c292fb772d7e85ceab6bcd56c461826a9267"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -14003,27 +14003,27 @@
       ]
     },
     "source:scripts/docker-candidate-scheduled-scan.py": {
-      "fingerprint": "3d22e740d35a8e582dd2d9fd52e3ad3d99f371b2bd23c48c91a89b65f92d42d4",
+      "fingerprint": "e080b95612244c0eae14fa33a5f07da919bb9dcae490049c5e85ba1d8dbb74d5",
       "snapshot": {
-        "scripts/docker-candidate-scheduled-scan.py": "2e713e2151a847fa44b085721dbec7638843391e592595405672abaf2c82f6f7"
+        "scripts/docker-candidate-scheduled-scan.py": "6402b9c2c02b73ffac2ca4731726fdb7e473938ddde0fb27c7886be80d3a9ca7"
       },
-      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "head": "4509c292fb772d7e85ceab6bcd56c461826a9267",
       "outcome": "no-change",
-      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "reason": "Loop 04E scheduled artifact path correction changes executable workflow and verifier behavior, not Elysia guidance or maintainer artifact planning; current guidance remains accurate.",
       "evidence": [
-        "Changed: scripts/docker-candidate-scheduled-scan.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+        "Changed: scripts/docker-candidate-scheduled-scan.py at 4509c292fb772d7e85ceab6bcd56c461826a9267"
       ]
     },
     "source:scripts/tests/test_docker_candidate_scheduled_scan.py": {
-      "fingerprint": "12591c1160248ad727a5369d59a89092f57e401b2d3870c46cefafdb549556cb",
+      "fingerprint": "a3219d6eb73c8eb88f5378adcc3d0af66feb4205b50cff8b044b4f0def75590c",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_scheduled_scan.py": "4cfc6ce9a39ffd26dde08c09541ac995ffd2818a019eaa8a950d7faf2930f8a4"
+        "scripts/tests/test_docker_candidate_scheduled_scan.py": "236a91e463e9ce2cb46fae60400550f6e216184494823e236d5c7b8bb06cb9cd"
       },
-      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "head": "4509c292fb772d7e85ceab6bcd56c461826a9267",
       "outcome": "no-change",
-      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "reason": "Loop 04E scheduled artifact path correction changes executable workflow and verifier behavior, not Elysia guidance or maintainer artifact planning; current guidance remains accurate.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_scheduled_scan.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+        "Changed: scripts/tests/test_docker_candidate_scheduled_scan.py at 4509c292fb772d7e85ceab6bcd56c461826a9267"
       ]
     }
   }

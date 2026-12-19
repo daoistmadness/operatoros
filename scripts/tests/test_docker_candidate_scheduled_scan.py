@@ -149,8 +149,6 @@ class ScheduledCandidateSelectionTests(unittest.TestCase):
             selection_path = root / "selection.json"
             artifact_dir = root / "artifact"
             artifact_dir.mkdir()
-            candidate_root = artifact_dir / "operatoros-docker-candidate-502-2"
-            candidate_root.mkdir()
             selection_path.write_text(json.dumps({
                 "repository": "daoistmadness/operatoros",
                 "source_sha": SHA,
@@ -160,7 +158,7 @@ class ScheduledCandidateSelectionTests(unittest.TestCase):
                 "artifact_id": 91,
                 "artifact_name": f"operatoros-docker-candidate-{SHA}-502-2",
             }), encoding="utf-8")
-            (candidate_root / "qualification-context.json").write_text(json.dumps({
+            (artifact_dir / "qualification-context.json").write_text(json.dumps({
                 "schema_version": 1,
                 "mode": "observation",
                 "required_status_check": False,
@@ -185,8 +183,7 @@ class ScheduledCandidateSelectionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             artifact_dir = root / "artifact"
-            candidate_root = artifact_dir / "operatoros-docker-candidate-502-2"
-            candidate_root.mkdir(parents=True)
+            artifact_dir.mkdir()
             selection_path = root / "selection.json"
             selection_path.write_text(json.dumps({
                 "repository": "daoistmadness/operatoros",
@@ -197,7 +194,7 @@ class ScheduledCandidateSelectionTests(unittest.TestCase):
                 "artifact_id": 91,
                 "artifact_name": f"operatoros-docker-candidate-{SHA}-502-2",
             }), encoding="utf-8")
-            (candidate_root / "qualification-context.json").write_text(json.dumps({
+            (artifact_dir / "qualification-context.json").write_text(json.dumps({
                 "schema_version": 1,
                 "mode": "observation",
                 "required_status_check": False,
@@ -219,6 +216,58 @@ class ScheduledCandidateSelectionTests(unittest.TestCase):
                     selection_path, artifact_dir, SHA, TREE, "daoistmadness/operatoros"
                 )
 
+    def test_verifies_candidate_files_at_the_downloaded_artifact_root(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            artifact_dir = root / "artifact"
+            artifact_dir.mkdir()
+            selection_path = root / "selection.json"
+            selection_path.write_text(json.dumps({
+                "repository": "daoistmadness/operatoros",
+                "source_sha": SHA,
+                "event": "push",
+                "run_id": 502,
+                "run_attempt": 2,
+                "artifact_id": 91,
+                "artifact_name": f"operatoros-docker-candidate-{SHA}-502-2",
+            }), encoding="utf-8")
+            (artifact_dir / "qualification-context.json").write_text(json.dumps({
+                "schema_version": 1,
+                "mode": "observation",
+                "required_status_check": False,
+                "artifact_purpose": "qualification_only_not_a_production_release",
+                "event_name": "push",
+                "repository": "daoistmadness/operatoros",
+                "run_id": 502,
+                "run_attempt": 2,
+                "candidate": {
+                    "kind": "protected_main_commit",
+                    "sha": SHA,
+                    "tree_sha": TREE,
+                    "ref": "refs/heads/main",
+                },
+            }), encoding="utf-8")
+            archive = artifact_dir / "operatoros-docker-candidate.tar"
+            archive.touch()
+            archive_evidence = (
+                {"docker-images.tar"},
+                {
+                    "source_commit": SHA,
+                    "api_image": {"config_digest": "api-digest"},
+                    "caddy_image": {"config_digest": "caddy-digest"},
+                },
+                "archive-digest",
+            )
+
+            with patch.object(scheduled.release, "verify_archive", return_value=archive_evidence):
+                verified = scheduled.verify_download(
+                    selection_path, artifact_dir, SHA, TREE, "daoistmadness/operatoros"
+                )
+
+            self.assertEqual(verified["archive_sha256"], "archive-digest")
+            self.assertEqual(verified["api_config_digest"], "api-digest")
+            self.assertEqual(verified["caddy_config_digest"], "caddy-digest")
+
     def test_workflow_keeps_scanning_observation_only_and_limits_read_permissions(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         scheduled_job = workflow.split("  scheduled-container-scan:\n", 1)[1].split(
@@ -238,6 +287,18 @@ class ScheduledCandidateSelectionTests(unittest.TestCase):
         self.assertNotIn("pull_request_target", scheduled_job)
         self.assertIn("run-id: ${{ steps.candidate.outputs.run_id }}", scheduled_job)
         self.assertIn("scripts/docker-candidate-release.py rescan", scheduled_job)
+        self.assertIn(
+            "CANDIDATE_DIR: ${{ runner.temp }}/operatoros-scheduled-container-candidate\n",
+            scheduled_job,
+        )
+        self.assertIn(
+            "${{ runner.temp }}/operatoros-scheduled-container-candidate/qualification-context.json",
+            scheduled_job,
+        )
+        self.assertNotIn(
+            "operatoros-scheduled-container-candidate/operatoros-docker-candidate-${{",
+            scheduled_job,
+        )
         self.assertIn("retention-days: 90", scheduled_job)
 
     def test_dependabot_uses_one_supported_automated_update_mechanism(self):

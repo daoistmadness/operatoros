@@ -832,7 +832,7 @@ jobs:
           --repository "$GITHUB_REPOSITORY"
       - name: Refresh Trivy database and rescan both exact candidate images
         env:
-          CANDIDATE_DIR: ${{ runner.temp }}/operatoros-scheduled-container-candidate/operatoros-docker-candidate-${{ steps.candidate.outputs.run_id }}-${{ steps.candidate.outputs.run_attempt }}
+          CANDIDATE_DIR: ${{ runner.temp }}/operatoros-scheduled-container-candidate
           SCAN_REPORT: ${{ runner.temp }}/operatoros-scheduled-container-scan.json
         run: >-
           python3 scripts/docker-candidate-release.py rescan
@@ -878,8 +878,8 @@ jobs:
             ${{ runner.temp }}/operatoros-scheduled-candidate-selection.json
             ${{ runner.temp }}/operatoros-scheduled-container-scan.json
             ${{ runner.temp }}/operatoros-scheduled-container-scan-reports/
-            ${{ runner.temp }}/operatoros-scheduled-container-candidate/operatoros-docker-candidate-${{ steps.candidate.outputs.run_id }}-${{ steps.candidate.outputs.run_attempt }}/qualification-context.json
-            ${{ runner.temp }}/operatoros-scheduled-container-candidate/operatoros-docker-candidate-${{ steps.candidate.outputs.run_id }}-${{ steps.candidate.outputs.run_attempt }}/operatoros-docker-candidate.tar.sha256
+            ${{ runner.temp }}/operatoros-scheduled-container-candidate/qualification-context.json
+            ${{ runner.temp }}/operatoros-scheduled-container-candidate/operatoros-docker-candidate.tar.sha256
             ${{ runner.temp }}/release-diagnostics/*.log
             ${{ runner.temp }}/release-diagnostics/*.json
             ${{ runner.temp }}/release-diagnostics/*.txt
