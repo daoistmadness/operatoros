@@ -3,10 +3,10 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "396995b69ee1faeb60b53e27a0b048de486a219721d3cd93b54ca28caf7d21f1",
+      "fingerprint": "119c6b199991adbff95bbcc37988d3889020dc769f30b929ab072b99a1b20fea",
       "snapshot": {
         ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "3ab840a95746b12049a01d6cf082fee5ff0e87370c6af900ac24b915ebb858a4",
+        ".github/workflows/ci.yml": "a95c8848025b2f045c778ffa423f21ef5a6832338d206ac7c47ef694a7e123fe",
         "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "a359ae81546e05cff2d6d1910c551d9f94ecd667",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Documentation-only update: required-check list and trust-boundary record changed; no skill guidance or examples changed.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: .github/CI.md, AGENTS.md at a359ae81546e05cff2d6d1910c551d9f94ecd667"
+        "Changed: .github/workflows/ci.yml at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "7fd6b7b80dd1f4480453eb2d24a590e650c71d3f988afc4fe0d17709b2b0a9b0",
+      "fingerprint": "dd3936848e55e9b85ae3a4bf45915882c183ae79edf7fd1fd8824300fb74512a",
       "snapshot": {
         ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "3ab840a95746b12049a01d6cf082fee5ff0e87370c6af900ac24b915ebb858a4",
+        ".github/workflows/ci.yml": "a95c8848025b2f045c778ffa423f21ef5a6832338d206ac7c47ef694a7e123fe",
         "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "a359ae81546e05cff2d6d1910c551d9f94ecd667",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Documentation-only update: required-check list and trust-boundary record changed; no skill guidance or examples changed.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: .github/CI.md, AGENTS.md at a359ae81546e05cff2d6d1910c551d9f94ecd667"
+        "Changed: .github/workflows/ci.yml at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2938,27 +2938,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "8aeeca6909d8d45e1a616c730d297ab2e681edf415c115fad7e6f713a9610786",
+      "fingerprint": "a79fa26033ae36dac0535b3151d18041cf36c1effa705cc6db2af4943fd1d5b4",
       "snapshot": {
-        "CHANGELOG.md": "22a3c0e1ec425ea9ce25603147fbb6bb0dd8a24e408b7db19476a75271d6c162"
+        "CHANGELOG.md": "abc880d89993ef472540b52255554292078d972f6f0e242140fdc517460671f5"
       },
-      "head": "abe533a47a82d0e54e851892d186112bb99a0454",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Documentation-only changelog PR-number reference; no skill guidance changed.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: CHANGELOG.md at abe533a47a82d0e54e851892d186112bb99a0454"
+        "Changed: CHANGELOG.md at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "e750badbff7087959e2f2e7b750ccd3454037416d0eaf946a5d53627611ab43e",
+      "fingerprint": "0a059e22f397bec035f0bccb04ca2f9fab2ee5f8ef8626494c73c9c18344ffaf",
       "snapshot": {
-        "COMMANDS.md": "d5e40e909b42c47bd0a7c5cfcffd084493d69ce8c0a3d7c2d27cd1ea1260b940"
+        "COMMANDS.md": "94a8fd07e3ba090da1c0bc4c92fdef0f0738d9d3f740d6701830df60b6b4fbcf"
       },
-      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: COMMANDS.md at ce0845523ef6e1aba636ad73852316409ab179af"
+        "Changed: COMMANDS.md at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "source:ERRORS.md": {
@@ -4803,16 +4803,15 @@
       ]
     },
     "source:docs/runbooks/ubuntu-server-deployment.md": {
-      "fingerprint": "0b637733c06dfb77ac70689855e51208f05e98574ffd7f35e7be88e04218f75b",
+      "fingerprint": "763a81db58ed2a615dc04354fad0b6c45e9a3456245c85822bcb5e5c99071ba5",
       "snapshot": {
-        "docs/runbooks/ubuntu-server-deployment.md": "d0ff77271ebebd93c15800380a220bc38beb9d7130448121c6935b59b79c144e"
+        "docs/runbooks/ubuntu-server-deployment.md": "10dabe62ef15113997a4f162af0f9553bdb40ea7693b0e5cc53e9a68fdf2fc2a"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "source:docs/security/ROTATION_RUNBOOK.md": {
@@ -9869,15 +9868,15 @@
       ]
     },
     "source:docs/runbooks/release-bundles.md": {
-      "fingerprint": "835b4c5b63f8ef5431311e9b3c4d5bcd1ae3b8ce4443ff575f93bf6f372dea29",
+      "fingerprint": "a2c05accaf6f7ee1f7a2210abb5e8aae18005270f96553b8dc1af4c3a5bfa535",
       "snapshot": {
-        "docs/runbooks/release-bundles.md": "d17598d12ae64162ead2303cefc7ed6d6fc0055b85d64124a9bf53b52a9b9b8a"
+        "docs/runbooks/release-bundles.md": "93c9514f2e41c91458fab8e1b2d003c715965aa740d0aab5c4a32c4fa94a4fd1"
       },
-      "head": "97d1acc91e65e6369d55b2b3020473f7ac473255",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Reviewed the DEPLOY-03 workflow, CI guide, regression test, changelog, and runbook changes. They do not change Elysia skill guidance or skill planning records.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: docs/runbooks/release-bundles.md at 97d1acc91e65e6369d55b2b3020473f7ac473255"
+        "Changed: docs/runbooks/release-bundles.md at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "source:scripts/release-bundle.py": {
@@ -10825,27 +10824,27 @@
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "f476c14ef95392442580f0ae5a7ca317a7a8661071745011e4fd519bc1d3b282",
+      "fingerprint": "a74dc8fdc5ebbf4a8e8aa25448d3472ca139758080bf0220e1f7becdfdb74f76",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "88e30ae07218f423c36ab491f15defbe681d3fd3bf438636a8c1e68f560d9f2f"
+        "scripts/docker-candidate-release.py": "b75fdcaa1c745b2aa9a8031fb29adad8fb67d5c258513aa2ce9db0a3838bea1b"
       },
-      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+        "Changed: scripts/docker-candidate-release.py at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "3adb3ef312efcb38f8640c61ba77d0318b7a4696407f00e14298e4fe9eab63dc",
+      "fingerprint": "084e1a8eaf1c309d92a4c5ce437e77f7b89d039e90adf569a1151c9b830965c5",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "6b3406d019ee150086cf3d3a8b5e6132ded2abed7c445b38309009fdc0d5edad"
+        "scripts/tests/test_docker_candidate_release.py": "ffe07da8abd5674749cdec99f7f42ce8b9a498496d1529dec16e2230f77cc38e"
       },
-      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
@@ -11313,16 +11312,15 @@
       ]
     },
     "source:scripts/docker-deploy.sh": {
-      "fingerprint": "1028f45ad77d4465b063f396219c2cb7a6f960ab6c759576b856a18581387b18",
+      "fingerprint": "55c887d34fa30a292816fdc7c3b56fe43b5c78f0de465c76d23dcec731d9d242",
       "snapshot": {
-        "scripts/docker-deploy.sh": "d89c1923b4a8a1467e4b41109fe3f2d841cfdd2f131783d957b4456275c4c9e6"
+        "scripts/docker-deploy.sh": "cefccfa929a1db698aadc48922a1a00cfdd35ea86f4ddf7ff48a48cc977f897d"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: DEPLOY-02 changes Docker deployment root validation and operational docs; no Intent skill or library source changed.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: scripts/docker-deploy.sh at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: scripts/docker-deploy.sh at 83fad6bc2c6c91b73c64c7616fedb06ae18b1a3f"
+        "Changed: scripts/docker-deploy.sh at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "source:scripts/podman-dev.sh": {
@@ -11362,15 +11360,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "89f5ed1b6c3182ec9ce0fa5fd49a9c9ac88e823d5c0f2a30054e473fc2276505",
+      "fingerprint": "7ab1de52c9858a5f7cc2d8af2e7cfc3facb56ea170431ec73e08311f3ffac256",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "290ed9c70fc90b8b1336d07913d4bee9058108e9eaa826ecca746ba126cf7a0a"
+        "scripts/tests/test_docker_deploy.py": "75a5148beb984231c5b383a3510f3f3ba1d0917b6621df2c1b2ebcd6ff779b0e"
       },
-      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
       "outcome": "no-change",
-      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+        "Changed: scripts/tests/test_docker_deploy.py at 239a6e29975906f711daf2e239f1d52a3d7371fd"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {
