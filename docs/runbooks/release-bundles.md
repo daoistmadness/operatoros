@@ -113,21 +113,35 @@ release validation, E2E, image scans, and consumer succeed on protected `main`,
 CI retains the Docker-loadable archive and checksum for 30 days. The attestation
 job checks the archive manifest and exact source SHA, then attests the archive
 with GitHub build provenance. Download the archive and checksum sidecar from
-that workflow run and set `SOURCE_SHA` to its full main source commit SHA:
+that workflow run and set `SOURCE_SHA` to its full main source commit SHA. The
+attestation job also downloads the GitHub attestation bundle and current Sigstore
+trusted root, then runs `scripts/docker-deploy.sh verify` with those exact
+sidecars before retaining a separate provenance artifact for 30 days. The
+provenance artifact name includes source SHA, run ID, and attempt; its evidence
+record includes hashes for the archive, bundle, and trusted root.
 
 ```bash
 RUN_ID=123456789
 RUN_ATTEMPT=1
 ARTIFACT_NAME="operatoros-docker-candidate-${SOURCE_SHA}-${RUN_ID}-${RUN_ATTEMPT}"
-gh run download "$RUN_ID" --repo daoistmadness/operatoros --name "$ARTIFACT_NAME"
-sha256sum --check --strict operatoros-docker-candidate.tar.sha256
-gh attestation verify operatoros-docker-candidate.tar \
-  --repo daoistmadness/operatoros \
-  --signer-workflow daoistmadness/operatoros/.github/workflows/ci.yml \
-  --source-ref refs/heads/main \
-  --source-digest "$SOURCE_SHA" \
-  --deny-self-hosted-runners
+PROVENANCE_NAME="operatoros-docker-provenance-${SOURCE_SHA}-${RUN_ID}-${RUN_ATTEMPT}"
+STAGING=/path/to/private/release-staging
+install -d -m 0700 "$STAGING"
+gh run download "$RUN_ID" --repo daoistmadness/operatoros --name "$ARTIFACT_NAME" --dir "$STAGING"
+gh run download "$RUN_ID" --repo daoistmadness/operatoros --name "$PROVENANCE_NAME" --dir "$STAGING"
+sha256sum --check --strict "$STAGING/operatoros-docker-candidate.tar.sha256"
+scripts/docker-deploy.sh verify "$STAGING/operatoros-docker-candidate.tar" "$SOURCE_SHA"
 ```
+
+Keep the archive, checksum, `operatoros-docker-candidate.tar.attestation.jsonl`,
+and `operatoros-docker-candidate.tar.trusted-root.jsonl` together. Do not replace
+the trusted root with a different file after qualification. GitHub CLI verifies
+the archive subject against the local attestation bundle and trusted root; the
+offline canonical verifier also requires the exact repository, `ci.yml` signer,
+protected `main` ref, source commit, signer commit, and GitHub-hosted runner. The
+root file is public trust material, not a secret. Its revocation state cannot be
+refreshed while offline; the qualification workflow retrieves a fresh root for
+each candidate and records its SHA-256 in the provenance evidence artifact.
 
 ### Historical qualification record (pre-single-image pipeline)
 
@@ -165,18 +179,13 @@ authorization.
 
 Use `scripts/docker-deploy.sh` ([Ubuntu server deployment](ubuntu-server-deployment.md)) as the single canonical Docker deployment interface after explicit production authorization. The manual lower-level commands below document the underlying verification steps performed by that wrapper.
 
-Download the archive and checksum sidecar from the same successful workflow
-run. Set `SOURCE_SHA` to that run's full source commit SHA. Verify the checksum
-before checking the attestation:
+Stage the candidate archive and both provenance sidecars from the same successful
+protected-main workflow run. Set `SOURCE_SHA` to that run's full source commit
+SHA and run the canonical verifier before import:
 
 ```bash
 sha256sum --check --strict operatoros-docker-candidate.tar.sha256
-gh attestation verify operatoros-docker-candidate.tar \
-  --repo daoistmadness/operatoros \
-  --signer-workflow daoistmadness/operatoros/.github/workflows/ci.yml \
-  --source-ref refs/heads/main \
-  --source-digest "$SOURCE_SHA" \
-  --deny-self-hosted-runners
+scripts/docker-deploy.sh verify operatoros-docker-candidate.tar "$SOURCE_SHA"
 ```
 
 Before the change, verify a recent authenticated encrypted backup. Preserve the

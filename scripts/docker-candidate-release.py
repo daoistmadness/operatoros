@@ -46,6 +46,9 @@ qualification = load_module(
 SCANNER = release_bundle.SCANNER
 DB_DOWNLOAD_MAX_AGE = timedelta(hours=2)
 CLOCK_SKEW = timedelta(minutes=5)
+PROVENANCE_REPOSITORY = "daoistmadness/operatoros"
+PROVENANCE_WORKFLOW = "daoistmadness/operatoros/.github/workflows/ci.yml"
+PROVENANCE_MAX_SIDECAR_BYTES = 64 * 1024 * 1024
 
 
 def sha256(data: bytes) -> str:
@@ -539,6 +542,57 @@ def verify_archive(
     if manifest.get("security_evidence", {}).get("source_commit") != source_sha:
         raise ValueError("security evidence source does not match the candidate")
     return files, manifest, digest
+
+
+def verify_attestation(path: Path, source_sha: str) -> dict[str, Any]:
+    if not SOURCE_SHA.fullmatch(source_sha):
+        raise ValueError("source SHA must be a full commit ID")
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("candidate archive is not a regular file")
+
+    bundle = path.with_name(path.name + ".attestation.jsonl")
+    trusted_root = path.with_name(path.name + ".trusted-root.jsonl")
+    for sidecar, label in ((bundle, "attestation bundle"), (trusted_root, "trusted root")):
+        try:
+            metadata = sidecar.lstat()
+        except FileNotFoundError as error:
+            raise ValueError(f"candidate provenance {label} is missing") from error
+        if (
+            not stat.S_ISREG(metadata.st_mode)
+            or metadata.st_size <= 0
+            or metadata.st_size > PROVENANCE_MAX_SIDECAR_BYTES
+        ):
+            raise ValueError(f"candidate provenance {label} is not a bounded regular file")
+
+    archive_digest = sha256(path.read_bytes())
+    command = [
+        "gh", "attestation", "verify", str(path),
+        "--repo", PROVENANCE_REPOSITORY,
+        "--signer-repo", PROVENANCE_REPOSITORY,
+        "--signer-workflow", PROVENANCE_WORKFLOW,
+        "--signer-digest", source_sha,
+        "--source-ref", "refs/heads/main",
+        "--source-digest", source_sha,
+        "--cert-oidc-issuer", "https://token.actions.githubusercontent.com",
+        "--deny-self-hosted-runners",
+        "--bundle", str(bundle),
+        "--custom-trusted-root", str(trusted_root),
+    ]
+    environment = os.environ.copy()
+    for credential_name in ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN"):
+        environment.pop(credential_name, None)
+    result = subprocess.run(
+        command, capture_output=True, text=True, check=False, timeout=120, env=environment
+    )
+    if result.returncode != 0:
+        raise ValueError("GitHub provenance verification failed")
+    return {
+        "source_commit": source_sha,
+        "archive_sha256": archive_digest,
+        "attestation_bundle_sha256": sha256(bundle.read_bytes()),
+        "trusted_root_sha256": sha256(trusted_root.read_bytes()),
+        "verification": "offline GitHub artifact attestation",
+    }
 
 
 def write_archive(path: Path, files: dict[str, bytes]) -> None:
@@ -1240,6 +1294,9 @@ def main(argv: list[str] | None = None) -> int:
     verifier = sub.add_parser("verify")
     verifier.add_argument("archive", type=Path)
     verifier.add_argument("source_sha")
+    provenance = sub.add_parser("verify-attestation")
+    provenance.add_argument("archive", type=Path)
+    provenance.add_argument("source_sha")
     extractor = sub.add_parser("extract")
     extractor.add_argument("archive", type=Path)
     extractor.add_argument("source_sha")
@@ -1262,6 +1319,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "verify":
             _files, manifest, digest = verify_archive(args.archive, args.source_sha)
             result = {"source_commit": args.source_sha, "archive_sha256": digest, "manifest": manifest}
+        elif args.command == "verify-attestation":
+            result = verify_attestation(args.archive, args.source_sha)
         elif args.command == "extract":
             result = extract_candidate(args.archive, args.source_sha, args.destination)
         elif args.command == "rescan":

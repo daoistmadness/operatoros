@@ -917,6 +917,11 @@ cmd_verify() {
   fi
   printf 'Verifying release archive %s for commit %s...\n' "$archive" "$sha"
   python3 "$ROOT_DIR/scripts/docker-candidate-release.py" verify "$archive" "$sha" || return 1
+  if ! python3 "$ROOT_DIR/scripts/docker-candidate-release.py" verify-attestation "$archive" "$sha" >/dev/null; then
+    printf 'Error: Candidate GitHub provenance verification failed.\n' >&2
+    return 1
+  fi
+  printf 'GitHub provenance verified offline for the exact protected-main source and archive.\n' >&2
 }
 
 recover_from_failed_migration() {
