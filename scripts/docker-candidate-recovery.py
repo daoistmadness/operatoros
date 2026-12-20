@@ -152,7 +152,6 @@ def install_synthetic_recovery_provenance(archive: Path, source: str, workspace:
     expected_args = [
         "attestation", "verify", str(archive),
         "--repo", release.PROVENANCE_REPOSITORY,
-        "--signer-repo", release.PROVENANCE_REPOSITORY,
         "--signer-workflow", release.PROVENANCE_WORKFLOW,
         "--signer-digest", source,
         "--source-ref", "refs/heads/main",
