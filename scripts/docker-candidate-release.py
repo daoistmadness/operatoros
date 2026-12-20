@@ -568,7 +568,6 @@ def verify_attestation(path: Path, source_sha: str) -> dict[str, Any]:
     command = [
         "gh", "attestation", "verify", str(path),
         "--repo", PROVENANCE_REPOSITORY,
-        "--signer-repo", PROVENANCE_REPOSITORY,
         "--signer-workflow", PROVENANCE_WORKFLOW,
         "--signer-digest", source_sha,
         "--source-ref", "refs/heads/main",
