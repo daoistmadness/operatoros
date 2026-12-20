@@ -479,7 +479,6 @@ class DockerCandidateAttestationTests(unittest.TestCase):
         environment = run.call_args.kwargs["env"]
         for expected in (
             "--repo", "daoistmadness/operatoros",
-            "--signer-repo", "daoistmadness/operatoros",
             "--signer-workflow", "daoistmadness/operatoros/.github/workflows/ci.yml",
             "--signer-digest", SOURCE,
             "--source-ref", "refs/heads/main",
@@ -490,6 +489,7 @@ class DockerCandidateAttestationTests(unittest.TestCase):
             "--custom-trusted-root", str(self.trusted_root),
         ):
             self.assertIn(expected, command)
+        self.assertNotIn("--signer-repo", command)
         self.assertEqual(evidence["archive_sha256"], release.sha256(self.archive.read_bytes()))
         self.assertEqual(evidence["source_commit"], SOURCE)
         self.assertNotIn("GH_TOKEN", environment)
