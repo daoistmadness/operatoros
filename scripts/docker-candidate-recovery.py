@@ -131,10 +131,7 @@ def install_synthetic_recovery_provenance(archive: Path, source: str, workspace:
     """Allow the untrusted PR recovery rehearsal to exercise deploy mechanics without production provenance."""
     bundle = archive.with_name(archive.name + ".attestation.jsonl")
     trusted_root = archive.with_name(archive.name + ".trusted-root.jsonl")
-    qualification.write_private_file(
-        bundle,
-        json.dumps({"qualification_only": True, "source_sha": source, "archive_sha256": release.sha256(archive.read_bytes())}) + "\n",
-    )
+    qualification.write_private_file(bundle, '{"qualification_only":true}\n')
     qualification.write_private_file(trusted_root, '{"qualification_only":true}\n')
 
     mock_bin = workspace / "qualification-bin"

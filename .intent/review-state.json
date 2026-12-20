@@ -13160,15 +13160,15 @@
       ]
     },
     "source:scripts/docker-candidate-recovery.py": {
-      "fingerprint": "82f099d902cf245935915773bd4afec8be49e1176be762082d217bd53e57dcd4",
+      "fingerprint": "12f80a5cff75ca6bb847bf687a4061752e30e79ce32e5158257c26bf90a85b67",
       "snapshot": {
-        "scripts/docker-candidate-recovery.py": "d15f7856c276d94fcfa275fcb3d37795dde21faaf9d61dce03ffd0e440e2e744"
+        "scripts/docker-candidate-recovery.py": "5ae03dd7062ca6bffcabf2fb14302736802e9561559afc8127866e0d413440fc"
       },
-      "head": "75c8ae576b02272a7813b046c233da8d6de49758",
+      "head": "844e2285ac7524a82acc8895c1fc961f9497c21e",
       "outcome": "no-change",
-      "reason": "Reviewed all pending Intent items for the Loop 05A follow-up. The CI change only makes the recovery rehearsal report its synthetic provenance mode; the isolated recovery harness validates the exact command identity and does not produce release evidence. It does not alter Elysia application guidance, skill examples, or skill planning records. Existing release/deployment documentation covers the production provenance contract.",
+      "reason": "Reviewed the final Loop 05A recovery-harness change. The synthetic sidecars contain no artifact or production evidence and the exact-argv shim is limited to the isolated GitHub-hosted recovery rehearsal. No Elysia skill, examples, or skill-planning guidance changes are needed; release provenance remains enforced by the unmodified production verifier and the protected-main GH attestation workflow.",
       "evidence": [
-        "Changed: scripts/docker-candidate-recovery.py at 75c8ae576b02272a7813b046c233da8d6de49758"
+        "Changed: scripts/docker-candidate-recovery.py at 844e2285ac7524a82acc8895c1fc961f9497c21e"
       ]
     },
     "source:scripts/tests/test_docker_candidate_recovery.py": {
