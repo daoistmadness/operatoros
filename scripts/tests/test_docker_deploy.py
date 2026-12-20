@@ -885,8 +885,14 @@ class TestFailClosedOperationalMigration(unittest.TestCase):
         )
 
         self.archive_path = self._build_valid_candidate_archive()
+        (self.archive_path.parent / (self.archive_path.name + ".attestation.jsonl")).write_text(
+            '{"synthetic":"attestation bundle"}\n', encoding="utf-8"
+        )
+        (self.archive_path.parent / (self.archive_path.name + ".trusted-root.jsonl")).write_text(
+            '{"synthetic":"trusted root"}\n', encoding="utf-8"
+        )
         self.docker_log = self.work / "docker.log"
-        self.mock_docker, self.mock_compose = self._create_mocks()
+        self.mock_docker, self.mock_compose, self.mock_gh = self._create_mocks()
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -1135,7 +1141,27 @@ sys.exit(0)
             encoding="utf-8",
         )
         mock_compose.chmod(0o755)
-        return mock_docker, mock_compose
+
+        mock_gh_dir = self.work / "mock-bin"
+        mock_gh_dir.mkdir()
+        mock_gh = mock_gh_dir / "gh"
+        mock_gh.write_text(
+            """#!/usr/bin/env python3
+import os, pathlib, sys
+args = sys.argv[1:]
+if args[:2] != ["attestation", "verify"] or os.environ.get("MOCK_GH_ATTESTATION_RC") == "1":
+    sys.stderr.write("mock attestation verification failed\\n")
+    sys.exit(1)
+for flag in ("--bundle", "--custom-trusted-root"):
+    if flag not in args or not pathlib.Path(args[args.index(flag) + 1]).is_file():
+        sys.stderr.write("mock provenance sidecar is missing\\n")
+        sys.exit(1)
+sys.exit(0)
+""",
+            encoding="utf-8",
+        )
+        mock_gh.chmod(0o755)
+        return mock_docker, mock_compose, mock_gh
 
     def _base_env(self, **overrides: str) -> dict[str, str]:
         env = {
@@ -1146,6 +1172,7 @@ sys.exit(0)
             "OPERATOROS_COMPOSE_FALLBACK_FILE": str(self.work / "nonexistent-compose.yml"),
             "DOCKER_COMMAND": str(self.mock_docker),
             "DOCKER_COMPOSE_COMMAND": str(self.mock_compose),
+            "PATH": str(self.mock_gh.parent) + os.pathsep + os.environ.get("PATH", ""),
             "OPERATOROS_HTTP_PORT": "1",
             "OPERATOROS_API_PORT": "1",
             "OPERATOROS_HEALTHCHECK_ATTEMPTS": "2",
@@ -1178,6 +1205,28 @@ sys.exit(0)
             text=True,
             env=env,
         )
+
+    def test_verify_fails_closed_when_attestation_sidecar_is_missing(self):
+        bundle = self.archive_path.parent / (self.archive_path.name + ".attestation.jsonl")
+        bundle.unlink()
+        result = subprocess.run(
+            ["bash", str(DEPLOY_SCRIPT), "verify", str(self.archive_path), self.SOURCE_SHA],
+            capture_output=True,
+            text=True,
+            env=self._base_env(),
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Candidate GitHub provenance verification failed", result.stderr)
+
+    def test_verify_fails_closed_when_github_rejects_provenance(self):
+        result = subprocess.run(
+            ["bash", str(DEPLOY_SCRIPT), "verify", str(self.archive_path), self.SOURCE_SHA],
+            capture_output=True,
+            text=True,
+            env=self._base_env(MOCK_GH_ATTESTATION_RC="1"),
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Candidate GitHub provenance verification failed", result.stderr)
 
     def test_migrate_fails_closed_on_missing_compose(self):
         self.compose_file.unlink()

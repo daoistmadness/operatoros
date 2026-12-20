@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Require the canonical Docker deployment verifier to validate exact protected-main GitHub provenance offline, with attestation bundle and trusted-root evidence from the same qualified run.
 - Make `Docker Compose release candidate qualification` and the `gold-standard` aggregate required `main` ruleset checks, and document the owner-accepted workflow trust-boundary risk. (#522)
 - Refresh Trivy vulnerability databases before Docker candidate scans, retain exact image and package evidence, and rescan the latest protected-main candidate daily; re-enable weekly Bun, Docker, Docker Compose, and GitHub Actions update PRs. (#513)
 - Observe a fail-closed `gold-standard` result for exact candidate checks, Docker qualification, and CodeQL without changing required checks. (#511)

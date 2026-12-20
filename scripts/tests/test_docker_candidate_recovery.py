@@ -15,6 +15,25 @@ spec.loader.exec_module(recovery)
 
 
 class DockerCandidateRecoveryTests(unittest.TestCase):
+    def test_recovery_provenance_shim_accepts_only_the_exact_synthetic_candidate(self):
+        with tempfile.TemporaryDirectory(prefix="operatoros-recovery-provenance-") as temporary:
+            root = Path(temporary)
+            archive = root / "candidate.tar"
+            archive.write_bytes(b"synthetic recovery candidate")
+            workspace = root / "workspace"
+            workspace.mkdir(mode=0o700)
+            source = "a" * 40
+            environment = recovery.install_synthetic_recovery_provenance(archive, source, workspace)
+
+            with patch.dict(recovery.os.environ, environment):
+                evidence = recovery.release.verify_attestation(archive, source)
+                self.assertEqual(evidence["source_commit"], source)
+                with self.assertRaisesRegex(ValueError, "GitHub provenance verification failed"):
+                    recovery.release.verify_attestation(archive, "b" * 40)
+
+            self.assertTrue((root / "candidate.tar.attestation.jsonl").is_file())
+            self.assertTrue((root / "candidate.tar.trusted-root.jsonl").is_file())
+
     def test_recovery_command_error_reports_only_bounded_canonical_error_lines(self):
         stderr = (
             "debug output containing no useful detail\n"

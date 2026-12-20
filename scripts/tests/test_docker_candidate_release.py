@@ -449,6 +449,74 @@ class DockerCandidateReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "private environment or database"):
             release.validate_manifest(files, SOURCE, require_security=False)
 
+
+class DockerCandidateAttestationTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.archive = self.root / "operatoros-docker-candidate.tar"
+        self.archive.write_bytes(b"synthetic candidate")
+        self.bundle = self.root / (self.archive.name + ".attestation.jsonl")
+        self.trusted_root = self.root / (self.archive.name + ".trusted-root.jsonl")
+        self.bundle.write_text('{"dsseEnvelope":{}}\n', encoding="utf-8")
+        self.trusted_root.write_text('{"trustedRoot":{}}\n', encoding="utf-8")
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def test_verifies_offline_provenance_with_exact_repository_workflow_and_source(self):
+        with (
+            patch.dict(release.os.environ, {"GH_TOKEN": "synthetic-secret", "GITHUB_TOKEN": "synthetic-secret"}),
+            patch.object(
+                release.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess([], 0, "verified", ""),
+            ) as run,
+        ):
+            evidence = release.verify_attestation(self.archive, SOURCE)
+
+        command = run.call_args.args[0]
+        environment = run.call_args.kwargs["env"]
+        for expected in (
+            "--repo", "daoistmadness/operatoros",
+            "--signer-repo", "daoistmadness/operatoros",
+            "--signer-workflow", "daoistmadness/operatoros/.github/workflows/ci.yml",
+            "--signer-digest", SOURCE,
+            "--source-ref", "refs/heads/main",
+            "--source-digest", SOURCE,
+            "--cert-oidc-issuer", "https://token.actions.githubusercontent.com",
+            "--deny-self-hosted-runners",
+            "--bundle", str(self.bundle),
+            "--custom-trusted-root", str(self.trusted_root),
+        ):
+            self.assertIn(expected, command)
+        self.assertEqual(evidence["archive_sha256"], release.sha256(self.archive.read_bytes()))
+        self.assertEqual(evidence["source_commit"], SOURCE)
+        self.assertNotIn("GH_TOKEN", environment)
+        self.assertNotIn("GITHUB_TOKEN", environment)
+
+    def test_rejects_missing_attestation_bundle(self):
+        self.bundle.unlink()
+        with self.assertRaisesRegex(ValueError, "attestation bundle is missing"):
+            release.verify_attestation(self.archive, SOURCE)
+
+    def test_rejects_symlinked_trusted_root(self):
+        self.trusted_root.unlink()
+        target = self.root / "untrusted-root.jsonl"
+        target.write_text('{"trustedRoot":{}}\n', encoding="utf-8")
+        self.trusted_root.symlink_to(target)
+        with self.assertRaisesRegex(ValueError, "trusted root is not a bounded regular file"):
+            release.verify_attestation(self.archive, SOURCE)
+
+    def test_rejects_failed_github_provenance_verification(self):
+        with patch.object(
+            release.subprocess,
+            "run",
+            return_value=subprocess.CompletedProcess([], 1, "", "verification failed"),
+        ):
+            with self.assertRaisesRegex(ValueError, "GitHub provenance verification failed"):
+                release.verify_attestation(self.archive, SOURCE)
+
     def test_extract_requires_a_new_destination(self):
         files, manifest, _api_digest, _caddy_digest = fixture()
 

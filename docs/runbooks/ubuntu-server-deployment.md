@@ -62,13 +62,15 @@ export OPERATOROS_DATA_DIR=/var/lib/operatoros/data
 
 The read-only `status` command also requires both roots to resolve the Compose
 configuration, but does not create directories or acquire the deployment lock.
-The `verify` command validates a candidate archive and does not use storage roots.
+The `verify` command validates the candidate archive and its adjacent GitHub
+attestation bundle and trusted-root sidecars offline; it does not use storage
+roots or contact GitHub.
 
 ### Standard deployment preflight gate
 
 Before production mutation, verify only the checks applicable to the deployment scope:
 
-1. **Release requirements (Phase 3):** Approved exact source SHA; mandatory CI and `docker_qualification=true` completion; immutable archive SHA-256 and `gh attestation verify`; `scripts/docker-deploy.sh verify` `PASS` (matching application/Caddy image config digests, runtime identity, SBOM, and 0 CRITICAL/HIGH Trivy scan); schema compatibility. The app image contains the SPA; no separate client archive or `client/release.json` is used.
+1. **Release requirements (Phase 3):** Approved exact source SHA; mandatory CI and `docker_qualification=true` completion; the candidate archive plus its provenance artifact from the same protected-main workflow run; and `scripts/docker-deploy.sh verify` `PASS`. The canonical verifier checks the archive SHA-256, image identities, runtime identity, SBOM, fresh vulnerability evidence with no CRITICAL/HIGH findings, and offline GitHub provenance for the exact archive, `main` source SHA, repository, and workflow. Establish schema compatibility separately. The app image contains the SPA; no separate client archive or `client/release.json` is used.
 2. **Production host requirements:** Correct host (`oprserver`); current live release symlink and live SQLite schema; authoritative Compose, `ALLOWED_ORIGINS`, and `0600` `api.env`; current `/health` and `/ready`; encrypted LUKS2 active storage; approved GID 1000 membership; unchanged existing owners; exact named UID 1000/1001 API access ACLs, Caddy UID 1001 ACLs only on existing UID 1000 Caddy state, denied owning-group/other entries, required ACL masks and modes; exact active RW data mounts and read-only Caddyfile mount; minimum `10 GiB` free-space reserve on `/`; valid recovery custody; exclusive operational ownership (no active `.deploy.lock` / `.maintenance_lock`).
 3. **Migration-specific requirements (omit when schema is unchanged):** Verified direct upgrade path from current live schema; confirmed writer shutdown & quiescence; fresh consistent attachment-aware encrypted backup and independent `restore-disposable`; post-migration `integrity_check`, `foreign_key_check`, and existing record/attachment preservation.
 
