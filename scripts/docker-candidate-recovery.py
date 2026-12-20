@@ -127,6 +127,50 @@ def recovery_command_error(stderr: str) -> str | None:
     return errors[-1][:500] if errors else None
 
 
+def install_synthetic_recovery_provenance(archive: Path, source: str, workspace: Path) -> dict[str, str]:
+    """Allow the untrusted PR recovery rehearsal to exercise deploy mechanics without production provenance."""
+    bundle = archive.with_name(archive.name + ".attestation.jsonl")
+    trusted_root = archive.with_name(archive.name + ".trusted-root.jsonl")
+    qualification.write_private_file(
+        bundle,
+        json.dumps({"qualification_only": True, "source_sha": source, "archive_sha256": release.sha256(archive.read_bytes())}) + "\n",
+    )
+    qualification.write_private_file(trusted_root, '{"qualification_only":true}\n')
+
+    mock_bin = workspace / "qualification-bin"
+    mock_bin.mkdir(mode=0o700)
+    mock_gh = mock_bin / "gh"
+    qualification.write_private_file(
+        mock_gh,
+        "#!/usr/bin/env python3\n"
+        "import json, os, sys\n"
+        "expected = json.loads(os.environ['OPERATOROS_QUALIFICATION_GH_ARGS'])\n"
+        "if sys.argv[1:] != expected:\n"
+        "    sys.stderr.write('qualification-only provenance verifier rejected a non-exact command\\n')\n"
+        "    raise SystemExit(1)\n"
+        "print('synthetic qualification provenance accepted for isolated recovery rehearsal')\n",
+    )
+    mock_gh.chmod(0o700)
+
+    expected_args = [
+        "attestation", "verify", str(archive),
+        "--repo", release.PROVENANCE_REPOSITORY,
+        "--signer-repo", release.PROVENANCE_REPOSITORY,
+        "--signer-workflow", release.PROVENANCE_WORKFLOW,
+        "--signer-digest", source,
+        "--source-ref", "refs/heads/main",
+        "--source-digest", source,
+        "--cert-oidc-issuer", "https://token.actions.githubusercontent.com",
+        "--deny-self-hosted-runners",
+        "--bundle", str(bundle),
+        "--custom-trusted-root", str(trusted_root),
+    ]
+    return {
+        "PATH": str(mock_bin) + os.pathsep + os.environ.get("PATH", ""),
+        "OPERATOROS_QUALIFICATION_GH_ARGS": json.dumps(expected_args),
+    }
+
+
 def write_release_fixture(
     deploy_dir: Path,
     source: str,
@@ -238,6 +282,8 @@ def qualify(archive: Path, source: str, report: dict[str, Any], workspace: Path)
         "OPERATOROS_COMPOSE_FALLBACK_FILE": str(workspace / "missing-compose.yml"),
         "COMPOSE_PROFILES": "local",
     })
+    recovery_env.update(install_synthetic_recovery_provenance(archive, source, workspace))
+    report["qualification_provenance_mode"] = "synthetic exact-identity shim; not release evidence"
     report["_cleanup"] = {
         "workspace": str(workspace),
         "api_image": api_image,
@@ -292,6 +338,7 @@ def qualify(archive: Path, source: str, report: dict[str, Any], workspace: Path)
             report["recovery_command_error"] = detail
         report["recovery_exit_code"] = completed.returncode
         return
+    report["stages"]["synthetic_provenance_boundary"] = "PASS (qualification-only shim)"
     report["stages"]["canonical_forward_recovery"] = "PASS"
 
     qualification.wait_ready(f"http://127.0.0.1:{api_port}/ready")

@@ -638,6 +638,7 @@ jobs:
           with open(sys.argv[2], "a", encoding="utf-8") as summary:
               summary.write("## Schema-transition forward recovery\n\n")
               summary.write(f"- Source commit: `{report['source_commit']}`\n")
+              summary.write(f"- Recovery provenance mode: `{report['qualification_provenance_mode']}`; the synthetic shim exercises recovery mechanics only and is not release evidence.\n")
               summary.write(f"- Verified candidate archive SHA-256: `{report['archive_sha256']}`\n")
               summary.write(f"- Schema: `{report['schema']}`; database integrity: `{report['database_validation_after_recovery']['integrity']}`; FK violations: `{report['database_validation_after_recovery']['foreign_key_violations']}`\n")
               summary.write("- Canonical recovery restored API and Caddy readiness, preserved synthetic asset codes, sequence high-water, audit records, and the post-migration transaction, then cleared the maintenance lock.\n")
