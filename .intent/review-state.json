@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "a79fa26033ae36dac0535b3151d18041cf36c1effa705cc6db2af4943fd1d5b4",
+      "fingerprint": "35ef875d84ee633dc7f1d029bd36311eb75455ca623ed17df12b62b9d46efd74",
       "snapshot": {
-        "CHANGELOG.md": "abc880d89993ef472540b52255554292078d972f6f0e242140fdc517460671f5"
+        "CHANGELOG.md": "e763e5c59b8b66c0d99a28cc38903eb8f384f882d31b5271147bb5e43e13fe7a"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "43642eb1f404c931271f7922cb594774f9106b34",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "These changes only correct exact GitHub attestation CLI flags and test that invocation; the Elysia skill guidance is not affected.",
       "evidence": [
-        "Changed: CHANGELOG.md at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: CHANGELOG.md at 43642eb1f404c931271f7922cb594774f9106b34"
       ]
     },
     "source:COMMANDS.md": {
@@ -10824,27 +10824,27 @@
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "a74dc8fdc5ebbf4a8e8aa25448d3472ca139758080bf0220e1f7becdfdb74f76",
+      "fingerprint": "504e77c88a79e240418e408eb260d28fcba3cf40396b5da033e94505e876e665",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "b75fdcaa1c745b2aa9a8031fb29adad8fb67d5c258513aa2ce9db0a3838bea1b"
+        "scripts/docker-candidate-release.py": "bacdb353ce896e3d14a5da63604215aac3b01a0a46d27871c3b1c26146037020"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "43642eb1f404c931271f7922cb594774f9106b34",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "These changes only correct exact GitHub attestation CLI flags and test that invocation; the Elysia skill guidance is not affected.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: scripts/docker-candidate-release.py at 43642eb1f404c931271f7922cb594774f9106b34"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "084e1a8eaf1c309d92a4c5ce437e77f7b89d039e90adf569a1151c9b830965c5",
+      "fingerprint": "4daa32837ff67e24abee174d5d6612b0c240bcc83957503a2c9ac9b949b0b70f",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "ffe07da8abd5674749cdec99f7f42ce8b9a498496d1529dec16e2230f77cc38e"
+        "scripts/tests/test_docker_candidate_release.py": "3d87664bf7106200902347247380b365e0b893c51fadb482afb840f48565f955"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "43642eb1f404c931271f7922cb594774f9106b34",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "These changes only correct exact GitHub attestation CLI flags and test that invocation; the Elysia skill guidance is not affected.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 43642eb1f404c931271f7922cb594774f9106b34"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
