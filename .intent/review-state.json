@@ -3,10 +3,10 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "119c6b199991adbff95bbcc37988d3889020dc769f30b929ab072b99a1b20fea",
+      "fingerprint": "66dd186808564890c7b6dae0ff8d442fe406e22c19c198bf647006495e84e774",
       "snapshot": {
         ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "a95c8848025b2f045c778ffa423f21ef5a6832338d206ac7c47ef694a7e123fe",
+        ".github/workflows/ci.yml": "6c4f7c8a93f55a5b150addd9004b8a9c427d67ff506e3138e4a0f2eb8b41195c",
         "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "75c8ae576b02272a7813b046c233da8d6de49758",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "Reviewed all pending Intent items for the Loop 05A follow-up. The CI change only makes the recovery rehearsal report its synthetic provenance mode; the isolated recovery harness validates the exact command identity and does not produce release evidence. It does not alter Elysia application guidance, skill examples, or skill planning records. Existing release/deployment documentation covers the production provenance contract.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: .github/workflows/ci.yml at 75c8ae576b02272a7813b046c233da8d6de49758"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "dd3936848e55e9b85ae3a4bf45915882c183ae79edf7fd1fd8824300fb74512a",
+      "fingerprint": "12253cc531a7ea9eb3c4cecff906d5c0482fcfb51969785c4bb3035a32567037",
       "snapshot": {
         ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "a95c8848025b2f045c778ffa423f21ef5a6832338d206ac7c47ef694a7e123fe",
+        ".github/workflows/ci.yml": "6c4f7c8a93f55a5b150addd9004b8a9c427d67ff506e3138e4a0f2eb8b41195c",
         "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "75c8ae576b02272a7813b046c233da8d6de49758",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "Reviewed all pending Intent items for the Loop 05A follow-up. The CI change only makes the recovery rehearsal report its synthetic provenance mode; the isolated recovery harness validates the exact command identity and does not produce release evidence. It does not alter Elysia application guidance, skill examples, or skill planning records. Existing release/deployment documentation covers the production provenance contract.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: .github/workflows/ci.yml at 75c8ae576b02272a7813b046c233da8d6de49758"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -13160,28 +13160,27 @@
       ]
     },
     "source:scripts/docker-candidate-recovery.py": {
-      "fingerprint": "2243d40bc3fbc931c4aefbbacf5a13f2fb9395f69d09c73d658c556a12f2efe7",
+      "fingerprint": "82f099d902cf245935915773bd4afec8be49e1176be762082d217bd53e57dcd4",
       "snapshot": {
-        "scripts/docker-candidate-recovery.py": "743e21fd1cbedfbf72d1a4026532c216c3abdab64fe557ac14076464b2584a37"
+        "scripts/docker-candidate-recovery.py": "d15f7856c276d94fcfa275fcb3d37795dde21faaf9d61dce03ffd0e440e2e744"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "75c8ae576b02272a7813b046c233da8d6de49758",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Added bounded canonical deployment-error evidence to the synthetic candidate recovery report and its regression test; this updates no Elysia skill guidance or planning artifact.",
+      "reason": "Reviewed all pending Intent items for the Loop 05A follow-up. The CI change only makes the recovery rehearsal report its synthetic provenance mode; the isolated recovery harness validates the exact command identity and does not produce release evidence. It does not alter Elysia application guidance, skill examples, or skill planning records. Existing release/deployment documentation covers the production provenance contract.",
       "evidence": [
-        "Changed: scripts/docker-candidate-recovery.py at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: scripts/docker-candidate-recovery.py at b189cde1727f80a3c3f61c81ccbc2ef04ec431ca"
+        "Changed: scripts/docker-candidate-recovery.py at 75c8ae576b02272a7813b046c233da8d6de49758"
       ]
     },
     "source:scripts/tests/test_docker_candidate_recovery.py": {
-      "fingerprint": "0f9206e9e02f6ecb633d27c972283109fc93f7290c8ded64e93c47253f8bb293",
+      "fingerprint": "83545dc3de5126bef32dad16b94532d83bb84c157779524b3457a053836a8732",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_recovery.py": "bb1173aa2e76e930b6ef4204bf936f5775c09c9a4f63b198164e9df032a58c14"
+        "scripts/tests/test_docker_candidate_recovery.py": "03d14d0b7907201d0ec3acdd4b765fc13ed4b302d6be92b58ffd2c2613969772"
       },
-      "head": "b189cde1727f80a3c3f61c81ccbc2ef04ec431ca",
+      "head": "75c8ae576b02272a7813b046c233da8d6de49758",
       "outcome": "no-change",
-      "reason": "Added bounded canonical deployment-error evidence to the synthetic candidate recovery report and its regression test; this updates no Elysia skill guidance or planning artifact.",
+      "reason": "Reviewed all pending Intent items for the Loop 05A follow-up. The CI change only makes the recovery rehearsal report its synthetic provenance mode; the isolated recovery harness validates the exact command identity and does not produce release evidence. It does not alter Elysia application guidance, skill examples, or skill planning records. Existing release/deployment documentation covers the production provenance contract.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_recovery.py at b189cde1727f80a3c3f61c81ccbc2ef04ec431ca"
+        "Changed: scripts/tests/test_docker_candidate_recovery.py at 75c8ae576b02272a7813b046c233da8d6de49758"
       ]
     },
     "source:apps/api/tests/golden-fixtures.test.ts": {
