@@ -1000,7 +1000,7 @@ jobs:
           def verify(subject, *, repo=repository, signer=workflow, ref="refs/heads/main", digest=source, signer_digest=source, evidence=bundle, trusted=root):
               command = [
                   "gh", "attestation", "verify", str(subject),
-                  "--repo", repo, "--signer-repo", repo,
+                  "--repo", repo,
                   "--signer-workflow", signer, "--signer-digest", signer_digest,
                   "--source-ref", ref, "--source-digest", digest,
                   "--cert-oidc-issuer", "https://token.actions.githubusercontent.com",

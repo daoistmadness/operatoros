@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Make protected-main provenance rejection cases use the supported GitHub attestation verifier flags.
 - Use a single supported signer selector when verifying exact offline GitHub provenance. (#524)
 - Require the canonical Docker deployment verifier to validate exact protected-main GitHub provenance offline, with attestation bundle and trusted-root evidence from the same qualified run.
 - Make `Docker Compose release candidate qualification` and the `gold-standard` aggregate required `main` ruleset checks, and document the owner-accepted workflow trust-boundary risk. (#522)
