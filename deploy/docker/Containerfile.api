@@ -1,4 +1,4 @@
-FROM docker.io/oven/bun:1.4.5-alpine@sha256:0a00c7befef11ec66adbc46655c64274108124546e32b5be8e571270d8c8ba31 AS frontend-build
+FROM docker.io/oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS frontend-build
 
 WORKDIR /app
 
@@ -12,7 +12,7 @@ COPY scripts/frontend-bundle-report.mjs ./scripts/frontend-bundle-report.mjs
 RUN bun install --frozen-lockfile \
     && OPERATOROS_DISABLE_ENV_FILES=true VITE_API_BASE_URL='' bun run --filter @operatoros/web build
 
-FROM docker.io/oven/bun:1.4.5-alpine@sha256:0a00c7befef11ec66adbc46655c64274108124546e32b5be8e571270d8c8ba31 AS api-dependencies
+FROM docker.io/oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS api-dependencies
 
 WORKDIR /app
 
@@ -26,7 +26,7 @@ RUN bun install --frozen-lockfile --production --filter '@operatoros/api' \
     && rm -rf /app/node_modules/.bun/@typescript* /app/node_modules/@typescript* /app/node_modules/typescript \
     && find /app/node_modules -name tsc -delete
 
-FROM docker.io/oven/bun:1.4.5-alpine@sha256:0a00c7befef11ec66adbc46655c64274108124546e32b5be8e571270d8c8ba31 AS runtime
+FROM docker.io/oven/bun:1.4.5-alpine@sha256:da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b AS runtime
 
 RUN apk --force-refresh update \
     && apk add --no-cache \
