@@ -3,10 +3,10 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "4328ee5714a544fcf52a108a8c291a56f3e22c8d65a158b5f769250278e84d4d",
+      "fingerprint": "5e3284f0bf30856082df5668c4398c61e1babc482cba2e3f37c552a371aa935d",
       "snapshot": {
         ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "38559d85915c4c9697066d58ebcaab82c8ad4a696ef24d1522aaa826c6f471f6",
+        ".github/workflows/ci.yml": "4696febc4de930c6f11769a24eb4f2a36ec2a36c098a525261aef3d0b3e9b1c7",
         "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "61670edd8603ff36da707170587731372fe22243",
+      "head": "979e3e4bc1edd11b55a96425cc5e16193e91551f",
       "outcome": "no-change",
-      "reason": "Reviewed this protected-main attestation workflow correction against e100825c9e63486457f5058f9b903b3956cf65e0. It removes one conflicting gh verifier option and adds the required changelog note; it does not change Elysia guidance, skill source or generated artifacts, planning records, or documentation contracts, so no guidance update is applicable.",
+      "reason": "Reviewed Loop 05D rollback qualification: no Elysia API usage, skill instructions, or skill planning records changed; deployment behavior is covered by the updated deployment decision, focused Python tests, and hosted Docker qualification.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 61670edd8603ff36da707170587731372fe22243"
+        "Changed: .github/workflows/ci.yml at 979e3e4bc1edd11b55a96425cc5e16193e91551f"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "b45bb9b177b13233c5ef82dcc9fb79b9fcdd38d121f3f2a260e69a1db2092c7f",
+      "fingerprint": "e4d24ecc4b6edc2ac76b28f66d56945a2311a4779c922321a9139ce584bd72f3",
       "snapshot": {
         ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "38559d85915c4c9697066d58ebcaab82c8ad4a696ef24d1522aaa826c6f471f6",
+        ".github/workflows/ci.yml": "4696febc4de930c6f11769a24eb4f2a36ec2a36c098a525261aef3d0b3e9b1c7",
         "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "61670edd8603ff36da707170587731372fe22243",
+      "head": "979e3e4bc1edd11b55a96425cc5e16193e91551f",
       "outcome": "no-change",
-      "reason": "Reviewed this protected-main attestation workflow correction against e100825c9e63486457f5058f9b903b3956cf65e0. It removes one conflicting gh verifier option and adds the required changelog note; it does not change Elysia guidance, skill source or generated artifacts, planning records, or documentation contracts, so no guidance update is applicable.",
+      "reason": "Reviewed Loop 05D rollback qualification: no Elysia API usage, skill instructions, or skill planning records changed; deployment behavior is covered by the updated deployment decision, focused Python tests, and hosted Docker qualification.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 61670edd8603ff36da707170587731372fe22243"
+        "Changed: .github/workflows/ci.yml at 979e3e4bc1edd11b55a96425cc5e16193e91551f"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "b051691840b0b03d9231dc2daa1f78c8e7758234e2a53d79f7a4170b9007063d",
+      "fingerprint": "89a341b23a06ad0f500aad7c36006e4a107e7fe7f50776d760ac7115cf84876b",
       "snapshot": {
-        "CHANGELOG.md": "c3c48cbab715742c3337ddb83dd16ceb60c05e9c9a6d23428c3d98ac935678cf"
+        "CHANGELOG.md": "59ac61a8f275e3d33a09edad471c89d5c231ae2040c47cf23d60c2048e25f6f3"
       },
-      "head": "fdf46bd5550c4870decce6c113365044ad64cc68",
+      "head": "979e3e4bc1edd11b55a96425cc5e16193e91551f",
       "outcome": "no-change",
-      "reason": "PR #527 adds its assigned number to the existing Loop 05B qualification changelog entry. This does not affect the Elysia skill or Intent guidance.",
+      "reason": "Reviewed Loop 05D rollback qualification: no Elysia API usage, skill instructions, or skill planning records changed; deployment behavior is covered by the updated deployment decision, focused Python tests, and hosted Docker qualification.",
       "evidence": [
-        "Changed: CHANGELOG.md at fdf46bd5550c4870decce6c113365044ad64cc68"
+        "Changed: CHANGELOG.md at 979e3e4bc1edd11b55a96425cc5e16193e91551f"
       ]
     },
     "source:COMMANDS.md": {
@@ -10761,16 +10761,15 @@
       ]
     },
     "source:docs/decisions/docker-compose-deployment.md": {
-      "fingerprint": "55ce0a4c6761a263ca5e4ab7ceeb160630426314c1757d5caa18d97e9bfa60e3",
+      "fingerprint": "8fc58a78571cc832fa35a0817700fed3812ec2337b1f71f376f9e0a07f968bde",
       "snapshot": {
-        "docs/decisions/docker-compose-deployment.md": "c21a24c8215737ac12283419bca6710db937d4952309165580ca9ebe804fe69e"
+        "docs/decisions/docker-compose-deployment.md": "7a8edf80825e3eb4c0a9229a6c22a78b6f78fcc230feedd7f2eb56661a7b1b76"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "979e3e4bc1edd11b55a96425cc5e16193e91551f",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
+      "reason": "Reviewed Loop 05D rollback qualification: no Elysia API usage, skill instructions, or skill planning records changed; deployment behavior is covered by the updated deployment decision, focused Python tests, and hosted Docker qualification.",
       "evidence": [
-        "Changed: docs/decisions/docker-compose-deployment.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: docs/decisions/docker-compose-deployment.md at 7c9b4934902d7da0446145fbb4383bf7653f697f"
+        "Changed: docs/decisions/docker-compose-deployment.md at 979e3e4bc1edd11b55a96425cc5e16193e91551f"
       ]
     },
     "source:scripts/check-backup-dir.ts": {
@@ -10787,15 +10786,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "9a68e4a5b06ddcadd4ff39dbbe0308e6a3e99e70bb93cc5e55bd4ed769cd77b9",
+      "fingerprint": "ed96ad2012524cee8e1426621d7fb3266baeead03886ffcf3e559e2213b7cb93",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "5dad68d81662bff8f5682f53f2baf0b1389259e95c6514ddf9d7bb89064cc0d6"
+        "scripts/docker-candidate-qualification.py": "9c7b15299bd9b51b9a63f49d3f06310867a8ba3bdd55043c973b4a322aa4d9c8"
       },
-      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
+      "head": "979e3e4bc1edd11b55a96425cc5e16193e91551f",
       "outcome": "no-change",
-      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
+      "reason": "Reviewed Loop 05D rollback qualification: no Elysia API usage, skill instructions, or skill planning records changed; deployment behavior is covered by the updated deployment decision, focused Python tests, and hosted Docker qualification.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
+        "Changed: scripts/docker-candidate-qualification.py at 979e3e4bc1edd11b55a96425cc5e16193e91551f"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10812,15 +10811,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "518956d30f307d7084a8c2846a6ef3c80ca41f804ea91cf833eb8bcdaf1b4481",
+      "fingerprint": "c8fa9d57b459acd99035cf6b3ca0e63bf113cc39ef855505b28ff128e2368afa",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "319f355e7212228bbf4055d782d6e9aa91a3925c04529536958a8f9a09b6dc25"
+        "scripts/tests/test_docker_candidate_qualification.py": "d153767785c793e7ec7e64fdfc871e3cfee4bfbedf5c55c234d2534448783301"
       },
-      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
+      "head": "979e3e4bc1edd11b55a96425cc5e16193e91551f",
       "outcome": "no-change",
-      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
+      "reason": "Reviewed Loop 05D rollback qualification: no Elysia API usage, skill instructions, or skill planning records changed; deployment behavior is covered by the updated deployment decision, focused Python tests, and hosted Docker qualification.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 979e3e4bc1edd11b55a96425cc5e16193e91551f"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
