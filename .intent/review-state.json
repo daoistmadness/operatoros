@@ -10824,27 +10824,27 @@
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "b48df2837a8afe7fc8d3f9deb688e7d30fe8fc76ba0a7e4d57af039f2c348745",
+      "fingerprint": "df360a89dc3a44f87e6bb428d293e2c108a35f8079ed4425497eac1167d8d1c7",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "176392dbd871c6774d71ea021be720b70f4c0277ca24766839722d1d32b93519"
+        "scripts/docker-candidate-release.py": "e9f69ad353037fcdb3412d5317ede9a4bf7715a06de0de449091f8ca9ed72308"
       },
-      "head": "57b69e0a9a86dfe3f7da4de9fd9031a24ee9c62b",
+      "head": "47dfaf6c8ac594304d179ea28e872458c6e11018",
       "outcome": "no-change",
-      "reason": "Loop 05B changes only qualify the existing Docker artifact consumer and test its synthetic database and attachment behavior; no library skill guidance changes.",
+      "reason": "Loop 05B Docker consumer bootstrap uses the packaged database CLI in an isolated candidate container; it does not change Elysia library behavior or require updates to the installed Elysia guidance.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 57b69e0a9a86dfe3f7da4de9fd9031a24ee9c62b"
+        "Changed: scripts/docker-candidate-release.py at 47dfaf6c8ac594304d179ea28e872458c6e11018"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "98f7ff6af92ef77dfc20af1b696ecdb2961db16b2ab4084b7852aa62e8f42e21",
+      "fingerprint": "9b0fab24d55298af2274ec39f8ad55fbab51da080c67ea5d5dbadd09ec58859f",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "3ce1cd7732bcba65e9cbae8068d6c4840b7bfd1edffb54bb4d7f88fa31e3b097"
+        "scripts/tests/test_docker_candidate_release.py": "f57efa9c324afa3c49a3a90fe66e381dbb5bbdad97ea4176bc59c57ea1be795a"
       },
-      "head": "57b69e0a9a86dfe3f7da4de9fd9031a24ee9c62b",
+      "head": "47dfaf6c8ac594304d179ea28e872458c6e11018",
       "outcome": "no-change",
-      "reason": "Loop 05B changes only qualify the existing Docker artifact consumer and test its synthetic database and attachment behavior; no library skill guidance changes.",
+      "reason": "Loop 05B Docker consumer bootstrap uses the packaged database CLI in an isolated candidate container; it does not change Elysia library behavior or require updates to the installed Elysia guidance.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at 57b69e0a9a86dfe3f7da4de9fd9031a24ee9c62b"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 47dfaf6c8ac594304d179ea28e872458c6e11018"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {

@@ -82,6 +82,38 @@ class ComposeRuntimeIdentityTests(unittest.TestCase):
                 release.verify_compose_runtime(configuration, data, deploy, caddyfile_path)
 
 
+class FreshSyntheticDatabaseBootstrapTests(unittest.TestCase):
+    def test_bootstraps_the_fresh_database_with_the_candidate_image_offline(self):
+        schema = "20261208_s61"
+        with patch.object(release.qualification, "run", return_value=f"BOOTSTRAPPED {schema}") as run:
+            release.bootstrap_fresh_synthetic_database(
+                "candidate-api", Path("api.env"), Path("/synthetic/data"), schema
+            )
+
+        command = run.call_args.args[0]
+        self.assertEqual(run.call_args.kwargs["timeout"], 120)
+        self.assertEqual(command[:5], ["docker", "run", "--rm", "--network", "none"])
+        self.assertIn("--read-only", command)
+        self.assertIn("--user", command)
+        self.assertEqual(command[command.index("--user") + 1], "1000:1000")
+        self.assertIn("-v", command)
+        self.assertEqual(
+            command[command.index("-v") + 1],
+            "/synthetic/data:/var/lib/operatoros/data:rw",
+        )
+        self.assertEqual(
+            command[-4:],
+            ["packages/db/src/db-cli.ts", "bootstrap", "--data-dir", "/var/lib/operatoros/data"],
+        )
+
+    def test_rejects_a_bootstrap_for_the_wrong_schema(self):
+        with patch.object(release.qualification, "run", return_value="BOOTSTRAPPED 20261207_s60"):
+            with self.assertRaisesRegex(release.qualification.QualificationFailure, "bootstrap_failed"):
+                release.bootstrap_fresh_synthetic_database(
+                    "candidate-api", Path("api.env"), Path("/synthetic/data"), "20261208_s61"
+                )
+
+
 def tar_bytes(files):
     output = io.BytesIO()
     with tarfile.open(fileobj=output, mode="w") as archive:

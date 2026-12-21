@@ -896,6 +896,25 @@ def maintenance_command(
     ]
 
 
+def bootstrap_fresh_synthetic_database(
+    image: str, env_file: Path, data_dir: Path, expected_schema: str
+) -> None:
+    output = qualification.run(
+        maintenance_command(
+            image,
+            env_file,
+            data_dir,
+            "packages/db/src/db-cli.ts",
+            "bootstrap",
+            "--data-dir",
+            "/var/lib/operatoros/data",
+        ),
+        timeout=120,
+    )
+    if output != f"BOOTSTRAPPED {expected_schema}":
+        raise qualification.QualificationFailure("fresh_synthetic_database_bootstrap_failed")
+
+
 def verify_private_mode(path: Path, mode: int) -> None:
     # The hosted runner cannot traverse the UID 1000 synthetic data directory.
     # GNU stat inspects metadata only and does not follow a final symlink.
@@ -1114,7 +1133,6 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         stage = "fresh_synthetic_database_setup"
         data_dir = workspace / "data"
         data_dir.mkdir(mode=0o700)
-        (data_dir / "backups").mkdir(mode=0o700)
         deploy_dir = workspace / "deploy"
         deploy_dir.mkdir(mode=0o700)
         qualification.write_private_file(deploy_dir / "cloudflared.token", "synthetic-consumer-test-token\n")
@@ -1129,8 +1147,7 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         report["database_before_deploy"] = {"database_exists": False, "expected_schema": expected_schema}
         qualification.run(["sudo", "chown", "-R", "1000:1000", "--", str(data_dir), str(deploy_dir)], timeout=30)
         qualification.prepare_synthetic_runtime_acls(data_dir, deploy_dir)
-        qualification.validate_synthetic_runtime_storage(data_dir, deploy_dir)
-        for directory in (data_dir, data_dir / "backups", deploy_dir / "caddy-data", deploy_dir / "caddy-config"):
+        for directory in (data_dir, deploy_dir / "caddy-data", deploy_dir / "caddy-config"):
             verify_shared_directory(directory)
         auth_secret = qualification.secrets.token_urlsafe(48)
         backup_key = qualification.base64.b64encode(qualification.secrets.token_bytes(32)).decode("ascii")
@@ -1138,6 +1155,17 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
             raise ValueError("synthetic consumer secrets were not independently generated")
         api_env = workspace / "api.env"
         qualification.write_private_file(api_env, qualification.synthetic_api_environment(auth_secret, backup_key))
+        stage = "fresh_synthetic_database_bootstrap"
+        bootstrap_fresh_synthetic_database(api_image, api_env, data_dir, expected_schema)
+        report["database_after_bootstrap"] = qualification.synthetic_database_status(
+            data_dir, expected_schema, as_root=True
+        )
+        report["stages"]["fresh_synthetic_database_bootstrap"] = "PASS"
+        (data_dir / "backups").mkdir(mode=0o700)
+        qualification.prepare_synthetic_runtime_acls(data_dir, deploy_dir)
+        qualification.validate_synthetic_runtime_storage(data_dir, deploy_dir)
+        for directory in (data_dir, data_dir / "backups", deploy_dir / "caddy-data", deploy_dir / "caddy-config"):
+            verify_shared_directory(directory)
         api_port = qualification.get_free_port()
         http_port = qualification.get_free_port()
         while api_port == http_port:
@@ -1176,10 +1204,10 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         if qualification.run(["docker", "inspect", "--format", "{{.Image}}", "operatoros-caddy"]) != caddy_id:
             raise ValueError("consumer Caddy container does not use the candidate image")
         report["stages"]["health_readiness_spa_and_security_routes"] = "PASS"
-        report["database_after_fresh_install"] = qualification.synthetic_database_status(
+        report["database_after_first_deploy"] = qualification.synthetic_database_status(
             data_dir, expected_schema, as_root=True
         )
-        report["stages"]["fresh_synthetic_database_initialization"] = "PASS"
+        report["stages"]["fresh_synthetic_database_first_deploy"] = "PASS"
 
         stage = "seed_synthetic_persistence_and_attachment"
         original_api_id = qualification.run(
