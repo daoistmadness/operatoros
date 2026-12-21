@@ -950,7 +950,7 @@ def bootstrap_fresh_synthetic_database(
 
 
 SYNTHETIC_S60_PREPARATION_SCRIPT = r'''
-import { openDatabase, S60_SCHEMA_VERSION, S61_SCHEMA_FINGERPRINT, S61_SCHEMA_VERSION, schemaFingerprint } from "@operatoros/db";
+import { openDatabase, S60_SCHEMA_VERSION, S61_SCHEMA_FINGERPRINT, S61_SCHEMA_VERSION, schemaFingerprint } from "/app/packages/db/src/index.ts";
 import { join } from "node:path";
 import { S60_SCHEMA_FINGERPRINT } from "/app/packages/db/src/manifest.ts";
 

@@ -134,6 +134,7 @@ class SupportedSyntheticUpgradeTests(unittest.TestCase):
         self.assertIn("DROP TABLE inventory_label_settings", command[-1])
         self.assertIn("S60_SCHEMA_FINGERPRINT", command[-1])
         self.assertIn("schemaFingerprint(database.client)", command[-1])
+        self.assertIn('from "/app/packages/db/src/index.ts"', command[-1])
         self.assertIn('from "/app/packages/db/src/manifest.ts"', command[-1])
 
     def test_rejects_an_unverified_s60_fixture(self):

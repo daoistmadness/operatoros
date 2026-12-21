@@ -10824,27 +10824,27 @@
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "a1a8c6e95b72b2c052fc92b828cfac42705f2fc5f1cb8fa82186de1fee029139",
+      "fingerprint": "2583ee763e8fd7989767b336651c401b65e7ad0ec8f37ac6afcf20089062456d",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "a9b7d625289e1ed9fdb750bd43056028f20cf6407e47eb24590b41882fba854e"
+        "scripts/docker-candidate-release.py": "b7e109fffe2588ec35568c3c7db6a367ba743316d11a658f78f0874e281f0667"
       },
-      "head": "f35ae884864979b6cbda49cf2d4ca6c0fb7877f6",
+      "head": "def9a8f9e369b51cfa00f229a92ba0b8cf64b2d7",
       "outcome": "no-change",
-      "reason": "The Docker consumer now uses an absolute path for its S60 manifest import and reports only fixed module-resolution categories; no Elysia or other skill guidance changes.",
+      "reason": "This final focused fix changes only the Docker consumer eval import path to the API image’s absolute package entry point and tests; no skill guidance changed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at f35ae884864979b6cbda49cf2d4ca6c0fb7877f6"
+        "Changed: scripts/docker-candidate-release.py at def9a8f9e369b51cfa00f229a92ba0b8cf64b2d7"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "ada1d6dd80b2ade390eb57ebcf7fb463fc5093dad76029d56575dc345d045245",
+      "fingerprint": "057766d2cc68239d15d12d034f9c8eed9b6daf569a0d2c057cb395a51044c51f",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "fb3bc55285f950ad60e42b32433baed17c3de4cabc89c5af6fb8ec365b2890c8"
+        "scripts/tests/test_docker_candidate_release.py": "16c4c36e81dc9e9f9a69ded4785d2b35b1c2d31ad1ab1e32c7628cd489026a50"
       },
-      "head": "f35ae884864979b6cbda49cf2d4ca6c0fb7877f6",
+      "head": "def9a8f9e369b51cfa00f229a92ba0b8cf64b2d7",
       "outcome": "no-change",
-      "reason": "The Docker consumer now uses an absolute path for its S60 manifest import and reports only fixed module-resolution categories; no Elysia or other skill guidance changes.",
+      "reason": "This final focused fix changes only the Docker consumer eval import path to the API image’s absolute package entry point and tests; no skill guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at f35ae884864979b6cbda49cf2d4ca6c0fb7877f6"
+        "Changed: scripts/tests/test_docker_candidate_release.py at def9a8f9e369b51cfa00f229a92ba0b8cf64b2d7"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
