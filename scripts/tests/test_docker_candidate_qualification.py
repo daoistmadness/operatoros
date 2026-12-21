@@ -269,6 +269,10 @@ class DockerCandidatePathTests(unittest.TestCase):
             ("bind: address already in use", "port_conflict"),
             ("dependency container is unhealthy", "container_unhealthy"),
             ("No such object: candidate-container", "resource_not_found"),
+            ("SYNTHETIC_CURRENT_SCHEMA_MISMATCH", "synthetic_current_schema_mismatch"),
+            ("SQLiteError: unable to open database file", "synthetic_database_open_failed"),
+            ("error: Cannot find module '@operatoros/db'", "synthetic_module_resolution_failed"),
+            ("SyntaxError: Unexpected token", "synthetic_preparation_script_invalid"),
             ("unclassified synthetic-secret-sentinel", "command_failed"),
         ):
             completed = subprocess.CompletedProcess(

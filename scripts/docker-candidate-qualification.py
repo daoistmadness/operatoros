@@ -84,6 +84,22 @@ def run(args: list[str], *, cwd: Path = ROOT, timeout: int = 120) -> str:
             code = "resource_not_found"
         elif "invalid mount config" in message or "mount denied" in message:
             code = "mount_configuration_failed"
+        elif "synthetic_current_schema_mismatch" in message:
+            code = "synthetic_current_schema_mismatch"
+        elif "synthetic_s60_fingerprint_mismatch" in message:
+            code = "synthetic_s60_fingerprint_mismatch"
+        elif "synthetic_data_root_missing" in message:
+            code = "synthetic_data_root_missing"
+        elif "unable to open database file" in message:
+            code = "synthetic_database_open_failed"
+        elif "attempt to write a readonly database" in message or "attempt to write a read-only database" in message:
+            code = "synthetic_database_read_only"
+        elif "no such table:" in message:
+            code = "synthetic_database_schema_mismatch"
+        elif "cannot find module" in message or "could not resolve" in message:
+            code = "synthetic_module_resolution_failed"
+        elif "syntaxerror" in message or "unexpected token" in message:
+            code = "synthetic_preparation_script_invalid"
         else:
             code = "command_failed"
         raise QualificationFailure(code)

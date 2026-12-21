@@ -10787,15 +10787,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "a10fb925c9f2c41c070250ed2b10f3aae544e7ab45abe1262dbcf1889f62aa58",
+      "fingerprint": "e7b509c77a33920486b69510e11d3c8ccafc289b373022003d2a0a7dbc723df9",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "e45e3d04cd91dee8f4b5999d71dc496ce86526d2a23851b86965bf5fc73520a5"
+        "scripts/docker-candidate-qualification.py": "476ea63098898a0d386f076318b8441ba6ef556274872acf93a5c18582bb56e8"
       },
-      "head": "80cbac900d31e43eb323d12ba95b2f74504bfe1e",
+      "head": "d8610a5d307e10a99f2993848b3e8b62d2445623",
       "outcome": "no-change",
-      "reason": "Reviewed the synthetic shared-storage validator privilege and regression test; no agent guidance or skill assets changed.",
+      "reason": "This change adds only safe failure-category diagnostics and tests for Docker candidate consumer errors; it does not change skill guidance.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 80cbac900d31e43eb323d12ba95b2f74504bfe1e"
+        "Changed: scripts/docker-candidate-qualification.py at d8610a5d307e10a99f2993848b3e8b62d2445623"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10812,15 +10812,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "ecafd8f7e1fd8be17de102679e91219fec4655082e0583654f1e5818bca161e2",
+      "fingerprint": "0fad0b393c6112c4dc7c4c3284b547e80e3fe3e49eb414555e3e077ffcd08857",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "a97f47074512152cdb43c259f6265c3d81fb4d9454bfb0bd195decfb95f2a8ff"
+        "scripts/tests/test_docker_candidate_qualification.py": "b331b6c8078281f8d6980ae5b07466f7ac2cef5424c0043ea7ac8573d8856701"
       },
-      "head": "15f020b2638580fc849749f61de1e70fd210e335",
+      "head": "d8610a5d307e10a99f2993848b3e8b62d2445623",
       "outcome": "no-change",
-      "reason": "Loop 04 Alpine package floor and Docker qualification test changes do not alter the existing agent skill guidance.",
+      "reason": "This change adds only safe failure-category diagnostics and tests for Docker candidate consumer errors; it does not change skill guidance.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 15f020b2638580fc849749f61de1e70fd210e335"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at d8610a5d307e10a99f2993848b3e8b62d2445623"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
