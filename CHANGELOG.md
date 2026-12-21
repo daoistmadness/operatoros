@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Qualify canonical Docker rollback after interruption and verify synthetic data preservation.
+- Qualify canonical Docker rollback after interruption and verify synthetic data preservation. (#528)
 - Qualify supported S60-to-current SQLite upgrades in the isolated Docker consumer and verify database and attachment preservation. (#527)
 - Qualify fresh Docker database initialization, API container recreation, and exact report-attachment bytes through the isolated release consumer. (#526)
 - Make protected-main provenance rejection cases use the supported GitHub attestation verifier flags. (#525)
