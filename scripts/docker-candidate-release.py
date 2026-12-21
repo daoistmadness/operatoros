@@ -1001,6 +1001,19 @@ def prepare_synthetic_s60_database(image: str, env_file: Path, data_dir: Path) -
     return previous_schema
 
 
+def prepare_supported_synthetic_upgrade(
+    image: str, env_file: Path, data_dir: Path, expected_schema: str
+) -> tuple[str, dict[str, Any]]:
+    previous_schema = prepare_synthetic_s60_database(image, env_file, data_dir)
+    database_before_upgrade = qualification.synthetic_database_status(
+        data_dir,
+        previous_schema,
+        as_root=True,
+        cli_expected_schema=expected_schema,
+    )
+    return previous_schema, database_before_upgrade
+
+
 def migrate_synthetic_database(
     image: str, env_file: Path, data_dir: Path, expected_schema: str
 ) -> None:
@@ -1347,9 +1360,8 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         stage = "stop_for_supported_synthetic_upgrade"
         qualification.run([*compose, "stop", "--timeout", "30", "operatoros-api"], timeout=45)
         stage = "prepare_supported_synthetic_upgrade"
-        previous_schema = prepare_synthetic_s60_database(api_image, api_env, data_dir)
-        report["database_before_supported_upgrade"] = qualification.synthetic_database_status(
-            data_dir, previous_schema, as_root=True
+        previous_schema, report["database_before_supported_upgrade"] = (
+            prepare_supported_synthetic_upgrade(api_image, api_env, data_dir, expected_schema)
         )
         stage = "apply_supported_synthetic_upgrade"
         migrate_synthetic_database(api_image, api_env, data_dir, expected_schema)

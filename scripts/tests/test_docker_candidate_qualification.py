@@ -271,6 +271,7 @@ class DockerCandidatePathTests(unittest.TestCase):
             ("No such object: candidate-container", "resource_not_found"),
             ("SYNTHETIC_CURRENT_SCHEMA_MISMATCH", "synthetic_current_schema_mismatch"),
             ("SQLiteError: unable to open database file", "synthetic_database_open_failed"),
+            ("SCHEMA_VERSION_EXPECTATION_MISMATCH", "synthetic_schema_expectation_mismatch"),
             ("error: Cannot find module '@operatoros/db'", "synthetic_db_package_module_resolution_failed"),
             ("error: Could not resolve './packages/db/src/manifest.ts'", "synthetic_manifest_module_resolution_failed"),
             ("SyntaxError: Unexpected token", "synthetic_preparation_script_invalid"),
@@ -407,6 +408,62 @@ class DockerCandidatePathTests(unittest.TestCase):
             self.assertRaisesRegex(qualification.QualificationFailure, "synthetic_database_invalid"),
         ):
             qualification.synthetic_database_status(Path("/private/synthetic"), schema)
+
+    def test_synthetic_database_status_validates_a_historical_upgrade_head(self):
+        current = "20261208_s61"
+        previous = "20261204_s60"
+        state = {
+            "layout": "CANONICAL",
+            "schema_head": previous,
+            "ledger": "valid",
+            "integrity": "ok",
+            "quick_check": "ok",
+            "foreign_key_violations": 0,
+            "schema_checksum_valid": False,
+            "compatibility": "NEEDS_FORWARD_MIGRATION",
+            "file_size": 1234,
+        }
+
+        with (
+            patch.object(qualification.shutil, "which", return_value="/usr/bin/bun"),
+            patch.object(qualification, "run", return_value=json.dumps(state)) as command,
+        ):
+            result = qualification.synthetic_database_status(
+                Path("/private/synthetic"),
+                previous,
+                as_root=True,
+                cli_expected_schema=current,
+            )
+
+        args = command.call_args.args[0]
+        self.assertEqual(args[args.index("--expected-schema") + 1], current)
+        self.assertEqual(result["schema_head"], previous)
+        self.assertEqual(result["integrity"], "ok")
+        self.assertEqual(result["quick_check"], "ok")
+        self.assertEqual(result["foreign_key_violations"], 0)
+        self.assertFalse(result["schema_checksum_valid"])
+        self.assertEqual(result["file_size_bytes"], 1234)
+
+        for changes in (
+            {"schema_head": current},
+            {"ledger": "invalid"},
+            {"compatibility": "COMPATIBLE"},
+            {"integrity": "not-a-database"},
+        ):
+            with self.subTest(changes=changes), patch.object(
+                qualification.shutil, "which", return_value="/usr/bin/bun"
+            ), patch.object(
+                qualification,
+                "run",
+                return_value=json.dumps({**state, **changes}),
+            ), self.assertRaisesRegex(
+                qualification.QualificationFailure, "synthetic_database_invalid"
+            ):
+                qualification.synthetic_database_status(
+                    Path("/private/synthetic"),
+                    previous,
+                    cli_expected_schema=current,
+                )
 
     def test_synthetic_api_environment_includes_required_backup_key_identifier(self):
         self.assertEqual(

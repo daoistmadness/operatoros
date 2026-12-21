@@ -96,6 +96,8 @@ def run(args: list[str], *, cwd: Path = ROOT, timeout: int = 120) -> str:
             code = "synthetic_database_read_only"
         elif "no such table:" in message:
             code = "synthetic_database_schema_mismatch"
+        elif "schema_version_expectation_mismatch" in message:
+            code = "synthetic_schema_expectation_mismatch"
         elif "cannot find module" in message or "could not resolve" in message:
             if "manifest.ts" in message:
                 code = "synthetic_manifest_module_resolution_failed"
@@ -894,6 +896,7 @@ def synthetic_database_status(
     expected_schema: str,
     *,
     as_root: bool = False,
+    cli_expected_schema: str | None = None,
 ) -> dict[str, Any]:
     bun = shutil.which("bun")
     if not bun:
@@ -909,11 +912,14 @@ def synthetic_database_status(
             "--data-dir",
             str(data_dir),
             "--expected-schema",
-            expected_schema,
+            cli_expected_schema or expected_schema,
         ],
         timeout=30,
     )
     state = json.loads(raw)
+    # dev-db-cli status only accepts the candidate's current schema. Historical
+    # upgrade fixtures are checked by their head version and forward migration state.
+    historical = cli_expected_schema is not None and cli_expected_schema != expected_schema
     if (
         not isinstance(state, dict)
         or state.get("layout") != "CANONICAL"
@@ -921,7 +927,17 @@ def synthetic_database_status(
         or state.get("integrity") != "ok"
         or state.get("quick_check") != "ok"
         or state.get("foreign_key_violations") != 0
-        or state.get("schema_checksum_valid") is not True
+        or (
+            not historical
+            and state.get("schema_checksum_valid") is not True
+        )
+        or (
+            historical
+            and (
+                state.get("ledger") != "valid"
+                or state.get("compatibility") != "NEEDS_FORWARD_MIGRATION"
+            )
+        )
     ):
         raise QualificationFailure("synthetic_database_invalid")
     return {
@@ -929,7 +945,7 @@ def synthetic_database_status(
         "integrity": state["integrity"],
         "quick_check": state["quick_check"],
         "foreign_key_violations": state["foreign_key_violations"],
-        "schema_checksum_valid": state["schema_checksum_valid"],
+        "schema_checksum_valid": state["schema_checksum_valid"] is True,
         "file_size_bytes": state.get("file_size", 0),
     }
 

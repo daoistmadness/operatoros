@@ -144,6 +144,43 @@ class SupportedSyntheticUpgradeTests(unittest.TestCase):
                     "candidate-api", Path("api.env"), Path("/synthetic/data")
                 )
 
+    def test_prepares_s60_and_verifies_it_against_the_current_status_cli(self):
+        status = {
+            "schema_head": "20261204_s60",
+            "integrity": "ok",
+            "quick_check": "ok",
+            "foreign_key_violations": 0,
+            "schema_checksum_valid": False,
+            "file_size_bytes": 1234,
+        }
+        with (
+            patch.object(
+                release.qualification,
+                "run",
+                return_value="SYNTHETIC_S60_PREPARED 20261204_s60",
+            ),
+            patch.object(
+                release.qualification,
+                "synthetic_database_status",
+                return_value=status,
+            ) as database_status,
+        ):
+            previous, before = release.prepare_supported_synthetic_upgrade(
+                "candidate-api",
+                Path("api.env"),
+                Path("/synthetic/data"),
+                "20261208_s61",
+            )
+
+        self.assertEqual(previous, "20261204_s60")
+        self.assertEqual(before, status)
+        database_status.assert_called_once_with(
+            Path("/synthetic/data"),
+            "20261204_s60",
+            as_root=True,
+            cli_expected_schema="20261208_s61",
+        )
+
     def test_runs_the_supported_operational_migration_in_an_isolated_container(self):
         with patch.object(release.qualification, "run", return_value="MIGRATED 20261208_s61") as run:
             release.migrate_synthetic_database(
