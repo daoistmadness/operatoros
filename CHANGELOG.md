@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Qualify fresh Docker database initialization, API container recreation, and exact report-attachment bytes through the isolated release consumer.
+- Qualify fresh Docker database initialization, API container recreation, and exact report-attachment bytes through the isolated release consumer. (#526)
 - Make protected-main provenance rejection cases use the supported GitHub attestation verifier flags. (#525)
 - Use a single supported signer selector when verifying exact offline GitHub provenance. (#524)
 - Require the canonical Docker deployment verifier to validate exact protected-main GitHub provenance offline, with attestation bundle and trusted-root evidence from the same qualified run.
