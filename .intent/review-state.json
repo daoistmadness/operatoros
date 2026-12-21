@@ -10787,15 +10787,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "a061c0b99382f3754c5f5b0f3019a01bbe28162f0cb97a153d8871d1e98aa51a",
+      "fingerprint": "9a68e4a5b06ddcadd4ff39dbbe0308e6a3e99e70bb93cc5e55bd4ed769cd77b9",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "2383e7681d49701e962d9d556258027c8bdef69d7bf41f7e7f099f072187195d"
+        "scripts/docker-candidate-qualification.py": "5dad68d81662bff8f5682f53f2baf0b1389259e95c6514ddf9d7bb89064cc0d6"
       },
-      "head": "f35ae884864979b6cbda49cf2d4ca6c0fb7877f6",
+      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
       "outcome": "no-change",
-      "reason": "The Docker consumer now uses an absolute path for its S60 manifest import and reports only fixed module-resolution categories; no Elysia or other skill guidance changes.",
+      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at f35ae884864979b6cbda49cf2d4ca6c0fb7877f6"
+        "Changed: scripts/docker-candidate-qualification.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10812,39 +10812,39 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "049dcbfce5d94b385cc4f7f03ebea4e876691b024a4075bedbbb5f3bfb3559b8",
+      "fingerprint": "518956d30f307d7084a8c2846a6ef3c80ca41f804ea91cf833eb8bcdaf1b4481",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "9ac76b66de336ef25754a2639744a1610c8371e1501135f4e19616db567d133c"
+        "scripts/tests/test_docker_candidate_qualification.py": "319f355e7212228bbf4055d782d6e9aa91a3925c04529536958a8f9a09b6dc25"
       },
-      "head": "f35ae884864979b6cbda49cf2d4ca6c0fb7877f6",
+      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
       "outcome": "no-change",
-      "reason": "The Docker consumer now uses an absolute path for its S60 manifest import and reports only fixed module-resolution categories; no Elysia or other skill guidance changes.",
+      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at f35ae884864979b6cbda49cf2d4ca6c0fb7877f6"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "2583ee763e8fd7989767b336651c401b65e7ad0ec8f37ac6afcf20089062456d",
+      "fingerprint": "eabb8a2a000ebf2512c44f0b758b8f7cc93a711ce5dd434e9b1db701b683d271",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "b7e109fffe2588ec35568c3c7db6a367ba743316d11a658f78f0874e281f0667"
+        "scripts/docker-candidate-release.py": "675fa338ce3840a399b5492f52b5796e92405008c74bfd2f225b74366c9d1843"
       },
-      "head": "def9a8f9e369b51cfa00f229a92ba0b8cf64b2d7",
+      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
       "outcome": "no-change",
-      "reason": "This final focused fix changes only the Docker consumer eval import path to the API image’s absolute package entry point and tests; no skill guidance changed.",
+      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at def9a8f9e369b51cfa00f229a92ba0b8cf64b2d7"
+        "Changed: scripts/docker-candidate-release.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "057766d2cc68239d15d12d034f9c8eed9b6daf569a0d2c057cb395a51044c51f",
+      "fingerprint": "53dcbe10579168318d9b8ad1b9379c4dab57e42475cce70477ed2cb0944b6a61",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "16c4c36e81dc9e9f9a69ded4785d2b35b1c2d31ad1ab1e32c7628cd489026a50"
+        "scripts/tests/test_docker_candidate_release.py": "a572058ec9915c8849079fe4cf1876f32269bfbadda2431fd6d9ca4812c68770"
       },
-      "head": "def9a8f9e369b51cfa00f229a92ba0b8cf64b2d7",
+      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
       "outcome": "no-change",
-      "reason": "This final focused fix changes only the Docker consumer eval import path to the API image’s absolute package entry point and tests; no skill guidance changed.",
+      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at def9a8f9e369b51cfa00f229a92ba0b8cf64b2d7"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
