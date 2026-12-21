@@ -82,6 +82,38 @@ class ComposeRuntimeIdentityTests(unittest.TestCase):
                 release.verify_compose_runtime(configuration, data, deploy, caddyfile_path)
 
 
+class FreshSyntheticDatabaseBootstrapTests(unittest.TestCase):
+    def test_bootstraps_the_fresh_database_with_the_candidate_image_offline(self):
+        schema = "20261208_s61"
+        with patch.object(release.qualification, "run", return_value=f"BOOTSTRAPPED {schema}") as run:
+            release.bootstrap_fresh_synthetic_database(
+                "candidate-api", Path("api.env"), Path("/synthetic/data"), schema
+            )
+
+        command = run.call_args.args[0]
+        self.assertEqual(run.call_args.kwargs["timeout"], 120)
+        self.assertEqual(command[:5], ["docker", "run", "--rm", "--network", "none"])
+        self.assertIn("--read-only", command)
+        self.assertIn("--user", command)
+        self.assertEqual(command[command.index("--user") + 1], "1000:1000")
+        self.assertIn("-v", command)
+        self.assertEqual(
+            command[command.index("-v") + 1],
+            "/synthetic/data:/var/lib/operatoros/data:rw",
+        )
+        self.assertEqual(
+            command[-4:],
+            ["packages/db/src/db-cli.ts", "bootstrap", "--data-dir", "/var/lib/operatoros/data"],
+        )
+
+    def test_rejects_a_bootstrap_for_the_wrong_schema(self):
+        with patch.object(release.qualification, "run", return_value="BOOTSTRAPPED 20261207_s60"):
+            with self.assertRaisesRegex(release.qualification.QualificationFailure, "bootstrap_failed"):
+                release.bootstrap_fresh_synthetic_database(
+                    "candidate-api", Path("api.env"), Path("/synthetic/data"), "20261208_s61"
+                )
+
+
 def tar_bytes(files):
     output = io.BytesIO()
     with tarfile.open(fileobj=output, mode="w") as archive:
@@ -175,6 +207,30 @@ def database_evidence():
 
 
 class DockerCandidateReleaseTests(unittest.TestCase):
+    def test_synthetic_attachment_fixture_preserves_referenced_bytes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data_dir = Path(temporary)
+            expected_schema = release.qualification.make_synthetic_database(data_dir)
+            attachment = release.add_synthetic_attachment(data_dir, SOURCE)
+            database = data_dir / "operatoros.sqlite"
+            connection = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
+            try:
+                rows = connection.execute(
+                    "SELECT file_sha256,file_size_bytes FROM staff_ptk_documents"
+                ).fetchall()
+                violations = connection.execute("PRAGMA foreign_key_check").fetchall()
+            finally:
+                connection.close()
+            path = data_dir / "upp-reports" / "sha256" / attachment["sha256"][:2] / attachment["sha256"]
+            self.assertEqual(rows, [(attachment["sha256"], attachment["size_bytes"])])
+            self.assertEqual(violations, [])
+            self.assertEqual(path.stat().st_size, attachment["size_bytes"])
+            self.assertEqual(release.sha256(path.read_bytes()), attachment["sha256"])
+            self.assertEqual(
+                release.qualification.synthetic_database_status(data_dir, expected_schema)["schema_head"],
+                expected_schema,
+            )
+
     def test_refreshes_and_records_trivy_database_identity(self):
         now = datetime.now(timezone.utc)
         metadata = {
@@ -668,7 +724,8 @@ class DockerCandidateAttestationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             data_dir = Path(temporary)
             database = data_dir / "operatoros.sqlite"
-            with sqlite3.connect(database) as connection:
+            connection = sqlite3.connect(database)
+            try:
                 connection.execute(
                     "CREATE TABLE operations_audit_events ("
                     "event_id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, actor_role TEXT NOT NULL, "
@@ -676,6 +733,8 @@ class DockerCandidateAttestationTests(unittest.TestCase):
                     "operation TEXT NOT NULL, risk_level TEXT NOT NULL, source TEXT NOT NULL, "
                     "success INTEGER NOT NULL, metadata TEXT NOT NULL, schema_version TEXT NOT NULL)"
                 )
+            finally:
+                connection.close()
             marker = release.add_persistence_marker(data_dir, SOURCE)
             self.assertTrue(release.has_persistence_marker(data_dir, marker, SOURCE))
             self.assertFalse(release.has_persistence_marker(data_dir, marker, "b" * 40))
