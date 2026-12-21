@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "e8eedeebbb6e6de96823bf3c3d0e55e71fa3b18504f471594c3e1e4376788764",
+      "fingerprint": "6bcf0005e9794272fc8d916eb4de1091e9606ff59f1ec9ae078edfa08c4c2f9b",
       "snapshot": {
-        "CHANGELOG.md": "3c6cf279d4eaa4b0ea116741434d89b3cc81f7695d36ec147cbde2606525cfe8"
+        "CHANGELOG.md": "c344a73768ffceafd1bfd18f697f9146b300500eebbd4279c6cd9fe24fe24f97"
       },
-      "head": "61670edd8603ff36da707170587731372fe22243",
+      "head": "595ca2aa92a39093569a450ebee6d30afca5b900",
       "outcome": "no-change",
-      "reason": "Reviewed this protected-main attestation workflow correction against e100825c9e63486457f5058f9b903b3956cf65e0. It removes one conflicting gh verifier option and adds the required changelog note; it does not change Elysia guidance, skill source or generated artifacts, planning records, or documentation contracts, so no guidance update is applicable.",
+      "reason": "Added the assigned PR #525 reference to this existing Unreleased changelog bullet. This metadata-only update does not change skill guidance, maintainer planning, or user documentation contracts.",
       "evidence": [
-        "Changed: CHANGELOG.md at 61670edd8603ff36da707170587731372fe22243"
+        "Changed: CHANGELOG.md at 595ca2aa92a39093569a450ebee6d30afca5b900"
       ]
     },
     "source:COMMANDS.md": {
