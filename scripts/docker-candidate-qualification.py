@@ -309,6 +309,7 @@ def qualify_canonical_rollback(
     rollback_context: Path,
     runtime_state: dict[str, Any],
 ) -> dict[str, Any]:
+    runtime_state["substage"] = "preflight"
     if rollback_schema != expected_schema:
         raise QualificationFailure("compatible_canonical_rollback_fixture_unavailable")
     project = "operatoros"
@@ -317,6 +318,7 @@ def qualify_canonical_rollback(
         raise QualificationFailure("canonical_rollback_project_already_exists")
 
     releases_dir = deploy_dir / "releases"
+    runtime_state["substage"] = "release_fixture_creation"
     releases_dir.mkdir(mode=0o700)
     candidate_release = releases_dir / source
     rollback_release = releases_dir / rollback_source
@@ -383,8 +385,10 @@ def qualify_canonical_rollback(
             "compose_file": str(current_compose),
         }
     )
+    runtime_state["substage"] = "candidate_compose_validation"
     run([*compose, "config", "--quiet"], timeout=30)
 
+    runtime_state["substage"] = "candidate_startup"
     release_helpers = load_release_test_helpers()
     marker = release_helpers.add_persistence_marker(data_dir, source)
     attachment = release_helpers.add_synthetic_attachment(data_dir, source)
@@ -394,6 +398,7 @@ def qualify_canonical_rollback(
     candidate_running_id = run(
         ["docker", "inspect", "--format", "{{.Image}}", "operatoros-api"]
     )
+    runtime_state["substage"] = "candidate_identity_and_data_check"
     if candidate_running_id != image_id(api_image):
         raise QualificationFailure("canonical_rollback_candidate_image_mismatch")
     if not release_helpers.has_persistence_marker(data_dir, marker, source, as_root=True):
@@ -401,6 +406,7 @@ def qualify_canonical_rollback(
     if not release_helpers.has_synthetic_attachment(data_dir, source, attachment):
         raise QualificationFailure("canonical_rollback_attachment_missing_before")
 
+    runtime_state["substage"] = "incompatible_fixture_creation"
     versions = json.loads(run(["bun", "packages/db/src/schema-version-cli.ts", "--format", "order"]))
     if not isinstance(versions, list) or rollback_schema not in versions:
         raise QualificationFailure("canonical_rollback_schema_order_invalid")
@@ -431,6 +437,7 @@ def qualify_canonical_rollback(
             "COMPOSE_PROFILES": "local",
         }
     )
+    runtime_state["substage"] = "incompatible_schema_rejection"
     incompatible = subprocess.run(
         ["bash", str(ROOT / "scripts/docker-deploy.sh"), "rollback", str(deploy_dir)],
         capture_output=True,
@@ -451,6 +458,7 @@ def qualify_canonical_rollback(
         raise QualificationFailure("canonical_rollback_incompatible_schema_not_rejected")
 
     write_private_file(previous_file, str(rollback_release) + "\n")
+    runtime_state["substage"] = "interruption_injection"
     interrupt_bin = private_root / "interrupt-bin"
     interrupt_bin.mkdir(mode=0o700)
     interrupt_link = interrupt_bin / "ln"
@@ -478,6 +486,7 @@ def qualify_canonical_rollback(
         timeout=180,
         env=interrupted_env,
     )
+    runtime_state["substage"] = "interruption_state_verification"
     if interrupted.returncode not in (-15, 143) or current_link.resolve() != rollback_release.resolve():
         raise QualificationFailure("canonical_rollback_interruption_boundary_not_observed")
     candidate_after_interrupt = run(
@@ -497,6 +506,7 @@ def qualify_canonical_rollback(
     ):
         raise QualificationFailure("canonical_rollback_interruption_state_invalid")
 
+    runtime_state["substage"] = "canonical_rollback_recovery"
     started = time.monotonic()
     recovered = subprocess.run(
         ["bash", str(ROOT / "scripts/docker-deploy.sh"), "rollback", str(deploy_dir)],
@@ -509,6 +519,7 @@ def qualify_canonical_rollback(
     rollback_seconds = round(time.monotonic() - started, 2)
     if recovered.returncode != 0 or current_link.resolve() != rollback_release.resolve():
         raise QualificationFailure("canonical_rollback_recovery_failed")
+    runtime_state["substage"] = "rolled_back_runtime_and_data_verification"
     rollback_running_id = run(
         ["docker", "inspect", "--format", "{{.Image}}", "operatoros-api"]
     )
@@ -527,6 +538,7 @@ def qualify_canonical_rollback(
     final_database = synthetic_database_status(data_dir, expected_schema, as_root=True)
     if not final_database["schema_checksum_valid"]:
         raise QualificationFailure("canonical_rollback_database_integrity_failed")
+    runtime_state["substage"] = "complete"
     return {
         "status": "PASS",
         "previous_source_commit": rollback_source,
@@ -1150,6 +1162,21 @@ def record_cleanup_result(report: dict[str, Any], details: dict[str, Any]) -> bo
     return verified
 
 
+def record_qualification_failure(
+    report: dict[str, Any],
+    stage: str,
+    error: Exception,
+    runtime_state: dict[str, Any],
+) -> None:
+    report["failure_stage"] = stage
+    report["failure_code"] = error.code if isinstance(error, QualificationFailure) else "qualification_error"
+    if stage == "canonical_rollback_runtime_rehearsal":
+        report["failure_exception_type"] = type(error).__name__
+        substage = runtime_state.get("substage")
+        if isinstance(substage, str) and re.fullmatch(r"[a-z0-9_]+", substage):
+            report["failure_substage"] = substage
+
+
 def remove_private_root(private_root: Path) -> bool:
     raw_runner_temp = os.environ.get("RUNNER_TEMP")
     if (
@@ -1681,8 +1708,7 @@ def qualify(args: argparse.Namespace) -> int:
 
         report["events"].append({"stage": "compose_rehearsal", "status": "PASS"})
     except (QualificationFailure, OSError, subprocess.TimeoutExpired, tarfile.TarError, json.JSONDecodeError) as error:
-        report["failure_stage"] = stage
-        report["failure_code"] = error.code if isinstance(error, QualificationFailure) else "qualification_error"
+        record_qualification_failure(report, stage, error, canonical_runtime_state)
         if stage in {
             "compose_up",
             "candidate_api_readiness",

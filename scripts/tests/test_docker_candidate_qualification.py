@@ -770,6 +770,36 @@ class DockerCandidatePathTests(unittest.TestCase):
         self.assertFalse(verified)
         self.assertFalse(report["cleanup_verified"])
 
+    def test_canonical_rollback_failure_report_records_safe_substage_and_exception_type(self):
+        report = {}
+
+        qualification.record_qualification_failure(
+            report,
+            "canonical_rollback_runtime_rehearsal",
+            OSError("synthetic private path must not be included"),
+            {"substage": "interruption_state_verification"},
+        )
+
+        self.assertEqual(report["failure_stage"], "canonical_rollback_runtime_rehearsal")
+        self.assertEqual(report["failure_code"], "qualification_error")
+        self.assertEqual(report["failure_exception_type"], "OSError")
+        self.assertEqual(report["failure_substage"], "interruption_state_verification")
+        self.assertNotIn("synthetic private path", json.dumps(report))
+
+    def test_canonical_rollback_failure_report_preserves_specific_failure_code(self):
+        report = {}
+
+        qualification.record_qualification_failure(
+            report,
+            "canonical_rollback_runtime_rehearsal",
+            qualification.QualificationFailure("canonical_rollback_recovery_failed"),
+            {"substage": "canonical_rollback_recovery"},
+        )
+
+        self.assertEqual(report["failure_code"], "canonical_rollback_recovery_failed")
+        self.assertEqual(report["failure_exception_type"], "QualificationFailure")
+        self.assertEqual(report["failure_substage"], "canonical_rollback_recovery")
+
     def test_rejects_existing_image_references_before_building(self):
         completed = subprocess.CompletedProcess(
             args=[], returncode=0, stdout="sha256:" + "a" * 64, stderr=""

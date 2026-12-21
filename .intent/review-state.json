@@ -10786,15 +10786,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "ed96ad2012524cee8e1426621d7fb3266baeead03886ffcf3e559e2213b7cb93",
+      "fingerprint": "35a58a4301bb624948db96ace6c7a202ab2ba2fa6df451aad24ccaaaec8e4b58",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "9c7b15299bd9b51b9a63f49d3f06310867a8ba3bdd55043c973b4a322aa4d9c8"
+        "scripts/docker-candidate-qualification.py": "9b51349c789c2a9789a73f262310cf38b4ac53f188db32e6ebd76123a60e2988"
       },
-      "head": "979e3e4bc1edd11b55a96425cc5e16193e91551f",
+      "head": "e41d118d2861fcf6a50a534b5f238e5f48c90865",
       "outcome": "no-change",
-      "reason": "Reviewed Loop 05D rollback qualification: no Elysia API usage, skill instructions, or skill planning records changed; deployment behavior is covered by the updated deployment decision, focused Python tests, and hosted Docker qualification.",
+      "reason": "Qualification scripts and tests use existing guidance; the change only adds sanitized Docker rollback failure substage reporting and does not alter agent-skill policy.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 979e3e4bc1edd11b55a96425cc5e16193e91551f"
+        "Changed: scripts/docker-candidate-qualification.py at e41d118d2861fcf6a50a534b5f238e5f48c90865"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10811,15 +10811,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "c8fa9d57b459acd99035cf6b3ca0e63bf113cc39ef855505b28ff128e2368afa",
+      "fingerprint": "782c45b929578afacf503531b9fa4b2f503af9d35927acf191150a490c2d48ca",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "d153767785c793e7ec7e64fdfc871e3cfee4bfbedf5c55c234d2534448783301"
+        "scripts/tests/test_docker_candidate_qualification.py": "45574ade25940cbb96d91be41b10981dd42f943ad6f5f06ecfbf8cc8a2dda39a"
       },
-      "head": "979e3e4bc1edd11b55a96425cc5e16193e91551f",
+      "head": "e41d118d2861fcf6a50a534b5f238e5f48c90865",
       "outcome": "no-change",
-      "reason": "Reviewed Loop 05D rollback qualification: no Elysia API usage, skill instructions, or skill planning records changed; deployment behavior is covered by the updated deployment decision, focused Python tests, and hosted Docker qualification.",
+      "reason": "Qualification scripts and tests use existing guidance; the change only adds sanitized Docker rollback failure substage reporting and does not alter agent-skill policy.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 979e3e4bc1edd11b55a96425cc5e16193e91551f"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at e41d118d2861fcf6a50a534b5f238e5f48c90865"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
