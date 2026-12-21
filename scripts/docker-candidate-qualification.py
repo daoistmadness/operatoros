@@ -97,7 +97,12 @@ def run(args: list[str], *, cwd: Path = ROOT, timeout: int = 120) -> str:
         elif "no such table:" in message:
             code = "synthetic_database_schema_mismatch"
         elif "cannot find module" in message or "could not resolve" in message:
-            code = "synthetic_module_resolution_failed"
+            if "manifest.ts" in message:
+                code = "synthetic_manifest_module_resolution_failed"
+            elif "@operatoros/db" in message:
+                code = "synthetic_db_package_module_resolution_failed"
+            else:
+                code = "synthetic_module_resolution_failed"
         elif "syntaxerror" in message or "unexpected token" in message:
             code = "synthetic_preparation_script_invalid"
         else:

@@ -952,7 +952,7 @@ def bootstrap_fresh_synthetic_database(
 SYNTHETIC_S60_PREPARATION_SCRIPT = r'''
 import { openDatabase, S60_SCHEMA_VERSION, S61_SCHEMA_FINGERPRINT, S61_SCHEMA_VERSION, schemaFingerprint } from "@operatoros/db";
 import { join } from "node:path";
-import { S60_SCHEMA_FINGERPRINT } from "./packages/db/src/manifest.ts";
+import { S60_SCHEMA_FINGERPRINT } from "/app/packages/db/src/manifest.ts";
 
 const root = process.env.OPERATOROS_DATA_DIR;
 if (!root) throw new Error("SYNTHETIC_DATA_ROOT_MISSING");

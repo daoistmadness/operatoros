@@ -10787,15 +10787,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "e7b509c77a33920486b69510e11d3c8ccafc289b373022003d2a0a7dbc723df9",
+      "fingerprint": "a061c0b99382f3754c5f5b0f3019a01bbe28162f0cb97a153d8871d1e98aa51a",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "476ea63098898a0d386f076318b8441ba6ef556274872acf93a5c18582bb56e8"
+        "scripts/docker-candidate-qualification.py": "2383e7681d49701e962d9d556258027c8bdef69d7bf41f7e7f099f072187195d"
       },
-      "head": "d8610a5d307e10a99f2993848b3e8b62d2445623",
+      "head": "f35ae884864979b6cbda49cf2d4ca6c0fb7877f6",
       "outcome": "no-change",
-      "reason": "This change adds only safe failure-category diagnostics and tests for Docker candidate consumer errors; it does not change skill guidance.",
+      "reason": "The Docker consumer now uses an absolute path for its S60 manifest import and reports only fixed module-resolution categories; no Elysia or other skill guidance changes.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at d8610a5d307e10a99f2993848b3e8b62d2445623"
+        "Changed: scripts/docker-candidate-qualification.py at f35ae884864979b6cbda49cf2d4ca6c0fb7877f6"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10812,39 +10812,39 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "0fad0b393c6112c4dc7c4c3284b547e80e3fe3e49eb414555e3e077ffcd08857",
+      "fingerprint": "049dcbfce5d94b385cc4f7f03ebea4e876691b024a4075bedbbb5f3bfb3559b8",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "b331b6c8078281f8d6980ae5b07466f7ac2cef5424c0043ea7ac8573d8856701"
+        "scripts/tests/test_docker_candidate_qualification.py": "9ac76b66de336ef25754a2639744a1610c8371e1501135f4e19616db567d133c"
       },
-      "head": "d8610a5d307e10a99f2993848b3e8b62d2445623",
+      "head": "f35ae884864979b6cbda49cf2d4ca6c0fb7877f6",
       "outcome": "no-change",
-      "reason": "This change adds only safe failure-category diagnostics and tests for Docker candidate consumer errors; it does not change skill guidance.",
+      "reason": "The Docker consumer now uses an absolute path for its S60 manifest import and reports only fixed module-resolution categories; no Elysia or other skill guidance changes.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at d8610a5d307e10a99f2993848b3e8b62d2445623"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at f35ae884864979b6cbda49cf2d4ca6c0fb7877f6"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "b3d5daff79ce629d51e2982fbf760abbd4667eca6a9f1972d01b30d85c63f96a",
+      "fingerprint": "a1a8c6e95b72b2c052fc92b828cfac42705f2fc5f1cb8fa82186de1fee029139",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "baa7d8e986d81219e3e6b129cf9ee8d979e825e009efcc75ee19c165e8c9e594"
+        "scripts/docker-candidate-release.py": "a9b7d625289e1ed9fdb750bd43056028f20cf6407e47eb24590b41882fba854e"
       },
-      "head": "933590ef0d02cd41b8b429b44642a31fe166259a",
+      "head": "f35ae884864979b6cbda49cf2d4ca6c0fb7877f6",
       "outcome": "no-change",
-      "reason": "Loop 05B adds synthetic Docker candidate upgrade qualification code, focused tests, and a changelog entry. It does not change the Elysia skill or any Intent guidance, so no guidance update is needed.",
+      "reason": "The Docker consumer now uses an absolute path for its S60 manifest import and reports only fixed module-resolution categories; no Elysia or other skill guidance changes.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 933590ef0d02cd41b8b429b44642a31fe166259a"
+        "Changed: scripts/docker-candidate-release.py at f35ae884864979b6cbda49cf2d4ca6c0fb7877f6"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "d924a6d4f6b6078bccc02462bafd244c119f4c5d2e9397f31245928b43dd7a97",
+      "fingerprint": "ada1d6dd80b2ade390eb57ebcf7fb463fc5093dad76029d56575dc345d045245",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "ccd88bd667a466ed1cc7be037ffe0bfd027895d174bc5d67333c7123eb57ff37"
+        "scripts/tests/test_docker_candidate_release.py": "fb3bc55285f950ad60e42b32433baed17c3de4cabc89c5af6fb8ec365b2890c8"
       },
-      "head": "933590ef0d02cd41b8b429b44642a31fe166259a",
+      "head": "f35ae884864979b6cbda49cf2d4ca6c0fb7877f6",
       "outcome": "no-change",
-      "reason": "Loop 05B adds synthetic Docker candidate upgrade qualification code, focused tests, and a changelog entry. It does not change the Elysia skill or any Intent guidance, so no guidance update is needed.",
+      "reason": "The Docker consumer now uses an absolute path for its S60 manifest import and reports only fixed module-resolution categories; no Elysia or other skill guidance changes.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at 933590ef0d02cd41b8b429b44642a31fe166259a"
+        "Changed: scripts/tests/test_docker_candidate_release.py at f35ae884864979b6cbda49cf2d4ca6c0fb7877f6"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
