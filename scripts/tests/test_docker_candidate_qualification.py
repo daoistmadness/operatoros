@@ -800,6 +800,135 @@ class DockerCandidatePathTests(unittest.TestCase):
         self.assertEqual(report["failure_exception_type"], "QualificationFailure")
         self.assertEqual(report["failure_substage"], "canonical_rollback_recovery")
 
+    def test_canonical_rollback_worker_reports_only_safe_failure_details(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            runner_temp = Path(temporary)
+            root = runner_temp / "operatoros-docker-rehearsal-test"
+            root.mkdir(mode=0o700)
+            data_dir = root / "data"
+            deploy_dir = root / "deploy"
+            api_env = root / "api.env"
+            build_dir = root / "build"
+            build_dir.mkdir()
+            candidate_context = build_dir / "candidate-source"
+            rollback_context = build_dir / "rollback-source"
+            for path in (data_dir, deploy_dir, candidate_context, rollback_context):
+                path.mkdir(parents=True)
+            api_env.write_text("synthetic\n", encoding="utf-8")
+            request = {
+                "runner_temp": str(runner_temp),
+                "private_root": str(root),
+                "data_dir": str(data_dir),
+                "deploy_dir": str(deploy_dir),
+                "api_env": str(api_env),
+                "source": "a" * 40,
+                "rollback_source": "b" * 40,
+                "expected_schema": "20261208_s61",
+                "rollback_schema": "20261208_s61",
+                "api_image": "localhost/operatoros-api:candidate",
+                "rollback_image": "localhost/operatoros-api:rollback",
+                "caddy_image": "localhost/operatoros-caddy:candidate",
+                "candidate_context": str(candidate_context),
+                "rollback_context": str(rollback_context),
+            }
+            with patch.object(
+                qualification,
+                "qualify_canonical_rollback",
+                side_effect=PermissionError("synthetic private path must not be included"),
+            ):
+                result = qualification.canonical_rollback_worker(json.dumps(request))
+
+        self.assertEqual(result["status"], "FAIL")
+        self.assertEqual(result["failure_code"], "qualification_error")
+        self.assertEqual(result["runtime_state"]["failure_exception_type"], "PermissionError")
+        self.assertNotIn("synthetic private path", json.dumps(result))
+
+    def test_canonical_rollback_worker_rejects_paths_outside_its_private_root(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            runner_temp = Path(temporary)
+            root = runner_temp / "operatoros-docker-rehearsal-test"
+            root.mkdir(mode=0o700)
+            data_dir = root / "data"
+            deploy_dir = root / "deploy"
+            api_env = root / "api.env"
+            build_dir = root / "build"
+            build_dir.mkdir()
+            candidate_context = build_dir / "candidate-source"
+            rollback_context = Path(temporary) / "outside" / "rollback"
+            for path in (data_dir, deploy_dir, candidate_context):
+                path.mkdir(parents=True)
+            rollback_context.mkdir(parents=True)
+            api_env.write_text("synthetic\n", encoding="utf-8")
+            request = {
+                "runner_temp": str(runner_temp),
+                "private_root": str(root),
+                "data_dir": str(data_dir),
+                "deploy_dir": str(deploy_dir),
+                "api_env": str(api_env),
+                "source": "a" * 40,
+                "rollback_source": "b" * 40,
+                "expected_schema": "20261208_s61",
+                "rollback_schema": "20261208_s61",
+                "api_image": "localhost/operatoros-api:candidate",
+                "rollback_image": "localhost/operatoros-api:rollback",
+                "caddy_image": "localhost/operatoros-caddy:candidate",
+                "candidate_context": str(candidate_context),
+                "rollback_context": str(rollback_context),
+            }
+
+            with patch.object(qualification, "qualify_canonical_rollback") as worker:
+                result = qualification.canonical_rollback_worker(json.dumps(request))
+
+        self.assertEqual(result["status"], "FAIL")
+        self.assertEqual(result["failure_code"], "canonical_rollback_worker_path_invalid")
+        worker.assert_not_called()
+
+    def test_canonical_rollback_runner_uses_isolated_root_worker_and_merges_state(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runtime_state = {}
+            response = {
+                "status": "PASS",
+                "result": {"status": "PASS", "rollback_seconds": 2.5},
+                "runtime_state": {
+                    "owned": True,
+                    "compose_env": str(root / "rollback.env"),
+                    "compose_file": str(root / "docker-compose.yml"),
+                    "substage": "complete",
+                },
+            }
+            completed = subprocess.CompletedProcess(
+                args=[], returncode=0, stdout=json.dumps(response), stderr=""
+            )
+            with (
+                patch.object(qualification.shutil, "which", return_value="/opt/bun/bin/bun"),
+                patch.dict(os.environ, {"DOCKER_CONFIG": str(root / "docker-config")}),
+                patch.object(qualification.subprocess, "run", return_value=completed) as run,
+            ):
+                result = qualification.qualify_canonical_rollback_as_root(
+                    private_root=root,
+                    data_dir=root / "data",
+                    deploy_dir=root / "deploy",
+                    api_env=root / "api.env",
+                    source="a" * 40,
+                    rollback_source="b" * 40,
+                    expected_schema="20261208_s61",
+                    rollback_schema="20261208_s61",
+                    api_image="localhost/operatoros-api:candidate",
+                    rollback_image="localhost/operatoros-api:rollback",
+                    caddy_image="localhost/operatoros-caddy:candidate",
+                    candidate_context=root / "candidate",
+                    rollback_context=root / "rollback",
+                    runtime_state=runtime_state,
+                )
+
+        command = run.call_args.args[0]
+        self.assertEqual(command[0:3], ["sudo", "-n", "--"])
+        self.assertIn("-i", command)
+        self.assertIn("--canonical-rollback-worker", command)
+        self.assertEqual(result, response["result"])
+        self.assertEqual(runtime_state, response["runtime_state"])
+
     def test_rejects_existing_image_references_before_building(self):
         completed = subprocess.CompletedProcess(
             args=[], returncode=0, stdout="sha256:" + "a" * 64, stderr=""

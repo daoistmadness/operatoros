@@ -10786,15 +10786,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "35a58a4301bb624948db96ace6c7a202ab2ba2fa6df451aad24ccaaaec8e4b58",
+      "fingerprint": "3f4ebbcfdd5d811be6fa2bfec3418ba1d10edcc5e4949f45040203ab4f80eb71",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "9b51349c789c2a9789a73f262310cf38b4ac53f188db32e6ebd76123a60e2988"
+        "scripts/docker-candidate-qualification.py": "5535052033853ef6d858d1880502c9ca75b4257fdf00b8fdd4b9047ca3352f97"
       },
-      "head": "e41d118d2861fcf6a50a534b5f238e5f48c90865",
+      "head": "1eeb630b434841337de386bfa2dca7f901d85dc2",
       "outcome": "no-change",
-      "reason": "Qualification scripts and tests use existing guidance; the change only adds sanitized Docker rollback failure substage reporting and does not alter agent-skill policy.",
+      "reason": "The change repairs synthetic Docker qualification execution under the repository host ownership contract; it does not alter agent skill guidance or skill planning.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at e41d118d2861fcf6a50a534b5f238e5f48c90865"
+        "Changed: scripts/docker-candidate-qualification.py at 1eeb630b434841337de386bfa2dca7f901d85dc2"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10811,15 +10811,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "782c45b929578afacf503531b9fa4b2f503af9d35927acf191150a490c2d48ca",
+      "fingerprint": "0d871bdb6109c92c954052be549e7afa2f52b8101899fc2fd37318d4949a11f7",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "45574ade25940cbb96d91be41b10981dd42f943ad6f5f06ecfbf8cc8a2dda39a"
+        "scripts/tests/test_docker_candidate_qualification.py": "6b5992babc9e112c20db82e9ec64f06542441ab83459631af149f070424a0342"
       },
-      "head": "e41d118d2861fcf6a50a534b5f238e5f48c90865",
+      "head": "1eeb630b434841337de386bfa2dca7f901d85dc2",
       "outcome": "no-change",
-      "reason": "Qualification scripts and tests use existing guidance; the change only adds sanitized Docker rollback failure substage reporting and does not alter agent-skill policy.",
+      "reason": "The change repairs synthetic Docker qualification execution under the repository host ownership contract; it does not alter agent skill guidance or skill planning.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at e41d118d2861fcf6a50a534b5f238e5f48c90865"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 1eeb630b434841337de386bfa2dca7f901d85dc2"
       ]
     },
     "source:scripts/docker-candidate-release.py": {

@@ -316,6 +316,13 @@ def qualify_canonical_rollback(
     containers = ("operatoros-api", "operatoros-caddy")
     if not project_resources(project, containers):
         raise QualificationFailure("canonical_rollback_project_already_exists")
+    runtime_state.update(
+        {
+            "owned": True,
+            "compose_env": str(private_root / "canonical-rollback-compose.env"),
+            "compose_file": str(deploy_dir / "releases" / source / "deploy/docker/docker-compose.yml"),
+        }
+    )
 
     releases_dir = deploy_dir / "releases"
     runtime_state["substage"] = "release_fixture_creation"
@@ -340,12 +347,14 @@ def qualify_canonical_rollback(
         schema=rollback_schema,
         compose_source=rollback_compose_source,
     )
+    run(["chown", "-R", "1000:1000", "--", str(releases_dir)])
     current_link = deploy_dir / "current"
     if current_link.exists() or current_link.is_symlink():
         raise QualificationFailure("canonical_rollback_current_pointer_not_empty")
     current_link.symlink_to(candidate_release, target_is_directory=True)
     previous_file = deploy_dir / ".previous_release"
     write_private_file(previous_file, str(rollback_release) + "\n")
+    run(["chown", "1000:1000", "--", str(previous_file)])
 
     api_port = get_free_port()
     http_port = get_free_port()
@@ -378,13 +387,6 @@ def qualify_canonical_rollback(
         "--file",
         str(current_compose),
     ]
-    runtime_state.update(
-        {
-            "owned": True,
-            "compose_env": str(compose_env),
-            "compose_file": str(current_compose),
-        }
-    )
     runtime_state["substage"] = "candidate_compose_validation"
     run([*compose, "config", "--quiet"], timeout=30)
 
@@ -1171,10 +1173,197 @@ def record_qualification_failure(
     report["failure_stage"] = stage
     report["failure_code"] = error.code if isinstance(error, QualificationFailure) else "qualification_error"
     if stage == "canonical_rollback_runtime_rehearsal":
-        report["failure_exception_type"] = type(error).__name__
+        exception_type = runtime_state.get("failure_exception_type")
+        report["failure_exception_type"] = (
+            exception_type if isinstance(exception_type, str) else type(error).__name__
+        )
         substage = runtime_state.get("substage")
         if isinstance(substage, str) and re.fullmatch(r"[a-z0-9_]+", substage):
             report["failure_substage"] = substage
+
+
+def canonical_rollback_worker(payload: str) -> dict[str, Any]:
+    runtime_state: dict[str, Any] = {"owned": False}
+    try:
+        request = json.loads(payload)
+        if not isinstance(request, dict):
+            raise QualificationFailure("canonical_rollback_worker_input_invalid")
+        expected_fields = {
+            "runner_temp",
+            "private_root",
+            "data_dir",
+            "deploy_dir",
+            "api_env",
+            "source",
+            "rollback_source",
+            "expected_schema",
+            "rollback_schema",
+            "api_image",
+            "rollback_image",
+            "caddy_image",
+            "candidate_context",
+            "rollback_context",
+        }
+        if set(request) != expected_fields:
+            raise QualificationFailure("canonical_rollback_worker_input_invalid")
+        runner_temp = Path(request["runner_temp"])
+        private_root = Path(request["private_root"])
+        if (
+            not runner_temp.is_absolute()
+            or runner_temp.is_symlink()
+            or not private_root.is_absolute()
+            or private_root.is_symlink()
+        ):
+            raise QualificationFailure("canonical_rollback_worker_root_invalid")
+        runner_temp = runner_temp.resolve(strict=True)
+        private_root = private_root.resolve(strict=True)
+        metadata = private_root.stat(follow_symlinks=False)
+        if (
+            private_root.parent != runner_temp
+            or not private_root.name.startswith("operatoros-docker-rehearsal-")
+            or stat.S_IMODE(metadata.st_mode) != 0o700
+            or metadata.st_uid == 0
+            or runner_temp == ROOT
+            or ROOT in runner_temp.parents
+            or runner_temp in ROOT.parents
+        ):
+            raise QualificationFailure("canonical_rollback_worker_root_invalid")
+        expected_paths = {
+            "data_dir": private_root / "data",
+            "deploy_dir": private_root / "deploy",
+            "api_env": private_root / "api.env",
+            "candidate_context": private_root / "build/candidate-source",
+            "rollback_context": private_root / "build/rollback-source",
+        }
+        paths: dict[str, Path] = {"private_root": private_root}
+        for field, expected in expected_paths.items():
+            path = Path(request[field])
+            if not path.is_absolute() or path != expected or path.is_symlink():
+                raise QualificationFailure("canonical_rollback_worker_path_invalid")
+            resolved = path.resolve(strict=True)
+            if resolved != expected or (field == "api_env" and not path.is_file()):
+                raise QualificationFailure("canonical_rollback_worker_path_invalid")
+            paths[field] = resolved
+        result = qualify_canonical_rollback(
+            private_root=paths["private_root"],
+            data_dir=paths["data_dir"],
+            deploy_dir=paths["deploy_dir"],
+            api_env=paths["api_env"],
+            source=request["source"],
+            rollback_source=request["rollback_source"],
+            expected_schema=request["expected_schema"],
+            rollback_schema=request["rollback_schema"],
+            api_image=request["api_image"],
+            rollback_image=request["rollback_image"],
+            caddy_image=request["caddy_image"],
+            candidate_context=paths["candidate_context"],
+            rollback_context=paths["rollback_context"],
+            runtime_state=runtime_state,
+        )
+        return {"status": "PASS", "result": result, "runtime_state": runtime_state}
+    except Exception as error:
+        code = error.code if isinstance(error, QualificationFailure) else "qualification_error"
+        if not isinstance(code, str) or not re.fullmatch(r"[a-z0-9_]+", code):
+            code = "qualification_error"
+        runtime_state["failure_exception_type"] = type(error).__name__
+        return {
+            "status": "FAIL",
+            "failure_code": code,
+            "runtime_state": runtime_state,
+        }
+
+
+def qualify_canonical_rollback_as_root(
+    *,
+    private_root: Path,
+    data_dir: Path,
+    deploy_dir: Path,
+    api_env: Path,
+    source: str,
+    rollback_source: str,
+    expected_schema: str,
+    rollback_schema: str,
+    api_image: str,
+    rollback_image: str,
+    caddy_image: str,
+    candidate_context: Path,
+    rollback_context: Path,
+    runtime_state: dict[str, Any],
+) -> dict[str, Any]:
+    """Run the deployment exercise with elevated access to its synthetic host roots."""
+    command = [
+        sys.executable,
+        str(ROOT / "scripts/docker-candidate-qualification.py"),
+        "--canonical-rollback-worker",
+        json.dumps(
+            {
+                "runner_temp": os.environ.get("RUNNER_TEMP", ""),
+                "private_root": str(private_root),
+                "data_dir": str(data_dir),
+                "deploy_dir": str(deploy_dir),
+                "api_env": str(api_env),
+                "source": source,
+                "rollback_source": rollback_source,
+                "expected_schema": expected_schema,
+                "rollback_schema": rollback_schema,
+                "api_image": api_image,
+                "rollback_image": rollback_image,
+                "caddy_image": caddy_image,
+                "candidate_context": str(candidate_context),
+                "rollback_context": str(rollback_context),
+            },
+            separators=(",", ":"),
+        ),
+    ]
+    completed = run_as_ci_root(command, timeout=600)
+    try:
+        worker_report = json.loads(completed.stdout)
+    except json.JSONDecodeError:
+        raise QualificationFailure("canonical_rollback_worker_report_invalid") from None
+    if not isinstance(worker_report, dict) or not isinstance(worker_report.get("runtime_state"), dict):
+        raise QualificationFailure("canonical_rollback_worker_report_invalid")
+    runtime_state.update(worker_report["runtime_state"])
+    if completed.returncode != 0 or worker_report.get("status") != "PASS":
+        error_type = worker_report.get("runtime_state", {}).get("failure_exception_type")
+        if isinstance(error_type, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", error_type):
+            runtime_state["failure_exception_type"] = error_type
+        code = worker_report.get("failure_code")
+        if not isinstance(code, str) or not re.fullmatch(r"[a-z0-9_]+", code):
+            code = "canonical_rollback_worker_failed"
+        raise QualificationFailure(code)
+    result = worker_report.get("result")
+    if not isinstance(result, dict):
+        raise QualificationFailure("canonical_rollback_worker_report_invalid")
+    return result
+
+
+def run_as_ci_root(command: list[str], *, timeout: int) -> subprocess.CompletedProcess[str]:
+    bun = shutil.which("bun")
+    docker_config = os.environ.get("DOCKER_CONFIG")
+    if not bun or not docker_config:
+        raise QualificationFailure("canonical_rollback_worker_runtime_unavailable")
+    path = os.pathsep.join(
+        [str(Path(bun).parent), "/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin"]
+    )
+    completed = subprocess.run(
+        [
+            "sudo",
+            "-n",
+            "--",
+            "/usr/bin/env",
+            "-i",
+            f"PATH={path}",
+            "HOME=/root",
+            f"DOCKER_CONFIG={docker_config}",
+            "DOCKER_CONTEXT=default",
+            *command,
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=timeout,
+    )
+    return completed
 
 
 def remove_private_root(private_root: Path) -> bool:
@@ -1688,7 +1877,7 @@ def qualify(args: argparse.Namespace) -> int:
         report["stages"]["rollback_compatibility_validation"] = "PASS"
 
         stage = "canonical_rollback_runtime_rehearsal"
-        report["canonical_rollback"] = qualify_canonical_rollback(
+        report["canonical_rollback"] = qualify_canonical_rollback_as_root(
             private_root=private_root,
             data_dir=data_dir,
             deploy_dir=deploy_dir,
@@ -1754,7 +1943,7 @@ def qualify(args: argparse.Namespace) -> int:
             canonical_compose_env = Path(str(canonical_runtime_state["compose_env"]))
             canonical_compose_file = Path(str(canonical_runtime_state["compose_file"]))
             try:
-                canonical_down = subprocess.run(
+                canonical_down = run_as_ci_root(
                     [
                         "docker",
                         "compose",
@@ -1771,13 +1960,10 @@ def qualify(args: argparse.Namespace) -> int:
                         "--timeout",
                         "20",
                     ],
-                    capture_output=True,
-                    text=True,
-                    check=False,
                     timeout=60,
                 )
                 cleanup_details["canonical_rollback_compose_down_exit_code"] = canonical_down.returncode
-            except (OSError, subprocess.TimeoutExpired):
+            except (OSError, subprocess.TimeoutExpired, QualificationFailure):
                 cleanup_details["canonical_rollback_compose_down_exit_code"] = None
             cleanup_details["canonical_rollback_project_resources_absent"] = project_resources(
                 "operatoros", ("operatoros-api", "operatoros-caddy")
@@ -1855,6 +2041,15 @@ def qualify(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv[:1] == ["--canonical-rollback-worker"]:
+        if len(argv) != 2:
+            return 2
+        worker_report = canonical_rollback_worker(argv[1])
+        print(json.dumps(worker_report, sort_keys=True))
+        return 0 if worker_report.get("status") == "PASS" else 1
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--api-image", required=True)
