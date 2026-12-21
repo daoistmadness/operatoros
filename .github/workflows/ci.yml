@@ -520,6 +520,9 @@ jobs:
           report = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
           if report.get("status") != "PASS" or report.get("cleanup_verified") is not True:
               raise SystemExit("Docker candidate qualification or cleanup did not pass")
+          rollback = report.get("canonical_rollback")
+          if not isinstance(rollback, dict) or rollback.get("status") != "PASS":
+              raise SystemExit("canonical synthetic rollback qualification did not pass")
           runtime = report["runtime"]
           with open(sys.argv[2], "a", encoding="utf-8") as summary:
               summary.write("## Docker Compose candidate qualification\n\n")
@@ -527,6 +530,8 @@ jobs:
               summary.write(f"- Bun: `{runtime['bun']}`; SQLite: `{runtime['sqlite']}`; FTS5: `{runtime['fts5']}`\n")
               summary.write(f"- Cleanup verified: `{report['cleanup_verified']}`\n")
               summary.write("- One application image served the API and SPA through Caddy. Health/readiness, OpenAPI, content negotiation, static caching, and read-only rollback compatibility validation passed.\n")
+              summary.write("- Canonical rollback recovered after a controlled process interruption; incompatible schema rollback was rejected before pointer mutation.\n")
+              summary.write(f"- Rollback recovery: `{rollback['rollback_seconds']}` seconds; synthetic database marker and attachment preserved.\n")
               summary.write("- The next step scans both archived images, verifies the finalized archive, and rehearses forward recovery from that exact archive.\n\n")
           PY
       - name: Stage candidate identity in qualification artifact

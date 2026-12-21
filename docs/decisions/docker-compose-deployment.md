@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-12-03
+last_reviewed: 2026-12-21
 ---
 
 # Docker Compose deployment architecture
@@ -101,12 +101,18 @@ candidate Caddy image from the pinned Docker Official Image for Caddy
 with a synthetic database and distinct random API secrets, checks health/readiness,
 SPA routes, missing-asset and dotfile responses, starts the optional Tunnel
 profile with a synthetic connector process, verifies the private origin network
-and absence of host port bindings, then switches to a prior-main API image to
-verify rollback. Read-only database status checks confirm the
-synthetic SQLite file remains valid before and after each image. Startup failure
-reports contain container state, health probe exit codes, and allowlisted log
-categories; raw container logs are not retained. Cleanup removes only its
-unique Compose project, image tags, and private runner-temporary root.
+and absence of host port bindings. It validates the prior-main API image against
+the synthetic database, then invokes the canonical rollback script in a clean
+synthetic deployment root. The rehearsal rejects an older schema before moving
+the release pointer, interrupts rollback after its pointer update, verifies the
+deployment lock is released, and reruns rollback to restore API readiness. It
+checks that an audit marker and attachment survive and records recovery time.
+Read-only database status checks confirm the synthetic SQLite file remains
+valid before and after each image. Startup failure reports contain container
+state, health probe exit codes, and allowlisted log categories; raw container
+logs are not retained. Cleanup removes only the qualification's Compose
+projects, image tags, and private runner-temporary root without removing
+Docker volumes or using broad Docker cleanup.
 
 The feature-ref run retains only its sanitized report and receives no
 attestation permissions. After the change is merged, the same selector on

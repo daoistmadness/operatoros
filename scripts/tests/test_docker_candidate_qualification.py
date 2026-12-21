@@ -124,7 +124,7 @@ class DockerCandidatePathTests(unittest.TestCase):
         )
         self.assertIn(["--profile", "local"], [command[index:index + 2] for index in range(len(command) - 1)])
 
-    def test_rollback_image_is_validated_read_only_instead_of_started_on_candidate_schema(self):
+    def test_rollback_image_schema_preflight_is_read_only(self):
         with tempfile.TemporaryDirectory() as temporary:
             api_env = Path(temporary) / "api.env"
             data_dir = Path(temporary) / "data"
@@ -174,6 +174,35 @@ class DockerCandidatePathTests(unittest.TestCase):
 
         self.assertEqual(outcome, {"schema": "20261203_s58", "disposition": "COMPATIBLE"})
 
+    def test_rollback_release_fixture_binds_source_images_and_schema(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            compose_source = root / "source"
+            compose_source.mkdir()
+            for name in ("docker-compose.yml", "Caddyfile", "api.env.example"):
+                (compose_source / name).write_text(f"synthetic {name}\n", encoding="utf-8")
+            release_dir = root / "deploy/releases/previous"
+
+            qualification.write_release_fixture(
+                release_dir,
+                source="a" * 40,
+                api_image="localhost/operatoros-api:previous",
+                caddy_image="localhost/operatoros-caddy:previous",
+                schema="20261208_s61",
+                compose_source=compose_source,
+            )
+
+            manifest = json.loads((release_dir / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["source_commit"], "a" * 40)
+            self.assertEqual(manifest["database_schema_version"], "20261208_s61")
+            self.assertEqual(manifest["api_image"]["reference"], "localhost/operatoros-api:previous")
+            self.assertEqual(manifest["caddy_image"]["reference"], "localhost/operatoros-caddy:previous")
+            self.assertEqual((release_dir / ".schema_version").read_text(encoding="utf-8"), "20261208_s61\n")
+            self.assertEqual(
+                (release_dir / "deploy/docker/docker-compose.yml").read_text(encoding="utf-8"),
+                "synthetic docker-compose.yml\n",
+            )
+
     def test_compose_teardown_enables_every_started_profile(self):
         command = qualification.compose_down_command(
             "synthetic-project", Path("compose.env"), Path("compose.override.yml")
@@ -185,7 +214,7 @@ class DockerCandidatePathTests(unittest.TestCase):
         ]
 
         self.assertEqual(profile_pairs, [["--profile", "local"], ["--profile", "cloudflare"]])
-        self.assertEqual(command[-5:], ["down", "--volumes", "--remove-orphans", "--timeout", "20"])
+        self.assertEqual(command[-4:], ["down", "--remove-orphans", "--timeout", "20"])
 
     def test_compose_template_keeps_tunnel_opt_in_and_without_host_ports(self):
         compose = (ROOT / "deploy/docker/docker-compose.yml").read_text(encoding="utf-8")
@@ -723,6 +752,23 @@ class DockerCandidatePathTests(unittest.TestCase):
         self.assertTrue(verified)
         self.assertTrue(report["cleanup_verified"])
         self.assertNotIn("cleanup_failure_code", report)
+
+    def test_cleanup_report_requires_canonical_rollback_project_absent_when_owned(self):
+        report = {}
+
+        verified = qualification.record_cleanup_result(
+            report,
+            {
+                "compose_down_exit_code": 0,
+                "project_resources_absent": True,
+                "canonical_rollback_project_resources_absent": False,
+                "owned_images_absent": True,
+                "private_root_removed": True,
+            },
+        )
+
+        self.assertFalse(verified)
+        self.assertFalse(report["cleanup_verified"])
 
     def test_rejects_existing_image_references_before_building(self):
         completed = subprocess.CompletedProcess(

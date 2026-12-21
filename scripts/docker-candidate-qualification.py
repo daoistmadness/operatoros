@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -234,6 +235,317 @@ def validate_rollback_image_database(
             raise QualificationFailure("incompatible_rollback_image_not_rejected")
         disposition = "REJECTED_INCOMPATIBLE"
     return {"schema": schema, "disposition": disposition}
+
+
+def write_release_fixture(
+    release_dir: Path,
+    *,
+    source: str,
+    api_image: str,
+    caddy_image: str,
+    schema: str,
+    compose_source: Path,
+) -> None:
+    if (
+        not COMMIT.fullmatch(source)
+        or not IMAGE_REF.fullmatch(api_image)
+        or not IMAGE_REF.fullmatch(caddy_image)
+        or not schema
+        or release_dir.exists()
+        or release_dir.is_symlink()
+    ):
+        raise QualificationFailure("rollback_release_fixture_invalid")
+    compose_dir = release_dir / "deploy/docker"
+    compose_dir.mkdir(mode=0o700, parents=True)
+    for name in ("docker-compose.yml", "Caddyfile", "api.env.example"):
+        source_file = compose_source / name
+        if not source_file.is_file() or source_file.is_symlink():
+            raise QualificationFailure("rollback_release_compose_source_invalid")
+        shutil.copy2(source_file, compose_dir / name)
+    write_private_file(
+        release_dir / "manifest.json",
+        json.dumps(
+            {
+                "source_commit": source,
+                "database_schema_version": schema,
+                "api_image": {"reference": api_image},
+                "caddy_image": {"reference": caddy_image},
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n",
+    )
+    write_private_file(release_dir / ".schema_version", schema + "\n")
+
+
+def load_release_test_helpers() -> Any:
+    path = ROOT / "scripts/docker-candidate-release.py"
+    spec = importlib.util.spec_from_file_location("docker_candidate_release_qualification", path)
+    if spec is None or spec.loader is None:
+        raise QualificationFailure("release_test_helpers_unavailable")
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        raise QualificationFailure("release_test_helpers_unavailable") from None
+    return module
+
+
+def qualify_canonical_rollback(
+    *,
+    private_root: Path,
+    data_dir: Path,
+    deploy_dir: Path,
+    api_env: Path,
+    source: str,
+    rollback_source: str,
+    expected_schema: str,
+    rollback_schema: str,
+    api_image: str,
+    rollback_image: str,
+    caddy_image: str,
+    candidate_context: Path,
+    rollback_context: Path,
+    runtime_state: dict[str, Any],
+) -> dict[str, Any]:
+    if rollback_schema != expected_schema:
+        raise QualificationFailure("compatible_canonical_rollback_fixture_unavailable")
+    project = "operatoros"
+    containers = ("operatoros-api", "operatoros-caddy")
+    if not project_resources(project, containers):
+        raise QualificationFailure("canonical_rollback_project_already_exists")
+
+    releases_dir = deploy_dir / "releases"
+    releases_dir.mkdir(mode=0o700)
+    candidate_release = releases_dir / source
+    rollback_release = releases_dir / rollback_source
+    candidate_compose_source = candidate_context / "deploy/docker"
+    rollback_compose_source = rollback_context / "deploy/docker"
+    write_release_fixture(
+        candidate_release,
+        source=source,
+        api_image=api_image,
+        caddy_image=caddy_image,
+        schema=expected_schema,
+        compose_source=candidate_compose_source,
+    )
+    write_release_fixture(
+        rollback_release,
+        source=rollback_source,
+        api_image=rollback_image,
+        caddy_image=caddy_image,
+        schema=rollback_schema,
+        compose_source=rollback_compose_source,
+    )
+    current_link = deploy_dir / "current"
+    if current_link.exists() or current_link.is_symlink():
+        raise QualificationFailure("canonical_rollback_current_pointer_not_empty")
+    current_link.symlink_to(candidate_release, target_is_directory=True)
+    previous_file = deploy_dir / ".previous_release"
+    write_private_file(previous_file, str(rollback_release) + "\n")
+
+    api_port = get_free_port()
+    http_port = get_free_port()
+    while http_port == api_port:
+        http_port = get_free_port()
+    compose_env = private_root / "canonical-rollback-compose.env"
+    write_private_file(
+        compose_env,
+        compose_environment(
+            api_image=api_image,
+            caddy_image=caddy_image,
+            api_env=api_env,
+            data_dir=data_dir,
+            deploy_dir=deploy_dir,
+            caddyfile=candidate_release / "deploy/docker/Caddyfile",
+            api_port=api_port,
+            http_port=http_port,
+        ),
+    )
+    current_compose = candidate_release / "deploy/docker/docker-compose.yml"
+    compose = [
+        "docker",
+        "compose",
+        "--project-name",
+        project,
+        "--profile",
+        "local",
+        "--env-file",
+        str(compose_env),
+        "--file",
+        str(current_compose),
+    ]
+    runtime_state.update(
+        {
+            "owned": True,
+            "compose_env": str(compose_env),
+            "compose_file": str(current_compose),
+        }
+    )
+    run([*compose, "config", "--quiet"], timeout=30)
+
+    release_helpers = load_release_test_helpers()
+    marker = release_helpers.add_persistence_marker(data_dir, source)
+    attachment = release_helpers.add_synthetic_attachment(data_dir, source)
+    run([*compose, "up", "--detach"], timeout=180)
+    wait_ready(f"http://127.0.0.1:{http_port}/ready")
+    verify_routes(http_port)
+    candidate_running_id = run(
+        ["docker", "inspect", "--format", "{{.Image}}", "operatoros-api"]
+    )
+    if candidate_running_id != image_id(api_image):
+        raise QualificationFailure("canonical_rollback_candidate_image_mismatch")
+    if not release_helpers.has_persistence_marker(data_dir, marker, source, as_root=True):
+        raise QualificationFailure("canonical_rollback_persistence_marker_missing_before")
+    if not release_helpers.has_synthetic_attachment(data_dir, source, attachment):
+        raise QualificationFailure("canonical_rollback_attachment_missing_before")
+
+    versions = json.loads(run(["bun", "packages/db/src/schema-version-cli.ts", "--format", "order"]))
+    if not isinstance(versions, list) or rollback_schema not in versions:
+        raise QualificationFailure("canonical_rollback_schema_order_invalid")
+    schema_index = versions.index(rollback_schema)
+    if schema_index < 1:
+        raise QualificationFailure("canonical_rollback_incompatible_fixture_unavailable")
+    incompatible_schema = versions[schema_index - 1]
+    incompatible_release = releases_dir / f"incompatible-{source[:12]}-{incompatible_schema}"
+    write_release_fixture(
+        incompatible_release,
+        source=rollback_source,
+        api_image=rollback_image,
+        caddy_image=caddy_image,
+        schema=incompatible_schema,
+        compose_source=rollback_compose_source,
+    )
+    write_private_file(previous_file, str(incompatible_release) + "\n")
+    rollback_env = dict(os.environ)
+    rollback_env.update(
+        {
+            "OPERATOROS_DEPLOY_DIR": str(deploy_dir),
+            "OPERATOROS_DATA_DIR": str(data_dir),
+            "OPERATOROS_API_ENV_FILE": str(api_env),
+            "OPERATOROS_API_PORT": str(api_port),
+            "OPERATOROS_HTTP_PORT": str(http_port),
+            "OPERATOROS_ALLOWED_ORIGIN": f"http://127.0.0.1:{http_port}",
+            "OPERATOROS_CADDYFILE": str(incompatible_release / "deploy/docker/Caddyfile"),
+            "COMPOSE_PROFILES": "local",
+        }
+    )
+    incompatible = subprocess.run(
+        ["bash", str(ROOT / "scripts/docker-deploy.sh"), "rollback", str(deploy_dir)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=180,
+        env=rollback_env,
+    )
+    expected_error = "newer than previous release expected schema"
+    if (
+        incompatible.returncode == 0
+        or expected_error not in incompatible.stderr
+        or "Rollback rejected" not in incompatible.stderr
+        or current_link.resolve() != candidate_release.resolve()
+        or not release_helpers.has_persistence_marker(data_dir, marker, source, as_root=True)
+        or not release_helpers.has_synthetic_attachment(data_dir, source, attachment)
+    ):
+        raise QualificationFailure("canonical_rollback_incompatible_schema_not_rejected")
+
+    write_private_file(previous_file, str(rollback_release) + "\n")
+    interrupt_bin = private_root / "interrupt-bin"
+    interrupt_bin.mkdir(mode=0o700)
+    interrupt_link = interrupt_bin / "ln"
+    real_ln = shutil.which("ln")
+    if not real_ln:
+        raise QualificationFailure("canonical_rollback_interruption_tool_unavailable")
+    write_private_file(
+        interrupt_link,
+        "#!/usr/bin/env bash\n"
+        "set -euo pipefail\n"
+        f"{Path(real_ln).resolve()} \"$@\"\n"
+        "if [[ \"${!#}\" == \"${OPERATOROS_INTERRUPT_CURRENT_LINK:-}\" ]]; then\n"
+        "  kill -TERM \"$PPID\"\n"
+        "fi\n",
+    )
+    interrupt_link.chmod(0o700)
+    interrupted_env = dict(rollback_env)
+    interrupted_env["PATH"] = str(interrupt_bin) + os.pathsep + os.environ.get("PATH", "")
+    interrupted_env["OPERATOROS_INTERRUPT_CURRENT_LINK"] = str(current_link)
+    interrupted = subprocess.run(
+        ["bash", str(ROOT / "scripts/docker-deploy.sh"), "rollback", str(deploy_dir)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=180,
+        env=interrupted_env,
+    )
+    if interrupted.returncode not in (-15, 143) or current_link.resolve() != rollback_release.resolve():
+        raise QualificationFailure("canonical_rollback_interruption_boundary_not_observed")
+    candidate_after_interrupt = run(
+        ["docker", "inspect", "--format", "{{.Image}}", "operatoros-api"]
+    )
+    lock_probe = subprocess.run(
+        ["flock", "-n", str(deploy_dir / ".deploy.lock"), "true"],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    if (
+        candidate_after_interrupt != candidate_running_id
+        or lock_probe.returncode != 0
+        or (deploy_dir / ".maintenance_lock").exists()
+    ):
+        raise QualificationFailure("canonical_rollback_interruption_state_invalid")
+
+    started = time.monotonic()
+    recovered = subprocess.run(
+        ["bash", str(ROOT / "scripts/docker-deploy.sh"), "rollback", str(deploy_dir)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=240,
+        env=rollback_env,
+    )
+    rollback_seconds = round(time.monotonic() - started, 2)
+    if recovered.returncode != 0 or current_link.resolve() != rollback_release.resolve():
+        raise QualificationFailure("canonical_rollback_recovery_failed")
+    rollback_running_id = run(
+        ["docker", "inspect", "--format", "{{.Image}}", "operatoros-api"]
+    )
+    caddy_running_id = run(
+        ["docker", "inspect", "--format", "{{.Image}}", "operatoros-caddy"]
+    )
+    wait_ready(f"http://127.0.0.1:{http_port}/ready")
+    verify_rollback_routes(http_port)
+    if (
+        rollback_running_id != image_id(rollback_image)
+        or caddy_running_id != image_id(caddy_image)
+        or not release_helpers.has_persistence_marker(data_dir, marker, source, as_root=True)
+        or not release_helpers.has_synthetic_attachment(data_dir, source, attachment)
+    ):
+        raise QualificationFailure("canonical_rollback_data_or_image_verification_failed")
+    final_database = synthetic_database_status(data_dir, expected_schema, as_root=True)
+    if not final_database["schema_checksum_valid"]:
+        raise QualificationFailure("canonical_rollback_database_integrity_failed")
+    return {
+        "status": "PASS",
+        "previous_source_commit": rollback_source,
+        "candidate_api_image_id": candidate_running_id,
+        "rollback_api_image_id": rollback_running_id,
+        "caddy_image_id": caddy_running_id,
+        "incompatible_schema_rejected_before_pointer_change": True,
+        "interruption_boundary": "after_previous_release_pointer_update_before_compose_activation",
+        "interrupted_command_exit_code": interrupted.returncode,
+        "candidate_still_running_after_interruption": candidate_after_interrupt == candidate_running_id,
+        "deployment_lock_released_after_interruption": True,
+        "maintenance_lock_absent": True,
+        "recovery_command_exit_code": recovered.returncode,
+        "rollback_seconds": rollback_seconds,
+        "database_marker_preserved": True,
+        "synthetic_attachment_preserved": True,
+        "database_validation": final_database,
+        "database_recovery_performed": False,
+    }
 
 
 def ensure_ci_root(output: Path) -> tuple[Path, Path]:
@@ -486,7 +798,6 @@ def compose_down_command(project: str, env_file: Path, override: Path) -> list[s
         "--profile",
         "cloudflare",
         "down",
-        "--volumes",
         "--remove-orphans",
         "--timeout",
         "20",
@@ -825,9 +1136,12 @@ def remove_owned_images(images: list[str]) -> bool:
 
 def record_cleanup_result(report: dict[str, Any], details: dict[str, Any]) -> bool:
     report["cleanup_details"] = details
+    required = ["project_resources_absent", "owned_images_absent", "private_root_removed"]
+    if "canonical_rollback_project_resources_absent" in details:
+        required.append("canonical_rollback_project_resources_absent")
     verified = all(
         details.get(key) is True
-        for key in ("project_resources_absent", "owned_images_absent", "private_root_removed")
+        for key in required
     )
     report["cleanup_verified"] = verified
     if not verified:
@@ -1065,6 +1379,7 @@ def qualify(args: argparse.Namespace) -> int:
     owned_images = [args.api_image, args.rollback_image, args.caddy_image]
     docker_context_verified = False
     cleanup_ok = True
+    canonical_runtime_state: dict[str, Any] = {"owned": False}
     stage = "runner_preflight"
     started = time.monotonic()
     try:
@@ -1345,6 +1660,25 @@ def qualify(args: argparse.Namespace) -> int:
         }
         report["stages"]["rollback_compatibility_validation"] = "PASS"
 
+        stage = "canonical_rollback_runtime_rehearsal"
+        report["canonical_rollback"] = qualify_canonical_rollback(
+            private_root=private_root,
+            data_dir=data_dir,
+            deploy_dir=deploy_dir,
+            api_env=api_env,
+            source=source,
+            rollback_source=rollback_source,
+            expected_schema=expected_schema,
+            rollback_schema=rollback_disposition["schema"],
+            api_image=args.api_image,
+            rollback_image=args.rollback_image,
+            caddy_image=args.caddy_image,
+            candidate_context=candidate_context,
+            rollback_context=rollback_context,
+            runtime_state=canonical_runtime_state,
+        )
+        report["stages"]["canonical_rollback_runtime_rehearsal"] = "PASS"
+
         report["events"].append({"stage": "compose_rehearsal", "status": "PASS"})
     except (QualificationFailure, OSError, subprocess.TimeoutExpired, tarfile.TarError, json.JSONDecodeError) as error:
         report["failure_stage"] = stage
@@ -1390,7 +1724,44 @@ def qualify(args: argparse.Namespace) -> int:
         else:
             cleanup_details["project_resources_absent"] = True
 
-        if cleanup_details["project_resources_absent"] is True and docker_context_verified:
+        if canonical_runtime_state.get("owned") is True:
+            canonical_compose_env = Path(str(canonical_runtime_state["compose_env"]))
+            canonical_compose_file = Path(str(canonical_runtime_state["compose_file"]))
+            try:
+                canonical_down = subprocess.run(
+                    [
+                        "docker",
+                        "compose",
+                        "--project-name",
+                        "operatoros",
+                        "--profile",
+                        "local",
+                        "--env-file",
+                        str(canonical_compose_env),
+                        "--file",
+                        str(canonical_compose_file),
+                        "down",
+                        "--remove-orphans",
+                        "--timeout",
+                        "20",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=60,
+                )
+                cleanup_details["canonical_rollback_compose_down_exit_code"] = canonical_down.returncode
+            except (OSError, subprocess.TimeoutExpired):
+                cleanup_details["canonical_rollback_compose_down_exit_code"] = None
+            cleanup_details["canonical_rollback_project_resources_absent"] = project_resources(
+                "operatoros", ("operatoros-api", "operatoros-caddy")
+            )
+
+        if (
+            cleanup_details["project_resources_absent"] is True
+            and cleanup_details.get("canonical_rollback_project_resources_absent", True) is True
+            and docker_context_verified
+        ):
             cleanup_details["owned_images_absent"] = remove_owned_images(owned_images)
         elif docker_context_verified:
             cleanup_details["owned_images_absent"] = None
@@ -1399,6 +1770,7 @@ def qualify(args: argparse.Namespace) -> int:
 
         if (
             cleanup_details["project_resources_absent"] is True
+            and cleanup_details.get("canonical_rollback_project_resources_absent", True) is True
             and cleanup_details["owned_images_absent"] is True
             and private_root is not None
         ):
