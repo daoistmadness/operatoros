@@ -3,10 +3,10 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "66dd186808564890c7b6dae0ff8d442fe406e22c19c198bf647006495e84e774",
+      "fingerprint": "4328ee5714a544fcf52a108a8c291a56f3e22c8d65a158b5f769250278e84d4d",
       "snapshot": {
         ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "6c4f7c8a93f55a5b150addd9004b8a9c427d67ff506e3138e4a0f2eb8b41195c",
+        ".github/workflows/ci.yml": "38559d85915c4c9697066d58ebcaab82c8ad4a696ef24d1522aaa826c6f471f6",
         "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
@@ -44,18 +44,18 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "75c8ae576b02272a7813b046c233da8d6de49758",
+      "head": "61670edd8603ff36da707170587731372fe22243",
       "outcome": "no-change",
-      "reason": "Reviewed all pending Intent items for the Loop 05A follow-up. The CI change only makes the recovery rehearsal report its synthetic provenance mode; the isolated recovery harness validates the exact command identity and does not produce release evidence. It does not alter Elysia application guidance, skill examples, or skill planning records. Existing release/deployment documentation covers the production provenance contract.",
+      "reason": "Reviewed this protected-main attestation workflow correction against e100825c9e63486457f5058f9b903b3956cf65e0. It removes one conflicting gh verifier option and adds the required changelog note; it does not change Elysia guidance, skill source or generated artifacts, planning records, or documentation contracts, so no guidance update is applicable.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 75c8ae576b02272a7813b046c233da8d6de49758"
+        "Changed: .github/workflows/ci.yml at 61670edd8603ff36da707170587731372fe22243"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "12253cc531a7ea9eb3c4cecff906d5c0482fcfb51969785c4bb3035a32567037",
+      "fingerprint": "b45bb9b177b13233c5ef82dcc9fb79b9fcdd38d121f3f2a260e69a1db2092c7f",
       "snapshot": {
         ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "6c4f7c8a93f55a5b150addd9004b8a9c427d67ff506e3138e4a0f2eb8b41195c",
+        ".github/workflows/ci.yml": "38559d85915c4c9697066d58ebcaab82c8ad4a696ef24d1522aaa826c6f471f6",
         "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "75c8ae576b02272a7813b046c233da8d6de49758",
+      "head": "61670edd8603ff36da707170587731372fe22243",
       "outcome": "no-change",
-      "reason": "Reviewed all pending Intent items for the Loop 05A follow-up. The CI change only makes the recovery rehearsal report its synthetic provenance mode; the isolated recovery harness validates the exact command identity and does not produce release evidence. It does not alter Elysia application guidance, skill examples, or skill planning records. Existing release/deployment documentation covers the production provenance contract.",
+      "reason": "Reviewed this protected-main attestation workflow correction against e100825c9e63486457f5058f9b903b3956cf65e0. It removes one conflicting gh verifier option and adds the required changelog note; it does not change Elysia guidance, skill source or generated artifacts, planning records, or documentation contracts, so no guidance update is applicable.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 75c8ae576b02272a7813b046c233da8d6de49758"
+        "Changed: .github/workflows/ci.yml at 61670edd8603ff36da707170587731372fe22243"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "35ef875d84ee633dc7f1d029bd36311eb75455ca623ed17df12b62b9d46efd74",
+      "fingerprint": "e8eedeebbb6e6de96823bf3c3d0e55e71fa3b18504f471594c3e1e4376788764",
       "snapshot": {
-        "CHANGELOG.md": "e763e5c59b8b66c0d99a28cc38903eb8f384f882d31b5271147bb5e43e13fe7a"
+        "CHANGELOG.md": "3c6cf279d4eaa4b0ea116741434d89b3cc81f7695d36ec147cbde2606525cfe8"
       },
-      "head": "43642eb1f404c931271f7922cb594774f9106b34",
+      "head": "61670edd8603ff36da707170587731372fe22243",
       "outcome": "no-change",
-      "reason": "These changes only correct exact GitHub attestation CLI flags and test that invocation; the Elysia skill guidance is not affected.",
+      "reason": "Reviewed this protected-main attestation workflow correction against e100825c9e63486457f5058f9b903b3956cf65e0. It removes one conflicting gh verifier option and adds the required changelog note; it does not change Elysia guidance, skill source or generated artifacts, planning records, or documentation contracts, so no guidance update is applicable.",
       "evidence": [
-        "Changed: CHANGELOG.md at 43642eb1f404c931271f7922cb594774f9106b34"
+        "Changed: CHANGELOG.md at 61670edd8603ff36da707170587731372fe22243"
       ]
     },
     "source:COMMANDS.md": {
