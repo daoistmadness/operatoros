@@ -804,7 +804,8 @@ def add_persistence_marker(data_dir: Path, source_sha: str) -> str:
     marker = str(uuid.uuid4())
     metadata = json.dumps({"source_commit": source_sha, "purpose": "synthetic Docker consumer"}, sort_keys=True)
     try:
-        with sqlite3.connect(f"file:{database}?mode=rw", uri=True, timeout=10) as connection:
+        connection = sqlite3.connect(f"file:{database}?mode=rw", uri=True, timeout=10)
+        try:
             connection.execute(
                 "INSERT INTO operations_audit_events "
                 "(event_id, actor_id, actor_role, capability, entity_type, entity_reference, "
@@ -825,9 +826,56 @@ def add_persistence_marker(data_dir: Path, source_sha: str) -> str:
                     "1",
                 ),
             )
+            connection.commit()
+        finally:
+            connection.close()
         return marker
     except sqlite3.Error as error:
         raise ValueError("synthetic persistence marker could not be written") from error
+
+
+def add_synthetic_attachment(data_dir: Path, source_sha: str) -> dict[str, Any]:
+    staff_id = f"docker-consumer-{source_sha[:12]}"
+    context_id = f"docker-consumer-{source_sha[:12]}"
+    content = f"%PDF-1.4\n% synthetic Docker consumer attachment {source_sha}\n%%EOF\n".encode()
+    digest = sha256(content)
+    attachment = data_dir / "upp-reports" / "sha256" / digest[:2] / digest
+    attachment.parent.mkdir(mode=0o2770, parents=True, exist_ok=True)
+    attachment.write_bytes(content)
+    attachment.chmod(0o660)
+    database = data_dir / "operatoros.sqlite"
+    try:
+        connection = sqlite3.connect(f"file:{database}?mode=rw", uri=True, timeout=10)
+        try:
+            connection.execute("PRAGMA foreign_keys=ON")
+            connection.execute(
+                "INSERT INTO staff_members (id, full_name, normalized_name) VALUES (?, ?, ?)",
+                (staff_id, "Synthetic Docker Consumer", "synthetic docker consumer"),
+            )
+            connection.execute(
+                "INSERT INTO staff_ptk_administration (staff_member_id, revision, context_id, preparation) "
+                "VALUES (?, 1, ?, '{}')",
+                (staff_id, context_id),
+            )
+            connection.execute(
+                "INSERT INTO staff_ptk_documents "
+                "(id, staff_member_id, slot, context_id, label, media_type, file_sha256, file_size_bytes, uploaded_at, version) "
+                "VALUES (?, ?, 'task', ?, 'Synthetic qualification attachment', 'application/pdf', ?, ?, ?, 1)",
+                (
+                    f"docker-consumer-document-{source_sha[:12]}",
+                    staff_id,
+                    context_id,
+                    digest,
+                    len(content),
+                    datetime.now(timezone.utc).isoformat(),
+                ),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+    except sqlite3.Error as error:
+        raise ValueError("synthetic attachment fixture could not be recorded") from error
+    return {"sha256": digest, "size_bytes": len(content)}
 
 
 def maintenance_command(
@@ -945,13 +993,16 @@ def has_persistence_marker(data_dir: Path, marker: str, source_sha: str, *, as_r
                 timeout=15,
             )
             return checked.returncode == 0 and checked.stdout.strip() == "1"
-        with sqlite3.connect(f"file:{database}?mode=ro", uri=True, timeout=10) as connection:
+        connection = sqlite3.connect(f"file:{database}?mode=ro", uri=True, timeout=10)
+        try:
             result = connection.execute(
                 "SELECT 1 FROM operations_audit_events "
                 "WHERE event_id = ? AND entity_reference = ? "
                 "AND operation = 'ARCHIVE_CONSUMER_PERSISTENCE' LIMIT 1",
                 (marker, source_sha),
             ).fetchone()
+        finally:
+            connection.close()
         return result == (1,)
     except sqlite3.Error:
         return False
@@ -1060,7 +1111,7 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
             "fts5": runtime_report["fts5"],
         }
 
-        stage = "synthetic_database_setup"
+        stage = "fresh_synthetic_database_setup"
         data_dir = workspace / "data"
         data_dir.mkdir(mode=0o700)
         (data_dir / "backups").mkdir(mode=0o700)
@@ -1069,20 +1120,18 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         qualification.write_private_file(deploy_dir / "cloudflared.token", "synthetic-consumer-test-token\n")
         (deploy_dir / "caddy-data").mkdir(mode=0o700)
         (deploy_dir / "caddy-config").mkdir(mode=0o700)
-        expected_schema = qualification.make_synthetic_database(data_dir)
-        report["database_before"] = qualification.synthetic_database_status(data_dir, expected_schema)
-        persistence_marker = add_persistence_marker(data_dir, source_sha)
-        if not has_persistence_marker(data_dir, persistence_marker, source_sha):
-            raise ValueError("synthetic persistence marker did not round-trip")
+        expected_schema = qualification.run(
+            ["bun", "packages/db/src/schema-version-cli.ts", "--format", "current"]
+        )
+        database_path = data_dir / "operatoros.sqlite"
+        if database_path.exists() or database_path.is_symlink():
+            raise ValueError("fresh synthetic data root unexpectedly contains a database")
+        report["database_before_deploy"] = {"database_exists": False, "expected_schema": expected_schema}
         qualification.run(["sudo", "chown", "-R", "1000:1000", "--", str(data_dir), str(deploy_dir)], timeout=30)
         qualification.prepare_synthetic_runtime_acls(data_dir, deploy_dir)
         qualification.validate_synthetic_runtime_storage(data_dir, deploy_dir)
         for directory in (data_dir, data_dir / "backups", deploy_dir / "caddy-data", deploy_dir / "caddy-config"):
             verify_shared_directory(directory)
-        report["database_after_ownership"] = qualification.synthetic_database_status(
-            data_dir, expected_schema, as_root=True
-        )
-
         auth_secret = qualification.secrets.token_urlsafe(48)
         backup_key = qualification.base64.b64encode(qualification.secrets.token_bytes(32)).decode("ascii")
         if auth_secret == backup_key:
@@ -1127,22 +1176,37 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         if qualification.run(["docker", "inspect", "--format", "{{.Image}}", "operatoros-caddy"]) != caddy_id:
             raise ValueError("consumer Caddy container does not use the candidate image")
         report["stages"]["health_readiness_spa_and_security_routes"] = "PASS"
-        report["database_after_deploy"] = qualification.synthetic_database_status(
+        report["database_after_fresh_install"] = qualification.synthetic_database_status(
             data_dir, expected_schema, as_root=True
         )
-        if not has_persistence_marker(data_dir, persistence_marker, source_sha, as_root=True):
-            raise ValueError("synthetic persistence marker did not survive candidate startup")
+        report["stages"]["fresh_synthetic_database_initialization"] = "PASS"
 
-        stage = "api_restart"
-        qualification.run([*compose, "restart", "operatoros-api"], timeout=120)
+        stage = "seed_synthetic_persistence_and_attachment"
+        original_api_id = qualification.run(
+            ["docker", "inspect", "--format", "{{.Id}}", "operatoros-api"]
+        )
+        qualification.run([*compose, "stop", "--timeout", "30", "operatoros-api"], timeout=45)
+        persistence_marker = add_persistence_marker(data_dir, source_sha)
+        attachment = add_synthetic_attachment(data_dir, source_sha)
+        report["attachment"] = attachment
+        stage = "api_container_recreation"
+        qualification.run(
+            [*compose, "up", "--detach", "--force-recreate", "--no-deps", "operatoros-api"],
+            timeout=120,
+        )
+        recreated_api_id = qualification.run(
+            ["docker", "inspect", "--format", "{{.Id}}", "operatoros-api"]
+        )
+        if recreated_api_id == original_api_id:
+            raise ValueError("API container was not recreated")
         qualification.wait_ready(f"http://127.0.0.1:{http_port}/ready")
         qualification.verify_routes(http_port)
-        report["database_after_restart"] = qualification.synthetic_database_status(
+        report["database_after_recreation"] = qualification.synthetic_database_status(
             data_dir, expected_schema, as_root=True
         )
         if not has_persistence_marker(data_dir, persistence_marker, source_sha, as_root=True):
-            raise ValueError("synthetic persistence marker did not survive API restart")
-        report["stages"]["persistent_synthetic_sqlite_after_restart"] = "PASS"
+            raise ValueError("synthetic persistence marker did not survive API container recreation")
+        report["stages"]["persistent_synthetic_sqlite_after_container_recreation"] = "PASS"
 
         stage = "maintenance_lock_refusal_while_running"
         refused = subprocess.run(
@@ -1194,6 +1258,34 @@ d=$(mktemp -d /tmp/operatoros-restore-verify-XXXXXX)
 chmod 700 "$d"
 trap 'rm -rf "$d"' EXIT
 bun apps/api/src/backup-cli.ts restore-disposable "$1" "$d"
+RESTORE_ROOT="$d" EXPECTED_ATTACHMENT_SHA256="$2" EXPECTED_ATTACHMENT_SIZE="$3" bun -e '
+import { Database } from "bun:sqlite";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const root = process.env.RESTORE_ROOT;
+const expectedSha = process.env.EXPECTED_ATTACHMENT_SHA256;
+const expectedSize = Number(process.env.EXPECTED_ATTACHMENT_SIZE);
+if (!root || !expectedSha || !Number.isSafeInteger(expectedSize)) {
+  throw new Error("restore evidence inputs are invalid");
+}
+
+const db = new Database(join(root, "operatoros.sqlite"), { readonly: true });
+try {
+  const rows = db.query("SELECT file_sha256,file_size_bytes FROM staff_ptk_documents").all();
+  if (rows.length !== 1 || rows[0].file_sha256 !== expectedSha || rows[0].file_size_bytes !== expectedSize) {
+    throw new Error("restored attachment metadata differs");
+  }
+  const path = join(root, "upp-reports", "sha256", expectedSha.slice(0, 2), expectedSha);
+  const bytes = readFileSync(path);
+  if (bytes.length !== expectedSize || createHash("sha256").update(bytes).digest("hex") !== expectedSha) {
+    throw new Error("restored attachment bytes differ");
+  }
+  console.log("RESTORED_DISPOSABLE_ATTACHMENTS_VERIFIED");
+} finally {
+  db.close();
+}'
 '''
         restore = subprocess.run(
             [
@@ -1205,15 +1297,19 @@ bun apps/api/src/backup-cli.ts restore-disposable "$1" "$d"
                 "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,mode=1777,size=64m",
                 "--entrypoint", "sh", api_image,
                 "-ec", restore_script,
-                "--", backup_name,
+                "--", backup_name, attachment["sha256"], str(attachment["size_bytes"]),
             ],
             capture_output=True,
             text=True,
             check=False,
             timeout=120,
         )
-        if restore.returncode != 0 or "RESTORED_DISPOSABLE" not in restore.stdout:
-            raise ValueError("encrypted backup did not restore into the isolated disposable directory")
+        if (
+            restore.returncode != 0
+            or "RESTORED_DISPOSABLE" not in restore.stdout
+            or "RESTORED_DISPOSABLE_ATTACHMENTS_VERIFIED" not in restore.stdout
+        ):
+            raise ValueError("encrypted backup did not restore the database and attachment into the isolated disposable directory")
         lock_probe = subprocess.run(
             maintenance_command(
                 api_image,
@@ -1231,6 +1327,7 @@ bun apps/api/src/backup-cli.ts restore-disposable "$1" "$d"
         if lock_probe.returncode != 0:
             raise ValueError("flock lock was not released after offline maintenance")
         report["stages"]["encrypted_backup_restore_and_permissions"] = "PASS"
+        report["stages"]["synthetic_attachment_bytes_after_backup_restore"] = "PASS"
 
         stage = "restart_after_maintenance"
         qualification.run([*compose, "up", "--detach", "--no-deps", "operatoros-api"], timeout=120)
