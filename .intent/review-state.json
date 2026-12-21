@@ -2938,15 +2938,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "619e1b0414a0a8ebc46f74db5ec7689415233ea286baaaaca41100d36fb3a18a",
+      "fingerprint": "b051691840b0b03d9231dc2daa1f78c8e7758234e2a53d79f7a4170b9007063d",
       "snapshot": {
-        "CHANGELOG.md": "94c7417dcb175b47381acba72f62ee10c9d13ff1c03dd6dce6be766fcebf6b58"
+        "CHANGELOG.md": "c3c48cbab715742c3337ddb83dd16ceb60c05e9c9a6d23428c3d98ac935678cf"
       },
-      "head": "9b33bcde9950e95616f554c47dd650d570263c97",
+      "head": "fdf46bd5550c4870decce6c113365044ad64cc68",
       "outcome": "no-change",
-      "reason": "Loop 05B PR #526 changelog numbering does not change the reviewed Docker qualification behavior or library skill guidance.",
+      "reason": "PR #527 adds its assigned number to the existing Loop 05B qualification changelog entry. This does not affect the Elysia skill or Intent guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 9b33bcde9950e95616f554c47dd650d570263c97"
+        "Changed: CHANGELOG.md at fdf46bd5550c4870decce6c113365044ad64cc68"
       ]
     },
     "source:COMMANDS.md": {
@@ -10787,15 +10787,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "a10fb925c9f2c41c070250ed2b10f3aae544e7ab45abe1262dbcf1889f62aa58",
+      "fingerprint": "9a68e4a5b06ddcadd4ff39dbbe0308e6a3e99e70bb93cc5e55bd4ed769cd77b9",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "e45e3d04cd91dee8f4b5999d71dc496ce86526d2a23851b86965bf5fc73520a5"
+        "scripts/docker-candidate-qualification.py": "5dad68d81662bff8f5682f53f2baf0b1389259e95c6514ddf9d7bb89064cc0d6"
       },
-      "head": "80cbac900d31e43eb323d12ba95b2f74504bfe1e",
+      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
       "outcome": "no-change",
-      "reason": "Reviewed the synthetic shared-storage validator privilege and regression test; no agent guidance or skill assets changed.",
+      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 80cbac900d31e43eb323d12ba95b2f74504bfe1e"
+        "Changed: scripts/docker-candidate-qualification.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10812,39 +10812,39 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "ecafd8f7e1fd8be17de102679e91219fec4655082e0583654f1e5818bca161e2",
+      "fingerprint": "518956d30f307d7084a8c2846a6ef3c80ca41f804ea91cf833eb8bcdaf1b4481",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "a97f47074512152cdb43c259f6265c3d81fb4d9454bfb0bd195decfb95f2a8ff"
+        "scripts/tests/test_docker_candidate_qualification.py": "319f355e7212228bbf4055d782d6e9aa91a3925c04529536958a8f9a09b6dc25"
       },
-      "head": "15f020b2638580fc849749f61de1e70fd210e335",
+      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
       "outcome": "no-change",
-      "reason": "Loop 04 Alpine package floor and Docker qualification test changes do not alter the existing agent skill guidance.",
+      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 15f020b2638580fc849749f61de1e70fd210e335"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "df360a89dc3a44f87e6bb428d293e2c108a35f8079ed4425497eac1167d8d1c7",
+      "fingerprint": "eabb8a2a000ebf2512c44f0b758b8f7cc93a711ce5dd434e9b1db701b683d271",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "e9f69ad353037fcdb3412d5317ede9a4bf7715a06de0de449091f8ca9ed72308"
+        "scripts/docker-candidate-release.py": "675fa338ce3840a399b5492f52b5796e92405008c74bfd2f225b74366c9d1843"
       },
-      "head": "47dfaf6c8ac594304d179ea28e872458c6e11018",
+      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
       "outcome": "no-change",
-      "reason": "Loop 05B Docker consumer bootstrap uses the packaged database CLI in an isolated candidate container; it does not change Elysia library behavior or require updates to the installed Elysia guidance.",
+      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 47dfaf6c8ac594304d179ea28e872458c6e11018"
+        "Changed: scripts/docker-candidate-release.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "9b0fab24d55298af2274ec39f8ad55fbab51da080c67ea5d5dbadd09ec58859f",
+      "fingerprint": "53dcbe10579168318d9b8ad1b9379c4dab57e42475cce70477ed2cb0944b6a61",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "f57efa9c324afa3c49a3a90fe66e381dbb5bbdad97ea4176bc59c57ea1be795a"
+        "scripts/tests/test_docker_candidate_release.py": "a572058ec9915c8849079fe4cf1876f32269bfbadda2431fd6d9ca4812c68770"
       },
-      "head": "47dfaf6c8ac594304d179ea28e872458c6e11018",
+      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
       "outcome": "no-change",
-      "reason": "Loop 05B Docker consumer bootstrap uses the packaged database CLI in an isolated candidate container; it does not change Elysia library behavior or require updates to the installed Elysia guidance.",
+      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at 47dfaf6c8ac594304d179ea28e872458c6e11018"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {

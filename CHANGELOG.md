@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Qualify supported S60-to-current SQLite upgrades in the isolated Docker consumer and verify database and attachment preservation. (#527)
 - Qualify fresh Docker database initialization, API container recreation, and exact report-attachment bytes through the isolated release consumer. (#526)
 - Make protected-main provenance rejection cases use the supported GitHub attestation verifier flags. (#525)
 - Use a single supported signer selector when verifying exact offline GitHub provenance. (#524)
