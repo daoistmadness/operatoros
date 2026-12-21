@@ -425,6 +425,7 @@ def qualify_canonical_rollback(
         schema=incompatible_schema,
         compose_source=rollback_compose_source,
     )
+    run(["chown", "-R", "1000:1000", "--", str(incompatible_release)])
     write_private_file(previous_file, str(incompatible_release) + "\n")
     rollback_env = dict(os.environ)
     rollback_env.update(
@@ -449,15 +450,16 @@ def qualify_canonical_rollback(
         env=rollback_env,
     )
     expected_error = "newer than previous release expected schema"
-    if (
-        incompatible.returncode == 0
-        or expected_error not in incompatible.stderr
-        or "Rollback rejected" not in incompatible.stderr
-        or current_link.resolve() != candidate_release.resolve()
-        or not release_helpers.has_persistence_marker(data_dir, marker, source, as_root=True)
-        or not release_helpers.has_synthetic_attachment(data_dir, source, attachment)
-    ):
+    if incompatible.returncode == 0:
         raise QualificationFailure("canonical_rollback_incompatible_schema_not_rejected")
+    if expected_error not in incompatible.stderr or "Rollback rejected" not in incompatible.stderr:
+        raise QualificationFailure("canonical_rollback_incompatible_schema_wrong_rejection")
+    if current_link.resolve() != candidate_release.resolve():
+        raise QualificationFailure("canonical_rollback_incompatible_schema_mutated_pointer")
+    if not release_helpers.has_persistence_marker(data_dir, marker, source, as_root=True):
+        raise QualificationFailure("canonical_rollback_incompatible_schema_lost_database_marker")
+    if not release_helpers.has_synthetic_attachment(data_dir, source, attachment):
+        raise QualificationFailure("canonical_rollback_incompatible_schema_lost_attachment")
 
     write_private_file(previous_file, str(rollback_release) + "\n")
     runtime_state["substage"] = "interruption_injection"

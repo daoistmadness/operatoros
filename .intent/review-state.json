@@ -10786,15 +10786,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "3f4ebbcfdd5d811be6fa2bfec3418ba1d10edcc5e4949f45040203ab4f80eb71",
+      "fingerprint": "145ef72d9e00df6da19e426b9b4337d884a8770c8be8c3ffa9d9f35076dcac7a",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "5535052033853ef6d858d1880502c9ca75b4257fdf00b8fdd4b9047ca3352f97"
+        "scripts/docker-candidate-qualification.py": "ba2d7d37d2afc2bd3400a3b478df7da28e278166f477bb655ddd65d2740840b3"
       },
-      "head": "1eeb630b434841337de386bfa2dca7f901d85dc2",
+      "head": "659022dad2d66879c0d77ad58f0e615a84562b2d",
       "outcome": "no-change",
-      "reason": "The change repairs synthetic Docker qualification execution under the repository host ownership contract; it does not alter agent skill guidance or skill planning.",
+      "reason": "The ownership correction affects only the synthetic Docker rollback qualification harness; agent skill guidance and planning are unchanged.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 1eeb630b434841337de386bfa2dca7f901d85dc2"
+        "Changed: scripts/docker-candidate-qualification.py at 659022dad2d66879c0d77ad58f0e615a84562b2d"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
