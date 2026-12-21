@@ -878,18 +878,52 @@ def add_synthetic_attachment(data_dir: Path, source_sha: str) -> dict[str, Any]:
     return {"sha256": digest, "size_bytes": len(content)}
 
 
+def has_synthetic_attachment(
+    data_dir: Path, source_sha: str, expected: dict[str, Any]
+) -> bool:
+    digest = expected.get("sha256")
+    size = expected.get("size_bytes")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        return False
+    if not isinstance(size, int) or size <= 0:
+        return False
+    attachment = data_dir / "upp-reports" / "sha256" / digest[:2] / digest
+    database = data_dir / "operatoros.sqlite"
+    if attachment.is_symlink() or not attachment.is_file() or database.is_symlink() or not database.is_file():
+        return False
+    try:
+        content = attachment.read_bytes()
+        connection = sqlite3.connect(f"file:{database}?mode=ro", uri=True, timeout=10)
+        try:
+            row = connection.execute(
+                "SELECT file_sha256,file_size_bytes FROM staff_ptk_documents WHERE id = ?",
+                (f"docker-consumer-document-{source_sha[:12]}",),
+            ).fetchone()
+        finally:
+            connection.close()
+        return (
+            row == (digest, size)
+            and len(content) == size
+            and sha256(content) == digest
+        )
+    except (OSError, sqlite3.Error):
+        return False
+
+
 def maintenance_command(
     image: str,
     env_file: Path,
     data_dir: Path,
     *args: str,
     entrypoint: str = "bun",
+    extra_env: tuple[str, ...] = (),
 ) -> list[str]:
     return [
         "docker", "run", "--rm", "--network", "none", "--read-only",
         "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
         "--user", "1000:1000", "--env-file", str(env_file),
         "-e", "OPERATOROS_DATA_DIR=/var/lib/operatoros/data",
+        *[item for variable in extra_env for item in ("-e", variable)],
         "-v", f"{data_dir}:/var/lib/operatoros/data:rw",
         "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,mode=1777,size=64m",
         "--entrypoint", entrypoint, image, *args,
@@ -913,6 +947,80 @@ def bootstrap_fresh_synthetic_database(
     )
     if output != f"BOOTSTRAPPED {expected_schema}":
         raise qualification.QualificationFailure("fresh_synthetic_database_bootstrap_failed")
+
+
+SYNTHETIC_S60_PREPARATION_SCRIPT = r'''
+import { openDatabase, S60_SCHEMA_VERSION, S61_SCHEMA_FINGERPRINT, S61_SCHEMA_VERSION, schemaFingerprint } from "@operatoros/db";
+import { join } from "node:path";
+import { S60_SCHEMA_FINGERPRINT } from "./packages/db/src/manifest.ts";
+
+const root = process.env.OPERATOROS_DATA_DIR;
+if (!root) throw new Error("SYNTHETIC_DATA_ROOT_MISSING");
+const database = openDatabase(join(root, "operatoros.sqlite"), { validate: false });
+try {
+  const currentLedger = database.client.query(
+    "SELECT schema_fingerprint FROM operatoros_schema_migrations WHERE version = ?",
+  ).get(S61_SCHEMA_VERSION);
+  if (!currentLedger || currentLedger.schema_fingerprint !== S61_SCHEMA_FINGERPRINT ||
+      schemaFingerprint(database.client) !== S61_SCHEMA_FINGERPRINT) {
+    throw new Error("SYNTHETIC_CURRENT_SCHEMA_MISMATCH");
+  }
+  database.client.exec("DROP TABLE inventory_label_settings");
+  database.client.run("DELETE FROM operatoros_schema_migrations WHERE version = ?", [S61_SCHEMA_VERSION]);
+  const ledger = database.client.query(
+    "SELECT schema_fingerprint FROM operatoros_schema_migrations WHERE version = ?",
+  ).get(S60_SCHEMA_VERSION);
+  if (!ledger || ledger.schema_fingerprint !== S60_SCHEMA_FINGERPRINT ||
+      schemaFingerprint(database.client) !== S60_SCHEMA_FINGERPRINT) {
+    throw new Error("SYNTHETIC_S60_FINGERPRINT_MISMATCH");
+  }
+  console.log(`SYNTHETIC_S60_PREPARED ${S60_SCHEMA_VERSION}`);
+} finally {
+  database.close();
+}
+'''
+
+
+def prepare_synthetic_s60_database(image: str, env_file: Path, data_dir: Path) -> str:
+    output = qualification.run(
+        maintenance_command(
+            image,
+            env_file,
+            data_dir,
+            "-e",
+            SYNTHETIC_S60_PREPARATION_SCRIPT,
+        ),
+        timeout=120,
+    )
+    prefix = "SYNTHETIC_S60_PREPARED "
+    if not output.startswith(prefix):
+        raise qualification.QualificationFailure("synthetic_s60_preparation_failed")
+    previous_schema = output.removeprefix(prefix)
+    if not re.fullmatch(r"[0-9]{8}_s[0-9]+", previous_schema):
+        raise qualification.QualificationFailure("synthetic_s60_preparation_failed")
+    return previous_schema
+
+
+def migrate_synthetic_database(
+    image: str, env_file: Path, data_dir: Path, expected_schema: str
+) -> None:
+    output = qualification.run(
+        maintenance_command(
+            image,
+            env_file,
+            data_dir,
+            "packages/db/src/db-cli.ts",
+            "migrate-operational",
+            "--data-dir",
+            "/var/lib/operatoros/data",
+            "--authorize-target",
+            expected_schema,
+            extra_env=("OPERATOROS_OPERATIONAL_MIGRATION_WRAPPER=docker-deploy-v1",),
+        ),
+        timeout=120,
+    )
+    if output != f"MIGRATED {expected_schema}":
+        raise qualification.QualificationFailure("supported_synthetic_schema_upgrade_failed")
 
 
 def verify_private_mode(path: Path, mode: int) -> None:
@@ -1235,6 +1343,44 @@ def consume_archive(archive_path: Path, source_sha: str, report_path: Path) -> d
         if not has_persistence_marker(data_dir, persistence_marker, source_sha, as_root=True):
             raise ValueError("synthetic persistence marker did not survive API container recreation")
         report["stages"]["persistent_synthetic_sqlite_after_container_recreation"] = "PASS"
+
+        stage = "stop_for_supported_synthetic_upgrade"
+        qualification.run([*compose, "stop", "--timeout", "30", "operatoros-api"], timeout=45)
+        stage = "prepare_supported_synthetic_upgrade"
+        previous_schema = prepare_synthetic_s60_database(api_image, api_env, data_dir)
+        report["database_before_supported_upgrade"] = qualification.synthetic_database_status(
+            data_dir, previous_schema, as_root=True
+        )
+        stage = "apply_supported_synthetic_upgrade"
+        migrate_synthetic_database(api_image, api_env, data_dir, expected_schema)
+        report["database_after_supported_upgrade"] = qualification.synthetic_database_status(
+            data_dir, expected_schema, as_root=True
+        )
+        if (
+            not has_persistence_marker(data_dir, persistence_marker, source_sha, as_root=True)
+            or not has_synthetic_attachment(data_dir, source_sha, attachment)
+        ):
+            raise ValueError("supported synthetic schema upgrade did not preserve database or attachment data")
+        report["stages"]["supported_synthetic_schema_upgrade_and_data_preservation"] = "PASS"
+
+        stage = "candidate_restart_after_supported_upgrade"
+        qualification.run(
+            [*compose, "up", "--detach", "--force-recreate", "--no-deps", "operatoros-api"],
+            timeout=120,
+        )
+        upgraded_api_id = qualification.run(
+            ["docker", "inspect", "--format", "{{.Id}}", "operatoros-api"]
+        )
+        if upgraded_api_id == recreated_api_id:
+            raise ValueError("API container was not recreated after the supported schema upgrade")
+        qualification.wait_ready(f"http://127.0.0.1:{http_port}/ready")
+        qualification.verify_routes(http_port)
+        if (
+            not has_persistence_marker(data_dir, persistence_marker, source_sha, as_root=True)
+            or not has_synthetic_attachment(data_dir, source_sha, attachment)
+        ):
+            raise ValueError("synthetic data did not survive candidate startup after the supported upgrade")
+        report["stages"]["candidate_startup_after_supported_schema_upgrade"] = "PASS"
 
         stage = "maintenance_lock_refusal_while_running"
         refused = subprocess.run(

@@ -114,6 +114,98 @@ class FreshSyntheticDatabaseBootstrapTests(unittest.TestCase):
                 )
 
 
+class SupportedSyntheticUpgradeTests(unittest.TestCase):
+    def test_prepares_the_exact_s60_fixture_in_the_candidate_image(self):
+        with patch.object(
+            release.qualification,
+            "run",
+            return_value="SYNTHETIC_S60_PREPARED 20261204_s60",
+        ) as run:
+            previous = release.prepare_synthetic_s60_database(
+                "candidate-api", Path("api.env"), Path("/synthetic/data")
+            )
+
+        self.assertEqual(previous, "20261204_s60")
+        command = run.call_args.args[0]
+        self.assertEqual(command[:5], ["docker", "run", "--rm", "--network", "none"])
+        self.assertIn("--read-only", command)
+        self.assertEqual(command[command.index("--user") + 1], "1000:1000")
+        self.assertEqual(command[command.index("-v") + 1], "/synthetic/data:/var/lib/operatoros/data:rw")
+        self.assertIn("DROP TABLE inventory_label_settings", command[-1])
+        self.assertIn("S60_SCHEMA_FINGERPRINT", command[-1])
+        self.assertIn("schemaFingerprint(database.client)", command[-1])
+
+    def test_rejects_an_unverified_s60_fixture(self):
+        with patch.object(release.qualification, "run", return_value="SYNTHETIC_S60_PREPARED wrong"):
+            with self.assertRaisesRegex(release.qualification.QualificationFailure, "synthetic_s60_preparation_failed"):
+                release.prepare_synthetic_s60_database(
+                    "candidate-api", Path("api.env"), Path("/synthetic/data")
+                )
+
+    def test_runs_the_supported_operational_migration_in_an_isolated_container(self):
+        with patch.object(release.qualification, "run", return_value="MIGRATED 20261208_s61") as run:
+            release.migrate_synthetic_database(
+                "candidate-api", Path("api.env"), Path("/synthetic/data"), "20261208_s61"
+            )
+
+        command = run.call_args.args[0]
+        self.assertEqual(run.call_args.kwargs["timeout"], 120)
+        self.assertIn("--network", command)
+        self.assertEqual(command[command.index("--network") + 1], "none")
+        self.assertIn("--read-only", command)
+        self.assertEqual(command[command.index("--user") + 1], "1000:1000")
+        self.assertIn(
+            "OPERATOROS_OPERATIONAL_MIGRATION_WRAPPER=docker-deploy-v1",
+            command,
+        )
+        self.assertEqual(
+            command[-6:],
+            [
+                "packages/db/src/db-cli.ts",
+                "migrate-operational",
+                "--data-dir",
+                "/var/lib/operatoros/data",
+                "--authorize-target",
+                "20261208_s61",
+            ],
+        )
+
+    def test_rejects_a_noop_or_wrong_schema_upgrade_result(self):
+        with patch.object(release.qualification, "run", return_value="NOOP 20261208_s61"):
+            with self.assertRaisesRegex(release.qualification.QualificationFailure, "supported_synthetic_schema_upgrade_failed"):
+                release.migrate_synthetic_database(
+                    "candidate-api", Path("api.env"), Path("/synthetic/data"), "20261208_s61"
+                )
+
+    def test_attachment_verification_checks_database_reference_and_exact_bytes(self):
+        source_sha = "b" * 40
+        content = b"synthetic attachment bytes"
+        digest = release.sha256(content)
+        expected = {"sha256": digest, "size_bytes": len(content)}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            attachment = root / "upp-reports" / "sha256" / digest[:2] / digest
+            attachment.parent.mkdir(parents=True)
+            attachment.write_bytes(content)
+            database = root / "operatoros.sqlite"
+            connection = sqlite3.connect(database)
+            try:
+                connection.execute(
+                    "CREATE TABLE staff_ptk_documents (id TEXT, file_sha256 TEXT, file_size_bytes INTEGER)"
+                )
+                connection.execute(
+                    "INSERT INTO staff_ptk_documents VALUES (?, ?, ?)",
+                    (f"docker-consumer-document-{source_sha[:12]}", digest, len(content)),
+                )
+                connection.commit()
+            finally:
+                connection.close()
+
+            self.assertTrue(release.has_synthetic_attachment(root, source_sha, expected))
+            attachment.write_bytes(content + b"tampered")
+            self.assertFalse(release.has_synthetic_attachment(root, source_sha, expected))
+
+
 def tar_bytes(files):
     output = io.BytesIO()
     with tarfile.open(fileobj=output, mode="w") as archive:
