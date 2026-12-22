@@ -23,19 +23,6 @@ function fixture() {
   return root;
 }
 
-function turboTasks() {
-  const result = Bun.spawnSync(["bun", "run", "turbo:check", "--", "--dry=json"], {
-    cwd: repository, env: cleanEnv, stdout: "pipe", stderr: "pipe",
-  });
-  if (result.exitCode !== 0) throw new Error(result.stderr.toString() || result.stdout.toString());
-  const output = result.stdout.toString();
-  const start = output.indexOf("{");
-  if (start < 0) throw new Error("Turbo dry-run did not return JSON");
-  return (JSON.parse(output.slice(start)) as { tasks: { taskId: string; command: string }[] }).tasks
-    .filter((task) => task.command !== "<NONEXISTENT>")
-    .map((task) => task.taskId);
-}
-
 describe("test scope decisions", () => {
   test.each([
     ["docs/guide.md", "DOCUMENTATION_ONLY"], ["apps/api/src/auth/session.ts", "BACKEND_AUTH"],
@@ -74,7 +61,7 @@ describe("test scope decisions", () => {
     expect(buildScope(["apps/web/src/routes/x.tsx"]).frontend_build_required).toBe(true);
     expect(buildScope(["apps/api/src/auth/session.ts"]).api_drift_required).toBe(true);
   });
-  test("specialized validation selection remains broader than the Turbo package graph", () => {
+  test("specialized validation selection remains broader than workspace task selection", () => {
     const frontend = buildScope(["apps/web/src/features/sample.tsx"]);
     expect(frontend.risk_categories).toContain("FRONTEND_FEATURE");
     expect(frontend.frontend_changed).toBe(true);
@@ -101,7 +88,7 @@ describe("test scope decisions", () => {
     expect(generatedContract.frontend_build_required).toBe(true);
 
     for (const path of [
-      "package.json", "turbo.json", "mise.toml", "bun.lock", ".github/workflows/ci.yml",
+      "package.json", "mise.toml", "bun.lock", ".github/workflows/ci.yml",
       "deploy/docker/Containerfile.api", "scripts/docker-deploy.sh",
     ]) {
       const scope = buildScope([path]);
@@ -169,40 +156,26 @@ describe("test scope decisions", () => {
     const rootPackage = JSON.parse(readFileSync(join(repository, "package.json"), "utf8")) as {
       scripts: Record<string, string>;
     };
-    expect(rootPackage.scripts.test).toContain("turbo run test");
-    expect(rootPackage.scripts.test).toContain("--force");
+    expect(rootPackage.scripts.test.indexOf("@operatoros/contracts test")).toBeLessThan(rootPackage.scripts.test.indexOf("@operatoros/excel test"));
+    expect(rootPackage.scripts.test.indexOf("@operatoros/db test")).toBeLessThan(rootPackage.scripts.test.indexOf("@operatoros/api test"));
+    expect(rootPackage.scripts.test.indexOf("@operatoros/ui test")).toBeLessThan(rootPackage.scripts.test.indexOf("@operatoros/web test"));
+    expect(rootPackage.scripts.test.indexOf("@operatoros/excel test")).toBeLessThan(rootPackage.scripts.test.indexOf("@operatoros/api test"));
     expect(rootPackage.scripts.test).toContain("bun test --parallel=2 scripts/tests");
-    expect(rootPackage.scripts.typecheck).toContain("turbo run typecheck");
-    expect(rootPackage.scripts.typecheck).toContain("--force");
+    expect(rootPackage.scripts.typecheck).toContain("bun run --workspaces --parallel typecheck");
     expect(rootPackage.scripts.typecheck).toContain("bun run typecheck:launcher");
-    expect(rootPackage.scripts.build).toContain("turbo run build");
-    expect(rootPackage.scripts.build).toContain("--force");
+    expect(rootPackage.scripts.build).toContain("bun run --filter @operatoros/web build");
 
     const mise = readFileSync(join(repository, "mise.toml"), "utf8");
     const testTask = mise.split("[tasks.test]")[1]?.split("\n[tasks.")[0] ?? "";
     expect(testTask).toContain('run = "bun run test"');
     expect(testTask).not.toContain("scripts/tests");
 
-    const tasks = turboTasks();
-    const selected = (task: string) => tasks.filter((taskId) => taskId.endsWith(`#${task}`)).sort();
-    expect(selected("test")).toEqual([
-      "@operatoros/api#test", "@operatoros/contracts#test", "@operatoros/db#test",
-      "@operatoros/excel#test", "@operatoros/ui#test", "@operatoros/web#test",
-    ]);
-    expect(selected("typecheck")).toEqual([
-      "@operatoros/agent-skills#typecheck", "@operatoros/api#typecheck", "@operatoros/contracts#typecheck",
-      "@operatoros/db#typecheck", "@operatoros/excel#typecheck", "@operatoros/ui#typecheck", "@operatoros/web#typecheck",
-    ]);
-    expect(selected("build")).toEqual(["@operatoros/web#build"]);
   });
-  test("test tiers retain the mise-pinned Node runtime after sanitizing PATH", () => {
+  test("test tiers use the pinned Bun and do not provision another JavaScript runtime", () => {
     const runner = readFileSync(join(repository, "scripts/test-tier.sh"), "utf8");
-    const nodeResolution = runner.indexOf('node_path="$(mise which node 2>/dev/null || true)"');
-    const pathReset = runner.indexOf('export PATH="$bun_bin:$node_bin:');
-    expect(nodeResolution).toBeGreaterThan(-1);
-    expect(nodeResolution).toBeLessThan(pathReset);
-    expect(runner).toContain('mise_node_version="$(mise current node 2>/dev/null || true)"');
-    expect(runner).toContain('node_version="$("$node_path" --version 2>/dev/null || true)"');
+    expect(runner).toContain('export PATH="$bun_bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"');
+    expect(runner).not.toContain("mise which node");
+    expect(runner).not.toContain("node_bin");
   });
   test("test tiers use a nonblocking per-worktree flock", () => {
     const runner = readFileSync(join(repository, "scripts/test-tier.sh"), "utf8");
@@ -350,12 +323,12 @@ describe("Git change discovery", () => {
     rmSync(join(repo, "packages/db/src/deleted.ts"));
     mkdirSync(join(repo, "apps/web/src"), { recursive: true });
     writeFileSync(join(repo, "apps/web/src/untracked.ts"), "untracked source\n");
-    writeFileSync(join(repo, "turbo.json"), "{}\n");
+    writeFileSync(join(repo, "mise.toml"), "[tasks.test]\nrun = 'bun run test'\n");
 
     const paths = gitPaths(repo, base, base);
     expect(paths).toEqual([
       "apps/api/src/new.ts", "apps/api/src/old.ts", "apps/api/src/unstaged.ts", "apps/web/src/untracked.ts",
-      "packages/contracts/src/index.ts", "packages/db/src/deleted.ts", "turbo.json",
+      "mise.toml", "packages/contracts/src/index.ts", "packages/db/src/deleted.ts",
     ]);
     const scope = buildScope(paths);
     expect(scope.backend_full_passes_required).toBe(2);
@@ -472,7 +445,7 @@ describe("E2E workflow scope selection", () => {
     expect(workflow.jobs["e2e-full"]?.if).toContain("github.event_name != 'schedule'");
     expect(workflow.jobs["e2e-full"]?.needs).toEqual(["preflight"]);
     expect(workflow.jobs["e2e-full"]?.steps?.some((step) => step.run === "timeout 900 make e2e-smoke")).toBe(true);
-    expect(workflow.jobs.api?.steps?.some((step) => step.run?.includes("bun run turbo:check"))).toBe(true);
+    expect(workflow.jobs.api?.steps?.some((step) => step.name === "Typecheck, test, and build Bun workspaces")).toBe(true);
     expect(workflow.jobs.api?.steps?.some((step) => step.run === "bun run test:security")).toBe(false);
     expect(workflow.jobs.audit?.if).toBe("github.event.schedule == '17 3 * * *' && github.ref == 'refs/heads/main'");
     expect(workflow.jobs.result?.if).toContain("always() && github.event_name != 'schedule'");

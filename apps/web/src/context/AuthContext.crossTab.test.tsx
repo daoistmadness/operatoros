@@ -1,4 +1,4 @@
-import { mocked as mockedTestFunction, hoisted as hoistedTestValue } from "@/test/bun-test-compat";
+import { mocked as mockedTestFunction } from "@/test/bun-test-compat";
 import React, { act, useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClientProvider, useQuery, type QueryClient } from "@tanstack/react-query";
@@ -10,7 +10,7 @@ import { ApiError } from "../lib/api/errors";
 import { createAuthSessionSync } from "../lib/auth/sessionSync";
 import { createTestQueryClient } from "../lib/query/queryClient";
 
-const mock = hoistedTestValue(() => {
+const mock = vi.hoisted(() => {
   const admin = { id: 1, username: "admin", role: "admin" as const, capabilities: ["view_student", "manage_staff"] };
   const downgraded = { id: 1, username: "admin", role: "staff" as const, capabilities: ["view_student"] };
   const checker = { id: 2, username: "checker", role: "admin" as const, capabilities: ["view_student"] };

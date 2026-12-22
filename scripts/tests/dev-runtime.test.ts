@@ -170,9 +170,9 @@ test("Bun validation and launcher preparation use mise's selected executable", (
     stdout: "pipe", stderr: "pipe", timeout: 10_000,
   });
   expect(result.exitCode).toBe(0);
-  expect(result.stdout.toString()).toContain("reported=1.4.5");
+  expect(result.stdout.toString()).toContain("reported=1.5.0");
   expect(result.stdout.toString()).toContain(`selected=${realpathSync(join(selectedBin, "bun"))}`);
-  expect(result.stdout.toString()).toContain("version=1.4.5");
+  expect(result.stdout.toString()).toContain("version=1.5.0");
 });
 test("native Bun validation rejects a version other than the mise pin", () => {
   const root = mkdtempSync(join(tmpdir(), "operatoros-bun-version-test-")); roots.push(root);
@@ -185,7 +185,7 @@ test("native Bun validation rejects a version other than the mise pin", () => {
     cwd: repo, env: { ...env, PATH: `${bin}:${env.PATH}` }, stdout: "pipe", stderr: "pipe", timeout: 10_000,
   });
   expect(result.exitCode).toBe(0);
-  expect(result.stdout.toString()).toContain("SAFE_WRONG_VERSION|Bun version must be exactly 1.4.5; detected 1.4.3");
+  expect(result.stdout.toString()).toContain("SAFE_WRONG_VERSION|Bun version must be exactly 1.5.0; detected 1.4.3");
 });
 test("only exact backend entrypoint or Vite identity matches a service", () => {
   const f = fixture(), info: ProcessInfo = { pid: 1, ppid: 0, pgid: 1, start_ticks: "1", cwd: join(f.repo, "apps/api"), argv: ["bun", "src/server.ts"], uid: process.getuid!(), state: "S" };
@@ -299,7 +299,7 @@ test.each(["backend", "frontend"])("%s discovery distinguishes current, linked, 
 function launcherFixture() {
   const f = fixture();
   for (const path of ["start-dev.sh", "scripts/operatoros-dev-runtime.ts", "scripts/validate-wsl-bun.sh"]) write(join(f.repo, path), readFileSync(join(repository, path), "utf8"));
-  for (const [path, source] of [["package.json", "{}"], ["bun.lock", "fixture"], ["mise.toml", "[tools]\n"]]) write(join(f.repo, path!), source!);
+  for (const [path, source] of [["package.json", "{}"], ["bun.lock", "fixture"], ["mise.toml", `[tools]\nbun = "${Bun.version}"\n`]]) write(join(f.repo, path!), source!);
   git(f.repo, "add", "start-dev.sh", "scripts", "package.json", "bun.lock", "mise.toml"); git(f.repo, "commit", "-qm", "launcher");
   const origin = join(f.root, "origin.git"); git(f.root, "init", "--bare", origin); git(f.repo, "remote", "add", "origin", origin); git(f.repo, "push", "-u", "origin", "main");
   return { ...f, origin };

@@ -10,8 +10,8 @@ const cleanEnv = { ...process.env };
 const localVars = Bun.spawnSync(["git", "rev-parse", "--local-env-vars"], { stdout: "pipe", stderr: "pipe" });
 if (localVars.exitCode !== 0) throw new Error("Git local environment discovery failed");
 for (const name of localVars.stdout.toString().trim().split("\n")) delete cleanEnv[name];
-delete cleanEnv.TURBO_SCM_BASE;
-delete cleanEnv.TURBO_SCM_HEAD;
+delete cleanEnv.OPERATOROS_CHECK_BASE;
+delete cleanEnv.OPERATOROS_CHECK_HEAD;
 
 function git(repo: string, ...args: string[]) {
   const result = Bun.spawnSync(["git", "-C", repo, ...args], { env: cleanEnv, stdout: "pipe", stderr: "pipe" });
@@ -35,9 +35,9 @@ function fixture() {
   writeFileSync(join(root, "bin/bun"), [
     "#!/usr/bin/env bash",
     "set -euo pipefail",
-    '[[ "$1" == "run" && "$2" == "turbo:check" ]] || exit 64',
+    '[[ "$1" == "run" && ("$2" == "typecheck" || "$2" == "test" || "$2" == "build") ]] || exit 64',
     'if [[ -n "${MOVE_REMOTE_TO:-}" ]]; then git -C "$FIXTURE_REPO" update-ref refs/remotes/origin/main "$MOVE_REMOTE_TO"; fi',
-    'printf "base=%s\\nhead=%s\\n" "${TURBO_SCM_BASE:-}" "${TURBO_SCM_HEAD:-}" > "$CAPTURE"',
+    'printf "base=%s\\nhead=%s\\n" "${OPERATOROS_CHECK_BASE:-}" "${OPERATOROS_CHECK_HEAD:-}" >> "$CAPTURE"',
     'printf "arg=%s\\n" "$@" >> "$CAPTURE"',
   ].join("\n"));
   chmodSync(join(root, "bin/bun"), 0o755);
@@ -71,7 +71,9 @@ describe("affected validation selection", () => {
     expect(git(repo.root, "rev-parse", "refs/remotes/origin/main")).toBe(repo.head);
     const capture = readFileSync(repo.capture, "utf8");
     expect(capture).toContain(`base=${repo.base}\nhead=${repo.head}\n`);
-    expect(capture).toContain("arg=--affected");
+    expect(capture).toContain("arg=run\narg=typecheck");
+    expect(capture).toContain("arg=run\narg=test");
+    expect(capture).toContain("arg=run\narg=build");
   });
 
   test.each([
@@ -84,7 +86,7 @@ describe("affected validation selection", () => {
     ["untracked source", (repo: ReturnType<typeof fixture>) => writeFileSync(join(repo.root, "untracked.ts"), "export const changed = true;\n")],
     ["deleted source", (repo: ReturnType<typeof fixture>) => rmSync(join(repo.root, "source.ts"))],
     ["renamed source", (repo: ReturnType<typeof fixture>) => git(repo.root, "mv", "source.ts", "renamed.ts")],
-    ["configuration change", (repo: ReturnType<typeof fixture>) => writeFileSync(join(repo.root, "turbo.json"), "{}\n")],
+    ["configuration change", (repo: ReturnType<typeof fixture>) => writeFileSync(join(repo.root, "package.json"), "{}\n")],
   ])("runs full validation for %s in the working tree", (_label, change) => {
     const repo = fixture();
     change(repo);
@@ -99,7 +101,7 @@ describe("affected validation selection", () => {
     const hk = readFileSync(join(repository, "hk.pkl"), "utf8");
     expect(source.indexOf('base_sha="$(git merge-base HEAD origin/main)"')).toBeLessThan(source.indexOf("check-markdown-links.ts"));
     for (const command of ["lint pre-push", "architecture pre-push", "affected-tests pre-push"]) {
-      expect(source).toContain(`TURBO_SCM_BASE=\"$base_sha\" TURBO_SCM_HEAD=\"$head_sha\" bash scripts/local-feedback-loop.sh ${command}`);
+    expect(source).toContain(`OPERATOROS_CHECK_BASE=\"$base_sha\" OPERATOROS_CHECK_HEAD=\"$head_sha\" bash scripts/local-feedback-loop.sh ${command}`);
     }
     expect(source).toContain('intent maintainer check --base "$base_sha"');
     expect(hk.match(/\["pre-push"\][\s\S]*?\["fast-ci-checks"\]/)?.[0]).toBeDefined();

@@ -782,7 +782,7 @@ class DockerCandidatePathTests(unittest.TestCase):
                 caddy_image="localhost/operatoros-caddy:candidate",
                 caddy_config_digest="sha256:" + "d" * 64,
                 runtime={
-                    "bun": "1.4.5",
+                    "bun": "1.5.0",
                     "bunBinarySha256": "e" * 64,
                     "sqlite": "3.54.1",
                     "sqliteSourceId": "synthetic-source-id",

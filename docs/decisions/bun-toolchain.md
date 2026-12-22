@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-23
 ---
 
 # ADR: Bun-native frontend and tooling environment
@@ -16,26 +16,74 @@ frozen lockfiles (`bun.lock`).
 
 ## Decision
 
-OperatorOS adopts Bun 1.4.5 as its JavaScript runtime, package manager, and
+OperatorOS adopts Bun 1.5.0 as its JavaScript runtime, package manager, and
 scripting execution environment in the supported Linux development workflow.
 - `bun.lock` at the repository root is the single dependency lockfile authority.
 - Frontend production assets are built by the Bun-native build script.
 - Architecture tests execute via `bun test` and `bun:test`.
 - Governance scripts (`openapi-contracts.mjs`, `frontend-boundaries.mjs`) execute directly under Bun.
 - Playwright and frontend unit tests execute under the Bun runtime.
-- Node.js remains pinned through mise for compatibility tooling; npm, npx, and `.nvmrc` are removed.
+- No standalone Node.js runtime is provisioned; npm, npx, and `.nvmrc` are removed.
 - The historical WSL safety helper remains in the repository for compatibility
   evidence; it is not part of current onboarding.
 
+## Bun 1.5 and stable TSRS 7.1 upgrade (2026-12-23)
+
+The isolated modernization worktree pins Bun 1.5.0 and TSRS 7.1.0, and uses
+Bun's native linter. TypeScript 5.9.3 is retained at the root only for
+compiler-API consumers. The repository's eight TSRS project scopes, all six
+TypeScript project configurations, and the fast test tier passed on this
+toolchain. A three-run warm local `bun run typecheck`
+comparison measured 2.36 seconds on Bun 1.4.5 and 2.27 seconds on Bun 1.5.0;
+the ranges overlap, so this is no demonstrated speed improvement.
+
+Bun's native AOT compiler produced a 103.0 MB API executable (build id
+`ca1f0b3a7bb26a3b771b1577a10509f8`). The first synthetic startup exposed a
+worker-launch incompatibility: the AOT process was asked to execute a `.ts`
+worker as its own executable. The lock holder now runs as a dedicated mode of
+the same API entrypoint; source-mode Bun passes the source entrypoint and mode
+argument, while a standalone executable passes only the mode argument. This
+keeps the existing `flock` ownership and watchdog lifecycle intact.
+
+After the correction, a fresh synthetic SQLite database was bootstrapped and
+the compiled API acquired its lock, reached `/ready`, handled SIGTERM, and
+released the lock for an independent `flock` probe. The source-mode lock suite
+also passed 9/9 tests. This is a focused local runtime qualification, not full
+release qualification: image-level permissions and routing, the complete
+backup/restore and recovery workflows, security scanning, artifact provenance,
+and comparative performance have not been qualified for AOT. Production
+therefore remains on the qualified non-AOT Bun runtime until those gates pass.
+
+The lint migration keeps the existing `no-restricted-imports` policy for all
+eight workspaces in the existing lint configuration, which Bun reads natively.
+Bun's doctor reports the rule runs natively with no JavaScript plugin rules.
+The prior command selected 753 files; Bun selects 752 after removal of the
+obsolete `packages/config/lint/boundaries.mjs` policy generator. Every other
+selected path matches. A forbidden web-to-database import is rejected, while
+an allowed web-to-contracts package import passes. The warning limit remains
+zero and the architecture checker continues to validate broader boundaries.
+
+Bun's formatter is not enabled as a repository-wide gate. `bun fmt --doctor`
+found no existing Prettier or oxfmt configuration, and `bun fmt --check`
+reported 922 files needing formatting. Applying that output would create broad
+unrelated churn and change formatting conventions; the project keeps scoped
+formatting consistent with existing files until a separately reviewed
+formatting migration can preserve current conventions without a bulk rewrite.
+
 ## Consequences and Rollback
 
-This keeps application runtime and package management on Bun while retaining
-the pinned Node.js compatibility runtime. Development uses the repository's
-managed launcher and native Linux Bun; optional HTTPS development follows the
+This keeps application runtime and package management on Bun without a
+project-managed Node.js runtime. Development uses the repository's managed
+launcher and native Linux Bun; optional HTTPS development follows the
 Tailscale guide. WSL is not a supported onboarding workflow. Rollback follows
 the protected Git workflow.
 
 ## Final Bun-native application and test workflow (Phase 4, PR #443)
+
+Historical workflow note: this section records the toolchain state accepted in
+PR #443. Its task-orchestration description was superseded by the Bun workspace
+scripts adopted on 2026-12-23 below; current commands are documented in
+[`COMMANDS.md`](../../COMMANDS.md).
 
 The frontend is built by Bun and served with the API from one Elysia listener.
 The web unit suite runs under `bun test` with happy-dom and per-file isolation.
@@ -46,10 +94,9 @@ canonical commands are `bun install --frozen-lockfile`, `bun run dev`,
 
 Node.js remains pinned for the active Tailwind Node compiler and compatibility
 tools. Playwright runs browser E2E, `openapi-typescript` generates checked
-contracts, Turborepo selects package tasks, Mise pins tools and exposes the
-task index, and hk runs repository checks. These consumers remain active. Bun
-is the application runtime, package manager, frontend builder, and unit-test
-runner.
+contracts, Mise pins tools and exposes the task index, and hk runs repository
+checks. Bun is the application runtime, package manager, frontend builder,
+workspace task runner, and unit-test runner.
 
 The Podman-named release bundle Containerfile and source-manifest helper remain
 because release bundling, embedded-runtime metadata, and candidate-qualification
@@ -145,7 +192,7 @@ References: [Bun 1.4](https://bun.com/blog/bun-v1.4), [1.4.1](https://bun.com/bl
 
 ## Oxlint and TSRS toolchain (2026-11-23)
 
-The current development toolchain keeps Bun 1.4.5 as runtime and package
+The 2026-11-23 development toolchain kept Bun 1.4.5 as runtime and package
 manager, pins Node.js 24.19.0 for Oxlint's JavaScript config, uses Oxlint
 1.94.0 for the existing workspace import restrictions, and uses TSRS
 7.1.0-beta.tsrs4 for the existing no-emit TypeScript projects. `bun check`
@@ -179,9 +226,10 @@ continues to check all eight configured projects independently. An earlier
 27-diagnostic count was not reproduced and is superseded by this final result.
 The TSRS `--fast` option is also not adopted; the default mode was
 measured at 2.20 seconds versus 1.99 seconds for `--fast`, and correctness
-parity outweighs that small difference. TSRS is currently a prerelease, so
-retaining TypeScript 5.9.3 and Bun's check as separate compatibility gates is
-part of the rollout. Reevaluate TSRS when a stable release is available.
+parity outweighs that small difference. At the time of this 2026-11
+qualification, TSRS was a prerelease, so retaining TypeScript 5.9.3 and Bun's
+check as separate compatibility gates was part of the rollout. A later stable
+TSRS upgrade is documented above.
 
 The qualification compared the previous ESLint + TypeScript 7 + Bun check +
 architecture sequence with Oxlint/TSRS candidates on the same four-core host.
@@ -189,7 +237,7 @@ The original and adopted rows below are the final five-run remeasurement after
 the test fixes; the three intermediate Oxlint rows are from the initial
 qualification. Every workload covered the same eight workspaces and kept Bun
 check and the architecture checker enabled. The primary comparison used a warm
-filesystem; cold/warm Turbo cache results are reported separately below. No CI
+filesystem. No CI
 performance claim is implied.
 
 | Candidate | Median wall (range) | Median user / system CPU | Median peak RSS | Result |
@@ -211,17 +259,6 @@ at 7.41s median (7.03–7.88s, 20.95s user CPU, 1,022,164 KiB peak RSS) and
 TSRS at 2.20s median (2.17–2.54s, 5.17s user CPU, 296,832 KiB peak RSS).
 TSRS `--fast` measured 1.99s median (1.85–2.08s) but remains unused because
 the small gain does not justify choosing a less conservative mode.
-
-After the test fixes, three cold/warm pairs ran `turbo run typecheck build
---concurrency=4` in both isolated clones. Each cold run used a distinct
-external local-only cache directory; each matching warm run reused it. All
-eight tasks missed on cold runs and hit on warm runs. The original toolchain's
-cold median was 10.35s (10.23–10.38s, 30.16s user CPU, 1,073,732 KiB peak RSS);
-its warm median was 0.09s (0.09–0.09s, 93,084 KiB peak RSS). The adopted
-toolchain's cold median was 6.51s (6.49–6.63s, 15.09s user CPU, 985,168 KiB
-peak RSS); its warm median was 0.09s (0.09–0.09s, 91,336 KiB peak RSS).
-Remote caching was disabled for every run. These results demonstrate local
-cache hits and task hashing, not CI or remote-cache performance.
 
 The current ESLint config has no type-aware rules, so the `--type-aware` run
 added analysis time without adding a needed diagnostic. The architecture
@@ -245,19 +282,12 @@ rollback test uses a 15-second test-specific limit, matching neighboring
 restore-safety cases, after its multi-stage backup/recovery work exceeded
 Bun's 5-second default under load.
 
-Turbo remains pinned in `bun.lock`; CI compares the executable version with
-the root `package.json` declaration. Turbo global inputs include the lockfile,
-root and workspace package manifests, mise tool pins and lock, TSRS wrapper,
-shared TypeScript configuration, and architecture/tooling scripts. Invalidation
-regression tests mutate these inputs in a disposable workspace and verify task
-hashes change. The affected wrapper resolves base and head to immutable commit
-SHAs once. For a clean tree it passes those SHAs to Turbo's affected graph; any
-staged, unstaged, untracked, deleted, renamed, or configuration change selects
-the full graph because commit refs do not represent working-tree content.
-Pre-push captures one merge-base SHA and one HEAD SHA and passes the same pair
-to lint, architecture, and affected-test selection. A synthetic Git fixture
-advances the remote-tracking ref during selection and verifies Turbo still
-receives the captured SHA.
+The current task runner is Bun. Root package scripts directly run workspace
+checks: typechecks use Bun's parallel workspace mode, tests follow an explicit
+dependency-safe sequence, and builds delegate to package scripts. The affected
+wrapper captures immutable base and head SHAs and conservatively runs complete
+workspace validation for dirty trees. Risk-sensitive test selection remains in
+the dedicated changed-path classifier.
 
 The release-sensitive gate was run against an isolated disposable data root
 and local caches. Standard validation, affected validation, the complete
@@ -273,8 +303,7 @@ gates, and the public command names unchanged.
 
 References: [TSRS announcement](https://oxc.rs/blog/2026-11-17-faster-type-aware-linting-with-tsrs.html),
 [Oxlint type-aware linting](https://oxc.rs/docs/guide/usage/linter/type-aware.html),
-[TSRS typechecker](https://oxc.rs/docs/guide/usage/typechecker), and
-[Turbo task inputs](https://turborepo.dev/docs/reference/configuration#inputs).
+and [TSRS typechecker](https://oxc.rs/docs/guide/usage/typechecker).
 
 ## HK 2.8.1 compatibility upgrade
 

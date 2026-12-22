@@ -33,7 +33,8 @@ type ChartMonthlyProps = {
 export function monthLabel(month: string): string {
   const [year, monthNumber] = month.split("-").map(Number);
   const date = new Date(Date.UTC(year!, monthNumber! - 1, 1));
-  return date.toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
+  const monthName = date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+  return `${monthName} ${String(year! % 100).padStart(2, "0")}`;
 }
 
 function ChartMonthly({ data }: ChartMonthlyProps) {

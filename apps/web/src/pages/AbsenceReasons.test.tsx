@@ -1,11 +1,11 @@
-import { hoisted as hoistedTestValue, waitFor as waitForTest } from "@/test/bun-test-compat";
+import { waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import AbsenceReasons from "./AbsenceReasons";
 
-const mocks = hoistedTestValue(() => ({
+const mocks = vi.hoisted(() => ({
   getLegacyAbsenceReasons: vi.fn(),
   getMonthlyClassAbsenceStudentTotals: vi.fn(),
   getMonthlyClassAbsenceTotals: vi.fn(),

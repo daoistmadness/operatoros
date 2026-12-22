@@ -12,11 +12,11 @@ from typing import Any
 
 CVE = "CVE-2026-119373"
 SQLITE_FIX_FLOOR = (3, 54, 0)
-PINNED_BUN_VERSION = "1.4.5"
+PINNED_BUN_VERSION = "1.5.0"
 PINNED_SQLITE_VERSION = "3.54.1"
 PINNED_BUN_ORIGIN = (
-    "docker.io/oven/bun:1.4.5-alpine@sha256:"
-    "0a00c7befef11ec66adbc46655c64274108124546e32b5be8e571270d8c8ba31"
+    "docker.io/oven/bun:1.5.0-alpine@sha256:"
+    "7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645"
 )
 SHA256 = re.compile(r"[0-9a-f]{64}")
 SOURCE_SHA = re.compile(r"[0-9a-f]{40}")
@@ -146,7 +146,7 @@ def runtime_inventory(
     if image_tag and image_tag.group(1) != bun:
         raise ValueError("Bun runtime version does not match its pinned base image")
     if status == "PASS" and (bun != PINNED_BUN_VERSION or bun_origin != PINNED_BUN_ORIGIN):
-        raise ValueError("runtime qualification did not use the pinned Bun 1.4.5 image")
+        raise ValueError("runtime qualification did not use the pinned Bun 1.5.0 image")
     libraries = [sqlite_library(runtime, status)]
     library = libraries[0]
     cve_status = library["cve_status"]

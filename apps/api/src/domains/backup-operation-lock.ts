@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { ensureOperatorOSDataFile, operatorOSDataFileMode } from "@operatoros/db";
 
 export const BACKUP_OPERATION_LOCK_FILENAME = ".operatoros-backup-cli.lock";
+export const BACKUP_OPERATION_LOCK_HOLDER_ARGUMENT = "--operatoros-backup-operation-lock-holder";
 
 const WATCHDOG_TERM_GRACE_MS = 250;
 const WATCHDOG_KILL_GRACE_MS = 250;
@@ -38,12 +39,16 @@ export async function acquireBackupOperationLock(
   options: { timeoutMs?: number; watchdog?: boolean } = {},
 ): Promise<{ release(): Promise<void>; onLost(callback: () => void): void }> {
   const path = join(dataDir, BACKUP_OPERATION_LOCK_FILENAME);
+  const standalone = Bun.isStandaloneExecutable;
+  const workerUrl = new URL("../server.ts", import.meta.url);
+  const workerArgs = standalone
+    ? [BACKUP_OPERATION_LOCK_HOLDER_ARGUMENT]
+    : [fileURLToPath(workerUrl), BACKUP_OPERATION_LOCK_HOLDER_ARGUMENT];
+
   const existing = lstatSync(path, { throwIfNoEntry: false });
   if (existing && !existing.isFile()) throw Object.assign(new Error("BACKUP_OPERATION_LOCK_INVALID"), { code: "BACKUP_OPERATION_LOCK_INVALID" });
   writeFileSync(path, "", { flag: "a", mode: operatorOSDataFileMode() });
   ensureOperatorOSDataFile(path);
-  const workerUrl = new URL("./backup-operation-lock-holder.ts", import.meta.url);
-  const worker = fileURLToPath(workerUrl);
 
   const timeoutMs = options.timeoutMs ?? (process.env.NODE_ENV !== "test" ? 3000 : 0);
   const deadline = Date.now() + timeoutMs;
@@ -60,7 +65,7 @@ export async function acquireBackupOperationLock(
 
     const tryAcquire = () => {
       output = "";
-      child = spawn("flock", ["--nonblock", "--exclusive", "--conflict-exit-code", "75", "--no-fork", path, process.execPath, worker], { stdio: ["ignore", "pipe", "ignore"] });
+      child = spawn("flock", ["--nonblock", "--exclusive", "--conflict-exit-code", "75", "--no-fork", path, process.execPath, ...workerArgs], { stdio: ["ignore", "pipe", "ignore"] });
       let resolveExited!: () => void;
       exited = new Promise<void>((res) => { resolveExited = res; });
       let stopReason: "timeout" | "interrupted" | undefined;

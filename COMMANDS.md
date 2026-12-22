@@ -18,16 +18,15 @@ the locked toolchain.
 | Start the app | `mise run dev` | Prepares the development database, builds and watches the SPA, and serves it alongside the API. Open the loopback URL printed at readiness. Press Ctrl-C in that terminal to stop the listener and watcher. |
 | Get fast feedback | `mise run test:fast` | Selects local checks from changed paths. |
 | Check a product change | `mise run check` | Runs lint, compiler and architecture checks, boundary checks, type checking and the aggregate tests. |
-| Run just the test suites | `mise run test` | Runs Turbo workspace tests and the root script suite once. Playwright runs separately. |
-| Typecheck | `mise exec -- bun run typecheck` | Runs Turbo workspace typechecks and the development launcher check. |
-| Build locally | `mise run build` | Runs the Turbo build graph and generates the web workspace’s SPA assets for Elysia. Release artifact construction belongs to protected-main CI. |
+| Run just the test suites | `mise run test` | Runs package tests in dependency-safe order, then root script tests once. Playwright runs separately. |
+| Typecheck | `mise exec -- bun run typecheck` | Runs all workspace typechecks in parallel, then the development launcher check. |
+| Build locally | `mise run build` | Builds the web workspace’s SPA assets for Elysia. Release artifact construction belongs to protected-main CI. |
 
-Turbo owns application workspace scheduling for `typecheck`, `test`, and
-`build`. Root aliases force fresh execution; `turbo:check` and affected checks
-retain the task cache policy in `turbo.json`. The changed-path test tier remains
-the policy authority for schema parity, generated contracts, root and CI
-configuration, E2E, Docker, deployment, and other risk-sensitive selection.
-Turbo's package graph does not replace that selector.
+Root Bun scripts own workspace task execution. Typechecks run in parallel;
+tests run in an explicit dependency-safe sequence, and builds use package
+scripts. The changed-path test tier remains authoritative for schema parity,
+generated contracts, root and CI configuration, E2E, Docker, deployment, and
+other risk-sensitive validation.
 
 Use development data only. For concurrent stacks give each an unused loopback
 `PORT` and a dedicated absolute `OPERATOROS_DATA_DIR`. Never point development
@@ -135,7 +134,7 @@ For a local production-mode smoke after building, see the
 [development guide](docs/guides/development.md).
 
 Mise lists all tasks with `mise tasks`. Internally its fast tier invokes Make,
-affected package checks use Turbo, and hk invokes the Git checks. The supported
+affected checks use the root Bun workspace scripts, and hk invokes the Git checks. The supported
 `mise run dev` task delegates to the same root development command.
 
 Optional browser tooling is external to the workspace:
@@ -162,8 +161,7 @@ Set `OPERATOROS_DATA_DIR` only when an approved absolute override is intentional
 
 ## Validation
 
-- `mise run check:affected` — run Turbo `typecheck`, `test`, and `build` for packages affected since `origin/main`.
-- `mise run check:affected -- --dry=json` — inspect Turbo's selected tasks without running them.
+- `mise run check:affected` — resolve the base and head once, then run Bun workspace `typecheck`, `test`, and `build`; dirty trees receive full validation.
 - `mise run test:fast` — run the changed-path-aware validation tier.
 - `mise run check:full` — run the complete release-sensitive repository gate.
 - `mise run db:fresh` — run fresh SQLite database parity.
@@ -173,10 +171,11 @@ Set `OPERATOROS_DATA_DIR` only when an approved absolute override is intentional
 
 The affected check requires a locally available `origin/main`; run `git fetch
 origin main` first when the remote-tracking ref is stale or missing. It captures
-base and head commit SHAs once. A clean tree uses that exact commit range;
-staged, unstaged, untracked, deleted, renamed, or configuration changes select
-the full Turbo graph. Full PR and CI validation remains authoritative even when
-affected checks pass. The pre-push hook fetches once, captures one merge base,
+base and head commit SHAs once. A clean tree uses that exact commit range while
+the test-tier classifier retains risk-sensitive selection. Staged, unstaged,
+untracked, deleted, renamed, or configuration changes trigger full validation.
+Full PR and CI validation remains authoritative even when affected checks pass.
+The pre-push hook fetches once, captures one merge base,
 and supplies the same base/head SHAs to all affected local checks.
 
 ## Formatting
@@ -208,11 +207,9 @@ Canonical OPRSERVER production roots reside on LUKS2-encrypted storage (`OPERATO
 
 ## Lower-level ownership commands
 
-- `bun run turbo:check` — run the full Turbo typecheck, test, and build task graph using the configured cache policy.
-- `bun run test:turbo` — verify Turbo invalidation behavior.
-- `bun run test` — force fresh Turbo workspace tests, then run root script tests once.
-- `bun run typecheck` — force fresh Turbo workspace typechecks, then check development launchers.
-- `bun run build` — force fresh Turbo workspace builds.
+- `bun run test` — run workspace tests in dependency-safe order, then root script tests once.
+- `bun run typecheck` — typecheck workspace packages in parallel, then check development launchers.
+- `bun run build` — build the web workspace.
 - `bun run check` — run the root static, typecheck, architecture, boundary, and test checks.
 - `make test-pr` — ordinary PR gate.
 - `make test-release` — release, startup, script, and test-infrastructure gate.

@@ -16,14 +16,14 @@ deploy it. The previous SQLite 3.53.4 acceptance applied only to Bun 1.4.4,
 source ID `2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc`,
 and `docker.io/oven/bun:1.4.4-alpine@sha256:5a1fe2d60106ee903ee62008deab884376f18e07bbb6676cc86e9e1e1e710690`. The workflow
 records that historical finding as `OPEN` with disposition `ACCEPTED`. Current
-source pins Bun 1.4.5, whose release updates SQLite to 3.54.1; its candidate
+source pins Bun 1.5.0, whose release updates SQLite to 3.54.1; its candidate
 must pass the normal runtime probe and scan with the finding resolved. Any
 affected SQLite identity remains blocked. A runtime-gate PASS does not make
 the unsigned candidate a release artifact.
 
 The `preflight` job validates Markdown links and organization, validates agent skills, runs the Intent maintainer check against the event base, and checks the pull-request changelog. It fetches the pull-request, merge-group, or push base before the maintainer check. A first push with an all-zero `before` SHA falls back to the event SHA. A failed preflight skips `api`, E2E scope selection, and `E2E full regression`; `E2E regression result` still runs and fails when those required results are missing. The main ruleset requires `preflight` so a failed gate cannot pass as a successful skipped check.
 
-The `api` job's `bun run turbo:check` runs all package tests, including security, auth, backup/restore, and SQLite migration tests, plus workspace and launcher typechecks and the Bun production build with the locked Tailwind 4.2.2 compiler. A separate blocking step runs Bun 1.4.5's `bun check` across six workspaces. The `frontend` job uses the same frozen lockfile for its dependency and boundary checks, validates docs structure and the index, tests documentation checker fixtures, checks current developer commands, and verifies every package file in the agent-skills tarball. It installs the tarball into a temporary consumer with lifecycle scripts disabled and verifies allowlisted discovery and task-scoped loading. The `E2E full regression` job runs `make e2e-smoke` with no scenario filter after preflight passes: the default Chromium scenarios, API smoke checks, and disposable reset and enrollment verification run. The two browser measurement scenarios remain opt-in. Separate readiness tests run during full release validation. It no longer repeats the API unit suite, web unit suite, or production build after the browser suite. `E2E regression result` rejects skipped, cancelled, failed, or missing results.
+The `api` job runs the root Bun workspace typecheck, test, and build scripts. Tests include security, auth, backup/restore, and SQLite migration suites; TSRS checks workspace projects in parallel, and tests run in explicit dependency-safe order. Bun lint enforces the workspace import restrictions. The `frontend` job uses the same frozen lockfile for its dependency and boundary checks, validates docs structure and the index, tests documentation checker fixtures, checks current developer commands, and verifies every package file in the agent-skills tarball. It installs the tarball into a temporary consumer with lifecycle scripts disabled and verifies allowlisted discovery and task-scoped loading. The `E2E full regression` job runs `make e2e-smoke` with no scenario filter after preflight passes: the default Chromium scenarios, API smoke checks, and disposable reset and enrollment verification run. The two browser measurement scenarios remain opt-in. Separate readiness tests run during full release validation. It no longer repeats the API unit suite, web unit suite, or production build after the browser suite. `E2E regression result` rejects skipped, cancelled, failed, or missing results.
 
 The previous merged-main E2E run `39458747765` measured `6m22s` inside the regression command, including `4m06s` for the complete smoke suite. The remaining `2m16s` repeated tests and a build already covered by the required `api` job. PR #252 measured `4m02s` for the smoke command after consolidation. See [CI performance](../docs/reference/ci-performance.md) for measured job durations and queue-time limits.
 
@@ -37,7 +37,7 @@ The aggregate evidence artifact records each check state, revision, source app, 
 
 ## Toolchain and dependency setup
 
-[`actions/setup-bun`](actions/setup-bun/action.yml) reads the exact Mise version from `min_version` in [`mise.toml`](../mise.toml), downloads the corresponding pinned release asset with the workflow's read-only `contents` token, and verifies the archive and extracted binary against the release's Minisign-verified checksums. CI currently uses Mise 2026.12.6. It then installs the tools in [`mise.toml`](../mise.toml) and [`mise.lock`](../mise.lock), verifies Bun 1.4.5, hk 2.8.1, Node.js 24.19.0, and the Turbo version declared by the root package manifest and lockfile, then runs `bun install --frozen-lockfile` from the repository root. The action works in jobs with a different default working directory. A version change must update the release asset ID and both checksums in the action; the runtime version assertion fails if those values no longer match the repository minimum.
+[`actions/setup-bun`](actions/setup-bun/action.yml) reads the exact Mise version from `min_version` in [`mise.toml`](../mise.toml), downloads the corresponding pinned release asset with the workflow's read-only `contents` token, and verifies the archive and extracted binary against the release's Minisign-verified checksums. CI currently uses Mise 2026.12.6. It then installs the tools in [`mise.toml`](../mise.toml) and [`mise.lock`](../mise.lock), verifies Bun 1.5.0 and hk 2.8.1, then runs `bun install --frozen-lockfile` from the repository root. The action works in jobs with a different default working directory. A version change must update the release asset ID and both checksums in the action; the runtime version assertion fails if those values no longer match the repository minimum.
 
 External actions use verified full commit SHAs. The workflow pins `actions/checkout` v7.0.1, `jdx/mise-action` v5.1.1, `actions/cache` v6.1.0, and `actions/upload-artifact` v6.0.0. Dependabot checks Bun, Docker Containerfiles, and GitHub Actions weekly.
 
@@ -46,9 +46,8 @@ External actions use verified full commit SHAs. The workflow pins `actions/check
 - Preflight restores the setup caches and sets `cache-write: false`. It does not save a second copy of the setup caches.
 - The setup action caches mise's content-addressed download store with a key hashed from the setup action, checked-in configuration, and lockfile, so version or integrity changes invalidate it. Mise retries transient download failures six times and checks cached downloads against their lockfile checksums. Setup fails if the download store is empty. The action does not restore installed tool trees.
 - Bun downloads use an exact key containing OS, architecture, Bun version, and `bun.lock`; there are no stale restore prefixes.
-- The API job caches `.turbo` by runner, Turbo version, lock/toolchain inputs, and commit. Restore prefixes can reuse older task outputs because Turbo validates its own content hashes. Cache hit and check duration appear in the job summary.
 - Playwright is pinned to 1.65.0 and runs under Bun. Chromium uses an exact cache key from Ubuntu version, architecture, the web manifest, and `bun.lock`. `playwright install --with-deps chromium` still runs so the runner installs required system libraries even on a browser-cache hit.
-- Setup, Turbo, and browser caches are saved only on trusted push, schedule, or manual runs. Pull requests and merge groups restore without saving. The Monday audit restores setup caches without saving them.
+- Setup and browser caches are saved only on trusted push, schedule, or manual runs. Pull requests and merge groups restore without saving. The Monday audit restores setup caches without saving them.
 
 No cache contains application data, credentials, or database files. PR code uses `pull_request` with `contents: read`; no privileged `pull_request_target` execution is used.
 
@@ -56,7 +55,7 @@ No cache contains application data, credentials, or database files. PR code uses
 
 Run `bun run check:pre-push` before pushing. The hk pre-push hook runs it with the Markdown, skills, Intent maintainer, and changelog checks used by CI. The local changelog check runs in PR mode against the merge base with `origin/main`. Use GitHub Actions **Run workflow** for `CI` to run full validation. Run `bun run security:audit` locally for an isolated lockfile audit. The former E2E and security-audit workflow files are consolidated into CI; older runs can remain visible in GitHub history.
 
-CI summaries report cache hits and Turbo duration. E2E uploads summaries, synthetic database before/after metadata, and JUnit XML for 14 days; failures also upload logs, screenshots, and traces for 7 days. The full release job uploads its E2E evidence on failure. These artifacts do not contain SQLite database files.
+CI summaries report setup/browser cache hits. E2E uploads summaries, synthetic database before/after metadata, and JUnit XML for 14 days; failures also upload logs, screenshots, and traces for 7 days. The full release job uploads its E2E evidence on failure. These artifacts do not contain SQLite database files.
 
 The E2E job keeps its fixed admin credentials scoped to the test job. The runners create and seed disposable synthetic SQLite roots, verify reset/enrollment boundaries, and never use the protected operational database.
 
@@ -82,7 +81,7 @@ The active `main` ruleset requires these nine checks from their trusted GitHub i
 - `Docker Compose release candidate qualification` and `gold-standard` (GitHub Actions, app ID `15368`);
 - `CodeQL` (GitHub Code Scanning, app ID `57789`).
 
-`preflight` covers relative Markdown links, Markdown organization and index, the changelog rule, agent-skill validation, and Intent maintainer review. `api` covers frozen installation, the security audit, hk lint/architecture, Turbo workspace typechecks/tests (including security behavior)/production build, development-launcher typecheck, synthetic SQLite migration/fresh-schema tests, runtime health, TypeBox, architecture fixtures, and contract boundaries. `frontend` covers dependency consistency, package-manager regressions, UI/web boundaries, OpenAPI drift, documentation checker fixtures, current developer guidance, and the tarball consumer smoke test. No production credentials or real student data are needed. Weekly/manual full release validation remains an additional gate, not a required PR check that is skipped on ordinary PRs.
+`preflight` covers relative Markdown links, Markdown organization and index, the changelog rule, agent-skill validation, and Intent maintainer review. `api` covers frozen installation, the security audit, Bun lint and hk architecture, Bun workspace typechecks/tests (including security behavior)/production build, development-launcher typecheck, synthetic SQLite migration/fresh-schema tests, runtime health, TypeBox, architecture fixtures, and contract boundaries. `frontend` covers dependency consistency, package-manager regressions, UI/web boundaries, OpenAPI drift, documentation checker fixtures, current developer guidance, and the tarball consumer smoke test. No production credentials or real student data are needed. Weekly/manual full release validation remains an additional gate, not a required PR check that is skipped on ordinary PRs.
 
 Enable repository auto-merge only after effective protection enforces all checks. Allow only squash merges and automatic deletion of merged feature branches; the ruleset protects `main` from deletion. No merge queue is configured; strict up-to-date validation serializes changes against the latest base. Reinspect live repository settings and `/rules/branches/main` before merging; checked-in documentation is not proof of effective protection.
 
@@ -93,7 +92,7 @@ Use the [contributor PR procedure](../CONTRIBUTING.md) for merge and recovery. A
 The `Manual release bundle` job runs only on a main-branch manual dispatch after
 full release validation and E2E acceptance. It builds the Bun API OCI image and
 SPA from the event SHA, records the embedded Bun/SQLite finding disposition,
-requires the pinned Bun 1.4.5 image and SQLite 3.54.1 with the finding resolved,
+requires the pinned Bun 1.5.0 image and SQLite 3.54.1 with the finding resolved,
 attests the bundle, tests an isolated consumer, and retains it for 90 days. No
 scheduled, push, or PR event publishes a bundle. See the
 [release bundle runbook](../docs/runbooks/release-bundles.md) for verification,
@@ -102,7 +101,7 @@ security limitations, helper adoption, and CI rollback.
 A manual dispatch on a non-main branch runs full validation and builds an
 ephemeral Bun API candidate for Trivy scanning and embedded SQLite
 qualification. The candidate is not uploaded, signed, or published; sanitized
-reports are retained for seven days. It must use the pinned Bun 1.4.5 image and
+reports are retained for seven days. It must use the pinned Bun 1.5.0 image and
 SQLite 3.54.1, with the finding resolved by the fixed version. Affected or
 mismatched runtime identities are rejected, so a successful workflow can still
 report the candidate as blocked.

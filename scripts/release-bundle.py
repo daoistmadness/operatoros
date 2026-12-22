@@ -17,9 +17,9 @@ WORKFLOW = REPO + '/.github/workflows/ci.yml'
 SCANNER = 'ghcr.io/aquasecurity/trivy@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c'
 FILES = {'operatoros-api.oci.tar', 'operatoros-web-client.tar.gz', 'sbom.cdx.json', 'scan.json', 'embedded-runtime.json', 'manifest.json', 'SHA256SUMS'}
 CVE = 'CVE-2026-119373'
-PINNED_BUN_VERSION = '1.4.5'
+PINNED_BUN_VERSION = '1.5.0'
 PINNED_SQLITE_VERSION = '3.54.1'
-PINNED_BUN_ORIGIN = 'docker.io/oven/bun:1.4.5-alpine@sha256:0a00c7befef11ec66adbc46655c64274108124546e32b5be8e571270d8c8ba31'
+PINNED_BUN_ORIGIN = 'docker.io/oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645'
 
 
 def run(*args, **kwargs):
@@ -190,7 +190,7 @@ def validate(files, sha):
     if runtime_identity.get('name') != 'Bun' or runtime_identity.get('sqlite_driver') != 'bun:sqlite' or runtime_identity.get('sqlite_distribution') != 'statically-linked-runtime':
         raise ValueError('release runtime does not use the qualified Bun SQLite runtime')
     if bun_version != PINNED_BUN_VERSION:
-        raise ValueError('release runtime does not use the pinned Bun 1.4.5 version')
+        raise ValueError('release runtime does not use the pinned Bun 1.5.0 version')
     if not isinstance(runtime_identity.get('origin'), str) or not re.search(r'@sha256:[0-9a-f]{64}$', runtime_identity['origin']):
         raise ValueError('Bun runtime origin is not digest-pinned')
     pinned_base_images = runtime.get('source', {}).get('pinned_base_images')
@@ -206,7 +206,7 @@ def validate(files, sha):
     if bun_tag and bun_tag.group(1) != bun_version:
         raise ValueError('Bun runtime version does not match its pinned image origin')
     if runtime_identity['origin'] != PINNED_BUN_ORIGIN:
-        raise ValueError('release runtime does not use the pinned Bun 1.4.5 image')
+        raise ValueError('release runtime does not use the pinned Bun 1.5.0 image')
     sqlite_libraries = runtime_identity.get('sqlite_libraries')
     if not isinstance(sqlite_libraries, list) or len(sqlite_libraries) != 1 or not isinstance(sqlite_libraries[0], dict):
         raise ValueError('release bundle omits the Bun SQLite runtime identity')

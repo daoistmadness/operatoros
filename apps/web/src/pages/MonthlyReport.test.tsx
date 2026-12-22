@@ -1,4 +1,4 @@
-import { hoisted as hoistedTestValue, waitFor as waitForTest } from "@/test/bun-test-compat";
+import { waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { MonthlyReportResponse, ReportFiltersResponse } from "../api/reports";
 import MonthlyReport from "./MonthlyReport";
 
-const mocks = hoistedTestValue(() => ({ report: null as unknown, refetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ report: null as unknown, refetch: vi.fn() }));
 vi.mock("../hooks/useReportQueries", () => ({
   useReportFilters: () => ({ data: {
     default_academic_year_id: 2,

@@ -86,7 +86,7 @@ runs:
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.bun/install/cache
-        key: ${{ runner.os }}-${{ runner.arch }}-bun-1.4.5-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
     - name: Verify toolchain and install workspace dependencies
       shell: bash
       working-directory: ${{ github.workspace }}
@@ -96,15 +96,12 @@ runs:
         set -euo pipefail
         mise --version
         test "$(mise --version | awk '{print $1}')" = "$OPERATOROS_MISE_VERSION"
-        test "$(bun --version)" = "1.4.5"
+        test "$(bun --version)" = "1.5.0"
         test "$(hk --version)" = "hk 2.8.1"
-        test "$(node --version)" = "v24.19.0"
-        expected_turbo="$(node -p 'require("./package.json").devDependencies.turbo')"
         mise_download_cache="$(mise cache path)/downloads-cas"
         test -n "$(find "$mise_download_cache" -type f -print -quit)"
         mise ls --current
         bun install --frozen-lockfile
-        test "$(bun run turbo:version)" = "$expected_turbo"
     - name: Save checksummed mise downloads
       if: ${{ inputs['cache-write'] == 'true' && success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -116,7 +113,7 @@ runs:
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.bun/install/cache
-        key: ${{ runner.os }}-${{ runner.arch }}-bun-1.4.5-${{ hashFiles('bun.lock') }}
+        key: ${{ runner.os }}-${{ runner.arch }}-bun-1.5.0-${{ hashFiles('bun.lock') }}
     - name: Report setup cache hits
       if: always()
       shell: bash

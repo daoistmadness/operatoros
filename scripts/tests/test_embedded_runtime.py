@@ -21,7 +21,7 @@ class BunSqliteRuntimeEvidenceTests(unittest.TestCase):
         root: Path,
         *,
         status="PASS",
-        bun="1.4.5",
+        bun="1.5.0",
         version="3.54.1",
         source_id="candidate-sqlite-source-id",
         fts5=True,
@@ -89,7 +89,7 @@ class BunSqliteRuntimeEvidenceTests(unittest.TestCase):
         library = inventory["runtime"]["sqlite_libraries"][0]
         self.assertEqual(inventory["qualification_status"], "PASS")
         self.assertEqual(inventory["runtime"]["name"], "Bun")
-        self.assertEqual(inventory["runtime"]["version"], "1.4.5")
+        self.assertEqual(inventory["runtime"]["version"], "1.5.0")
         self.assertEqual(inventory["runtime"]["origin"], evidence.PINNED_BUN_ORIGIN)
         self.assertEqual(library["provider"], "bun:sqlite")
         self.assertEqual(library["version"], "3.54.1")
@@ -133,7 +133,7 @@ class BunSqliteRuntimeEvidenceTests(unittest.TestCase):
             runtime, image, archive, containerfile, _ = self.inputs(
                 Path(temporary), bun="1.4.4", version="3.54.1", origin=alternate
             )
-            with self.assertRaisesRegex(ValueError, "pinned Bun 1.4.5 image"):
+            with self.assertRaisesRegex(ValueError, "pinned Bun 1.5.0 image"):
                 evidence.runtime_inventory(runtime, image, archive, containerfile)
 
     def test_rejects_runtime_probe_from_a_different_oci_image(self):
@@ -153,7 +153,7 @@ class BunSqliteRuntimeEvidenceTests(unittest.TestCase):
     def test_fixed_runtime_is_reported_as_resolved(self):
         with tempfile.TemporaryDirectory() as temporary:
             runtime, image, archive, containerfile, sbom = self.inputs(
-                Path(temporary), bun="1.4.5", version="3.54.1", source_id="fixed-source-id"
+                Path(temporary), bun="1.5.0", version="3.54.1", source_id="fixed-source-id"
             )
             inventory = evidence.runtime_inventory(runtime, image, archive, containerfile)
             output = evidence.enrich_sbom(sbom, inventory)
@@ -172,7 +172,7 @@ class BunSqliteRuntimeEvidenceTests(unittest.TestCase):
     def test_fts5_absent_is_not_affected(self):
         with tempfile.TemporaryDirectory() as temporary:
             runtime, image, archive, containerfile, _ = self.inputs(
-                Path(temporary), bun="1.4.5", fts5=False, source_id="without-fts5"
+                Path(temporary), bun="1.5.0", fts5=False, source_id="without-fts5"
             )
             inventory = evidence.runtime_inventory(runtime, image, archive, containerfile)
         self.assertEqual(inventory["finding"]["status"], "RESOLVED_BY_FIXED_VERSION")

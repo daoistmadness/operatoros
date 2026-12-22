@@ -445,7 +445,7 @@ Retain the current checks for:
 - `packages/ui` and Web persistence boundaries;
 - OpenAPI/TypeBox resolution;
 - protected operational database paths in tests;
-- Turbo invalidation behavior.
+- Bun workspace test and typecheck task selection.
 
 Evaluate narrowly in later slices:
 

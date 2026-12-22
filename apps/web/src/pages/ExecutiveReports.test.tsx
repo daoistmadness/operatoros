@@ -1,4 +1,4 @@
-import { hoisted as hoistedTestValue, waitFor as waitForTest } from "@/test/bun-test-compat";
+import { waitFor as waitForTest } from "@/test/bun-test-compat";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from '../test/TestRouter';
@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { ExecutiveReport, ReportFiltersResponse } from "../api/reports";
 import ExecutiveReports from "./ExecutiveReports";
 
-const mocks = hoistedTestValue(() => ({ report: null as unknown, refetch: vi.fn() }));
+const mocks = vi.hoisted(() => ({ report: null as unknown, refetch: vi.fn() }));
 vi.mock("../hooks/useReportQueries", () => ({
   useReportFilters: () => ({ data: { default_academic_year_id: 2, academic_years: [{ id: 2, name: "2025/2026", start_date: "2025-07-01", end_date: "2026-06-30", is_default: true }], months: [], scopes: [{ value: "combined", label: "Combined" }], classes: [], class_options: [], subjects: [] } as ReportFiltersResponse, isPending: false, error: null, refetch: vi.fn() }),
   useAnnualReport: (query: unknown) => ({ data: query ? mocks.report : undefined, isPending: false, isFetching: false, error: null, refetch: mocks.refetch }),

@@ -23,9 +23,9 @@ only for Bun 1.4.4 with SQLite 3.53.4, source ID
 `2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc`,
 and image `docker.io/oven/bun:1.4.4-alpine@sha256:5a1fe2d60106ee903ee62008deab884376f18e07bbb6676cc86e9e1e1e710690`. Release evidence must retain the runtime identity and record the finding as
 `OPEN` with disposition `ACCEPTED`. That acceptance remains limited to the
-listed historical image. Current source pins Bun 1.4.5; its [release
-notes](https://bun.com/blog/release-notes/bun-v1.4.5) report bundled SQLite
-3.54.1, above the affected range. Protected-main Docker candidate run
+listed historical image. Current source pins Bun 1.5.0; its [release
+notes](https://bun.com/blog/release-notes/bun-v1.5.0) report bundled SQLite
+3.54.1, above the affected range. The earlier protected-main Docker candidate run
 [44982611327](https://github.com/daoistmadness/operatoros/actions/runs/44982611327)
 verified Bun 1.4.5, SQLite 3.54.1, FTS5 enabled, and
 `RESOLVED_BY_FIXED_VERSION` for exact source

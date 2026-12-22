@@ -1,9 +1,8 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { hoisted as hoistedTestValue } from "@/test/bun-test-compat";
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
-const api = hoistedTestValue(() => ({
+const api = vi.hoisted(() => ({
   createReportBranding: vi.fn(),
   fetchReportBranding: vi.fn(),
   fetchReportBrandingLogo: vi.fn(),

@@ -19,7 +19,7 @@ export function markdownOrganizationProblems(root: string): string[] {
     dot: true,
     followSymlinks: false,
   })].map((path) => path.split(sep).join("/")).filter((path) =>
-    !path.split("/").some((part) => [".git", ".turbo", ".vite", "build", "coverage", "dist", "node_modules"].includes(part)),
+    !path.split("/").some((part) => [".git", ".vite", "build", "coverage", "dist", "node_modules"].includes(part)),
   ).sort();
   const problems: string[] = [];
   const docsFiles = markdownFiles.filter((path) => path.startsWith("docs/"));

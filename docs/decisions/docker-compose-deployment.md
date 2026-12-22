@@ -112,7 +112,7 @@ The feature-ref run retains only its sanitized report and receives no
 attestation permissions. After the change is merged, the same selector on
 protected `main` repeats the rehearsal. Once full release validation and E2E
 succeed, a separate job checks the archive SHA-256, embedded source SHA, and
-Bun 1.4.5/SQLite 3.54.1 versions, then attests and retains the Docker-loadable
+Bun 1.5.0/SQLite 3.54.1 versions, then attests and retains the Docker-loadable
 archive. The archive contains the application and Caddy images, Compose files,
 and env examples. The optional digest-pinned `cloudflared` image is fetched only
 when its profile is enabled and is not required for offline/local startup. The

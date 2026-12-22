@@ -204,7 +204,7 @@ def validate_manifest(files: dict[str, bytes], source_sha: str, *, require_secur
         or manifest.get("source_commit") != source_sha
         or manifest.get("api_credentials") != "not included; examples only"
         or not isinstance(runtime, dict)
-        or runtime.get("bun") != "1.4.5"
+        or runtime.get("bun") != "1.5.0"
         or runtime.get("sqlite") != "3.54.1"
         or runtime.get("finding_status") != "RESOLVED_BY_FIXED_VERSION"
     ):

@@ -18,8 +18,8 @@ trap 'rm -f -- "$paths_file"' EXIT
 if [[ "$hook" == "pre-commit" ]]; then
   git diff --cached --name-only -z --diff-filter=ACMR -- >"$paths_file"
 else
-  base_ref="${TURBO_SCM_BASE:-origin/main}"
-  head_ref="${TURBO_SCM_HEAD:-HEAD}"
+  base_ref="${OPERATOROS_CHECK_BASE:-origin/main}"
+  head_ref="${OPERATOROS_CHECK_HEAD:-HEAD}"
   git rev-parse --verify "${base_ref}^{commit}" >/dev/null 2>&1 || {
     printf 'Local feedback cannot resolve base %s.\n' "$base_ref" >&2
     printf 'Next: git fetch origin main\n' >&2
@@ -78,7 +78,7 @@ case "$mode" in
       exit 0
     fi
     printf 'local_feedback_lint=staged (%s files)\n' "${#lint_paths[@]}"
-    bun run oxlint --config oxlint.config.mjs --max-warnings=0 --threads=3 "${lint_paths[@]}"
+    bun lint --no-script --max-warnings=0 --threads=3 "${lint_paths[@]}"
     ;;
   architecture)
     if [[ "$has_source_change" != true ]]; then
