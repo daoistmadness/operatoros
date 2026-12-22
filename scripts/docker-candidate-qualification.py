@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import signal
 import socket
 import stat
 import subprocess
@@ -112,6 +113,61 @@ def run(args: list[str], *, cwd: Path = ROOT, timeout: int = 120) -> str:
             code = "command_failed"
         raise QualificationFailure(code)
     return completed.stdout.strip()
+
+
+def interrupt_process_group_after_marker(
+    args: list[str],
+    *,
+    env: dict[str, str],
+    marker: Path,
+    marker_timeout: int = 30,
+) -> tuple[subprocess.CompletedProcess[str], bool]:
+    if marker.exists() or marker.is_symlink():
+        raise QualificationFailure("canonical_rollback_interruption_marker_preexisting")
+
+    process = subprocess.Popen(
+        args,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        env=env,
+        start_new_session=True,
+    )
+    deadline = time.monotonic() + marker_timeout
+    while not marker.is_file() or marker.is_symlink():
+        if process.poll() is not None:
+            stdout, stderr = process.communicate()
+            return subprocess.CompletedProcess(args, process.returncode, stdout, stderr), False
+        if time.monotonic() >= deadline:
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                process.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.communicate()
+            raise QualificationFailure("canonical_rollback_interruption_marker_timeout")
+        time.sleep(0.05)
+
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        stdout, stderr = process.communicate(timeout=30)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.communicate()
+        raise QualificationFailure("canonical_rollback_interruption_group_did_not_exit") from None
+    return subprocess.CompletedProcess(args, process.returncode, stdout, stderr), True
 
 
 def run_logged(args: list[str], log_path: Path, *, cwd: Path, timeout: int = 1800) -> None:
@@ -483,6 +539,7 @@ def qualify_canonical_rollback(
     interrupt_bin = private_root / "interrupt-bin"
     interrupt_bin.mkdir(mode=0o700)
     interrupt_link = interrupt_bin / "ln"
+    interrupt_marker = private_root / "rollback-pointer-updated.marker"
     real_ln = shutil.which("ln")
     if not real_ln:
         raise QualificationFailure("canonical_rollback_interruption_tool_unavailable")
@@ -492,24 +549,31 @@ def qualify_canonical_rollback(
         "set -euo pipefail\n"
         f"{Path(real_ln).resolve()} \"$@\"\n"
         "if [[ \"${!#}\" == \"${OPERATOROS_INTERRUPT_CURRENT_LINK:-}\" ]]; then\n"
-        "  kill -TERM \"$PPID\"\n"
+        "  printf 'pointer-updated\\n' > \"${OPERATOROS_INTERRUPT_MARKER:?}\"\n"
+        "  exec sleep 600\n"
         "fi\n",
     )
     interrupt_link.chmod(0o700)
     interrupted_env = dict(rollback_env)
     interrupted_env["PATH"] = str(interrupt_bin) + os.pathsep + os.environ.get("PATH", "")
     interrupted_env["OPERATOROS_INTERRUPT_CURRENT_LINK"] = str(current_link)
-    interrupted = subprocess.run(
+    interrupted_env["OPERATOROS_INTERRUPT_MARKER"] = str(interrupt_marker)
+    interrupted, marker_observed = interrupt_process_group_after_marker(
         ["bash", str(ROOT / "scripts/docker-deploy.sh"), "rollback", str(deploy_dir)],
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=180,
         env=interrupted_env,
+        marker=interrupt_marker,
     )
     runtime_state["substage"] = "interruption_state_verification"
-    if interrupted.returncode not in (-15, 143) or current_link.resolve() != rollback_release.resolve():
-        raise QualificationFailure("canonical_rollback_interruption_boundary_not_observed")
+    pointer_updated = current_link.resolve() == rollback_release.resolve()
+    runtime_state["interruption_marker_observed"] = marker_observed
+    runtime_state["interruption_pointer_updated"] = pointer_updated
+    runtime_state["interruption_process_returncode"] = interrupted.returncode
+    if not marker_observed:
+        raise QualificationFailure("canonical_rollback_interruption_marker_not_observed")
+    if not pointer_updated:
+        raise QualificationFailure("canonical_rollback_interruption_pointer_not_updated")
+    if interrupted.returncode not in (-signal.SIGTERM, 128 + signal.SIGTERM):
+        raise QualificationFailure("canonical_rollback_interruption_signal_not_observed")
     candidate_after_interrupt = run(
         ["docker", "inspect", "--format", "{{.Image}}", "operatoros-api"]
     )
@@ -1199,6 +1263,17 @@ def record_qualification_failure(
         substage = runtime_state.get("substage")
         if isinstance(substage, str) and re.fullmatch(r"[a-z0-9_]+", substage):
             report["failure_substage"] = substage
+        interruption_state = {
+            key: runtime_state[key]
+            for key in (
+                "interruption_marker_observed",
+                "interruption_pointer_updated",
+                "interruption_process_returncode",
+            )
+            if key in runtime_state
+        }
+        if interruption_state:
+            report["interruption_state"] = interruption_state
 
 
 def canonical_rollback_worker(payload: str) -> dict[str, Any]:

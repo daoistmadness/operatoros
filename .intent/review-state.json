@@ -10786,18 +10786,18 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "d8251139336487e2ca68fcb6a0f87ad3567207ab9d6c6df9967a80a8495ebd08",
+      "fingerprint": "e1ee876b8262aeb42f02e1f474e5b5a0fd39f7b20fd40781580c87b421bdd547",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "8aaeb7a3f17ec77aed2b4860b2e00c46dc59d0fb2405ce757ee6034142652c03"
+        "scripts/docker-candidate-qualification.py": "7d41d29521310dd13787e562d05d6b291253fc0ebe8b8101b3fe9b83ced378bc"
       },
-      "head": "6e6374e4fde736f6c9c4e151a455c7e73d8b95bd",
+      "head": "6115f71277df99f8c758d93a8b38b632b5eefa31",
       "outcome": "out-of-scope",
-      "reason": "The focused change separates the synthetic incompatible-schema policy assertion from the canonical rollback wrapper state-preservation assertion. It does not change application/library behavior or agent-skill guidance, so no skill guidance update is warranted.",
+      "reason": "The change is limited to deterministic synthetic interruption injection and its regression tests. It changes qualification orchestration and diagnostics only; it does not alter application/library behavior or agent-skill guidance.",
       "evidence": [
-        "scripts/docker-candidate-qualification.py at 6e6374e4fde736f6c9c4e151a455c7e73d8b95bd",
-        "scripts/tests/test_docker_candidate_qualification.py: 42/42 passed",
+        "scripts/tests/test_docker_candidate_qualification.py: 44/44 passed",
         "scripts/tests/test_docker_deploy.py::TestRollbackComposeResolution.test_s61_database_rejects_s60_rollback_without_mutating_database_or_pointer: 1/1 passed",
-        "mise run test:fast log: tier_result=passed; hk check --all: PASS"
+        "hk check --all: PASS",
+        "Hosted Docker candidate qualification will provide the actual runtime evidence."
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10814,15 +10814,18 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "0d871bdb6109c92c954052be549e7afa2f52b8101899fc2fd37318d4949a11f7",
+      "fingerprint": "4e485f58379b85d834eb66ebe32629823e3f02782a1690fcc78b8196309882fe",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "6b5992babc9e112c20db82e9ec64f06542441ab83459631af149f070424a0342"
+        "scripts/tests/test_docker_candidate_qualification.py": "1400eac1fbef6046ab9fee7c6ef1dcc48a2baa655e52e173ed7ea0171459d135"
       },
-      "head": "1eeb630b434841337de386bfa2dca7f901d85dc2",
-      "outcome": "no-change",
-      "reason": "The change repairs synthetic Docker qualification execution under the repository host ownership contract; it does not alter agent skill guidance or skill planning.",
+      "head": "6115f71277df99f8c758d93a8b38b632b5eefa31",
+      "outcome": "out-of-scope",
+      "reason": "The change is limited to deterministic synthetic interruption injection and its regression tests. It changes qualification orchestration and diagnostics only; it does not alter application/library behavior or agent-skill guidance.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 1eeb630b434841337de386bfa2dca7f901d85dc2"
+        "scripts/tests/test_docker_candidate_qualification.py: 44/44 passed",
+        "scripts/tests/test_docker_deploy.py::TestRollbackComposeResolution.test_s61_database_rejects_s60_rollback_without_mutating_database_or_pointer: 1/1 passed",
+        "hk check --all: PASS",
+        "Hosted Docker candidate qualification has not yet rerun for this change."
       ]
     },
     "source:scripts/docker-candidate-release.py": {

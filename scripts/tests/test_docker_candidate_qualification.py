@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tarfile
 import tempfile
+import time
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -17,6 +18,41 @@ spec.loader.exec_module(qualification)
 
 
 class DockerCandidatePathTests(unittest.TestCase):
+    def test_interruption_helper_terminates_the_process_group_after_marker(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            marker = Path(temporary) / "pointer-updated.marker"
+            env = dict(os.environ, OPERATOROS_TEST_MARKER=str(marker))
+            started = time.monotonic()
+
+            completed, marker_observed = qualification.interrupt_process_group_after_marker(
+                [
+                    "bash",
+                    "-c",
+                    "printf 'pointer-updated\\n' > \"$OPERATOROS_TEST_MARKER\"; sleep 600",
+                ],
+                env=env,
+                marker=marker,
+                marker_timeout=2,
+            )
+
+            self.assertTrue(marker_observed)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "pointer-updated\n")
+            self.assertIn(completed.returncode, (-15, 143))
+            self.assertLess(time.monotonic() - started, 5)
+
+    def test_interruption_helper_refuses_a_preexisting_marker(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            marker = Path(temporary) / "pointer-updated.marker"
+            marker.write_text("stale\n", encoding="utf-8")
+
+            with self.assertRaisesRegex(
+                qualification.QualificationFailure,
+                "canonical_rollback_interruption_marker_preexisting",
+            ):
+                qualification.interrupt_process_group_after_marker(
+                    ["bash", "-c", "exit 0"], env=dict(os.environ), marker=marker
+                )
+
     def test_build_failure_log_tail_is_bounded_and_redacts_secrets(self):
         with tempfile.TemporaryDirectory() as temporary:
             log_path = Path(temporary) / "build.log"
@@ -777,13 +813,26 @@ class DockerCandidatePathTests(unittest.TestCase):
             report,
             "canonical_rollback_runtime_rehearsal",
             OSError("synthetic private path must not be included"),
-            {"substage": "interruption_state_verification"},
+            {
+                "substage": "interruption_state_verification",
+                "interruption_marker_observed": True,
+                "interruption_pointer_updated": True,
+                "interruption_process_returncode": -15,
+            },
         )
 
         self.assertEqual(report["failure_stage"], "canonical_rollback_runtime_rehearsal")
         self.assertEqual(report["failure_code"], "qualification_error")
         self.assertEqual(report["failure_exception_type"], "OSError")
         self.assertEqual(report["failure_substage"], "interruption_state_verification")
+        self.assertEqual(
+            report["interruption_state"],
+            {
+                "interruption_marker_observed": True,
+                "interruption_pointer_updated": True,
+                "interruption_process_returncode": -15,
+            },
+        )
         self.assertNotIn("synthetic private path", json.dumps(report))
 
     def test_canonical_rollback_failure_report_preserves_specific_failure_code(self):
