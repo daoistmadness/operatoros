@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "4c545c21de6458e1a0bc36697523cc669b38d48094585dfd02f8330af98ad475",
+      "fingerprint": "34d5ac26341c9105459e1778a22ea11d49840497455050f780c83753e04d57cf",
       "snapshot": {
-        "CHANGELOG.md": "8f4fc80b0723b6d23fe252459dea16e78d939bd825016865f9e5e2a8be2b44a2"
+        "CHANGELOG.md": "61cfa16db0271ec43b711350bf24f6e0a192ff868c9b26f15abb2984767fc7eb"
       },
-      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "head": "211d18439adae99ab1d3f064d931cdbfbf862511",
       "outcome": "no-change",
-      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
+      "reason": "The Docker qualification diagnostic changes add safe failure evidence only; they do not change agent skill guidance or maintainer workflows.",
       "evidence": [
-        "Changed: CHANGELOG.md at 471a4298db766eefdcff98441e10f001855d6245"
+        "Changed: CHANGELOG.md at 211d18439adae99ab1d3f064d931cdbfbf862511"
       ]
     },
     "source:COMMANDS.md": {
@@ -10773,15 +10773,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "9a68e4a5b06ddcadd4ff39dbbe0308e6a3e99e70bb93cc5e55bd4ed769cd77b9",
+      "fingerprint": "9b2889111a240e5a7fbebe6516852e70f966f4d040f6b617df3845f55d4e6c01",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "5dad68d81662bff8f5682f53f2baf0b1389259e95c6514ddf9d7bb89064cc0d6"
+        "scripts/docker-candidate-qualification.py": "87a8bf007d4463637bae4d7281f1571bd0a8ac5e78b51709241c51a21e535664"
       },
-      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
+      "head": "211d18439adae99ab1d3f064d931cdbfbf862511",
       "outcome": "no-change",
-      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
+      "reason": "The Docker qualification diagnostic changes add safe failure evidence only; they do not change agent skill guidance or maintainer workflows.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
+        "Changed: scripts/docker-candidate-qualification.py at 211d18439adae99ab1d3f064d931cdbfbf862511"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10798,15 +10798,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "f542d7bccaf6d726e6adfecf3ecab2a7e3e3ac106e2cc09122067bf5c186661c",
+      "fingerprint": "6b24793c6b63a436ed3f2120e3dc9525c6b3203571ca60764d0a979ec25f955c",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "f9a2df240b73a27d86b45a81f2bd24d505f22d051553af98da8c154c415a258d"
+        "scripts/tests/test_docker_candidate_qualification.py": "31da6165a3bc6729607cd496683c5c9c4714d060eb3ccc5073279d386abd659e"
       },
-      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "head": "211d18439adae99ab1d3f064d931cdbfbf862511",
       "outcome": "no-change",
-      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
+      "reason": "The Docker qualification diagnostic changes add safe failure evidence only; they do not change agent skill guidance or maintainer workflows.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 471a4298db766eefdcff98441e10f001855d6245"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 211d18439adae99ab1d3f064d931cdbfbf862511"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
