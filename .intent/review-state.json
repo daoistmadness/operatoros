@@ -10786,18 +10786,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "e1ee876b8262aeb42f02e1f474e5b5a0fd39f7b20fd40781580c87b421bdd547",
+      "fingerprint": "fad9d7859c26738247304e5c620015bcadddbe348b29fcd006c41d4b8574afa1",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "7d41d29521310dd13787e562d05d6b291253fc0ebe8b8101b3fe9b83ced378bc"
+        "scripts/docker-candidate-qualification.py": "baf7eb373eb3bc06de5e51765a10fb3cd7d622ec66e0fe271800732570c29aca"
       },
-      "head": "6115f71277df99f8c758d93a8b38b632b5eefa31",
-      "outcome": "out-of-scope",
-      "reason": "The change is limited to deterministic synthetic interruption injection and its regression tests. It changes qualification orchestration and diagnostics only; it does not alter application/library behavior or agent-skill guidance.",
+      "head": "984902096eb8c3f341d524fa009dca7692207b78",
+      "outcome": "no-change",
+      "reason": "Loop 05D changes are limited to the Docker qualification harness and its Python tests. The only listed Intent skill is ElysiaJS and does not cover these files, so no skill guidance needs updating.",
       "evidence": [
-        "scripts/tests/test_docker_candidate_qualification.py: 44/44 passed",
-        "scripts/tests/test_docker_deploy.py::TestRollbackComposeResolution.test_s61_database_rejects_s60_rollback_without_mutating_database_or_pointer: 1/1 passed",
-        "hk check --all: PASS",
-        "Hosted Docker candidate qualification will provide the actual runtime evidence."
+        "Changed: scripts/docker-candidate-qualification.py at 984902096eb8c3f341d524fa009dca7692207b78"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10814,18 +10811,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "4e485f58379b85d834eb66ebe32629823e3f02782a1690fcc78b8196309882fe",
+      "fingerprint": "775137b8aa2594f280a2396d4e31793c59515554ca05b44e74b96be5dbc150a7",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "1400eac1fbef6046ab9fee7c6ef1dcc48a2baa655e52e173ed7ea0171459d135"
+        "scripts/tests/test_docker_candidate_qualification.py": "d7e8c8db1d287c35db1a801f729d472e230d5afad9469614b7f6e711282214b3"
       },
-      "head": "6115f71277df99f8c758d93a8b38b632b5eefa31",
-      "outcome": "out-of-scope",
-      "reason": "The change is limited to deterministic synthetic interruption injection and its regression tests. It changes qualification orchestration and diagnostics only; it does not alter application/library behavior or agent-skill guidance.",
+      "head": "984902096eb8c3f341d524fa009dca7692207b78",
+      "outcome": "no-change",
+      "reason": "Loop 05D changes are limited to the Docker qualification harness and its Python tests. The only listed Intent skill is ElysiaJS and does not cover these files, so no skill guidance needs updating.",
       "evidence": [
-        "scripts/tests/test_docker_candidate_qualification.py: 44/44 passed",
-        "scripts/tests/test_docker_deploy.py::TestRollbackComposeResolution.test_s61_database_rejects_s60_rollback_without_mutating_database_or_pointer: 1/1 passed",
-        "hk check --all: PASS",
-        "Hosted Docker candidate qualification has not yet rerun for this change."
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 984902096eb8c3f341d524fa009dca7692207b78"
       ]
     },
     "source:scripts/docker-candidate-release.py": {

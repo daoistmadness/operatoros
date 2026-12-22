@@ -352,6 +352,72 @@ class DockerCandidatePathTests(unittest.TestCase):
             self.assertEqual(raised.exception.code, expected)
             self.assertNotIn("synthetic-secret-sentinel", str(raised.exception))
 
+    def test_rollback_rejection_categories_are_allowlisted(self):
+        for message, expected in (
+            ("Production storage preflight rejected", "storage_root_validation_failed"),
+            (
+                "Could not render the previous release Compose configuration.",
+                "previous_compose_render_failed",
+            ),
+            (
+                "Previous release runtime identity is outside the approved rollback contract.",
+                "previous_identity_outside_contract",
+            ),
+            (
+                "Previous release identity, mounts, or storage access preflight failed.",
+                "previous_identity_mounts_storage_preflight_failed",
+            ),
+            (
+                "Previous release has no verified application image reference.",
+                "previous_api_image_reference_missing",
+            ),
+            (
+                "Previous release has no verified Caddy image reference.",
+                "previous_caddy_image_reference_missing",
+            ),
+            (
+                "Database schema version is newer than previous release expected schema.",
+                "database_newer_than_previous_schema",
+            ),
+            (
+                "Cannot determine expected database schema version for previous release.",
+                "previous_schema_undeterminable",
+            ),
+            (
+                "Previous application database validation rejected the schema or fingerprint.",
+                "previous_database_validation_rejected",
+            ),
+            (
+                "Concurrent deployment or rollback in progress (lock held).",
+                "deployment_lock_held",
+            ),
+            ("Maintenance lock is active at a synthetic path.", "maintenance_lock_present"),
+        ):
+            with self.subTest(expected=expected):
+                self.assertEqual(qualification.classify_rollback_rejection(message), expected)
+
+    def test_rollback_rejection_without_output_has_a_stable_category(self):
+        self.assertEqual(
+            qualification.classify_rollback_rejection(" \n\t"),
+            "rollback_rejection_no_output",
+        )
+
+    def test_unrecognized_rollback_rejection_does_not_return_raw_output(self):
+        output = "unrecognized synthetic-secret-sentinel at /private/fixture"
+        category = qualification.classify_rollback_rejection(output)
+
+        self.assertEqual(category, "unclassified_rollback_rejection")
+        self.assertNotIn("synthetic-secret-sentinel", category)
+        self.assertNotIn("/private/fixture", category)
+
+    def test_rollback_rejection_category_matching_is_case_insensitive(self):
+        self.assertEqual(
+            qualification.classify_rollback_rejection(
+                "CONCURRENT DEPLOYMENT OR ROLLBACK IN PROGRESS"
+            ),
+            "deployment_lock_held",
+        )
+
     def test_container_diagnostics_keep_health_signals_and_drop_log_text(self):
         inspected = subprocess.CompletedProcess(
             args=[],

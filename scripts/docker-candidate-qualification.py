@@ -57,6 +57,58 @@ class QualificationFailure(RuntimeError):
         self.code = code
 
 
+def classify_rollback_rejection(output: str) -> str:
+    message = output.casefold()
+    if not message.strip():
+        return "rollback_rejection_no_output"
+
+    categories = (
+        ("production storage preflight rejected", "storage_root_validation_failed"),
+        (
+            "could not render the previous release compose configuration",
+            "previous_compose_render_failed",
+        ),
+        (
+            "previous release runtime identity is outside the approved rollback contract",
+            "previous_identity_outside_contract",
+        ),
+        (
+            "previous release identity, mounts, or storage access preflight failed",
+            "previous_identity_mounts_storage_preflight_failed",
+        ),
+        (
+            "previous release has no verified application image reference",
+            "previous_api_image_reference_missing",
+        ),
+        (
+            "previous release has no verified caddy image reference",
+            "previous_caddy_image_reference_missing",
+        ),
+        (
+            "newer than previous release expected schema",
+            "database_newer_than_previous_schema",
+        ),
+        (
+            "cannot determine expected database schema version for previous release",
+            "previous_schema_undeterminable",
+        ),
+        (
+            "previous application database validation rejected the schema or fingerprint",
+            "previous_database_validation_rejected",
+        ),
+        (
+            "concurrent deployment or rollback in progress",
+            "deployment_lock_held",
+        ),
+        ("maintenance lock is active at", "maintenance_lock_present"),
+        ("existing maintenance lock found at", "maintenance_lock_present"),
+    )
+    for marker, category in categories:
+        if marker in message:
+            return category
+    return "unclassified_rollback_rejection"
+
+
 def run(args: list[str], *, cwd: Path = ROOT, timeout: int = 120) -> str:
     completed = subprocess.run(
         args,
@@ -525,6 +577,11 @@ def qualify_canonical_rollback(
         timeout=180,
         env=rollback_env,
     )
+    runtime_state["incompatible_rollback_rejection_category"] = (
+        "rollback_not_rejected"
+        if incompatible.returncode == 0
+        else classify_rollback_rejection(f"{incompatible.stdout}\n{incompatible.stderr}")
+    )
     if current_link.resolve() != candidate_release.resolve():
         raise QualificationFailure("canonical_rollback_incompatible_schema_mutated_pointer")
     if not release_helpers.has_persistence_marker(data_dir, marker, source, as_root=True):
@@ -568,6 +625,11 @@ def qualify_canonical_rollback(
     runtime_state["interruption_marker_observed"] = marker_observed
     runtime_state["interruption_pointer_updated"] = pointer_updated
     runtime_state["interruption_process_returncode"] = interrupted.returncode
+    runtime_state["interruption_rollback_rejection_category"] = (
+        "not_applicable"
+        if marker_observed
+        else classify_rollback_rejection(f"{interrupted.stdout}\n{interrupted.stderr}")
+    )
     if not marker_observed:
         raise QualificationFailure("canonical_rollback_interruption_marker_not_observed")
     if not pointer_updated:
