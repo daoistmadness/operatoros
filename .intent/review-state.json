@@ -11186,31 +11186,27 @@
       ]
     },
     "source:scripts/tests/typecheck-tsrs.test.ts": {
-      "fingerprint": "051b6d0d23c30fab4acf4ca4efda7c8d6bcaef2e8bdc0d6ccf66b44b31dbf819",
+      "fingerprint": "f9721309632b3ab7c92c64e2a6a4230a55752ef100962b9dbf56148b98f5355c",
       "snapshot": {
-        "scripts/tests/typecheck-tsrs.test.ts": "92808416c754e722f66a2d27cb511bfc7ab9f1f059f4986653faa64684d1f4e1"
+        "scripts/tests/typecheck-tsrs.test.ts": "d789323efe90562fa69d334c3128326ba77312f69fbc1a302ca90b6e7dec8284"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "d1664673dd8941181d3462ab289a08f397314115",
+      "outcome": "no-change",
+      "reason": "The TSRS launcher change is tooling-only: Bun now runs the existing TSRS package CLI directly, and focused tests verify exit-code mapping without Node. It does not change Elysia guidance or skill metadata.",
       "evidence": [
-        "scripts/tests/typecheck-tsrs.test.ts was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/tests/typecheck-tsrs.test.ts at d1664673dd8941181d3462ab289a08f397314115"
       ]
     },
     "source:scripts/typecheck-tsrs.sh": {
-      "fingerprint": "0123161d4b2fbfe96cb1403387c945e3194a34ae562faaa0e9480a0af863f254",
+      "fingerprint": "56d6181a74cff710a0e867974fa1220c60be9f33fd644b73609d7c3a0ca0ec01",
       "snapshot": {
-        "scripts/typecheck-tsrs.sh": "b9bad016d44fa18bd350ec0c75342b91672be34228ed5f7256c50d2e0ebac6b8"
+        "scripts/typecheck-tsrs.sh": "de3dc1da8a9251cba81cdd7aa9d6b9d77e4098166643e6dabee6b0de979c8c8b"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "d1664673dd8941181d3462ab289a08f397314115",
+      "outcome": "no-change",
+      "reason": "The TSRS launcher change is tooling-only: Bun now runs the existing TSRS package CLI directly, and focused tests verify exit-code mapping without Node. It does not change Elysia guidance or skill metadata.",
       "evidence": [
-        "scripts/typecheck-tsrs.sh was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/typecheck-tsrs.sh at d1664673dd8941181d3462ab289a08f397314115"
       ]
     },
     "source:scripts/check-typescript-version.ts": {

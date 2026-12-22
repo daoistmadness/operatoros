@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if output="$(tsrs "$@")"; then
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+if output="$(bun "$repo/node_modules/tsrs/bin/tsrs" "$@")"; then
   [[ -z "$output" ]] || printf '%s\n' "$output"
   exit 0
 else
