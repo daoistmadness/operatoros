@@ -10786,15 +10786,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "fad9d7859c26738247304e5c620015bcadddbe348b29fcd006c41d4b8574afa1",
+      "fingerprint": "72ccf7fd8057efa67da5fbff3021f10d3ad12f4c7ded79477333e39582cc1977",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "baf7eb373eb3bc06de5e51765a10fb3cd7d622ec66e0fe271800732570c29aca"
+        "scripts/docker-candidate-qualification.py": "24680945151e94e5d979c1f1571795eaada28782fe1e8323487aa2ec86058248"
       },
-      "head": "984902096eb8c3f341d524fa009dca7692207b78",
+      "head": "1be7bcd38d0d805d6d11a1174eeeb8ed7e5fd0cf",
       "outcome": "no-change",
-      "reason": "Loop 05D changes are limited to the Docker qualification harness and its Python tests. The only listed Intent skill is ElysiaJS and does not cover these files, so no skill guidance needs updating.",
+      "reason": "The Python Docker qualification harness and its unittest have no applicable registered Intent skill; the listed ElysiaJS skill does not cover these files, so no guidance update is warranted.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 984902096eb8c3f341d524fa009dca7692207b78"
+        "Changed: scripts/docker-candidate-qualification.py at 1be7bcd38d0d805d6d11a1174eeeb8ed7e5fd0cf"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10811,15 +10811,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "775137b8aa2594f280a2396d4e31793c59515554ca05b44e74b96be5dbc150a7",
+      "fingerprint": "18a17d1cd303f685a8033cfef0335876172ff78722b94c25b80dbcb0e6bdca78",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "d7e8c8db1d287c35db1a801f729d472e230d5afad9469614b7f6e711282214b3"
+        "scripts/tests/test_docker_candidate_qualification.py": "a71167deee22ebf8d500370e7d6d2a35f0f924ee78188b1328369d32eea525f0"
       },
-      "head": "984902096eb8c3f341d524fa009dca7692207b78",
+      "head": "1be7bcd38d0d805d6d11a1174eeeb8ed7e5fd0cf",
       "outcome": "no-change",
-      "reason": "Loop 05D changes are limited to the Docker qualification harness and its Python tests. The only listed Intent skill is ElysiaJS and does not cover these files, so no skill guidance needs updating.",
+      "reason": "The Python Docker qualification harness and its unittest have no applicable registered Intent skill; the listed ElysiaJS skill does not cover these files, so no guidance update is warranted.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 984902096eb8c3f341d524fa009dca7692207b78"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 1be7bcd38d0d805d6d11a1174eeeb8ed7e5fd0cf"
       ]
     },
     "source:scripts/docker-candidate-release.py": {

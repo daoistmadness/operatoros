@@ -884,6 +884,8 @@ class DockerCandidatePathTests(unittest.TestCase):
                 "interruption_marker_observed": True,
                 "interruption_pointer_updated": True,
                 "interruption_process_returncode": -15,
+                "interruption_rollback_rejection_category": "not_applicable",
+                "incompatible_rollback_rejection_category": "database_newer_than_previous_schema",
             },
         )
 
@@ -897,6 +899,8 @@ class DockerCandidatePathTests(unittest.TestCase):
                 "interruption_marker_observed": True,
                 "interruption_pointer_updated": True,
                 "interruption_process_returncode": -15,
+                "interruption_rollback_rejection_category": "not_applicable",
+                "incompatible_rollback_rejection_category": "database_newer_than_previous_schema",
             },
         )
         self.assertNotIn("synthetic private path", json.dumps(report))

@@ -1331,6 +1331,8 @@ def record_qualification_failure(
                 "interruption_marker_observed",
                 "interruption_pointer_updated",
                 "interruption_process_returncode",
+                "interruption_rollback_rejection_category",
+                "incompatible_rollback_rejection_category",
             )
             if key in runtime_state
         }
