@@ -261,8 +261,17 @@ class DockerCandidatePathTests(unittest.TestCase):
             qualification,
             "run",
             side_effect=[json.dumps([caddy]), json.dumps([cloudflared]), json.dumps([api])],
-        ), self.assertRaisesRegex(qualification.QualificationFailure, "tunnel_proxy_address_mismatch"):
+        ), self.assertRaisesRegex(qualification.QualificationFailure, "tunnel_proxy_address_mismatch") as raised:
             qualification.verify_proxy_networks("synthetic-caddy", "synthetic-tunnel", "synthetic-api")
+
+        self.assertEqual(
+            raised.exception.details,
+            {
+                "network": "synthetic_operatoros-tunnel-origin",
+                "expected": {"cloudflared": "172.30.241.2", "api": "172.30.241.3"},
+                "observed": {"cloudflared": "172.30.241.9", "api": "172.30.241.3"},
+            },
+        )
 
     def test_run_reports_only_a_safe_failure_category(self):
         for message, expected in (
