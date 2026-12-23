@@ -93,8 +93,6 @@ jobs:
         run: bun .github/scripts/check-markdown-links.ts
       - name: Validate Markdown organization and index
         run: bun .github/scripts/check-markdown-organization.ts
-      - name: Enforce TypeScript minimum version guard
-        run: bun scripts/check-typescript-version.ts
       - name: Validate agent skills
         run: bun run skills:validate
       - name: Check agent skill maintainer review
@@ -147,14 +145,6 @@ jobs:
         env:
           OPERATOROS_DATA_DIR: ${{ runner.temp }}/operatoros/doctor-data
         run: mise run doctor
-      - name: Restore Turbo task results
-        id: turbo-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04-turbo-${{ hashFiles('bun.lock', 'turbo.json', 'mise.toml', 'mise.lock') }}-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04-turbo-${{ hashFiles('bun.lock', 'turbo.json', 'mise.toml', 'mise.lock') }}-
       - name: Dependency security audit
         working-directory: ${{ github.workspace }}
         run: bun run security:audit
@@ -209,25 +199,21 @@ jobs:
         env:
           HK_MISE: "1"
         run: hk check --all
-      - name: Typecheck, test, and build workspaces
+      - name: Typecheck, test, and build Bun workspaces
         working-directory: ${{ github.workspace }}
         run: |
           started_at=$(date +%s)
-          bun run turbo:check
+          bun run typecheck
+          bun run test
+          bun run build
           elapsed=$(( $(date +%s) - started_at ))
-          echo "turbo_check_elapsed_seconds=$elapsed" >> "$GITHUB_STEP_SUMMARY"
+          echo "bun_workspace_check_elapsed_seconds=$elapsed" >> "$GITHUB_STEP_SUMMARY"
       - name: Verify the generated Start route tree is current
         working-directory: ${{ github.workspace }}
         run: git diff --exit-code -- apps/web/src/routeTree.gen.ts
       - name: Typecheck development launcher
         working-directory: ${{ github.workspace }}
         run: bun run typecheck:launcher
-      - name: Bun native TypeScript checks
-        working-directory: ${{ github.workspace }}
-        run: bun run typecheck:native
-      - name: Validate Turbo invalidation proofs
-        working-directory: ${{ github.workspace }}
-        run: bun run test:turbo
       - name: Prepare Elysia runtime database
         working-directory: ${{ github.workspace }}
         run: |
@@ -265,18 +251,6 @@ jobs:
       - name: Contract boundary check
         working-directory: ${{ github.workspace }}
         run: bun run check:contracts
-      - name: Save Turbo task results
-        if: ${{ success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04-turbo-${{ hashFiles('bun.lock', 'turbo.json', 'mise.toml', 'mise.lock') }}-${{ github.sha }}
-      - name: Report Turbo cache result
-        if: always()
-        env:
-          TURBO_CACHE_HIT: ${{ steps.turbo-cache.outputs.cache-hit }}
-        run: |
-          echo "- Turbo task cache exact hit: \`${TURBO_CACHE_HIT:-false}\`" >> "$GITHUB_STEP_SUMMARY"
 
   frontend:
     if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch' && github.event_name != 'workflow_call'

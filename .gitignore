@@ -27,7 +27,6 @@ test-results/
 coverage/
 .bun/
 .vite/
-.turbo/
 
 *.log
 *.pid

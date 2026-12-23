@@ -68,7 +68,7 @@ def fixture():
     base_image = m.PINNED_BUN_ORIGIN
     sbom = {
         'bomFormat': 'CycloneDX', 'specVersion': '1.6', 'components': [{
-            'type': 'application', 'name': 'Bun runtime', 'version': '1.4.5',
+            'type': 'application', 'name': 'Bun runtime', 'version': '1.5.0',
             'bom-ref': bun_ref, 'hashes': [{'alg': 'SHA-256', 'content': bun_hash}],
             'properties': [
                 {'name': 'operatoros:runtime:origin', 'value': base_image},
@@ -92,7 +92,7 @@ def fixture():
             'analysis': {
                 'state': 'resolved',
                 'detail': 'bun:sqlite SQLite 3.54.1 has FTS5=true (RESOLVED_BY_FIXED_VERSION, disposition NOT_REQUIRED); '
-                          'runtime qualification is PASS under Bun 1.4.5 from ' + base_image,
+                          'runtime qualification is PASS under Bun 1.5.0 from ' + base_image,
             },
             'affects': [{'ref': sqlite_ref}],
         }],
@@ -110,7 +110,7 @@ def fixture():
         'schema_version': 3, 'qualification_status': 'PASS',
         'source': {'repository': 'daoistmadness/operatoros', 'commit': SHA, 'containerfile': 'deploy/podman/Containerfile.api', 'containerfile_sha256': 'e' * 64, 'pinned_base_images': [base_image]},
         'artifact': {'oci_manifest_digest': image['manifest_digest'], 'image_config_digest': image['image_id'], 'oci_archive_sha256': m.digest(api_archive)},
-        'runtime': {'name': 'Bun', 'version': '1.4.5', 'binary_sha256': bun_hash, 'origin': base_image, 'sqlite_driver': 'bun:sqlite', 'sqlite_distribution': 'statically-linked-runtime', 'sqlite_libraries': [
+        'runtime': {'name': 'Bun', 'version': '1.5.0', 'binary_sha256': bun_hash, 'origin': base_image, 'sqlite_driver': 'bun:sqlite', 'sqlite_distribution': 'statically-linked-runtime', 'sqlite_libraries': [
             {'provider': 'bun:sqlite', 'distribution': 'statically-linked-runtime', 'version': '3.54.1', 'source_id': source_id, 'fts5_present': True, 'fts5_compile_option': True, 'fts5_feature_probe': True, 'cve_status': 'RESOLVED_BY_FIXED_VERSION', 'cve_disposition': 'NOT_REQUIRED'},
         ]},
         'finding': {'id': 'CVE-2026-119373', 'component': 'SQLite statically linked in Bun', 'status': 'RESOLVED_BY_FIXED_VERSION', 'disposition': 'NOT_REQUIRED', 'components': [

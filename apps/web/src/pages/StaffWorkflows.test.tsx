@@ -1,4 +1,3 @@
-import { hoisted as hoistedTestValue } from "@/test/bun-test-compat";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { ReactNode } from "react";
@@ -9,8 +8,8 @@ import { createTestQueryClient } from "../lib/query/queryClient";
 import { queryKeys } from "../lib/query/queryKeys";
 import { ApiError } from "../lib/api/errors";
 
-const state = hoistedTestValue(() => ({ capabilities: new Set<string>() }));
-const staffApi = hoistedTestValue(() => ({
+const state = vi.hoisted(() => ({ capabilities: new Set<string>() }));
+const staffApi = vi.hoisted(() => ({
   commitStaffImport: vi.fn(), fetchStaffImportHistory: vi.fn(), previewStaffImport: vi.fn(),
   fetchStaffAnalytics: vi.fn(), fetchStaffPositions: vi.fn(), updateStaffPosition: vi.fn(),
   createStaff: vi.fn(), fetchSensitiveStaff: vi.fn(), fetchStaffDetail: vi.fn(), updateStaff: vi.fn(),

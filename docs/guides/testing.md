@@ -16,26 +16,23 @@ normal gate for documentation-only work. `mise run check:full` delegates to
 `make test-pr` and `make test-release` targets remain the implementation
 authority. `mise run db:fresh` delegates to `make fresh-db-parity`.
 
-`mise run check:affected` is a separate Turbo package check and does not replace
-the classifier or full PR/release gate. It resolves the base and head refs to
-commit SHAs once. On a clean tree it passes those immutable SHAs to Turbo's
-affected graph. If staged, unstaged, untracked, deleted, renamed, or other
-working-tree changes exist, it runs the full Turbo graph because those changes
-are not represented by commit refs. Use
-`mise run check:affected -- --dry=json` to inspect clean-tree selection without
-running tasks; dirty-tree checks intentionally use the full graph.
+`mise run check:affected` is a conservative Bun workspace validation command
+and does not replace the classifier or full PR/release gate. It resolves the
+base and head refs to commit SHAs once. A clean tree records the exact range;
+staged, unstaged, untracked, deleted, renamed, or other working-tree changes
+trigger full workspace typecheck, test, and build commands. Risk-sensitive
+selection remains in `mise run test:fast` and the release tiers.
 
-Workspace and launcher CLI typechecks use the pinned TSRS 7.1.0-beta.tsrs4
-runner, which checks the same project configs and strict flags as the prior
-TypeScript 7.0.2 CLI. `scripts/typecheck-tsrs.sh` maps TSRS diagnostic exit 2 to
-the existing `tsc` exit 1. CI also runs Bun 1.4.5's `bun check` across its six
-workspaces. TypeScript 5.9.3 remains for compiler-API and TypeScript 5 peer
-consumers; it is not the CLI typecheck compiler.
+Workspace and launcher CLI typechecks use the pinned TSRS 7.1.0 runner.
+`scripts/typecheck-tsrs.sh` maps TSRS diagnostic exit 2 to the stable failure
+exit used by the repository gates. TypeScript is not used as a standalone
+checker; version 6.0.2 remains at the root only for compiler-API consumers.
+Bun lint and Bun Test provide the corresponding lint and test tasks.
 
 The single repository-owned CI workflow runs API, frontend, and complete
 browser/API smoke checks on every PR, merge group, and supported branch push.
 There are no documentation or tooling path exclusions. The browser job runs
-`make e2e-smoke` without a scenario filter; Turbo in `api` owns all package
+`make e2e-smoke` without a scenario filter; the `api` job runs all package
 unit/integration/security/migration tests, typechecks, and the production build.
 The always-running PR aggregate rejects failed, cancelled, skipped, or missing
 E2E results. The same suites are not replayed through `make e2e-full` afterward.
@@ -62,7 +59,7 @@ Failure artifacts are retained for diagnosis. Protected-path guards are tested
 with synthetic path strings; no tier reads, hashes, snapshots, or copies the
 production database.
 
-Turbo tasks run with a strict environment. `TMPDIR` is passed through so test
+Workspace test tasks run with a strict environment. `TMPDIR` is passed through so test
 helpers that use Node's `tmpdir()` and the E2E launcher follow the caller's
 value. Before running tests, ensure that path exists, is writable, and has
 enough available space and applicable quota. Backup-retention API fixtures
@@ -145,15 +142,14 @@ environment and setup preload. The tests use React DOM directly rather than
 Testing Library, so the preload clears the DOM after each test and components
 that mount roots continue to unmount them in their own `afterEach` hooks.
 
-From the workspace root, `bun run test` runs the Turbo workspace test graph
-with `--force`, then runs `scripts/tests` once with two workers. Turbo schedules
-package tasks; each package retains its Bun Test isolation and preload
-configuration, so the frontend DOM preload is not applied to backend tests.
-`mise run test` delegates to this root alias without running the script suite a
-second time. Root `typecheck` and `build` aliases use the corresponding Turbo
-graphs with forced execution; the launcher typecheck remains a root-only check.
-The package graph handles application task scheduling, while the changed-path
-test tier continues to select schema parity, generated contract, E2E, Docker,
+From the workspace root, `bun run test` runs package tests in an explicit
+dependency-safe sequence, then runs `scripts/tests` once with two workers. Each
+package retains its Bun Test isolation and preload configuration, so the
+frontend DOM preload is not applied to backend tests. `mise run test` delegates
+to this root alias without running the script suite a second time. Root
+`typecheck` runs workspace typechecks in parallel and then checks development
+launchers; `build` delegates to the web package build. The changed-path test
+tier continues to select schema parity, generated contract, E2E, Docker,
 deployment, and other risk-sensitive validation. Playwright E2E specs use their
 separate runner and remain covered by CI. The web package script also runs
 frontend bundle-report tests. `--isolate` gives each frontend file a fresh
@@ -176,9 +172,9 @@ checks. It never launches Playwright and never runs the full API suite for an
 isolated edit. A documentation-only change exits immediately. Measure an
 ordinary API-domain loop in the low tens of seconds.
 
-Tier 2 is pre-PR readiness. `mise run check:affected` runs the cached Turbo
-typecheck, unit-test, and web-build tasks affected since the captured base SHA
-when the tree is clean; it runs the full graph when the worktree is dirty. Add
+Tier 2 is pre-PR readiness. `mise run check:affected` runs workspace
+typecheck, unit-test, and web-build commands against the captured base SHA; it
+uses full validation when the worktree is dirty. Add
 `make e2e-critical` only when the change affects cross-layer user behavior.
 Do not run the full regression before every commit.
 
@@ -190,20 +186,17 @@ or difficult changes, and before merge when Tier 2 cannot cover the risk.
 ## Local resource policy
 
 Tiers already execute serially: one heavyweight lane at a time. Do not run a
-Turbo check, a full API suite, a production build, and Playwright
+workspace check, a full API suite, a production build, and Playwright
 simultaneously on the modest development host. The API suite stays at two
 workers; lightweight independent package tests (contracts, DB, Excel, UI,
 architecture and boundary checks) keep their proven file-level parallelism.
 
 `make test-fast`, `make test-pr`, and `make test-release` take a nonblocking
 per-worktree lock and fail with exit 75 if another tier is already running in
-that worktree. Direct E2E or Turbo commands do not take this lock and must still
+that worktree. Direct E2E or Bun workspace commands do not take this lock and must still
 follow the one-heavyweight-lane policy.
 
-`turbo run typecheck test build` accepts an `OPERATOROS_TURBO_CONCURRENCY`
-override and defaults to `4`, which CI keeps. Forced full-graph measurement on
-the reference host showed no wall-time difference between concurrency `4` and
-`2` (4m43s versus 4m44s); the graph is dependency-bound and saturation comes
-from inner runners (Bun). Export
-`OPERATOROS_TURBO_CONCURRENCY=2` locally only if process pressure, not elapsed
-time, is the observed problem.
+Workspace typechecks use Bun's `--parallel` mode. Package tests remain
+sequential at the root because their SQLite and filesystem fixtures can be
+resource-sensitive; each package retains its configured internal test
+parallelism. Do not add cross-package concurrency without qualification.

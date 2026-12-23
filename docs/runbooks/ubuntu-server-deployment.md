@@ -30,7 +30,7 @@ the configured `OPERATOROS_DATA_DIR` and ingress is routed through Caddy and Tai
 | **Database** | SQLite 3.54.1 `operatoros.sqlite` | The [migration manifest](../../packages/db/src/manifest.ts) defines the current source target. Dated production acceptance is recorded in the [Docker Compose deployment decision](../decisions/docker-compose-deployment.md); verify the exact deployment receipt before migration. |
 | **Deployment root** | `OPERATOROS_DEPLOY_DIR=/var/lib/operatoros/deploy` | Houses releases, `current` symlink, `api.env` (`0600`), and release-specific Compose/Caddy files |
 | **Reverse proxy** | Caddy `2.11.9-alpine` | Binds to `127.0.0.1:18088` (loopback only) |
-| **Application service** | Elysia API and SPA (Bun 1.4.5) | Binds to `127.0.0.1:18090` (mapped to internal `8090`); SPA assets ship in the same immutable image |
+| **Application service** | Elysia API and SPA (Bun 1.5.0) | Binds to `127.0.0.1:18090` (mapped to internal `8090`); SPA assets ship in the same immutable image |
 | **HTTPS ingress** | Tailscale Serve | Forwards `https://oprserver.taile856.ts.net:8447` to `http://127.0.0.1:18088` |
 | **Network posture** | Private tailnet only | Loopback-only service binds; no public WAN exposure |
 

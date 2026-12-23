@@ -4,7 +4,7 @@
   "devEngines": {
     "packageManager": {
       "name": "bun",
-      "version": "1.4.5"
+      "version": "1.5.0"
     }
   },
   "workspaces": {
@@ -30,36 +30,28 @@
     "test:excel": "bun --filter @operatoros/excel test",
     "test:ui": "bun --filter @operatoros/ui test",
     "test:web": "bun --filter @operatoros/web test",
-    "test": "turbo run test --concurrency=${OPERATOROS_TURBO_CONCURRENCY:-4} --force && bun test --parallel=2 scripts/tests",
-    "typecheck": "turbo run typecheck --concurrency=${OPERATOROS_TURBO_CONCURRENCY:-4} --force && bun run typecheck:launcher",
-    "typecheck:native": "bun check --no-script -p packages/contracts && bun check --no-script -p packages/excel && bun check --no-script -p packages/db && bun check --no-script -p packages/ui && bun check --no-script -p apps/api && bun check --no-script -p apps/web",
-    "build": "turbo run build --concurrency=${OPERATOROS_TURBO_CONCURRENCY:-4} --force",
+    "test": "bun run --filter @operatoros/contracts test && bun run --filter @operatoros/db test && bun run --filter @operatoros/ui test && bun run --filter @operatoros/excel test && bun run --filter @operatoros/api test && bun run --filter @operatoros/web test && bun test --parallel=2 scripts/tests",
+    "typecheck": "bun run --workspaces --parallel typecheck && bun run typecheck:launcher",
+    "build": "bun run --filter @operatoros/web build",
     "check:typebox": "bun scripts/check-typebox-resolution.ts",
     "check:contracts": "bun scripts/check-contract-boundaries.ts",
     "check:ui": "bun scripts/check-ui-boundaries.ts",
     "check:architecture": "bun scripts/check-architecture.ts",
     "test:architecture": "bun test scripts/tests/architecture.test.ts",
-    "turbo:check": "turbo run typecheck test build --concurrency=${OPERATOROS_TURBO_CONCURRENCY:-4}",
-    "turbo:version": "turbo --version",
-    "test:turbo": "bun scripts/test-turbo-invalidation.ts",
     "security:audit": "bun audit",
     "check:pre-push": "bash scripts/check-pre-push.sh",
     "skills:load": "intent load",
     "skills:validate": "intent validate packages/agent-skills/skills --check",
-    "lint": "oxlint --config oxlint.config.mjs --max-warnings=0 --threads=3 apps/api apps/web packages/db packages/contracts packages/excel packages/ui packages/config packages/agent-skills",
-    "check:typescript": "bun scripts/check-typescript-version.ts",
-    "check": "bun run lint && bun run check:typescript && bun run check:typebox && bun run check:architecture && bun run test:architecture && bun run check:contracts && bun run check:ui && bun run typecheck && bun run test"
+    "lint": "bun lint --no-script --max-warnings=0 --threads=3 apps/api apps/web packages/db packages/contracts packages/excel packages/ui packages/config packages/agent-skills",
+    "check": "bun run lint && bun run check:typebox && bun run check:architecture && bun run test:architecture && bun run check:contracts && bun run check:ui && bun run typecheck && bun run test"
   },
   "devDependencies": {
     "@operatoros/agent-skills": "workspace:*",
     "@operatoros/db": "workspace:*",
     "@tanstack/intent": "0.5.6",
-    "@typescript/typescript6": "6.0.2",
-    "oxlint": "1.94.0",
     "saxes": "5.0.1",
-    "tsrs": "7.1.0-beta.tsrs4",
-    "turbo": "2.11.13",
-    "typescript": "7.0.2"
+    "tsrs": "7.1.0",
+    "typescript": "5.9.3"
   },
   "intent": {
     "skills": [

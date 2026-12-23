@@ -47,10 +47,10 @@ candidate. The old Podman candidate and standalone release-bundle jobs have
 been removed from the active workflow. The previous accepted finding applied only to Bun 1.4.4
 with SQLite 3.53.4, source ID
 `2026-07-24 19:02:57 bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc`,
-and image `docker.io/oven/bun:1.4.4-alpine@sha256:5a1fe2d60106ee903ee62008deab884376f18e07bbb6676cc86e9e1e1e710690`. Current source pins Bun 1.4.5, whose release reports SQLite 3.54.1. The Docker candidate workflow verifies the runtime, scans both images, consumes the exact archived candidate on a fresh GitHub-hosted runner, and attests protected-main archives. The old finding does not apply to Bun 1.4.5; any affected or mismatched runtime identity remains blocked. A workflow success alone does not authorize production deployment.
+and image `docker.io/oven/bun:1.4.4-alpine@sha256:5a1fe2d60106ee903ee62008deab884376f18e07bbb6676cc86e9e1e1e710690`. Current source pins Bun 1.5.0, whose release reports SQLite 3.54.1. The Docker candidate workflow verifies the runtime, scans both images, consumes the exact archived candidate on a fresh GitHub-hosted runner, and attests protected-main archives. The old finding does not apply to Bun 1.5.0; any affected or mismatched runtime identity remains blocked. A workflow success alone does not authorize production deployment.
 
 The locked setup action installs the workspace toolchain. The GitHub-hosted
-Docker runner builds the application image from the pinned Bun 1.4.5 Linux
+Docker runner builds the application image from the pinned Bun 1.5.0 Linux
 amd64 base and production lockfile. Its build stage produces the SPA assets and
 the runtime stage copies them into the image. There is no GHCR publication,
 automatic deployment, or database migration.

@@ -11,17 +11,28 @@ afterEach(async () => {
 });
 
 describe("TSRS typecheck exit compatibility", () => {
+  async function setupRunner(root: string, tsrsSource: string) {
+    const bin = join(root, "bin");
+    const tsrs = join(root, "fake-tsrs");
+    await mkdir(bin);
+    await writeFile(tsrs, tsrsSource);
+    await chmod(tsrs, 0o755);
+    await writeFile(
+      join(bin, "bun"),
+      "#!/usr/bin/env bash\nset -euo pipefail\n[[ \"$1\" == */node_modules/tsrs/bin/tsrs ]] || exit 64\nshift\nexec \"$TSRS_TEST_BIN\" \"$@\"\n",
+    );
+    await chmod(join(bin, "bun"), 0o755);
+    return { bin, tsrs };
+  }
+
   for (const [tsrsStatus, expectedStatus] of [[0, 0], [1, 1], [2, 1], [42, 42]]) {
     test(`maps TSRS exit ${tsrsStatus} to ${expectedStatus}`, async () => {
       const root = await mkdtemp(join(tmpdir(), "operatoros-tsrs-exit-"));
       temporaryRoots.push(root);
-      const bin = join(root, "bin");
-      await mkdir(bin);
-      await writeFile(join(bin, "tsrs"), `#!/usr/bin/env bash\nexit ${tsrsStatus}\n`);
-      await chmod(join(bin, "tsrs"), 0o755);
+      const { bin, tsrs } = await setupRunner(root, `#!/usr/bin/env bash\nexit ${tsrsStatus}\n`);
       const result = spawnSync("bash", [join(import.meta.dir, "../typecheck-tsrs.sh")], {
         cwd: join(import.meta.dir, "../.."),
-        env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ""}` },
+        env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, TSRS_TEST_BIN: tsrs },
         encoding: "utf8",
       });
       expect(result.status).toBe(expectedStatus);
@@ -31,13 +42,10 @@ describe("TSRS typecheck exit compatibility", () => {
   test("maps TypeScript diagnostics to tsc's program-error exit code", async () => {
     const root = await mkdtemp(join(tmpdir(), "operatoros-tsrs-type-error-"));
     temporaryRoots.push(root);
-    const bin = join(root, "bin");
-    await mkdir(bin);
-    await writeFile(join(bin, "tsrs"), "#!/usr/bin/env bash\nprintf '%s\\n' 'file.ts(1,1): error TS2322: type mismatch'\nexit 2\n");
-    await chmod(join(bin, "tsrs"), 0o755);
+    const { bin, tsrs } = await setupRunner(root, "#!/usr/bin/env bash\nprintf '%s\\n' 'file.ts(1,1): error TS2322: type mismatch'\nexit 2\n");
     const result = spawnSync("bash", [join(import.meta.dir, "../typecheck-tsrs.sh")], {
       cwd: join(import.meta.dir, "../.."),
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ""}` },
+      env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, TSRS_TEST_BIN: tsrs },
       encoding: "utf8",
     });
     expect(result.status).toBe(1);
@@ -47,13 +55,10 @@ describe("TSRS typecheck exit compatibility", () => {
   test("preserves tsc's command-line exit code for a missing source file", async () => {
     const root = await mkdtemp(join(tmpdir(), "operatoros-tsrs-missing-file-"));
     temporaryRoots.push(root);
-    const bin = join(root, "bin");
-    await mkdir(bin);
-    await writeFile(join(bin, "tsrs"), "#!/usr/bin/env bash\nprintf '%s\\n' 'error TS6053: File missing.ts not found.'\nexit 2\n");
-    await chmod(join(bin, "tsrs"), 0o755);
+    const { bin, tsrs } = await setupRunner(root, "#!/usr/bin/env bash\nprintf '%s\\n' 'error TS6053: File missing.ts not found.'\nexit 2\n");
     const result = spawnSync("bash", [join(import.meta.dir, "../typecheck-tsrs.sh")], {
       cwd: join(import.meta.dir, "../.."),
-      env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ""}` },
+      env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, TSRS_TEST_BIN: tsrs },
       encoding: "utf8",
     });
     expect(result.status).toBe(2);

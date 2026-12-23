@@ -1,4 +1,4 @@
-FROM --platform=linux/amd64 docker.io/oven/bun:1.4.5-alpine@sha256:0a00c7befef11ec66adbc46655c64274108124546e32b5be8e571270d8c8ba31 AS dependencies
+FROM --platform=linux/amd64 docker.io/oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS dependencies
 
 WORKDIR /app
 
@@ -12,7 +12,7 @@ RUN bun install --frozen-lockfile --production --filter '@operatoros/api' \
     && rm -rf /app/node_modules/.bun/@typescript* /app/node_modules/@typescript* /app/node_modules/typescript \
     && find /app/node_modules -name tsc -delete
 
-FROM --platform=linux/amd64 docker.io/oven/bun:1.4.5-alpine@sha256:0a00c7befef11ec66adbc46655c64274108124546e32b5be8e571270d8c8ba31 AS runtime
+FROM --platform=linux/amd64 docker.io/oven/bun:1.5.0-alpine@sha256:7e147893b5d516a55e86dddb9e2613c9ff255533f43d88ae870f5fc86e897645 AS runtime
 
 RUN apk add --no-cache flock=2.42.3-r1 lsof=4.99.6-r0 zlib=1.4-r0
 

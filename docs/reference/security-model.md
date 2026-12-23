@@ -117,7 +117,7 @@ succeed.
 The application currently has no FTS5 query path. Startup and restore checks
 reject virtual tables by requiring ordinary table objects from SQLite's
 `PRAGMA table_list`. This limits application exposure but does not patch the
-SQLite engine embedded in Bun. The image runtime gate must verify Bun 1.4.5 and
+SQLite engine embedded in Bun. The image runtime gate must verify Bun 1.5.0 and
 SQLite 3.54.1. Protected-main Docker candidate run 44982611327 verified that
 engine version and attested the archive for its exact source. This is an
 engine-level fix in the candidate image, not a production deployment. CI
@@ -127,7 +127,7 @@ acceptance requires a separate authorized deployment and runtime check.
 ## Dependency audit
 
 For a local audit, run `mise exec -- bun run security:audit` so it uses the
-repository-pinned Bun 1.4.5. The command uses Bun audit and fails on any
+repository-pinned Bun 1.5.0. The command uses Bun audit and fails on any
 advisory outside the two reviewed exceptions in
 [dependency-audit-exceptions.md](dependency-audit-exceptions.md). CI runs the
 same command on pull requests, main pushes, and weekly schedule. The audit job

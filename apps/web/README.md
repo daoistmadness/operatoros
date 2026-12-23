@@ -49,7 +49,7 @@ apps/web/
 
 ## Requirements
 - mise-en-place controls runtime versions (see root `mise.toml`)
-- Bun 1.4.5 (installed via `mise install` at repo root)
+- Bun 1.5.0 (installed via `mise install` at repo root)
 
 ## Setup
 From the repository root:

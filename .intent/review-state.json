@@ -3,19 +3,19 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "4328ee5714a544fcf52a108a8c291a56f3e22c8d65a158b5f769250278e84d4d",
+      "fingerprint": "71de614d6350dca9e2357be6aadb6edae9973ff3739b3cd189b82e6ea5dd8b51",
       "snapshot": {
-        ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "38559d85915c4c9697066d58ebcaab82c8ad4a696ef24d1522aaa826c6f471f6",
-        "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
+        ".github/CI.md": "f71a71b8510c2b80c205b755a34981cae879c9c3925497dbbcf46f4280d1f581",
+        ".github/workflows/ci.yml": "8e47b0c66ce010f902e1b46f27a675362af54e35b275468d17617f390d655284",
+        "AGENTS.md": "0cc42117d7313294f87004ae62df210b794b3346609b2dc386eb30670b0baca2",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
-        "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
-        "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
-        "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
+        "apps/api/package.json": "102a92d64d83ebfedbcb32344faa29a88ef3647302a2c3cc0f2d6fe16827961e",
+        "bun.lock": "acd74785f06975a5591c5b1a054fa02f3a9048d6abac6844c0645967fbd680b8",
+        "docs/architecture/change-safety-golden-path.md": "80985064f0f6cb74ab76ef49471dcf656e15889b6fa74896ae0623f317d42f47",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
-        "docs/guides/testing.md": "fa77e71dfd5bb07cb129b2c53e195e86c7c4877a51240ff3f0a5ea9c1ccaf661",
-        "docs/reference/security-model.md": "81e56864ee2de3c6124121bf18e693d2b0c02ced321124624ae2003a44215baa",
-        "package.json": "63405a35d0e787e8ec3c9feff844d0cbdebab4a1e6a7fb7962097226ac002db9",
+        "docs/guides/testing.md": "c57076421ead8c8e826d04e43e7add1f4eddbcdb3ff2ac0265fdac8e7eef8bfd",
+        "docs/reference/security-model.md": "aecb3c01249897fcaa5a8981711fc679ecee65041e0db58756e7a8790038e8e0",
+        "package.json": "e7c23ef65e8be678ba0d10048a9c18ea4ab992a8094b14012ad585b96cedb838",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -44,30 +44,30 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "61670edd8603ff36da707170587731372fe22243",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed this protected-main attestation workflow correction against e100825c9e63486457f5058f9b903b3956cf65e0. It removes one conflicting gh verifier option and adds the required changelog note; it does not change Elysia guidance, skill source or generated artifacts, planning records, or documentation contracts, so no guidance update is applicable.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 61670edd8603ff36da707170587731372fe22243"
+        "Changed: .github/CI.md, .github/workflows/ci.yml, AGENTS.md, apps/api/package.json, bun.lock, docs/architecture/change-safety-golden-path.md, docs/guides/testing.md, docs/reference/security-model.md, package.json at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "b45bb9b177b13233c5ef82dcc9fb79b9fcdd38d121f3f2a260e69a1db2092c7f",
+      "fingerprint": "8e62048777d57a856c6877e5054bbc1a786b0672f8cb20d4b072377ea55cf55e",
       "snapshot": {
-        ".github/CI.md": "62266abbd17395907138065db8250da3bb32b689a4184861c2df73e855b54bbe",
-        ".github/workflows/ci.yml": "38559d85915c4c9697066d58ebcaab82c8ad4a696ef24d1522aaa826c6f471f6",
-        "AGENTS.md": "5b4915ac5bbc1c5cb4431a42432d71503c1bd2e1bac065e6686162a1d97f6cb6",
+        ".github/CI.md": "f71a71b8510c2b80c205b755a34981cae879c9c3925497dbbcf46f4280d1f581",
+        ".github/workflows/ci.yml": "8e47b0c66ce010f902e1b46f27a675362af54e35b275468d17617f390d655284",
+        "AGENTS.md": "0cc42117d7313294f87004ae62df210b794b3346609b2dc386eb30670b0baca2",
         "CONTRIBUTING.md": "88578d2d4fc593d4bbb292a71adf10a7633eafce51eff3819e432785deb382c1",
         "_artifacts/domain_map.yaml": "bd53b60f161e84595ddbdb7693be47141c598e70e4bcd89472069bb3a8d620b2",
-        "_artifacts/skill_spec.md": "55a607c4a2fc74129014c9026c2b96e23f3bcfd662a7d1e445727faef74ef90f",
+        "_artifacts/skill_spec.md": "c3e17ea19c171bd1f320e652d1e8b559383e809cabf1330837b1b49ba48cdefc",
         "_artifacts/skill_tree.yaml": "c364815ab9297176cba0b463e499800e57951748eea0e44112832295cb155368",
-        "apps/api/package.json": "8d51d213b946e9b357cc6988a95bd4e5ae30359fa5af63c994dc41b096c77948",
-        "bun.lock": "2cb9d19e9d8e557ddbe940586596c1ff727fe4a94a312180628ff94ffdc72f6d",
-        "docs/architecture/change-safety-golden-path.md": "f5740f646fca627e5e6fb1bc50a99d4790c36fdb52e5e849436debb10ac85a57",
+        "apps/api/package.json": "102a92d64d83ebfedbcb32344faa29a88ef3647302a2c3cc0f2d6fe16827961e",
+        "bun.lock": "acd74785f06975a5591c5b1a054fa02f3a9048d6abac6844c0645967fbd680b8",
+        "docs/architecture/change-safety-golden-path.md": "80985064f0f6cb74ab76ef49471dcf656e15889b6fa74896ae0623f317d42f47",
         "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
-        "docs/guides/testing.md": "fa77e71dfd5bb07cb129b2c53e195e86c7c4877a51240ff3f0a5ea9c1ccaf661",
-        "docs/reference/security-model.md": "81e56864ee2de3c6124121bf18e693d2b0c02ced321124624ae2003a44215baa",
-        "package.json": "63405a35d0e787e8ec3c9feff844d0cbdebab4a1e6a7fb7962097226ac002db9",
+        "docs/guides/testing.md": "c57076421ead8c8e826d04e43e7add1f4eddbcdb3ff2ac0265fdac8e7eef8bfd",
+        "docs/reference/security-model.md": "aecb3c01249897fcaa5a8981711fc679ecee65041e0db58756e7a8790038e8e0",
+        "package.json": "e7c23ef65e8be678ba0d10048a9c18ea4ab992a8094b14012ad585b96cedb838",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
         "packages/agent-skills/docs/elysiajs.md": "990fa58df5bb713c1f989f7ff3eba17b57a61c1df5138956e087bc52ddc3bb0a",
         "packages/agent-skills/docs/elysiajs/references/ai-sdk.md": "34c4c070a0853a2786013e26f18486cb3fe9e76152b26a72e2676ec951c48d40",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "c0aa4e1f1c138924b9d710eca6f0539aaab70615f7e4507429a073bd30709933",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "61670edd8603ff36da707170587731372fe22243",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed this protected-main attestation workflow correction against e100825c9e63486457f5058f9b903b3956cf65e0. It removes one conflicting gh verifier option and adds the required changelog note; it does not change Elysia guidance, skill source or generated artifacts, planning records, or documentation contracts, so no guidance update is applicable.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: .github/workflows/ci.yml at 61670edd8603ff36da707170587731372fe22243"
+        "Changed: .github/CI.md, .github/workflows/ci.yml, AGENTS.md, _artifacts/skill_spec.md, apps/api/package.json, bun.lock, docs/architecture/change-safety-golden-path.md, docs/guides/testing.md, docs/reference/security-model.md, package.json at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -592,15 +592,15 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "3839821441ab22f339ff3974761558142f6feca5895dc9ad56610dce390ec8e5",
+      "fingerprint": "23bd07be04cc5f8e9855c7c43149c471f9c02da26a9d1d375ab2842880ef7720",
       "snapshot": {
-        "README.md": "06a1c76b4e6cde5559434a6a23577780445b90dcf1d4d87db47df14e428ac631"
+        "README.md": "d8029478db8b4c29abec1541a4ac3df206fa80a00eefa681cc058f77d1417683"
       },
-      "head": "a359ae81546e05cff2d6d1910c551d9f94ecd667",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Documentation-only update: required-check list and trust-boundary record changed; no skill guidance or examples changed.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: README.md at a359ae81546e05cff2d6d1910c551d9f94ecd667"
+        "Changed: README.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/api/src/backup-cli-runner.ts": {
@@ -685,28 +685,27 @@
       ]
     },
     "source:apps/api/src/domains/backup-operation-lock-holder.ts": {
-      "fingerprint": "8dc3b5a535744c8a44294d1534c3b61f77c8450c91d4c6ee1be5480a8fd3b158",
+      "fingerprint": "4eba7200ccf19827f358df6ce7875a7652668896ba26908b8d578211b693a87d",
       "snapshot": {
-        "apps/api/src/domains/backup-operation-lock-holder.ts": "8e1e9b917dd4807a80d50776f55f51fd4d11ce2472336f5fbc10e824235f9905"
+        "apps/api/src/domains/backup-operation-lock-holder.ts": "0cb8d5e199dd651f9e569c148f6dbe16a7d20e70eb3e41527c8455ba5d9ac7af"
       },
-      "head": "59a5d0317cac6f718546b994820200f1d08d6eed",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed all changed backup and restore implementation, tests, shared contracts, OpenAPI files, and operator guidance against the loaded Elysia v1 guidance. These changes affect runtime behavior and its DTOs; they do not change agent skills or planning artifacts.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/api/src/domains/backup-operation-lock-holder.ts at 59a5d0317cac6f718546b994820200f1d08d6eed"
+        "Changed: apps/api/src/domains/backup-operation-lock-holder.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/api/src/domains/backup-operation-lock.ts": {
-      "fingerprint": "3023b595898b1d2299ea4ea824633ba2d569f097ed37e6b19eef634aeaa5c87e",
+      "fingerprint": "18f141ea1e2346644469ad5785d8079f6dfaf1587c339b36d56acef34afe6eb7",
       "snapshot": {
-        "apps/api/src/domains/backup-operation-lock.ts": "91e4cf02d337274f406711e83d6a6ccf9fdd3ade8ed6461a93ce3478015a2584"
+        "apps/api/src/domains/backup-operation-lock.ts": "0e3cfec57511924f94e3099c1aa41b5e4fea9e84b290266cefe947dc8fc86316"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: The change is application-specific SQLite/flock process supervision. No registered skill mapping covers this lock domain; the Elysia skill does not prescribe this worker implementation.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/api/src/domains/backup-operation-lock.ts at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "apps/api/src/domains/backup-operation-lock.ts; 9/9 synthetic and existing lock tests passed; 446/446 affected API tests passed; independent read-only review found no blocking correctness or security issue."
+        "Changed: apps/api/src/domains/backup-operation-lock.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/api/src/domains/durable-files.ts": {
@@ -722,15 +721,15 @@
       ]
     },
     "source:apps/api/src/server.ts": {
-      "fingerprint": "e6b39251bf62e3a6ec68e2e47994331fa41276754203e5bcf41c6bcf3bd0c7e2",
+      "fingerprint": "898c8bd053952f50502a382328c1b64ba8653d29edb96596a4535fe0a883f573",
       "snapshot": {
-        "apps/api/src/server.ts": "1f2a4b8dfb72a11c5d1b667ba4a65c0161ad706eac9c955fe0d09a9bc97bc2ea"
+        "apps/api/src/server.ts": "3e4545265671cb6d62767dfc23fa9d6480f5b56d1403c30036a3ff15ceb23a72"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/api/src/server.ts at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+        "Changed: apps/api/src/server.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/api/tests/backup-operation-lock.test.ts": {
@@ -956,15 +955,15 @@
       ]
     },
     "source:apps/web/src/context/AuthContext.crossTab.test.tsx": {
-      "fingerprint": "4d8f690c29c6ce3926b815fecf56f0f490420d8e30124c75281090216779ee9b",
+      "fingerprint": "02a49f7df8f369f90ebf4a9642d5d828695afb20b13293dfea81a487be8aa42c",
       "snapshot": {
-        "apps/web/src/context/AuthContext.crossTab.test.tsx": "bffb343504a778379307a642d7bc7936d23c08c091a34f1435565d4e4632699b"
+        "apps/web/src/context/AuthContext.crossTab.test.tsx": "7faae870efc03a19acd54bd12c6a381911bd19171f830ff529445ad24d4971b7"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/context/AuthContext.crossTab.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/context/AuthContext.crossTab.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/context/AuthContext.tsx": {
@@ -1306,15 +1305,15 @@
       ]
     },
     "source:.github/actions/setup-bun/action.yml": {
-      "fingerprint": "629286bc5298ced294346246abcf5518dfde7f8255be9582e9856a6223dc247f",
+      "fingerprint": "ac9506a048f69cbb6799465e66307d5f0e6f0f139ccd4ba53093ed152e9e665a",
       "snapshot": {
-        ".github/actions/setup-bun/action.yml": "dd35f7e96c0f6d4c2fe9d72f03ab57734a85b00e51a112e32de98964226227d5"
+        ".github/actions/setup-bun/action.yml": "5c45a65cf120d252293fb8ba9804e3eb42fbc57a52c2b01350784e266a3998bd"
       },
-      "head": "5439b4aacb9d81875ba0b3b202e624763ff3a594",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "This Mise configuration change removes experimental automatic Bun dependency setup and documents the existing explicit frozen install task; installed skill guidance does not apply or require changes.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: .github/actions/setup-bun/action.yml at 5439b4aacb9d81875ba0b3b202e624763ff3a594"
+        "Changed: .github/actions/setup-bun/action.yml at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:Containerfile.podman": {
@@ -1330,15 +1329,15 @@
       ]
     },
     "source:apps/web/README.md": {
-      "fingerprint": "5edf67ba34476385c9994f359a57b2d0714f2f6c1ddd79d43c979eccc8e4e914",
+      "fingerprint": "6e194cfd0a482327add5f94d2e06b94d839ad509b915dceef46fdbdb86552f5c",
       "snapshot": {
-        "apps/web/README.md": "2d860f801b8849d46b2cf8802938d393f06edfd962c7a35ec061ac2af36e6068"
+        "apps/web/README.md": "434ce24b8e8d261bcec6cddac1e83064d64b45cccb078d94620649b49bee8f25"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/README.md at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/README.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:docs/architecture/decisions/BUN_TOOLCHAIN.md": {
@@ -1396,29 +1395,27 @@
       ]
     },
     "source:mise.lock": {
-      "fingerprint": "ba1a8ddaf1697fff35533e0a1bf28b2ac286b70ed808932a1e97e1f3fb30c1c5",
+      "fingerprint": "0fe9cbcf8b35beb71fd767848098ec7c1a925e984fa8af2557f73f7bd03d0ec2",
       "snapshot": {
-        "mise.lock": "0284e3c3ec41eb5e5d3f7e5cd0167f56160275ab41aabe90f67b4fffe4592b25"
+        "mise.lock": "fbc029a944589c51f90f95ba2828196b0c6904e569f7c1a2b94b6fb3ebe3b1f7"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "mise.lock was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: mise.lock at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "14db978d79a83d2e4caea78430cd7458ef72f776eb6c5238cc175e5ebae92e77",
+      "fingerprint": "9406c5161625e99cddee2a0f84ea2e1e38c112ef1a5a9d178e0157b2adf42fe4",
       "snapshot": {
-        "mise.toml": "aeab9f1995454d2fd04c2bc95213a822cba577be80fa280a904c74cc96e53ff7"
+        "mise.toml": "9e9c94e76e9bd761365444e353499d06864594fad0dac7519c127bd15b8e2440"
       },
-      "head": "ce0845523ef6e1aba636ad73852316409ab179af",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed ce0845523ef6e1aba636ad73852316409ab179af: this task changes root test/typecheck/build orchestration and its engineering command/testing documentation. The Elysia skill and framework references do not prescribe these root commands; the project source note already defers repository validation to AGENTS.md and docs/guides/testing.md. The _artifacts skill coverage and planning model are unchanged, so no skill or planning guidance update is justified.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: mise.toml at ce0845523ef6e1aba636ad73852316409ab179af"
+        "Changed: mise.toml at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -1496,27 +1493,27 @@
       ]
     },
     "source:scripts/tests/dev-runtime.test.ts": {
-      "fingerprint": "197b05d1e47d077486182dfd6db2c60f7234e093d348b9e0a73f3cff412ca651",
+      "fingerprint": "935b90c2eb120b0f10704159a065ee1b28da638350acfad73251c25ac3ac6be6",
       "snapshot": {
-        "scripts/tests/dev-runtime.test.ts": "7cc1b45e9d4356d4bfb0035d8c516beaf784688ad9b96cfa61f3e5e95142ceba"
+        "scripts/tests/dev-runtime.test.ts": "725b0f0b302107cb39af4748a99988a1f5eea03c6a60c07a2edf11ec9e96046d"
       },
-      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/dev-runtime.test.ts at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+        "Changed: scripts/tests/dev-runtime.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/validate-wsl-bun.sh": {
-      "fingerprint": "32982e405396df3e7667c73d78c0c0a5b3890b7bf13ab6667f85410927bfe6b5",
+      "fingerprint": "864d4261dbcafb78c8e49532a9f1bbb094f572d818ecfb8d0860d338c2418d82",
       "snapshot": {
-        "scripts/validate-wsl-bun.sh": "7f0e455cf85d501b57e916ded55ea69227f347c653227bee255812a8561afe55"
+        "scripts/validate-wsl-bun.sh": "399059408528227851c0cdf7612d49cf9f3a61e66b3477d4706a6ea3e338d72a"
       },
-      "head": "41705fa0748a92c0339165d1e9095b9069b9f636",
-      "outcome": "out-of-scope",
-      "reason": "This file is part of the Bun 1.4.5 toolchain, CI/release qualification, current documentation, or its regression tests; it introduces no reusable agent skill guidance.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Reviewed scripts/validate-wsl-bun.sh in the Bun 1.4.5 change; no Elysia skill or skill distribution update applies."
+        "Changed: scripts/validate-wsl-bun.sh at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/api/tests/backup-retention.test.ts": {
@@ -1533,29 +1530,27 @@
       ]
     },
     "source:turbo.json": {
-      "fingerprint": "23de23fa8846e90721efbecacb4bc83df6a71f16c40510a890badb6d64891e1b",
+      "fingerprint": "e1d09e573893ad30bf2f2b0b6fdc48f896ac64b422fb4cefe934eff583f4b3c3",
       "snapshot": {
-        "turbo.json": "ae1a5e0ea4cd83727b4c34c346abc85ce8b5b0a5720d7811631eb095d229f5e5"
+        "turbo.json": null
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "turbo.json was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: turbo.json at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:PROJECT_CONTEXT.md": {
-      "fingerprint": "43159c1d5e6c21e567d06ec75fd7500771a364b7b22bab0bb670c9a665d37ffb",
+      "fingerprint": "e00c013e48218e46d22135dd4158ef3d9fce0c2bd5be08452c9e0f66c4dc88e0",
       "snapshot": {
-        "PROJECT_CONTEXT.md": "5939a2234780b768878e63a5d44f5760b32050d9456725131699009cece364ab"
+        "PROJECT_CONTEXT.md": "241113cea908bad44b566e999a10acc840f38bcb7639a6e030480fb34eccdbd2"
       },
-      "head": "d3bf0bcb74d5d9099b090a06d1bbd230f7201a24",
-      "outcome": "updated",
-      "reason": "Corrected current technical guidance in PROJECT_CONTEXT.md and added the merged SIMP-01 PR reference in CHANGELOG.md; no agent skill or planning guidance changed.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: PROJECT_CONTEXT.md at d3bf0bcb74d5d9099b090a06d1bbd230f7201a24"
+        "Changed: PROJECT_CONTEXT.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:docs/operations/CI_PERFORMANCE.md": {
@@ -1992,15 +1987,15 @@
       ]
     },
     "source:apps/web/src/pages/AbsenceReasons.test.tsx": {
-      "fingerprint": "2cefd50e414cff9e69cd35c42e22d201c8bb9030a14b67614addc60c344fc0ba",
+      "fingerprint": "1296e9a74e687c063cadc4e44b081596e77425dc8d803e852ceed5d34fb94dd1",
       "snapshot": {
-        "apps/web/src/pages/AbsenceReasons.test.tsx": "33400a1b27bddecdf340bf305ea3fd4f69d72422603cc6c7a672acf3c07c72dc"
+        "apps/web/src/pages/AbsenceReasons.test.tsx": "c6844c65d0183041929f8603b623f9af7608a1f00ba19ff11f0a1aae22f45b60"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/AbsenceReasons.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/AbsenceReasons.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/AbsenceReasons.tsx": {
@@ -2316,15 +2311,15 @@
       ]
     },
     "source:apps/web/src/pages/ExecutiveReports.test.tsx": {
-      "fingerprint": "7d923a80e20a2d20d0cf0545c4a438227f76941f7ad664faf2fb7b1e750e4f0f",
+      "fingerprint": "d4d4499aa1630e5ffab82e7dee4c010d714da692323a0381b6af4e3114af49de",
       "snapshot": {
-        "apps/web/src/pages/ExecutiveReports.test.tsx": "88bfe8c9d3843a0842c10da03a185748663481f7f2422ac360a2299e9b04de22"
+        "apps/web/src/pages/ExecutiveReports.test.tsx": "36cbf2b21a928aeed020f0ca0c2193d3c169ec38cb58475710e3263a1e88f6a1"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/ExecutiveReports.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/ExecutiveReports.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/ExecutiveReports.tsx": {
@@ -2400,15 +2395,15 @@
       ]
     },
     "source:apps/web/src/pages/MonthlyReport.test.tsx": {
-      "fingerprint": "669bb24197707b98d234199a9d9591e967da291ad47e87fb43b5e946d0ec3e05",
+      "fingerprint": "93368b35ba623955eb3d6d361193d16ab408a58320f6c475dced2d38cf11d587",
       "snapshot": {
-        "apps/web/src/pages/MonthlyReport.test.tsx": "8397eba6f5405ae60c4dddfb272121444bf437033d35536c3f3adbd81f215d18"
+        "apps/web/src/pages/MonthlyReport.test.tsx": "725c9021dc2ec886182974518374e928eb342b720c250e9dd49b31df90f05c7c"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/MonthlyReport.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/MonthlyReport.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/MonthlyReport.tsx": {
@@ -2508,15 +2503,15 @@
       ]
     },
     "source:apps/web/src/pages/StaffDetail.test.tsx": {
-      "fingerprint": "578f035bccb90e494918cd1048fb2ed187cf2de8bc97fb15312a0fb163cfa32f",
+      "fingerprint": "8133c673bcdd939b5e451dae4a4ec60e1fabfa9fa5722cb1b5c4b981186a9377",
       "snapshot": {
-        "apps/web/src/pages/StaffDetail.test.tsx": "9819c38c23746082fd153ab2906d4d83bc2280c28fb7f364206de9ff12ef32ea"
+        "apps/web/src/pages/StaffDetail.test.tsx": "34b8f1e94e69c0a6d86f2a45040405b8016351d916f6c4397ea968a6ef073a79"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffDetail.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/StaffDetail.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/StaffDetail.tsx": {
@@ -2580,15 +2575,15 @@
       ]
     },
     "source:apps/web/src/pages/StaffWorkflows.test.tsx": {
-      "fingerprint": "447d9e50ce029b735b9e2461cb3d6d56d25e35be2f31600925eef29b5704d6df",
+      "fingerprint": "a057e1a54eacddd56a65b61aefa75ed4c97d90e640be7d8d2d20c255ad9204d3",
       "snapshot": {
-        "apps/web/src/pages/StaffWorkflows.test.tsx": "6e39d85b5352e690132c99249b93dd9b9689281984a512fc87cf71df7bbc78a4"
+        "apps/web/src/pages/StaffWorkflows.test.tsx": "0235f0f0a5f6ab87bcabd5270db0a992329049d388e5b997db5159b5987aa044"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/StaffWorkflows.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/StaffWorkflows.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/StudentIndicatorInsights.test.tsx": {
@@ -2652,15 +2647,15 @@
       ]
     },
     "source:apps/web/src/pages/StudentUpdatePanel.test.tsx": {
-      "fingerprint": "f2aa2377c7c5889b63bb8df838718818fd4e83b2c95b6a2e7b1b09c2ee0924f6",
+      "fingerprint": "a8b6b45713457d3b9074a342ca9dccfc0b4706ab7bf20b573e22f084e163aea4",
       "snapshot": {
-        "apps/web/src/pages/StudentUpdatePanel.test.tsx": "72b2cfe23de043e8885d46ccbc63f116d65d5587de529b56bcc70f15cebd2717"
+        "apps/web/src/pages/StudentUpdatePanel.test.tsx": "3e5273790b3a38d6f9fb2318f0966acb94a740f12644ec92d6e8eaaf17c9eef8"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/StudentUpdatePanel.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/StudentUpdatePanel.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/TardinessReport.tsx": {
@@ -2688,15 +2683,15 @@
       ]
     },
     "source:apps/web/src/pages/UploadCenter.test.tsx": {
-      "fingerprint": "eab9d31e9564e5e289b8fcd66c7907e27a85d74decafe7fe949778685382a6df",
+      "fingerprint": "a253e549e888084c09d9ac7f6b3123cfa08f83ddabfc139221f40c2f7a21fa14",
       "snapshot": {
-        "apps/web/src/pages/UploadCenter.test.tsx": "e9f8a4a18939190f8709d73db66c9abdefe48f09d5f109a87d73bfc9ae032665"
+        "apps/web/src/pages/UploadCenter.test.tsx": "6049df8c6a5fc79e1e0ac91e9da94026c64ba2aba2acb6b9c0dc0994ded417e4"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/UploadCenter.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/UploadCenter.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/UploadCenter.tsx": {
@@ -2912,15 +2907,15 @@
       ]
     },
     "source:.github/scripts/check-markdown-organization.ts": {
-      "fingerprint": "fb6749a7ba8108de89db2fda1e798b30f169bc15299a5158d04090c93b8d9f11",
+      "fingerprint": "18328a7ab28aab27de29bac2cf5b4a04cd6b0a8b4051d2edbb53f09f3b1a6415",
       "snapshot": {
-        ".github/scripts/check-markdown-organization.ts": "ff79fd79d1fb26d320d4d6bba438539bf5e6e68e04ec5b62866544dc86d65532"
+        ".github/scripts/check-markdown-organization.ts": "e346ee0b1d7da427265ec41a56c5b6c3897e459d32ecae2e7eceddd1a93d6185"
       },
-      "head": "5d50e214c571182e12bb7cf06fd19ede431b4f92",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "The release evidence, status files, documentation checker, AGENTS, CI, and runbook changes do not change Elysia APIs, package skill guidance, examples, or skill metadata; no skill update or sync is required.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: .github/scripts/check-markdown-organization.ts at 5d50e214c571182e12bb7cf06fd19ede431b4f92"
+        "Changed: .github/scripts/check-markdown-organization.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:ATTENDANCE_IMPORT_PREVIEW_DESIGN.md": {
@@ -2938,27 +2933,27 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "b051691840b0b03d9231dc2daa1f78c8e7758234e2a53d79f7a4170b9007063d",
+      "fingerprint": "34d5ac26341c9105459e1778a22ea11d49840497455050f780c83753e04d57cf",
       "snapshot": {
-        "CHANGELOG.md": "c3c48cbab715742c3337ddb83dd16ceb60c05e9c9a6d23428c3d98ac935678cf"
+        "CHANGELOG.md": "61cfa16db0271ec43b711350bf24f6e0a192ff868c9b26f15abb2984767fc7eb"
       },
-      "head": "fdf46bd5550c4870decce6c113365044ad64cc68",
+      "head": "211d18439adae99ab1d3f064d931cdbfbf862511",
       "outcome": "no-change",
-      "reason": "PR #527 adds its assigned number to the existing Loop 05B qualification changelog entry. This does not affect the Elysia skill or Intent guidance.",
+      "reason": "The Docker qualification diagnostic changes add safe failure evidence only; they do not change agent skill guidance or maintainer workflows.",
       "evidence": [
-        "Changed: CHANGELOG.md at fdf46bd5550c4870decce6c113365044ad64cc68"
+        "Changed: CHANGELOG.md at 211d18439adae99ab1d3f064d931cdbfbf862511"
       ]
     },
     "source:COMMANDS.md": {
-      "fingerprint": "0a059e22f397bec035f0bccb04ca2f9fab2ee5f8ef8626494c73c9c18344ffaf",
+      "fingerprint": "3d2d3c8d926bb32855d4af33776496c7c446d6fe446e1ff7c1ce83a53fae52b7",
       "snapshot": {
-        "COMMANDS.md": "94a8fd07e3ba090da1c0bc4c92fdef0f0738d9d3f740d6701830df60b6b4fbcf"
+        "COMMANDS.md": "3b15fb8bb64c5c72141c774bdff3b993251170aca5a85768ba0065c274695546"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: COMMANDS.md at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: COMMANDS.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:ERRORS.md": {
@@ -3266,15 +3261,15 @@
       ]
     },
     "source:docs/architecture/excel.md": {
-      "fingerprint": "f4bff06b548dc11389d7b9e825d291304b9adc32bd4f0dfddba0ee0a5c9edd2a",
+      "fingerprint": "c5a12c72162b912c09f58d0b8eac20567d17aa6094dd41d87b1102006168c078",
       "snapshot": {
-        "docs/architecture/excel.md": "9794713a0a328b9448fefb24cfeafb483c5baae11bf9e5fc667f79efefdd3d8d"
+        "docs/architecture/excel.md": "80e8501be0354bd3645630bc97eb812b69cb0d9e503c14cc2c44549b78fbbeff"
       },
-      "head": "e6923d230e9210143842f1fa3bde4091a0d44766",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "The Inventory XLSX feature follows the existing Elysia and Excel guidance and adds no reusable agent skill guidance.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: docs/architecture/excel.md at e6923d230e9210143842f1fa3bde4091a0d44766"
+        "Changed: docs/architecture/excel.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:docs/architecture/first-run-admin.md": {
@@ -3422,15 +3417,15 @@
       ]
     },
     "source:docs/decisions/bun-toolchain.md": {
-      "fingerprint": "d1886588a998f0a64336df4ca1320950ad102fd60acad84c2a46811c111c4d21",
+      "fingerprint": "860278ba021b51b0c1fbceab7787648db99139d52f9dee2b9e9b81fab6797f6f",
       "snapshot": {
-        "docs/decisions/bun-toolchain.md": "0eceb563c6b51640e2e6e82edb45431d7ddb6a155bce1b42be4c859baf4948f1"
+        "docs/decisions/bun-toolchain.md": "c0ed6bcb0da95d752473142bf8c0c33453a93e5a01adb0fc51408b071aeea3be"
       },
-      "head": "80755e88efdceb210a36f41e7a226993ee7b4e75",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "mise dependency setup and hk platform-support documentation only; no skill guidance or package metadata is affected",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: docs/decisions/bun-toolchain.md at 80755e88efdceb210a36f41e7a226993ee7b4e75"
+        "Changed: docs/decisions/bun-toolchain.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:docs/decisions/documentation-system.md": {
@@ -4000,15 +3995,15 @@
       ]
     },
     "source:docs/guides/offline-install.md": {
-      "fingerprint": "f76110966472b93a0956338144b7ac525039bcd4ec163c226ae041a219ffc415",
+      "fingerprint": "3052b77fce6bd5bb773bfcbc3afec00e1f8ba48eedba1dd6c03c1f9cfbbea954",
       "snapshot": {
-        "docs/guides/offline-install.md": "a23006a6a65e87296a28084e9a45ad40e27f655e5c6b84765d6e1d89e5ba9a1a"
+        "docs/guides/offline-install.md": "e586869223928a71761bb1a7d45033236d9313f7a11fc472c162bf4a431a9d6d"
       },
-      "head": "3747b3dde93a843d857c3c30d5cceafa0823673b",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "SIMP-03 updates only engineering status and source references; the Elysia skill and planning guidance remain accurate, so no skill content change is required.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: docs/guides/offline-install.md at 3747b3dde93a843d857c3c30d5cceafa0823673b"
+        "Changed: docs/guides/offline-install.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:docs/guides/real-case-review.md": {
@@ -4428,29 +4423,27 @@
       ]
     },
     "source:docs/reference/ci-performance.md": {
-      "fingerprint": "6def327e2ee35441689e5e51d2ed7d7e61944b5e101cc9d11a0d5ea7701d8c5e",
+      "fingerprint": "a80f420579c3a2c54517151e5cc8637f20e44c01d248aee077ef528e7606dc23",
       "snapshot": {
-        "docs/reference/ci-performance.md": "ca246a30f57e12da4e4c3a110c2554f1d6bae8d2c69ca57b3305f0f98b5a8f1c"
+        "docs/reference/ci-performance.md": "008fc9a0394e7cd67469ec861a8a102285285cf4bb169e5a8ad547be425292f9"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "docs/reference/ci-performance.md was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: docs/reference/ci-performance.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:docs/reference/dependency-audit-exceptions.md": {
-      "fingerprint": "2af1fdfb5d313da9d11f4b71b59900aa2ff4f8c24e967e3ebe2803bdb8b93987",
+      "fingerprint": "f3905d3f2f7890fa9604a382132857fe6a39a09040e513046ab454b14aa994f6",
       "snapshot": {
-        "docs/reference/dependency-audit-exceptions.md": "8adef3f5ef7540332d354fb6b566f7a3fa79bc2acf9262db141c7d26a12ce0f5"
+        "docs/reference/dependency-audit-exceptions.md": "6c4c5ba77ef59b7796a8fa43498c7c4a31bab89e822a35d4764b99040d723847"
       },
-      "head": "2f1b6d01ddb6e8d1de89a59dc916af98f510b9f1",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "This branch only records protected-main Docker candidate evidence and production gates in existing operations and status docs. It changes no API behavior, Elysia examples, authored skills, or planning artifacts, so existing ElysiaJS guidance and planning records remain accurate.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: docs/reference/dependency-audit-exceptions.md at 2f1b6d01ddb6e8d1de89a59dc916af98f510b9f1"
+        "Changed: docs/reference/dependency-audit-exceptions.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:docs/reference/employee-management.md": {
@@ -4803,15 +4796,15 @@
       ]
     },
     "source:docs/runbooks/ubuntu-server-deployment.md": {
-      "fingerprint": "763a81db58ed2a615dc04354fad0b6c45e9a3456245c85822bcb5e5c99071ba5",
+      "fingerprint": "04430e2db0d2e08773d54bd0d44daaa0880de55563b0e5c88e0c889fa1a41284",
       "snapshot": {
-        "docs/runbooks/ubuntu-server-deployment.md": "10dabe62ef15113997a4f162af0f9553bdb40ea7693b0e5cc53e9a68fdf2fc2a"
+        "docs/runbooks/ubuntu-server-deployment.md": "10bf2d0750970fd501034da66699f88d2333f3dc5391644ce11086e54f87349f"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: docs/runbooks/ubuntu-server-deployment.md at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: docs/runbooks/ubuntu-server-deployment.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:docs/security/ROTATION_RUNBOOK.md": {
@@ -7007,17 +7000,15 @@
       ]
     },
     "source:scripts/local-feedback-loop.sh": {
-      "fingerprint": "387525056bc8fe7d66aa9726660c00bc10c6a78209649527a2f6bd5661e65604",
+      "fingerprint": "890e5d97bb0de07984de8fcbad01731ad6782d88feb6eae56df0e335d4418a3f",
       "snapshot": {
-        "scripts/local-feedback-loop.sh": "728f82471863399a5840cba04082511aec557b08fe13da20d51a02fd6dd45ed3"
+        "scripts/local-feedback-loop.sh": "32904064394f27aa0ff79003158a4c646eef2759682b37695838629f39efd73e"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "scripts/local-feedback-loop.sh was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/local-feedback-loop.sh at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/test-scope.ts": {
@@ -7033,15 +7024,15 @@
       ]
     },
     "source:scripts/tests/test-scope.test.ts": {
-      "fingerprint": "ad055306ad4f6072e312e54a157d79287dc54ff6c38bed14ee0718f898ebfb61",
+      "fingerprint": "553342d74a1a530c15014c87322c7b4d67e84e8e8da57d43af07b86e9c00a93a",
       "snapshot": {
-        "scripts/tests/test-scope.test.ts": "1cd63246f0d2a74273d8e25addbad5d36d2083fcadfb09677b0bdb49cb14a971"
+        "scripts/tests/test-scope.test.ts": "8dde2edea034dc9ec97c75e16d9da668fa1e506fa451d5b15afaba81023cc932"
       },
-      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test-scope.test.ts at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+        "Changed: scripts/tests/test-scope.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/components/AppShell.auth-transitions.test.tsx": {
@@ -7057,17 +7048,15 @@
       ]
     },
     "source:scripts/check-pre-push.sh": {
-      "fingerprint": "edb261d9a61efc623fe06de6b113187b4ebc25696de617f9dfcb3384a3700f12",
+      "fingerprint": "9fc332d2a4626a5c1e960f4832fc4d6842b5c7c08bb7cbd92abe4d48ab292a59",
       "snapshot": {
-        "scripts/check-pre-push.sh": "49dc8fb00214c13d98e24d05c6ff95e88a76fd687e90a287fe0dba36d8d67073"
+        "scripts/check-pre-push.sh": "9ca2fc0c81232f07d0ccdf01cbff92fe9f6207a3443c5ef8b91acd2aa6ea636a"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "scripts/check-pre-push.sh was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/check-pre-push.sh at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:.audit/dependency-optimization.tsv": {
@@ -7131,15 +7120,15 @@
       ]
     },
     "source:.gitignore": {
-      "fingerprint": "1dbd92df4df7fa6f631afd7ff51d854de42ae870e3a2e67492c1fc23dd83e65a",
+      "fingerprint": "cf6b679d29b003dac6fae63bce25625ef70b87bd33284b0cdb848734ceb4125a",
       "snapshot": {
-        ".gitignore": "e77b0a77ff5c4a6bdc4af89522390d994b6cf78847b7f4d61f8dfd1c7b88061a"
+        ".gitignore": "993c38f0a81cb34a789d51c87d1c5f22d7eaa37849610f7c44b255f8d74b192f"
       },
-      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: .gitignore at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+        "Changed: .gitignore at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/api/src/security/http.ts": {
@@ -8267,27 +8256,27 @@
       ]
     },
     "source:apps/web/src/pages/AttendanceCorrections.test.ts": {
-      "fingerprint": "fa92f2531abd2a1365c6f70cb2083a3f15d4705cd70b254b4ed63000bd02c1d5",
+      "fingerprint": "655c312ab3372231bbcde51fff4396bd728f1f3128cbc7163c081b6a9685466b",
       "snapshot": {
-        "apps/web/src/pages/AttendanceCorrections.test.ts": "b6374b0405536d45cdf8fca0413ab2d9365019d05e0a6c594fc54897608b837e"
+        "apps/web/src/pages/AttendanceCorrections.test.ts": "b1bee6dd5564c696c4cc4f50ac2fb810d4b13bfff18fa6d0bcae512c91322050"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/AttendanceCorrections.test.ts at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/AttendanceCorrections.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/AttendanceReviewSafety.test.ts": {
-      "fingerprint": "847d359a53858588cd71bd0c8534d0414be7ff2478755a858b2e5fcec9c8b592",
+      "fingerprint": "eabf6bfe82fc4393a86ee36fd1492376f03f6199ec882320ff22f5c6c99e74d5",
       "snapshot": {
-        "apps/web/src/pages/AttendanceReviewSafety.test.ts": "0723152fa0e08f108a137871f3327d66e6066d5fe3f0744391bde51a899b24a9"
+        "apps/web/src/pages/AttendanceReviewSafety.test.ts": "3f6a55702d516c1d5408d781de78eae7e3c13ce8ce8f6f2e43f27523e301b90a"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/AttendanceReviewSafety.test.ts at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/AttendanceReviewSafety.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/HebConfig.tsx": {
@@ -8327,15 +8316,15 @@
       ]
     },
     "source:apps/web/src/pages/HebConfig.test.tsx": {
-      "fingerprint": "a91ed0fe7df9c9779c43ea63c6a22a82de655b4673862aa046840a5fbe2d3db3",
+      "fingerprint": "b81e72c2591ac61153f950c1d74cdcced9fde832c7cfa320c272c953e88835c2",
       "snapshot": {
-        "apps/web/src/pages/HebConfig.test.tsx": "09e6b5ebc4e9c681a250e551d79ee7be3203506f55df155a76fe81f37d463425"
+        "apps/web/src/pages/HebConfig.test.tsx": "d6e10f0930947a9957f70e9705e138426879fbc87d38a6a983b6243606363488"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/pages/HebConfig.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/pages/HebConfig.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/pages/LegacyApiRoutes.test.ts": {
@@ -8363,15 +8352,15 @@
       ]
     },
     "source:scripts/test-tier.sh": {
-      "fingerprint": "82e2c03f5085830dbe9b85f84e8a3e72f573c9b974205fd454fb7a878151bac3",
+      "fingerprint": "71c3a18248de154c10760249da6cb89de6b74990fcec78000d118c993c1677e9",
       "snapshot": {
-        "scripts/test-tier.sh": "2bc83b99b73a4625167e93db8e44191d59b554ea525c717dca9805c335961e20"
+        "scripts/test-tier.sh": "9942087990f5c2a07676585f399442abc8fd06b08de7fb888e73a62382b9aee3"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/test-tier.sh at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: scripts/test-tier.sh at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/api/src/domains/upload-conflicts.ts": {
@@ -9037,15 +9026,15 @@
       ]
     },
     "source:scripts/check-architecture.ts": {
-      "fingerprint": "255ef5f44bfa38d97ef1ecd8cae5ae5c285e9351c7a46510f1bbc0e372eaf50b",
+      "fingerprint": "36da1c3c4b8d2296789cd2d1da245917f52a8a51ab8d5e1f1a0b801b8ced335e",
       "snapshot": {
-        "scripts/check-architecture.ts": "7badad7ca56628c5b2d720da70669bee9cecc3b64a7b15402dafa2914604a46d"
+        "scripts/check-architecture.ts": "c9ef22bcc2263fd1641dba35cd950b27788aa6c65e9e9ed258a5631189975582"
       },
-      "head": "f65a88e78f33ac634f12ad061e3024d47ad1ed5f",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Standardize direct TypeScript dependencies on 7.0.2 with CI minimum-version enforcement and isolated architecture checker compatibility without affecting skill guidance",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/check-architecture.ts at f65a88e78f33ac634f12ad061e3024d47ad1ed5f"
+        "Changed: scripts/check-architecture.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/tests/architecture-fixtures.ts": {
@@ -9493,15 +9482,15 @@
       ]
     },
     "source:apps/web/src/components/ChartMonthly.tsx": {
-      "fingerprint": "664c657ad7f08eaa7481585244984eea66f9a19eca12f85cc062f59047146fea",
+      "fingerprint": "03d6d48fde7bbbd6f0bbc9068bdf137c12a41dec1203467e689a7c9ee1464273",
       "snapshot": {
-        "apps/web/src/components/ChartMonthly.tsx": "29b81fdd47a9be032494e5c264b915ae9902af277edac3501d14a8dab2cdddfa"
+        "apps/web/src/components/ChartMonthly.tsx": "b61802705a92a36786c06183b1ea857adcd4e129863faa5c47d3a4fbce4ed432"
       },
-      "head": "039c44449118797c4f20b29419e63367722150d2",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the C9 changes against current skill and planning guidance. Elysia remains v1.4.29; the C9 changes do not introduce new Elysia API patterns, and the existing skill directs v1 users to the v1 docs. The included examples validated. No new skill batch or planning artifact update is required; no guidance change is indicated.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/components/ChartMonthly.tsx at 039c44449118797c4f20b29419e63367722150d2"
+        "Changed: apps/web/src/components/ChartMonthly.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/components/enrollment/EnrollmentPanel.tsx": {
@@ -9625,15 +9614,15 @@
       ]
     },
     "source:deploy/podman/Containerfile.api": {
-      "fingerprint": "7e5126386f7c2e7f21912c08e4c5e912232519c39ae325614372e95d6c09d26f",
+      "fingerprint": "a4134ab71bc41ef71bdacfa55606818246dfc912012b8ddadf1b2402918a7568",
       "snapshot": {
-        "deploy/podman/Containerfile.api": "baca8180e3f8c291ad6dc0afb37f8b94f5ea272e6e46673d2e69b4a603e9fa55"
+        "deploy/podman/Containerfile.api": "6da0e2f1de07dca4859d6f3dcdd5d8e060689bcf66544072c80b52913cfd74d6"
       },
-      "head": "7aee8860d22284cbc11ed5cf5603739cd1cb3e92",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Prune dev TypeScript binaries from production API container; no skill documentation changes needed.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: deploy/podman/Containerfile.api at 7aee8860d22284cbc11ed5cf5603739cd1cb3e92"
+        "Changed: deploy/podman/Containerfile.api at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:deploy/podman/api-healthcheck.sh": {
@@ -9808,15 +9797,15 @@
       ]
     },
     "source:scripts/check": {
-      "fingerprint": "9002a1c447300133b3cfdbf2f20f6755b24d2fff53a17ffb9105afb334d99ef0",
+      "fingerprint": "162fbe0908cf37cdc0daf7d0cbfd875a8b243716bc7c9f70c06126e498226a19",
       "snapshot": {
-        "scripts/check": "b654418ee4a7bf07890ba1bbfdbde7f9047b61e7fce0defd9e87099d72538f89"
+        "scripts/check": "1c8bb9bccf29135e42059ab126437e38619f105ddb075e2bb4eb4e78c863e299"
       },
-      "head": "90bc978616b2b2d4219d0c67ee098455a468c4aa",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "This scoped change only wires existing Docker deployment and recovery tests into CI and local checks and adds a loopback health responder to one test fixture. It changes no Elysia behavior, skill examples, or maintained engineering guidance; the CI, script, changelog, and test paths were reviewed as test plumbing.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/check at 90bc978616b2b2d4219d0c67ee098455a468c4aa"
+        "Changed: scripts/check at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/dev": {
@@ -9868,27 +9857,27 @@
       ]
     },
     "source:docs/runbooks/release-bundles.md": {
-      "fingerprint": "a2c05accaf6f7ee1f7a2210abb5e8aae18005270f96553b8dc1af4c3a5bfa535",
+      "fingerprint": "25b38af00b2ac2c142f98ab31c413a233d0bf751881632ba50ad247bbd57b7b5",
       "snapshot": {
-        "docs/runbooks/release-bundles.md": "93c9514f2e41c91458fab8e1b2d003c715965aa740d0aab5c4a32c4fa94a4fd1"
+        "docs/runbooks/release-bundles.md": "8c14c21d0653087766c0e9c576e6e39990c1f718b5f7b09276cd5dd6aaca5b19"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: docs/runbooks/release-bundles.md at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: docs/runbooks/release-bundles.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/release-bundle.py": {
-      "fingerprint": "bd84d46d23ceb630da116fb8597449b95d262a6ddbf94c37a93f3326f9fd932d",
+      "fingerprint": "932389676aeb7954cc7fadc9b80bd9463bee388aae08c9efaf4aef2381c3dc81",
       "snapshot": {
-        "scripts/release-bundle.py": "325d1a780a9671e9939616fbc24ca42dbcaaaff0a95200ab091b4c16624959a1"
+        "scripts/release-bundle.py": "c73e13997efd8bff3f9f24517ae81329667a43cca4d9a49baa602b3502659e28"
       },
-      "head": "35277c94894cc712d2497b196c1a8f22c0edaddc",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed all changes against the Elysia skill and planning records: this phase changes Docker packaging, release qualification, and deployment operations only; those artifacts remain applicable. The OperatorOS deployment and maintenance runbooks were updated directly for the new image and offline CLI boundary.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/release-bundle.py at 35277c94894cc712d2497b196c1a8f22c0edaddc"
+        "Changed: scripts/release-bundle.py at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/test-release-consumer.sh": {
@@ -9906,15 +9895,15 @@
       ]
     },
     "source:scripts/tests/test_release_bundle.py": {
-      "fingerprint": "8a3f4a54ceb2e747d97439dff010f79729a9625cf7e6beda9b92e730d14f1c68",
+      "fingerprint": "066091ba0e3188d951b980b3c2064081e919368dd2644041d20b19a6b8e41c6f",
       "snapshot": {
-        "scripts/tests/test_release_bundle.py": "ced33d5165386b9175ae41e79254c418ca0b250230b6cdfdaeddf9483af21c9c"
+        "scripts/tests/test_release_bundle.py": "2454608cb53314d9332e6ad0d5e81c8cbfc338cfe0eed8ebdcbde0f2595ab85a"
       },
-      "head": "13709e90e6fc019934d9c2bc60913e8b798735fa",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed all changed files; this CI, Docker scanning, tests, and documentation change does not alter Elysia skill guidance or planning/skill artifact records. Intent validation passes, and no skill or planning metadata update is applicable.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test_release_bundle.py at 13709e90e6fc019934d9c2bc60913e8b798735fa"
+        "Changed: scripts/tests/test_release_bundle.py at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/lib/cn.ts": {
@@ -10162,29 +10151,27 @@
       ]
     },
     "source:scripts/check-bun-sqlite-runtime.py": {
-      "fingerprint": "7bb1fc03aa56f922969e03bce7ca7ec41797f091211c1605fd665a5d619b2b52",
+      "fingerprint": "0740ee974060bb3ad9fee67c4328c706924de8adeb9beeb847a44fdfa53e5174",
       "snapshot": {
-        "scripts/check-bun-sqlite-runtime.py": "3ff2544ed8908a44940af0184c272668ad25f862407d1de8a122f0e6fcbc827b"
+        "scripts/check-bun-sqlite-runtime.py": "43995f6d044a6b188580a29fe9208682a5a71b604c3a0100a3fcdc11ee1aa3be"
       },
-      "head": "d5fc69965627dd52803a497b1d744e6fc4d3f7ec",
-      "outcome": "out-of-scope",
-      "reason": "This Docker qualification or backup-containment change is outside the registered Elysia framework skill scope.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Diff: scripts/check-bun-sqlite-runtime.py",
-        "packages/agent-skills/skills/elysiajs/SKILL.md is unchanged"
+        "Changed: scripts/check-bun-sqlite-runtime.py at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/tests/test_bun_sqlite_runtime.py": {
-      "fingerprint": "cd0706d08fd11354dc060eaad65b52cace3732e45d984684acdd9c208db0fcf2",
+      "fingerprint": "086d5031c184825cdfd9dff71bfe9f7708f968833198778410e32ed8e376036c",
       "snapshot": {
-        "scripts/tests/test_bun_sqlite_runtime.py": "cf73b012f9921067b85a05fdaf94feedd0eeea34e60810a0698f9298472b6eb0"
+        "scripts/tests/test_bun_sqlite_runtime.py": "34b34472d083958f182b3873c3572317e1593902ac5da7dd5d55c0d89f9f8eab"
       },
-      "head": "d5fc69965627dd52803a497b1d744e6fc4d3f7ec",
-      "outcome": "out-of-scope",
-      "reason": "This Docker qualification or backup-containment change is outside the registered Elysia framework skill scope.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Diff: scripts/tests/test_bun_sqlite_runtime.py",
-        "packages/agent-skills/skills/elysiajs/SKILL.md is unchanged"
+        "Changed: scripts/tests/test_bun_sqlite_runtime.py at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:DECISIONS.md": {
@@ -10224,39 +10211,39 @@
       ]
     },
     "source:scripts/record-embedded-runtime.py": {
-      "fingerprint": "a05b7145b6e5edbe3a9a51bc138d56154527e86fa182ffe2f4768659af648366",
+      "fingerprint": "e55db8ddb8b1b2d847549e41daaae0a0585db083e6d24385b4e20c50b5bbcb0a",
       "snapshot": {
-        "scripts/record-embedded-runtime.py": "3057f4c27aae512bef52701e8d4f20c6e64d2223271c42d5bc802ce3739ac7c9"
+        "scripts/record-embedded-runtime.py": "82128b1ee13e6d3ae5d4c258bad29fdfc9bbed25b50dee23243beddcb785b26e"
       },
-      "head": "41705fa0748a92c0339165d1e9095b9069b9f636",
-      "outcome": "out-of-scope",
-      "reason": "This file is part of the Bun 1.4.5 toolchain, CI/release qualification, current documentation, or its regression tests; it introduces no reusable agent skill guidance.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Reviewed scripts/record-embedded-runtime.py in the Bun 1.4.5 change; no Elysia skill or skill distribution update applies."
+        "Changed: scripts/record-embedded-runtime.py at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/tests/test_embedded_runtime.py": {
-      "fingerprint": "23931ef08aff58039c6ae55d8ac56a2e4e67c11a3aeabbeb50e9164fafdeb765",
+      "fingerprint": "c2fd17852377a58b6f4cd1501912d4091ec86ab205a556e131b6ea5df4c05fe2",
       "snapshot": {
-        "scripts/tests/test_embedded_runtime.py": "7f861ae8c46982c1f8f9cc95a5e7b91744dbbaf96f2ddf12a8f3cfd1f5ad0db3"
+        "scripts/tests/test_embedded_runtime.py": "a676bf7655c3e0183a510ec81dbd663a18d1c0d25eed1a10f0088dbf11e167bd"
       },
-      "head": "41705fa0748a92c0339165d1e9095b9069b9f636",
-      "outcome": "out-of-scope",
-      "reason": "This file is part of the Bun 1.4.5 toolchain, CI/release qualification, current documentation, or its regression tests; it introduces no reusable agent skill guidance.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Reviewed scripts/tests/test_embedded_runtime.py in the Bun 1.4.5 change; no Elysia skill or skill distribution update applies."
+        "Changed: scripts/tests/test_embedded_runtime.py at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/tests/e2e-workspace.test.ts": {
-      "fingerprint": "f222a97e74d45baa47e5a21f334fe60558bc118e6c5303ce83fb43a4a663ff8f",
+      "fingerprint": "91222f91cef569afb9a7eb57db55f5c675c06634d97cdfb8a6c38e19aec04a59",
       "snapshot": {
-        "scripts/tests/e2e-workspace.test.ts": "d464db60ba2d3562fe00f4c55a8a524dcb14a508c7a91033a0f9db347399f440"
+        "scripts/tests/e2e-workspace.test.ts": "58b9f86a1be92d719bb14a0e203d7cd4002f02f03fc4ef743beb750274419652"
       },
-      "head": "211af06f913725a9c7570941248b69b0738e57a0",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Authenticated the existing pinned mise asset request with the workflow read-only token and documented current CI and Gate E evidence; no skill guidance changed.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/e2e-workspace.test.ts at 211af06f913725a9c7570941248b69b0738e57a0"
+        "Changed: scripts/tests/e2e-workspace.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/api/src/auth/password.ts": {
@@ -10761,16 +10748,15 @@
       ]
     },
     "source:docs/decisions/docker-compose-deployment.md": {
-      "fingerprint": "55ce0a4c6761a263ca5e4ab7ceeb160630426314c1757d5caa18d97e9bfa60e3",
+      "fingerprint": "69b095be9f9278a3bba3688e41376b8e1153dbbac1341f28f93027e9f3f7a06a",
       "snapshot": {
-        "docs/decisions/docker-compose-deployment.md": "c21a24c8215737ac12283419bca6710db937d4952309165580ca9ebe804fe69e"
+        "docs/decisions/docker-compose-deployment.md": "41831cb7874a1608011f36001e061c6a0e3c73dc82921e9576a82f8c96657465"
       },
-      "head": "ae3963c857d2fc6b3d397892850d71273e2dca9e",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Merged review record. Branch review: Reviewed the CP06 identity and storage-access source changes, deployment checks, related tests, and the API private-temp-root CI fix. These changes do not alter the mapped Elysia authoring guidance or planning model, so those artifacts remain accurate. Preserved main PR #488 and #489 changelog entries, API and Caddy BusyBox pins, and candidate qualification assertions. Evidence: API suite 570/570, candidate qualification 31/31, and web build passed; final pre-push checks will rerun on the merged tree. Upstream review: Caddy container and candidate qualification updates; no library/API contract or agent-skill guidance changed.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: docs/decisions/docker-compose-deployment.md at ae3963c857d2fc6b3d397892850d71273e2dca9e",
-        "Changed: docs/decisions/docker-compose-deployment.md at 7c9b4934902d7da0446145fbb4383bf7653f697f"
+        "Changed: docs/decisions/docker-compose-deployment.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/check-backup-dir.ts": {
@@ -10787,15 +10773,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "9a68e4a5b06ddcadd4ff39dbbe0308e6a3e99e70bb93cc5e55bd4ed769cd77b9",
+      "fingerprint": "4d3944365b5fbe5a920bf74a34fe66fe02551c8d977e010bdc32c69f592306ca",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "5dad68d81662bff8f5682f53f2baf0b1389259e95c6514ddf9d7bb89064cc0d6"
+        "scripts/docker-candidate-qualification.py": "35f52a0f086eac8db3da9b35e31160f436ee85d8707b70c4d718b400cf8307ea"
       },
-      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
+      "head": "a991cfd0f4b30c0dd60462fad8e560e1ef0219ce",
       "outcome": "no-change",
-      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
+      "reason": "The Docker qualification fixture keepalive and regression test fix Bun 1.5 timer shutdown behavior only; no agent skill guidance or maintainer workflow changes.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
+        "Changed: scripts/docker-candidate-qualification.py at a991cfd0f4b30c0dd60462fad8e560e1ef0219ce"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10812,39 +10798,39 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "518956d30f307d7084a8c2846a6ef3c80ca41f804ea91cf833eb8bcdaf1b4481",
+      "fingerprint": "5e9136aab93035e15cc888b651503cca0dc26e7c5c1d656ebe1e982a95449223",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "319f355e7212228bbf4055d782d6e9aa91a3925c04529536958a8f9a09b6dc25"
+        "scripts/tests/test_docker_candidate_qualification.py": "3375420ac00ca95d2d4cc034a67fac423c5eed0df729af740a94b72951544e6e"
       },
-      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
+      "head": "a991cfd0f4b30c0dd60462fad8e560e1ef0219ce",
       "outcome": "no-change",
-      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
+      "reason": "The Docker qualification fixture keepalive and regression test fix Bun 1.5 timer shutdown behavior only; no agent skill guidance or maintainer workflow changes.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at a991cfd0f4b30c0dd60462fad8e560e1ef0219ce"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
-      "fingerprint": "eabb8a2a000ebf2512c44f0b758b8f7cc93a711ce5dd434e9b1db701b683d271",
+      "fingerprint": "b8252062629781694c13d78216c5478e5bb7aa990f89e61997515eba7bf3d02c",
       "snapshot": {
-        "scripts/docker-candidate-release.py": "675fa338ce3840a399b5492f52b5796e92405008c74bfd2f225b74366c9d1843"
+        "scripts/docker-candidate-release.py": "54f0860ff54bf16b07eb564cc236cb57eef6605bb230b72a0664e210b70f1bd2"
       },
-      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-release.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
+        "Changed: scripts/docker-candidate-release.py at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/tests/test_docker_candidate_release.py": {
-      "fingerprint": "53dcbe10579168318d9b8ad1b9379c4dab57e42475cce70477ed2cb0944b6a61",
+      "fingerprint": "f73b764f9c2781a2c778d32b7da360e2de624e426d5e664a9a5b3706b35c8600",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_release.py": "a572058ec9915c8849079fe4cf1876f32269bfbadda2431fd6d9ca4812c68770"
+        "scripts/tests/test_docker_candidate_release.py": "5eca8c5d4f6fb96e9b22c64769cf8d7f30f3e3888c27ba260acc7ad2a04c6d72"
       },
-      "head": "8f514fe2d65a5aecf9cd4d658987cc4f78d158cc",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "This fix updates only Docker candidate qualification scripts and regression tests so historical S60 pre-upgrade status uses the candidate's current schema CLI expectation and validates its ledger and forward-migration state; no Elysia or agent skill guidance changed.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_release.py at 8f514fe2d65a5aecf9cd4d658987cc4f78d158cc"
+        "Changed: scripts/tests/test_docker_candidate_release.py at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/api/tests/academic-analytics.test.ts": {
@@ -11114,17 +11100,15 @@
       ]
     },
     "source:oxlint.config.mjs": {
-      "fingerprint": "c959c7ad4693038c61afd60b3db7e263ec64f23e4909c64e007475b6d03419db",
+      "fingerprint": "533ca14d8e0e26900d26e47fdc784a0a36c6f1059284126acd7ca3cf7e0507e9",
       "snapshot": {
-        "oxlint.config.mjs": "e33c0148a0c91826b25af68eb009845948449f58d57f905ccbfa0a744b997ba7"
+        "oxlint.config.mjs": null
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "oxlint.config.mjs was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: oxlint.config.mjs at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:packages/config/eslint/README.md": {
@@ -11142,137 +11126,123 @@
       ]
     },
     "source:packages/config/lint/README.md": {
-      "fingerprint": "af5bba66cdd4e92d3df4dd7adb45e05300948b9159b87a2c5c16c1184258e246",
+      "fingerprint": "ae7bae61aa2fe1d7bd4682dc57e919ac7c6ddfa9e5f878b1367c41a3d7c6345a",
       "snapshot": {
-        "packages/config/lint/README.md": "156590eb1abeb17ae950ac880ab4004f3205352c03ba00643fa6cae624cfdf14"
+        "packages/config/lint/README.md": null
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "packages/config/lint/README.md was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: packages/config/lint/README.md at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:packages/config/lint/boundaries.mjs": {
-      "fingerprint": "7485d1d38e207834fd127346ec2b33b5c5b40bb0ee3a978b5328d5612ad45918",
+      "fingerprint": "f15eecee141584bf1368544aef1d2ae3fdae4760d2f0612452b856632bdaad35",
       "snapshot": {
-        "packages/config/lint/boundaries.mjs": "04fdedcb482c4782ad083edc2825f842a41d85831e2f08647d916eb67252477f"
+        "packages/config/lint/boundaries.mjs": null
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "packages/config/lint/boundaries.mjs was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: packages/config/lint/boundaries.mjs at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/check-affected.sh": {
-      "fingerprint": "55a64558e0c7f8a0545819c3ecd869f6181b7d1d5983e4c6c3519ac524e7207b",
+      "fingerprint": "d9ded122c3086a61697d56d11d25726fb61a70d53cccb15ed364874e9dfc3c2a",
       "snapshot": {
-        "scripts/check-affected.sh": "67138185b29f96cb3905fa3136d7be3333bf62d230c9b69593b2940a9047839b"
+        "scripts/check-affected.sh": "d29c7b39b5c5668b42f43e605e3890dc1c6c65362acded017088d44165bca4c7"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "scripts/check-affected.sh was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/check-affected.sh at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/test-turbo-invalidation.ts": {
-      "fingerprint": "30824262ba50e0cc5ebf1d49368550e603cef46ac3e4e5f532e4c237927c4eaa",
+      "fingerprint": "1be3531cd40bef1d10bc16f2dad206d74b71a9ce27f04dde58ea543d863bd101",
       "snapshot": {
-        "scripts/test-turbo-invalidation.ts": "d0c78b4c012d27c858aed9f21470a1c9f81ffd89dfec3919b4fe69c0620f5c95"
+        "scripts/test-turbo-invalidation.ts": null
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "scripts/test-turbo-invalidation.ts was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/test-turbo-invalidation.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/tests/check-affected.test.ts": {
-      "fingerprint": "873cb4735c028abffb388995530ac111aa568c04ba986f317343d47e63c6a7d8",
+      "fingerprint": "80d8a9121a7ab6041314e8a917eacad43ace652c7a14bc8caddcc8a6da861a67",
       "snapshot": {
-        "scripts/tests/check-affected.test.ts": "c61e0ad4ad20a3db49f76e97cf6b7505efe6e09011140f2484cfa65c711fd562"
+        "scripts/tests/check-affected.test.ts": "f515595e47e272285efcc9ee00a40131da94f3634e174b4ef618ceebbe4d881c"
       },
-      "head": "bec6ea64fda2802ad506d79ba4dbd2d8ff5be61d",
-      "outcome": "out-of-scope",
-      "reason": "This regression test verifies that the repository affected-check script ignores inherited real-repository Turbo base/head variables when testing synthetic Git repositories. It changes no Elysia framework behavior or backend guidance and does not warrant another library skill.",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "scripts/tests/check-affected.test.ts was inspected; the helper clears TURBO_SCM_BASE and TURBO_SCM_HEAD before invoking the disposable-repository fixture.",
-        "With the pre-push base/head variables set to fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9 and bec6ea64fda2802ad506d79ba4dbd2d8ff5be61d, bun test scripts/tests/check-affected.test.ts passed all 8 tests.",
-        "packages/agent-skills/skills/elysiajs/SKILL.md and its route-testing reference remain unaffected."
+        "Changed: scripts/tests/check-affected.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/tests/typecheck-tsrs.test.ts": {
-      "fingerprint": "051b6d0d23c30fab4acf4ca4efda7c8d6bcaef2e8bdc0d6ccf66b44b31dbf819",
+      "fingerprint": "f9721309632b3ab7c92c64e2a6a4230a55752ef100962b9dbf56148b98f5355c",
       "snapshot": {
-        "scripts/tests/typecheck-tsrs.test.ts": "92808416c754e722f66a2d27cb511bfc7ab9f1f059f4986653faa64684d1f4e1"
+        "scripts/tests/typecheck-tsrs.test.ts": "d789323efe90562fa69d334c3128326ba77312f69fbc1a302ca90b6e7dec8284"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "d1664673dd8941181d3462ab289a08f397314115",
+      "outcome": "no-change",
+      "reason": "The TSRS launcher change is tooling-only: Bun now runs the existing TSRS package CLI directly, and focused tests verify exit-code mapping without Node. It does not change Elysia guidance or skill metadata.",
       "evidence": [
-        "scripts/tests/typecheck-tsrs.test.ts was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/tests/typecheck-tsrs.test.ts at d1664673dd8941181d3462ab289a08f397314115"
       ]
     },
     "source:scripts/typecheck-tsrs.sh": {
-      "fingerprint": "0123161d4b2fbfe96cb1403387c945e3194a34ae562faaa0e9480a0af863f254",
+      "fingerprint": "56d6181a74cff710a0e867974fa1220c60be9f33fd644b73609d7c3a0ca0ec01",
       "snapshot": {
-        "scripts/typecheck-tsrs.sh": "b9bad016d44fa18bd350ec0c75342b91672be34228ed5f7256c50d2e0ebac6b8"
+        "scripts/typecheck-tsrs.sh": "de3dc1da8a9251cba81cdd7aa9d6b9d77e4098166643e6dabee6b0de979c8c8b"
       },
-      "head": "e4223763eff9b070a61b4cf1950256cd467f86e1",
-      "outcome": "out-of-scope",
-      "reason": "This repository-local toolchain, CI, documentation, or validation change serves the OperatorOS development workflow; it does not add or change an Elysia framework behavior or a distinct reusable library skill.",
+      "head": "d1664673dd8941181d3462ab289a08f397314115",
+      "outcome": "no-change",
+      "reason": "The TSRS launcher change is tooling-only: Bun now runs the existing TSRS package CLI directly, and focused tests verify exit-code mapping without Node. It does not change Elysia guidance or skill metadata.",
       "evidence": [
-        "scripts/typecheck-tsrs.sh was reviewed in the proposed change at e4223763eff9b070a61b4cf1950256cd467f86e1.",
-        "The registered skill is limited to Elysia backend implementation and route testing; its testing reference continues to describe Bun tests and app.handle().",
-        "Relevant API verification passed: 442 tests, 0 failures; clean affected Turbo graph passed against fd7634fd59b71cc44ce3ce4a431b3cc9b3ec6ac9."
+        "Changed: scripts/typecheck-tsrs.sh at d1664673dd8941181d3462ab289a08f397314115"
       ]
     },
     "source:scripts/check-typescript-version.ts": {
-      "fingerprint": "01e07641ada419e73911c186ddcc6ca77c99d6c4198391d33df9b916707ba9cd",
+      "fingerprint": "e53f400274497ac51c5bd47fb662d296acd6f75556bfd21b144e676ea9579057",
       "snapshot": {
-        "scripts/check-typescript-version.ts": "95fc43b2f709399a3a30d3cba87d745e8cd353c1ab698947e0fcf17a61c1e4a3"
+        "scripts/check-typescript-version.ts": null
       },
-      "head": "f65a88e78f33ac634f12ad061e3024d47ad1ed5f",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Standardize direct TypeScript dependencies on 7.0.2 with CI minimum-version enforcement and isolated architecture checker compatibility without affecting skill guidance",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/check-typescript-version.ts at f65a88e78f33ac634f12ad061e3024d47ad1ed5f"
+        "Changed: scripts/check-typescript-version.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/tests/check-typescript-version.test.ts": {
-      "fingerprint": "378f5652127122c018d6605f8ad431312f676ec6d1bcbe359674f486b6c3cfc8",
+      "fingerprint": "993a6f45830b5d074fba36594b1858572569554c73256619799d5762ab037c37",
       "snapshot": {
-        "scripts/tests/check-typescript-version.test.ts": "b2967173f5b68525ab2b1ccff8328a49e14f48144a6f04ea9cb5e159855c2dcf"
+        "scripts/tests/check-typescript-version.test.ts": null
       },
-      "head": "f65a88e78f33ac634f12ad061e3024d47ad1ed5f",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Standardize direct TypeScript dependencies on 7.0.2 with CI minimum-version enforcement and isolated architecture checker compatibility without affecting skill guidance",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/check-typescript-version.test.ts at f65a88e78f33ac634f12ad061e3024d47ad1ed5f"
+        "Changed: scripts/tests/check-typescript-version.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/openapi-contracts.mjs": {
-      "fingerprint": "343fd5c53beb9abd23a4d208bcfe9b2cbe3e9e35e025498362946a04b3161311",
+      "fingerprint": "a8e16b3db21a9bb4f0a558b49ffccf3e339ac82fa2fb29c014bf512e309255db",
       "snapshot": {
-        "scripts/openapi-contracts.mjs": "bca0b19cd87b61a2702e487c48fa010ed5fcf7efb4ab94b98479068f2f3b6d54"
+        "scripts/openapi-contracts.mjs": "21efd29dbf457cc8cf359ae432aefb726232df0dfd8448a914838bf559545030"
       },
-      "head": "994e1dffe9dd5a7ab2d0d949892284259be258c4",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Resolve real Node binary path and sanitize PATH against Bun node shims in openapi contract generator",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/openapi-contracts.mjs at 994e1dffe9dd5a7ab2d0d949892284259be258c4"
+        "Changed: scripts/openapi-contracts.mjs at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:deploy/docker/.dockerignore": {
@@ -11288,15 +11258,15 @@
       ]
     },
     "source:deploy/docker/Containerfile.api": {
-      "fingerprint": "96c1834fa3d14f91215ca2d2eebc17b5eb57de1bd053c997df44f9c72c8cd557",
+      "fingerprint": "3b48389ba0be11e3029f21f11fce7fada602a4c5e300557f22ea9c03532f7f7c",
       "snapshot": {
-        "deploy/docker/Containerfile.api": "3b073f42c0f71142ce7324edd4fd968270febc34811d960cfa02641caeaa89ab"
+        "deploy/docker/Containerfile.api": "02f8090022966d26fc525a550288393ea63ade7d17c9b8f279851c7a31c6114b"
       },
-      "head": "15f020b2638580fc849749f61de1e70fd210e335",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Loop 04 Alpine package floor and Docker qualification test changes do not alter the existing agent skill guidance.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: deploy/docker/Containerfile.api at 15f020b2638580fc849749f61de1e70fd210e335"
+        "Changed: deploy/docker/Containerfile.api at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:deploy/docker/api-healthcheck.sh": {
@@ -11360,15 +11330,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "7ab1de52c9858a5f7cc2d8af2e7cfc3facb56ea170431ec73e08311f3ffac256",
+      "fingerprint": "b9dc4ddaf7ea02b3fc67c44225c206b57cee0e57556c01d8df7be142f2be5ce8",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "75a5148beb984231c5b383a3510f3f3ba1d0917b6621df2c1b2ebcd6ff779b0e"
+        "scripts/tests/test_docker_deploy.py": "2b3b69893eec25cbae481d4d58821f45a34fde3d0a11a96054f42ff0430095f7"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: scripts/tests/test_docker_deploy.py at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {
@@ -12404,27 +12374,27 @@
       ]
     },
     "source:apps/web/src/components/academic/AcademicFoundationPanel.test.tsx": {
-      "fingerprint": "6ef684cbb1eca0fec5fe5d749ae35d736b6553731b457409e99b20e580797a7e",
+      "fingerprint": "befc090835e7df1657798624d0a086b3c2c44f5451d5c87e00045f16d288d8f0",
       "snapshot": {
-        "apps/web/src/components/academic/AcademicFoundationPanel.test.tsx": "db06c494393a2bb12ce6aeacc6cbc69714c2e059fd023d3b81c8324e839a39af"
+        "apps/web/src/components/academic/AcademicFoundationPanel.test.tsx": "9e614e6ff3a119eb4696090b038ad96d03e9996a119420ea99705c9e7c5efe47"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/components/academic/AcademicFoundationPanel.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/components/academic/AcademicFoundationPanel.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/components/enrollment/EnrollmentPanel.test.tsx": {
-      "fingerprint": "5e18d11b2abb0df4e3c8e4c6325fc1fa0897abf0708a02082240923055335277",
+      "fingerprint": "c76fd968d08ef1ddd06b9fe5ac377183f163333d72f4502d5fdafcf317cae8c6",
       "snapshot": {
-        "apps/web/src/components/enrollment/EnrollmentPanel.test.tsx": "4316ccecb3dbcd734d7abe4834de498bad6f12b890aab622380cfbdaca6daf24"
+        "apps/web/src/components/enrollment/EnrollmentPanel.test.tsx": "8a7f79880fc6cd2c57a74bdbcff59948f23c0cb3ecaa9bdc835d526a6bafb5eb"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/components/enrollment/EnrollmentPanel.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/components/enrollment/EnrollmentPanel.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/components/grades/AssessmentComponentsPanel.test.tsx": {
@@ -12440,15 +12410,15 @@
       ]
     },
     "source:apps/web/src/components/progression/ProgressionPanel.test.tsx": {
-      "fingerprint": "36d1643279610c12deadd7f9326661d0275d1ddd341c05b2f08a89af47b98b5a",
+      "fingerprint": "4399368c8894460ee043d8a3b09d1e3cd11d4ff2d58a0c13028ddfab5b63dfcd",
       "snapshot": {
-        "apps/web/src/components/progression/ProgressionPanel.test.tsx": "721eed6b1e3e2a8949dd6dcb6d020db588af9d4ef30c9f6c8673f40347d2b6a0"
+        "apps/web/src/components/progression/ProgressionPanel.test.tsx": "a1470853db33ffa7d59de247ed49b4579516c58119c9c3e732b08a6d8359cf31"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/components/progression/ProgressionPanel.test.tsx at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/components/progression/ProgressionPanel.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/components/report-builder/ReportBuilderPanel.test.tsx": {
@@ -12584,15 +12554,15 @@
       ]
     },
     "source:apps/web/src/lib/api/endpoints.student-export.test.ts": {
-      "fingerprint": "c552378d9f9a0af7291a8019b33bdaee9e9e53b69600dc50c802b8c1644a9976",
+      "fingerprint": "a04073ff9d111ffb1ee78ba506f16016a4b6e215707cef4b9f47ff14b2b095f3",
       "snapshot": {
-        "apps/web/src/lib/api/endpoints.student-export.test.ts": "241407bdfc95cc8478b79e7ab582cbf43e188e15c77ae0d3871e1a06891c7649"
+        "apps/web/src/lib/api/endpoints.student-export.test.ts": "f73ee236d44f5558d3f08a6d06f56bcbe65534e6acb460cb065a48370f7f6046"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/lib/api/endpoints.student-export.test.ts at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/lib/api/endpoints.student-export.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/lib/duration.test.ts": {
@@ -12764,15 +12734,15 @@
       ]
     },
     "source:apps/web/src/test/bun-test-compat.ts": {
-      "fingerprint": "e6b89b59dc8a357deb41e92e6c58967efbcfec5d484a7c9297a2c9fb47b71d02",
+      "fingerprint": "6e11f32ce16b6a1166ab88aa20ef60f3473272aa015f68a06a0c22f098cee31d",
       "snapshot": {
-        "apps/web/src/test/bun-test-compat.ts": "997c9e59ec9a2d545c3cbf903a0d0c4b7ff51d90981d55bbd7db9b1f043865cd"
+        "apps/web/src/test/bun-test-compat.ts": "5e3bf11b6c991630bcb35f42778da4ededa5aa25bf07c1b412829e8aa3b4e338"
       },
-      "head": "5d02512062cc73665289d654ab83bd69f625735d",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed the Bun frontend test-runner migration, all changed source paths, the Elysia skill, and all three planning records. The Elysia skill already directs users to Bun tests and the canonical testing guide; backend behavior and Elysia task coverage are unchanged, while the canonical guide now reflects the Bun frontend runner. The existing domain map, skill spec, and tree still accurately cover the sole Elysia skill; no new skill task or planning change is warranted.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/test/bun-test-compat.ts at 5d02512062cc73665289d654ab83bd69f625735d"
+        "Changed: apps/web/src/test/bun-test-compat.ts at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/vitest.setup.js": {
@@ -13292,15 +13262,15 @@
       ]
     },
     "source:apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx": {
-      "fingerprint": "06df138a82cba664086c203837c22e0984ea4b8f4ea6e4c8b983bd932632ee4a",
+      "fingerprint": "8da3fdf13f58e824950cac5d51c7ffadabd554a0e1a565bec32863576663495e",
       "snapshot": {
-        "apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx": "019283301643d17965bbe878f6f8f9175258c05fc58cfc6e3f0541ab57584ee4"
+        "apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx": "5262f4195fc31d9f4f8bed7d2ff689b67d0f28cb83430b94339b51e80bc6c3e1"
       },
-      "head": "76f4b43247633a75672a60f4b88b6bb93f97888c",
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
       "outcome": "no-change",
-      "reason": "Reviewed against the accepted Loop 01-10 Inventory Label V2 evidence and the G05 integration scope in Loop 12; changed paths are feature source, tests, generated contracts, and project docs, with no required changes to the installed elysiajs guidance. Loop 12 preserves the development freeze and changes only its execution ledger.",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
-        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx at 76f4b43247633a75672a60f4b88b6bb93f97888c"
+        "Changed: apps/web/src/components/settings/InstitutionLogoSettingsCard.test.tsx at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     },
     "source:apps/web/src/components/settings/InstitutionLogoSettingsCard.tsx": {
@@ -14021,6 +13991,18 @@
       "reason": "Loop 04E scheduled artifact path correction changes executable workflow and verifier behavior, not Elysia guidance or maintainer artifact planning; current guidance remains accurate.",
       "evidence": [
         "Changed: scripts/tests/test_docker_candidate_scheduled_scan.py at 4509c292fb772d7e85ceab6bcd56c461826a9267"
+      ]
+    },
+    "source:.oxlintrc.json": {
+      "fingerprint": "44a65a1917437f77f83f049a58e8bfcc321a940f0a2c586147087500ae86239f",
+      "snapshot": {
+        ".oxlintrc.json": "b62a723b81fb7e24facb537507b10cbee7fb7116a830ce43d16f3ba47b4a8175"
+      },
+      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "outcome": "no-change",
+      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
+      "evidence": [
+        "Changed: .oxlintrc.json at 471a4298db766eefdcff98441e10f001855d6245"
       ]
     }
   }

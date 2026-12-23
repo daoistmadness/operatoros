@@ -1,8 +1,7 @@
-import { hoisted as hoistedTestValue } from "@/test/bun-test-compat";
 import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 const apiRequest = vi.fn();
-const client = hoistedTestValue(() => ({
+const client = vi.hoisted(() => ({
   API_BLOB_TYPES: { excel: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
   apiRequest: (...args: unknown[]) => apiRequest(...args),
   createDownloadUrl: vi.fn(() => "blob:download-url"),

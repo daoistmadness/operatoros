@@ -61,7 +61,7 @@ code.
   `hk check --all` passed lint and architecture checks; `bun run security:audit`
   found no vulnerabilities in 455 packages.
 - The package-specific TypeScript check passed and is part of root `typecheck`
-  and Turbo's CI typecheck graph.
+  and Bun's CI workspace typecheck command.
 - Intent listed only `@operatoros/agent-skills#elysiajs`, with no hidden skills,
   warnings, notices, or conflicts. A disposable consumer installed the actual
   tarball with scripts disabled; `intent list` found only the allowlisted skill,

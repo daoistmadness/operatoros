@@ -1,4 +1,3 @@
-import { hoisted as hoistedTestValue } from "@/test/bun-test-compat";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -7,7 +6,7 @@ import { MemoryRouter } from "../test/TestRouter";
 import { AuthContext, type AuthContextValue } from "../context/AuthContext";
 import { createTestQueryClient } from "../lib/query/queryClient";
 
-const api = hoistedTestValue(() => ({ get: vi.fn(), post: vi.fn() }));
+const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock("../api", () => ({ default: api }));
 
 import AttendanceReview from "./AttendanceReview";

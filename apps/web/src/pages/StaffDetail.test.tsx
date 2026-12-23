@@ -1,4 +1,4 @@
-import { hoisted as hoistedTestValue, waitFor as waitForTest } from "@/test/bun-test-compat";
+import { waitFor as waitForTest } from "@/test/bun-test-compat";
 import { freezeDate, restoreDate } from "@/test/bun-test-compat";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { createTestQueryClient } from "../lib/query/queryClient";
 import type { StaffHistory } from "../api/staff";
 
-const staffApi = hoistedTestValue(() => ({
+const staffApi = vi.hoisted(() => ({
   fetchStaffDetail: vi.fn(),
   fetchStaffPtk: vi.fn(),
   saveStaffPtk: vi.fn(),
@@ -26,7 +26,7 @@ const staffApi = hoistedTestValue(() => ({
   deleteStaffEducation: vi.fn(),
 }));
 vi.mock("../api/staff", () => staffApi);
-const auth = hoistedTestValue(() => ({ ptk: false }));
+const auth = vi.hoisted(() => ({ ptk: false }));
 vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ can: (capability: string) =>
   ["manage_staff", "view_staff", "view_staff_audit"].includes(capability) ||
   (auth.ptk && ["view_staff_sensitive", "edit_sensitive_staff_fields"].includes(capability)),

@@ -1,0 +1,439 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/crates/oxc_linter/configuration_schema.json",
+  "plugins": [
+    "eslint"
+  ],
+  "categories": {
+    "correctness": "off",
+    "suspicious": "off",
+    "pedantic": "off",
+    "perf": "off",
+    "style": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/build/**",
+    "**/dist/**",
+    "**/coverage/**",
+    ".runtime/**",
+    "e2e-results/**",
+    "scripts/tests/architecture-fixtures/**",
+    "**/routeTree.gen.ts",
+    "packages/sheetjs-fork/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "apps/api/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@operatoros/ui",
+                "message": "@operatoros/api must not depend on @operatoros/ui."
+              },
+              {
+                "name": "@operatoros/web",
+                "message": "@operatoros/api must not depend on @operatoros/web."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@operatoros/*/src",
+                  "@operatoros/*/src/**"
+                ],
+                "message": "Use the target workspace package exports, not its src tree."
+              },
+              {
+                "group": [
+                  "apps/**",
+                  "**/apps/**"
+                ],
+                "message": "Cross-workspace source imports must use package exports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/web/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@operatoros/api",
+                "message": "@operatoros/web must not depend on @operatoros/api."
+              },
+              {
+                "name": "@operatoros/db",
+                "message": "@operatoros/web must not depend on @operatoros/db."
+              },
+              {
+                "name": "bun:sqlite",
+                "message": "@operatoros/web must not depend on bun:sqlite."
+              },
+              {
+                "name": "drizzle-orm",
+                "message": "@operatoros/web must not depend on drizzle-orm."
+              },
+              {
+                "name": "better-sqlite3",
+                "message": "@operatoros/web must not depend on better-sqlite3."
+              },
+              {
+                "name": "sqlite3",
+                "message": "@operatoros/web must not depend on sqlite3."
+              },
+              {
+                "name": "@libsql/client",
+                "message": "@operatoros/web must not depend on @libsql/client."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@operatoros/*/src",
+                  "@operatoros/*/src/**"
+                ],
+                "message": "Use the target workspace package exports, not its src tree."
+              },
+              {
+                "group": [
+                  "apps/**",
+                  "**/apps/**"
+                ],
+                "message": "Cross-workspace source imports must use package exports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/contracts/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@operatoros/api",
+                "message": "@operatoros/contracts must not depend on @operatoros/api."
+              },
+              {
+                "name": "@operatoros/db",
+                "message": "@operatoros/contracts must not depend on @operatoros/db."
+              },
+              {
+                "name": "@operatoros/ui",
+                "message": "@operatoros/contracts must not depend on @operatoros/ui."
+              },
+              {
+                "name": "@operatoros/web",
+                "message": "@operatoros/contracts must not depend on @operatoros/web."
+              },
+              {
+                "name": "drizzle-orm",
+                "message": "@operatoros/contracts must not depend on drizzle-orm."
+              },
+              {
+                "name": "elysia",
+                "message": "@operatoros/contracts must not depend on elysia."
+              },
+              {
+                "name": "react",
+                "message": "@operatoros/contracts must not depend on react."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@operatoros/*/src",
+                  "@operatoros/*/src/**"
+                ],
+                "message": "Use the target workspace package exports, not its src tree."
+              },
+              {
+                "group": [
+                  "apps/**",
+                  "**/apps/**"
+                ],
+                "message": "Cross-workspace source imports must use package exports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/db/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@operatoros/api",
+                "message": "@operatoros/db must not depend on @operatoros/api."
+              },
+              {
+                "name": "@operatoros/contracts",
+                "message": "@operatoros/db must not depend on @operatoros/contracts."
+              },
+              {
+                "name": "@operatoros/ui",
+                "message": "@operatoros/db must not depend on @operatoros/ui."
+              },
+              {
+                "name": "@operatoros/web",
+                "message": "@operatoros/db must not depend on @operatoros/web."
+              },
+              {
+                "name": "elysia",
+                "message": "@operatoros/db must not depend on elysia."
+              },
+              {
+                "name": "react",
+                "message": "@operatoros/db must not depend on react."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@operatoros/*/src",
+                  "@operatoros/*/src/**"
+                ],
+                "message": "Use the target workspace package exports, not its src tree."
+              },
+              {
+                "group": [
+                  "apps/**",
+                  "**/apps/**"
+                ],
+                "message": "Cross-workspace source imports must use package exports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/excel/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@operatoros/api",
+                "message": "@operatoros/excel must not depend on @operatoros/api."
+              },
+              {
+                "name": "@operatoros/web",
+                "message": "@operatoros/excel must not depend on @operatoros/web."
+              },
+              {
+                "name": "@operatoros/db",
+                "message": "@operatoros/excel must not depend on @operatoros/db."
+              },
+              {
+                "name": "@operatoros/ui",
+                "message": "@operatoros/excel must not depend on @operatoros/ui."
+              },
+              {
+                "name": "elysia",
+                "message": "@operatoros/excel must not depend on elysia."
+              },
+              {
+                "name": "drizzle-orm",
+                "message": "@operatoros/excel must not depend on drizzle-orm."
+              },
+              {
+                "name": "react",
+                "message": "@operatoros/excel must not depend on react."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@operatoros/*/src",
+                  "@operatoros/*/src/**"
+                ],
+                "message": "Use the target workspace package exports, not its src tree."
+              },
+              {
+                "group": [
+                  "apps/**",
+                  "**/apps/**"
+                ],
+                "message": "Cross-workspace source imports must use package exports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/ui/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@operatoros/api",
+                "message": "@operatoros/ui must not depend on @operatoros/api."
+              },
+              {
+                "name": "@operatoros/contracts",
+                "message": "@operatoros/ui must not depend on @operatoros/contracts."
+              },
+              {
+                "name": "@operatoros/db",
+                "message": "@operatoros/ui must not depend on @operatoros/db."
+              },
+              {
+                "name": "@operatoros/web",
+                "message": "@operatoros/ui must not depend on @operatoros/web."
+              },
+              {
+                "name": "drizzle-orm",
+                "message": "@operatoros/ui must not depend on drizzle-orm."
+              },
+              {
+                "name": "elysia",
+                "message": "@operatoros/ui must not depend on elysia."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@operatoros/*/src",
+                  "@operatoros/*/src/**"
+                ],
+                "message": "Use the target workspace package exports, not its src tree."
+              },
+              {
+                "group": [
+                  "apps/**",
+                  "**/apps/**"
+                ],
+                "message": "Cross-workspace source imports must use package exports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/config/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@operatoros/api",
+                "message": "@operatoros/config must not depend on @operatoros/api."
+              },
+              {
+                "name": "@operatoros/config",
+                "message": "@operatoros/config must not depend on @operatoros/config."
+              },
+              {
+                "name": "@operatoros/contracts",
+                "message": "@operatoros/config must not depend on @operatoros/contracts."
+              },
+              {
+                "name": "@operatoros/db",
+                "message": "@operatoros/config must not depend on @operatoros/db."
+              },
+              {
+                "name": "@operatoros/excel",
+                "message": "@operatoros/config must not depend on @operatoros/excel."
+              },
+              {
+                "name": "@operatoros/agent-skills",
+                "message": "@operatoros/config must not depend on @operatoros/agent-skills."
+              },
+              {
+                "name": "@operatoros/ui",
+                "message": "@operatoros/config must not depend on @operatoros/ui."
+              },
+              {
+                "name": "@operatoros/web",
+                "message": "@operatoros/config must not depend on @operatoros/web."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@operatoros/*/src",
+                  "@operatoros/*/src/**"
+                ],
+                "message": "Use the target workspace package exports, not its src tree."
+              },
+              {
+                "group": [
+                  "apps/**",
+                  "**/apps/**"
+                ],
+                "message": "Cross-workspace source imports must use package exports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/agent-skills/**/*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [],
+            "patterns": [
+              {
+                "group": [
+                  "@operatoros/*/src",
+                  "@operatoros/*/src/**"
+                ],
+                "message": "Use the target workspace package exports, not its src tree."
+              },
+              {
+                "group": [
+                  "apps/**",
+                  "**/apps/**"
+                ],
+                "message": "Cross-workspace source imports must use package exports."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

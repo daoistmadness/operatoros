@@ -298,7 +298,7 @@ def fixture():
             "config_digest": caddy_digest,
         },
         "runtime": {
-            "bun": "1.4.5",
+            "bun": "1.5.0",
             "bun_binary_sha256": "d" * 64,
             "sqlite": "3.54.1",
             "sqlite_source_id": "synthetic source id",

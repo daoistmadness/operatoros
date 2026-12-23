@@ -18,12 +18,12 @@ workflows remain separate. All runners in the repository-owned workflow use
 `ubuntu-26.04`; there is no separate compatibility canary or docs job.
 
 - `preflight`: Markdown links and organization, agent-skill validation, Intent maintainer review, and the pull-request changelog. It gates API checks, E2E scope selection, and the full browser/API smoke suite. The main ruleset must require this check before the workflow change merges.
-- `api`: frozen install, dependency audit, tooling tests, hk lint/architecture, Turbo package typechecks/tests/build with TSRS 7.1.0-beta.tsrs4, launcher typecheck, the separate Bun 1.4.5 `bun check`, Turbo invalidation proof, disposable runtime health, TypeBox, architecture fixtures, and contract boundaries. It starts after preflight passes.
+- `api`: frozen install, dependency audit, tooling tests, hk lint/architecture, Bun workspace typechecks/tests/build with TSRS 7.1.0, launcher typecheck, disposable runtime health, TypeBox, architecture fixtures, and contract boundaries. It starts after preflight passes.
 - `frontend`: dependency consistency, package-manager regression checks, UI/web boundaries, OpenAPI drift, documentation fixture checks, current developer commands, and the agent-skills package tarball consumer smoke test.
 - `E2E full regression`: complete unfiltered browser/API smoke suite, synthetic reset/enrollment verification, and diagnostic artifacts. It starts after preflight passes, alongside API checks.
 - `Select E2E scope` and `E2E regression result`: preserve stable required-check names; selection always requires the full browser suite, and the aggregate rejects skipped, failed, cancelled, or missing runs.
 
-Package tests and the web production build run through Turbo instead of being
+Package tests and the web production build run in the API job instead of being
 replayed after the browser suite. The full API suite already includes security,
 auth, and backup/restore tests. The Monday dependency audit and Wednesday full
 release schedules remain; manual CI dispatch runs release validation and the
@@ -62,12 +62,8 @@ main push, schedule, or manual runs save setup/browser/task caches. Caches must
 never include application databases, records, backups, logs, or credentials.
 Preflight restores setup caches with cache writes disabled.
 
-Turbo defaults to concurrency four. API, DB, and Excel stateful tests remain
-uncached; Playwright remains serial within its owned disposable stack. The
-local host should run one heavyweight validation lane at a time. Deterministic
-cached tasks rely on content hashing and `bun run test:turbo` invalidation
-proofs. Cache misses cannot change pass/fail behavior.
-
-The workflow retains `.turbo` cache instrumentation; its effective benefit
-must be measured from current run logs rather than assumed. Failed or missing
-required checks block merging. No failure is converted to success for speed.
+Workspace typechecks use Bun's parallel workspace execution. Package tests are
+ordered explicitly and run without task-result caching; Playwright remains
+serial within its owned disposable stack. The local host should run one
+heavyweight validation lane at a time. Failed or missing required checks block
+merging. No failure is converted to success for speed.

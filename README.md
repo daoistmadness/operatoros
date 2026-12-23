@@ -55,7 +55,7 @@ flowchart LR
   end
 
   subgraph Server ["Backend API Authority"]
-    API["Elysia HTTP API<br/>(Bun 1.4.5 + TSRS 7.1.0-beta.tsrs4)"]
+    API["Elysia HTTP API<br/>(Bun 1.5.0 + TSRS 7.1.0)"]
     Excel["Excel & PDF Engines<br/>(ExcelJS 4.4 + pdf-lib 1.17)"]
     DB[("SQLite Database<br/>(Drizzle ORM 0.45)")]
   end
@@ -144,17 +144,18 @@ flowchart TD
 
 | Layer | Technologies & Dependencies | Version Authority |
 | --- | --- | --- |
-| **Runtime & Toolchain** | Bun, Node.js, Mise, hk, Turborepo | Bun `1.4.5`, Node `24.19.0`, hk `2.8.1`, Turbo `2.11.13`; Bun owns install, app runtime, frontend build, and unit tests |
-| **Backend API** | Elysia, TypeScript, Drizzle ORM, SQLite | TSRS `7.1.0-beta.tsrs4`; TypeScript `5.9.3` for compiler-API compatibility, Elysia `1.4`, Drizzle `0.45`, `bun:sqlite` |
+| **Runtime & Toolchain** | Bun, Mise, hk | Bun `1.5.0`, TSRS `7.1.0`, hk `2.8.1`; Bun owns install, app runtime, workspace tasks, frontend build, and unit tests |
+| **Backend API** | Elysia, TypeScript compiler APIs, Drizzle ORM, SQLite | TSRS `7.1.0` for standalone typechecking; TypeScript `5.9.3` only for compiler-API consumers, Elysia `1.4`, Drizzle `0.45`, `bun:sqlite` |
 | **Spreadsheet & PDF Engines** | ExcelJS, @operatoros/sheetjs-fork, pdf-lib | ExcelJS `4.4`, `@operatoros/sheetjs-fork` `0.20`, pdf-lib `1.17` |
 | **Type Contracts** | TypeBox | `@sinclair/typebox` (monorepo root catalog) |
 | **Frontend Web Client** | React, Bun, TanStack Router, TanStack Query, TanStack Table, Tailwind CSS, Chart.js, Framer Motion, lucide-react | React `19.2.7`, TanStack Router `1.170.46`, TanStack Query `5`, TanStack Table `9.3.1`, Tailwind CSS `4`, Chart.js `4` |
-| **Testing & Quality** | Oxlint, TSRS, Bun test, Playwright | Oxlint `1.94.0`, TSRS `7.1.0-beta.tsrs4`, Bun-native test runner (API and web unit), Playwright `1.61.1` (E2E) |
+| **Testing & Quality** | Bun lint, TSRS, Bun test, Playwright | Bun `1.5.0`, TSRS `7.1.0`, Bun-native lint and test, Playwright `1.61.1` (E2E) |
 
-Node.js, Playwright, OpenAPI type generation, Turborepo, Mise, and hk remain
-because their tooling and CI consumers are still active. They do not replace
-Bun as the application runtime, package manager, frontend builder, or unit-test
-runner. Vite and Vitest are absent from the workspace lockfile.
+Bun runs the application, OpenAPI generation, Playwright, lint, formatting,
+tests, builds, and workspace tasks; no standalone Node.js runtime is provisioned.
+TypeScript is retained only for libraries that consume its compiler API; TSRS
+is the sole standalone type checker. Vite, Vitest, Turbo, Oxlint, and Node.js
+are absent from the active toolchain.
 
 ---
 
@@ -166,7 +167,7 @@ runner. Vite and Vitest are absent from the workspace lockfile.
 - [`packages/contracts/`](packages/contracts/): Shared TypeBox schemas and types.
 - [`packages/ui/`](packages/ui/): Domain-neutral UI primitives and source-owned shadcn components.
 - [`packages/excel/`](packages/excel/): Excel infrastructure and workbook handling.
-- [`packages/config/`](packages/config/): Shared lint-boundary and TypeScript configurations.
+- [`packages/config/`](packages/config/): Shared TypeScript configuration.
 - [`docs/`](docs/): Canonical architecture, security, operations, testing, and product references.
 - [`e2e/`](e2e/): Playwright and Bun end-to-end infrastructure and synthetic suites.
 - [`scripts/`](scripts/): Validation, launcher helpers, and browser smoke test.

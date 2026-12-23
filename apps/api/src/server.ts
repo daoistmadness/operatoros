@@ -2,7 +2,8 @@ import { createApp } from "./app";
 import { assertAuthCookieSecret } from "./auth/service";
 import { loadConfig } from "./config";
 import { assertDatabaseMigrationSafe, ensureOperatorOSDirectories, openDatabase, type OperatorOSPaths } from "@operatoros/db";
-import { acquireBackupOperationLock } from "./domains/backup-operation-lock";
+import { acquireBackupOperationLock, BACKUP_OPERATION_LOCK_HOLDER_ARGUMENT } from "./domains/backup-operation-lock";
+import { runBackupOperationLockHolder } from "./domains/backup-operation-lock-holder";
 import { cleanupInterruptedBackupScratch } from "./domains/backup-scratch";
 import { cleanupInterruptedReportFileStorage } from "./domains/upp-report-files";
 
@@ -71,22 +72,26 @@ export async function startServer(overrides: Partial<import("./config").BackendC
 }
 
 if (import.meta.main) {
-  const config = loadConfig();
-  const instance = await startServer(config);
-  if (instance.paths) {
-    console.log(`OperatorOS local data\n  Data: ${instance.paths.dataDir}\n  Database: ${instance.paths.databasePath}\n  Backups: ${instance.paths.backupDir}\n  Logs: ${instance.paths.logDir}`);
+  if (process.argv[2] === BACKUP_OPERATION_LOCK_HOLDER_ARGUMENT) {
+    runBackupOperationLockHolder();
+  } else {
+    const config = loadConfig();
+    const instance = await startServer(config);
+    if (instance.paths) {
+      console.log(`OperatorOS local data\n  Data: ${instance.paths.dataDir}\n  Database: ${instance.paths.databasePath}\n  Backups: ${instance.paths.backupDir}\n  Logs: ${instance.paths.logDir}`);
+    }
+    console.log(`OperatorOS security\n  Backup encryption: ${config.backupEncryption ? "configured" : "not configured"}\n  Active backup key ID: ${config.backupEncryption?.activeKeyId ?? "none"}\n  Trusted proxy: ${config.auth?.trustedProxyAddresses?.length ? "enabled" : "disabled"}\n  Allowed origins: ${config.auth?.allowedOrigins?.length ?? 0}`);
+    console.log(`operatoros-api listening on ${instance.hostname}:${instance.port}`);
+    const shutdown = () => {
+      void instance.stop().then(
+        () => process.exit(0),
+        (error) => {
+          console.error("OperatorOS API shutdown failed.", error);
+          process.exit(1);
+        },
+      );
+    };
+    process.once("SIGINT", shutdown);
+    process.once("SIGTERM", shutdown);
   }
-  console.log(`OperatorOS security\n  Backup encryption: ${config.backupEncryption ? "configured" : "not configured"}\n  Active backup key ID: ${config.backupEncryption?.activeKeyId ?? "none"}\n  Trusted proxy: ${config.auth?.trustedProxyAddresses?.length ? "enabled" : "disabled"}\n  Allowed origins: ${config.auth?.allowedOrigins?.length ?? 0}`);
-  console.log(`operatoros-api listening on ${instance.hostname}:${instance.port}`);
-  const shutdown = () => {
-    void instance.stop().then(
-      () => process.exit(0),
-      (error) => {
-        console.error("OperatorOS API shutdown failed.", error);
-        process.exit(1);
-      },
-    );
-  };
-  process.once("SIGINT", shutdown);
-  process.once("SIGTERM", shutdown);
 }

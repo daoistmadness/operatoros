@@ -21,7 +21,7 @@ class RuntimeAssessmentTests(unittest.TestCase):
         "bf7c7f30031888f4e796e429ab3978879485813aaca6f641c7b33e4e09459bcc"
     )
 
-    def runtime(self, *, bun="1.4.5", sqlite="3.54.1", source_id="candidate-source-id", fts5=True):
+    def runtime(self, *, bun="1.5.0", sqlite="3.54.1", source_id="candidate-source-id", fts5=True):
         return {
             "bun": bun,
             "bunBinarySha256": self.BINARY_SHA256,
@@ -37,7 +37,7 @@ class RuntimeAssessmentTests(unittest.TestCase):
             gate.assess_runtime(self.runtime(sqlite="3.53.4"))
         with self.assertRaisesRegex(gate.RuntimeGateError, "SQLite runtime must be exactly 3.54.1"):
             gate.assess_runtime(self.runtime(sqlite="3.54.0"))
-        with self.assertRaisesRegex(gate.RuntimeGateError, "Bun runtime must be exactly 1.4.5"):
+        with self.assertRaisesRegex(gate.RuntimeGateError, "Bun runtime must be exactly 1.5.0"):
             gate.assess_runtime(self.runtime(bun="1.4.4"))
 
     def test_main_reports_fixed_sqlite_as_resolved(self):
@@ -92,7 +92,7 @@ class RuntimeAssessmentTests(unittest.TestCase):
         self.assertTrue(report["fts5"])
 
     def test_accepts_fixed_embedded_sqlite_with_fts5(self):
-        report = gate.assess_runtime(self.runtime(bun="1.4.5", sqlite="3.54.1", source_id="candidate-source-id"))
+        report = gate.assess_runtime(self.runtime(bun="1.5.0", sqlite="3.54.1", source_id="candidate-source-id"))
         self.assertTrue(report["fts5"])
         self.assertEqual(report["findingStatus"], "RESOLVED_BY_FIXED_VERSION")
         self.assertEqual(report["findingDisposition"], "NOT_REQUIRED")
@@ -102,13 +102,13 @@ class RuntimeAssessmentTests(unittest.TestCase):
             gate.assess_runtime(self.runtime(sqlite="3.53.4", fts5=False))
 
     def test_fails_closed_when_fts5_probe_fails_unexpectedly(self):
-        runtime = self.runtime(bun="1.4.5", source_id="candidate-source-id", fts5=False)
+        runtime = self.runtime(bun="1.5.0", source_id="candidate-source-id", fts5=False)
         runtime["fts5ProbeError"] = "disk I/O error"
         with self.assertRaisesRegex(gate.RuntimeGateError, "unsupported reason"):
             gate.assess_runtime(runtime)
 
     def test_fails_closed_when_fts5_compile_and_probe_conflict(self):
-        runtime = self.runtime(bun="1.4.5", source_id="candidate-source-id", fts5=False)
+        runtime = self.runtime(bun="1.5.0", source_id="candidate-source-id", fts5=False)
         runtime["fts5CompileOption"] = True
         with self.assertRaisesRegex(gate.RuntimeGateError, "conflicts"):
             gate.assess_runtime(runtime)
@@ -117,9 +117,9 @@ class RuntimeAssessmentTests(unittest.TestCase):
         for runtime in (
             None,
             {},
-            {"bun": "1.4.5", "bunBinarySha256": self.BINARY_SHA256, "sqlite": "not-a-version", "sqliteSourceId": "candidate"},
-            {"bun": "1.4.5", "bunBinarySha256": self.BINARY_SHA256, "sqlite": "3.54.1", "sqliteSourceId": ""},
-            {"bun": "1.4.5", "bunBinarySha256": "unverified", "sqlite": "3.54.1", "sqliteSourceId": "candidate"},
+            {"bun": "1.5.0", "bunBinarySha256": self.BINARY_SHA256, "sqlite": "not-a-version", "sqliteSourceId": "candidate"},
+            {"bun": "1.5.0", "bunBinarySha256": self.BINARY_SHA256, "sqlite": "3.54.1", "sqliteSourceId": ""},
+            {"bun": "1.5.0", "bunBinarySha256": "unverified", "sqlite": "3.54.1", "sqliteSourceId": "candidate"},
         ):
             with self.subTest(runtime=runtime), self.assertRaises(gate.RuntimeGateError):
                 gate.assess_runtime(runtime)
@@ -127,7 +127,7 @@ class RuntimeAssessmentTests(unittest.TestCase):
     def test_probe_uses_local_image_without_network_or_writable_root(self):
         image_id = "sha256:" + "e" * 64
         runtime = {
-            "bun": "1.4.5",
+            "bun": "1.5.0",
             "bunBinarySha256": self.BINARY_SHA256,
             "sqlite": "3.54.1",
             "sqliteSourceId": "candidate-source-id",
@@ -153,7 +153,7 @@ class RuntimeAssessmentTests(unittest.TestCase):
 
     def test_probe_rejects_an_image_that_changes_during_inspection(self):
         image_ids = iter(("a" * 64, "b" * 64))
-        runtime = self.runtime(bun="1.4.5", sqlite="3.54.1", source_id="candidate-source-id")
+        runtime = self.runtime(bun="1.5.0", sqlite="3.54.1", source_id="candidate-source-id")
 
         def run(command, **kwargs):
             if "image" in command and "inspect" in command:

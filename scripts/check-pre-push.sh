@@ -24,6 +24,6 @@ GITHUB_EVENT_PATH="$event_file" \
 CHANGELOG_BASE_SHA="$base_sha" \
   bun .github/scripts/check-changelog.ts
 
-TURBO_SCM_BASE="$base_sha" TURBO_SCM_HEAD="$head_sha" bash scripts/local-feedback-loop.sh lint pre-push
-TURBO_SCM_BASE="$base_sha" TURBO_SCM_HEAD="$head_sha" bash scripts/local-feedback-loop.sh architecture pre-push
-TURBO_SCM_BASE="$base_sha" TURBO_SCM_HEAD="$head_sha" bash scripts/local-feedback-loop.sh affected-tests pre-push
+OPERATOROS_CHECK_BASE="$base_sha" OPERATOROS_CHECK_HEAD="$head_sha" bash scripts/local-feedback-loop.sh lint pre-push
+OPERATOROS_CHECK_BASE="$base_sha" OPERATOROS_CHECK_HEAD="$head_sha" bash scripts/local-feedback-loop.sh architecture pre-push
+OPERATOROS_CHECK_BASE="$base_sha" OPERATOROS_CHECK_HEAD="$head_sha" bash scripts/local-feedback-loop.sh affected-tests pre-push

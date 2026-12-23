@@ -134,7 +134,7 @@ The established OperatorOS architecture is authoritative:
 
 - **Frontend:** React with standalone TanStack Router, built by Bun. See [frontend architecture](docs/architecture/frontend.md).
 - **Backend API:** Elysia API (Elysia 1.4.29; see [v1 documentation](https://elysiajs.com/llms.txt) and [runtime-operations.md](docs/runbooks/runtime-operations.md)).
-- **Runtime:** Linux Bun (pinned 1.4.5 with SQLite 3.54.1; see [bun-toolchain.md](docs/decisions/bun-toolchain.md)).
+- **Runtime:** Linux Bun (pinned 1.5.0 with SQLite 3.54.1; see [bun-toolchain.md](docs/decisions/bun-toolchain.md)).
 - **Authoritative Database:** SQLite (`operatoros.sqlite`, contracts: `SQLITE_ONLY_SUPPORTED`, `LOCAL_BROWSER_RUNTIME`, `POSTGRESQL_NOT_SUPPORTED`; see [sqlite-only-runtime.md](docs/decisions/sqlite-only-runtime.md)).
 - **Local Development:** Native execution using `bun run dev` or `mise run dev`. Container-based development is discontinued.
 - **Production Containers:** Docker Engine and Docker Compose (`deploy/docker/docker-compose.yml`, project `operatoros`). Podman and Quadlet are discontinued and unsupported (see [docker-compose-deployment.md](docs/decisions/docker-compose-deployment.md)).
@@ -147,8 +147,8 @@ The established OperatorOS architecture is authoritative:
 
 The root Bun workflow is `bun install --frozen-lockfile`, `bun run dev`,
 `bun run build`, `bun run start` (after build and local runtime configuration),
-and `bun run test`. Turbo owns workspace typecheck, test, and build task
-scheduling; the root test alias also runs `scripts/tests`, and the root
+and `bun run test`. Bun root scripts own workspace typecheck, test, and build
+execution; the root test alias also runs `scripts/tests`, and the root
 typecheck alias also checks development launchers. These aliases force fresh
 execution. `mise run test` delegates to the root alias once. The specialized
 changed-path test tier remains responsible for schema parity, generated
@@ -400,7 +400,7 @@ Use existing validation tiers proportionate to the change:
 
 - **Documentation-only changes:** `mise run test:fast`, `bun .github/scripts/check-markdown-links.ts`, `bun .github/scripts/check-markdown-organization.ts`, and `bun .github/scripts/check-current-developer-docs.ts`. Do not run full release gates for doc-only edits.
 - **Fast iteration:** `mise run test:fast` (changed-path classifier).
-- **Package checks:** `mise run check:affected` (Turbo typecheck, test, build for affected packages against `origin/main`).
+- **Package checks:** `mise run check:affected` (Bun workspace typecheck, test, and build against the captured `origin/main` baseline).
 - **Database/schema changes:** `mise run db:fresh` (schema bootstrap and parity).
 - **Full release / pre-merge:** `mise run check:full` and `hk check --all`.
 - **E2E verification:** Local smoke `timeout 300 make e2e-smoke` and `./scripts/verify-browser.sh`. `make e2e-full` is CI-only without explicit owner approval.
@@ -530,7 +530,7 @@ Guardrails are enforced through existing executable mechanisms in the repository
 
 | Guardrail | Executable Enforcement Mechanism | Command / Location |
 |---|---|---|
-| **G01 Architecture stability** | Architecture boundary checker, Turborepo boundary rules | `bun run check:architecture`, `hk check --all` |
+| **G01 Architecture stability** | Architecture boundary checker and package-boundary tests | `bun run check:architecture`, `hk check --all` |
 | **G02 Preserve functionality** | API unit/integration tests, E2E smoke tests | `mise run test:fast`, `make e2e-smoke` |
 | **G03 Database evolution** | Drizzle schema validator, migration manifest | `packages/db/src/manifest.ts`, `packages/db/test/` |
 | **G04 Migration verification** | Fresh database parity check, migration tests | `mise run db:fresh`, `packages/db/test/migrations.test.ts` |
@@ -538,7 +538,7 @@ Guardrails are enforced through existing executable mechanisms in the repository
 | **G06 Security preservation** | Security tests, Origin verification, AES-256 backup checks | `apps/api/test/security/`, `apps/api/test/backup/` |
 | **G07 API compatibility** | Contract generation and OpenAPI drift check | `bun run check:contracts`, TypeBox DTO tests |
 | **G08 Regression validation** | Changed-path classifier, package test suites | `mise run test:fast`, `mise run check:affected` |
-| **G09 Scope & simplicity** | Code review, lint rules, boundary checks | `hk check --all`, Oxlint |
+| **G09 Scope & simplicity** | Code review, lint rules, boundary checks | `bun run lint`, `hk check --all` |
 | **G10 Deployment safety** | Exclusive lock, pre-deploy SQLite integrity check, verify command | `scripts/docker-deploy.sh verify`, `scripts/docker-deploy.sh` |
 | **G11 Rollback safety** | App-only rollback script, transactional SQLite recovery | `scripts/docker-deploy.sh rollback` |
 | **G12 Git discipline** | Branch protection, mandatory CI checks, pre-push hook | `.github/workflows/ci.yml`, `hk` pre-push hook |

@@ -4,9 +4,8 @@ min_version = "2026.12.6"
 lockfile = true
 
 [tools]
-bun = "1.4.5"
+bun = "1.5.0"
 hk = { version = "2.8.1", os = ["linux", "windows/x64", "macos/arm64"] }
-node = "24.19.0"
 
 [env]
 HK_MISE = "1"
@@ -28,19 +27,18 @@ fail() {
 git rev-parse --show-toplevel >/dev/null 2>&1 || fail "not inside a Git checkout" "cd to the repository root"
 git rev-parse --verify 'origin/main^{commit}' >/dev/null 2>&1 || fail "origin/main is unavailable" "git fetch origin main"
 command -v bun >/dev/null 2>&1 || fail "Bun is unavailable" "mise install"
-[ "$(bun --version)" = "1.4.5" ] || fail "Bun 1.4.5 is not active" "put mise's Bun before other Bun installations on PATH, then run mise install"
+[ "$(bun --version)" = "1.5.0" ] || fail "Bun 1.5.0 is not active" "put mise's Bun before other Bun installations on PATH, then run mise install"
 bun scripts/worktree-resources.ts doctor || fail "worktree development resources are not isolated" "run mise run worktree:init, then mise run worktree:doctor"
 command -v hk >/dev/null 2>&1 || fail "hk is unavailable" "mise install"
-[ "$(node --version)" = "v24.19.0" ] || fail "Node.js 24.19.0 is not active" "run mise install"
 [ -f bun.lock ] || fail "bun.lock is missing" "restore the repository lockfile"
 [ -f mise.lock ] || fail "mise.lock is missing" "restore the repository lockfile"
-[ -d node_modules ] && [ -x node_modules/.bin/turbo ] || fail "workspace dependencies are missing" "bun install --frozen-lockfile"
+[ -d node_modules ] || fail "workspace dependencies are missing" "bun install --frozen-lockfile"
 bash scripts/validate-wsl-bun.sh --probe . >/dev/null || fail "the active Bun is not the pinned native Linux runtime" "mise install"
 bash scripts/check-prerequisites.sh
 for forbidden_lockfile in package-lock.json apps/web/package-lock.json yarn.lock pnpm-lock.yaml; do
   [ ! -e "$forbidden_lockfile" ] || fail "$forbidden_lockfile exists" "remove the obsolete project lockfile and use bun.lock"
 done
-printf 'PASS: toolchain Bun=%s hk=%s Node=%s mise-min=%s\n' "$(bun --version)" "$(hk --version)" "$(node --version)" "$(mise --version | awk 'NR == 1 { print $1 }')"
+printf 'PASS: toolchain Bun=%s hk=%s mise-min=%s\n' "$(bun --version)" "$(hk --version)" "$(mise --version | awk 'NR == 1 { print $1 }')"
 printf 'PASS: workspace dependencies and native Linux Bun\n'
 printf 'PASS: origin/main=%s\n' "$(git rev-parse 'origin/main^{commit}')"
 printf 'PASS: checkout=%s branch=%s\n' "$(git rev-parse --show-toplevel)" "$(git branch --show-current)"
@@ -79,7 +77,7 @@ description = "Start the managed local Bun and Elysia development stack"
 run = "bun run dev"
 
 [tasks."check:affected"]
-description = "Run Turbo checks for packages affected since origin/main"
+description = "Run the existing conservative source selection and required Bun workspace checks"
 run = "bash scripts/check-affected.sh"
 
 [tasks."check:full"]

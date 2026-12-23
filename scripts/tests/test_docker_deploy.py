@@ -966,7 +966,7 @@ class TestFailClosedOperationalMigration(unittest.TestCase):
                 "config_digest": "sha256:" + release.sha256(caddy_config),
             },
             "runtime": {
-                "bun": "1.4.5",
+                "bun": "1.5.0",
                 "bun_binary_sha256": "d" * 64,
                 "sqlite": "3.54.1",
                 "sqlite_source_id": "synthetic source id",

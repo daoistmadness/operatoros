@@ -69,10 +69,11 @@ operations documents above for present-day guidance.
 | `apps/web/src/generated/openapi/` | Generated web API types |
 
 Bun is the runtime, package manager, and workspace resolver. The root
-`bun.lock` is the lockfile authority. Mise pins Bun, hk, and Node.js through
+`bun.lock` is the lockfile authority. Mise pins Bun and hk through
 [`mise.toml`](mise.toml) and resolves them in [`mise.lock`](mise.lock); see the
 [Bun toolchain decision](docs/decisions/bun-toolchain.md) for their roles. HK
-manages Git lifecycle checks, and Turbo manages workspace tasks and cache.
+manages Git lifecycle checks; Bun's root workspace scripts manage typecheck,
+test, and build execution without task-result caching.
 Python is not pinned by Mise, but Python 3 remains required by CI and
 test/operational scripts, including `scripts/check`, `scripts/docker-deploy.sh`,
 and `.github/workflows/ci.yml`; those environments supply it.
@@ -175,8 +176,8 @@ assigned-class export routes). Authorization denials are audited to
 - Backups, recovery archives, reconciliation backups, and root-level operator
   spreadsheets are operator-owned: never modify, move, or read their contents
   as test input.
-- Files that may be recreated freely: anything under `/tmp`, the Turbo cache,
-  and `node_modules`. Files that must never be modified casually:
+- Files that may be recreated freely: anything under `/tmp` and `node_modules`.
+  Files that must never be modified casually:
   `backend/attendance.db`, anything under the canonical data root, and the
   recovery/audit archive directories.
 - `make fresh-db-parity` proves a fresh bootstrap matches the accepted schema
@@ -203,7 +204,7 @@ make fresh-db-parity
 make e2e-smoke
 ```
 
-`bun run test:architecture`, `bun run turbo:check`, and
+`bun run test:architecture`, `bun run typecheck`, and
 `make test-fast|test-pr|test-release` provide deeper or tiered validation.
 Retained Python tests use disposable synthetic databases through the external
 `OPERATOROS_PYTHON_VENV` environment; do not create a worktree-local

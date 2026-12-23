@@ -229,6 +229,24 @@ class DockerCandidatePathTests(unittest.TestCase):
         self.assertIn("OPERATOROS_CLOUDFLARED_PROXY_IP=172.30.241.2\n", env)
         self.assertIn("OPERATOROS_API_TUNNEL_IP=172.30.241.3\n", env)
 
+    def test_tunnel_profile_fixture_keeps_event_loop_alive(self):
+        with subprocess.Popen(
+            ["bun", "-e", qualification.TUNNEL_FIXTURE_COMMAND],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        ) as process:
+            try:
+                process.wait(timeout=0.5)
+            except subprocess.TimeoutExpired:
+                process.terminate()
+                process.wait(timeout=5)
+            else:
+                self.fail(
+                    f"tunnel fixture exited early with {process.returncode}: "
+                    f"{process.stderr.read()}"
+                )
+
     def test_proxy_network_qualification_checks_exact_direct_peer_addresses(self):
         caddy = {"NetworkSettings": {"Networks": {
             "synthetic_operatoros-net": {"IPAddress": "172.30.240.2"},
@@ -261,8 +279,17 @@ class DockerCandidatePathTests(unittest.TestCase):
             qualification,
             "run",
             side_effect=[json.dumps([caddy]), json.dumps([cloudflared]), json.dumps([api])],
-        ), self.assertRaisesRegex(qualification.QualificationFailure, "tunnel_proxy_address_mismatch"):
+        ), self.assertRaisesRegex(qualification.QualificationFailure, "tunnel_proxy_address_mismatch") as raised:
             qualification.verify_proxy_networks("synthetic-caddy", "synthetic-tunnel", "synthetic-api")
+
+        self.assertEqual(
+            raised.exception.details,
+            {
+                "network": "synthetic_operatoros-tunnel-origin",
+                "expected": {"cloudflared": "172.30.241.2", "api": "172.30.241.3"},
+                "observed": {"cloudflared": "172.30.241.9", "api": "172.30.241.3"},
+            },
+        )
 
     def test_run_reports_only_a_safe_failure_category(self):
         for message, expected in (
@@ -782,7 +809,7 @@ class DockerCandidatePathTests(unittest.TestCase):
                 caddy_image="localhost/operatoros-caddy:candidate",
                 caddy_config_digest="sha256:" + "d" * 64,
                 runtime={
-                    "bun": "1.4.5",
+                    "bun": "1.5.0",
                     "bunBinarySha256": "e" * 64,
                     "sqlite": "3.54.1",
                     "sqliteSourceId": "synthetic-source-id",

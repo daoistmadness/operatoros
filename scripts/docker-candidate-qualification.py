@@ -29,6 +29,9 @@ PROXY_IP = "172.30.240.2"
 API_PROXY_IP = "172.30.240.3"
 CLOUDFLARED_PROXY_IP = "172.30.241.2"
 API_TUNNEL_IP = "172.30.241.3"
+TUNNEL_FIXTURE_COMMAND = (
+    "console.log('synthetic tunnel profile ready'); setInterval(() => {}, 1_000)"
+)
 # Docker Hub's official multi-architecture manifest for Caddy 2.11.9.
 CADDY_SOURCE_IMAGE = (
     "docker.io/library/caddy:2.11.9-alpine"
@@ -50,9 +53,10 @@ BUILD_SECRET_PATTERNS = (
 
 
 class QualificationFailure(RuntimeError):
-    def __init__(self, code: str):
+    def __init__(self, code: str, *, details: dict[str, Any] | None = None):
         super().__init__(code)
         self.code = code
+        self.details = details
 
 
 def run(args: list[str], *, cwd: Path = ROOT, timeout: int = 120) -> str:
@@ -760,12 +764,31 @@ def verify_proxy_networks(caddy_container: str, cloudflared_container: str, api_
     if caddy_name != api_proxy_name or origin_name != api_origin_name:
         raise QualificationFailure("api_proxy_network_mismatch")
     if caddy_network.get("IPAddress") != PROXY_IP or api_proxy_network.get("IPAddress") != API_PROXY_IP:
-        raise QualificationFailure("local_proxy_address_mismatch")
+        raise QualificationFailure(
+            "local_proxy_address_mismatch",
+            details={
+                "expected": {"caddy": PROXY_IP, "api": API_PROXY_IP},
+                "observed": {
+                    "caddy": caddy_network.get("IPAddress"),
+                    "api": api_proxy_network.get("IPAddress"),
+                },
+            },
+        )
     if (
         cloudflared_origin_network.get("IPAddress") != CLOUDFLARED_PROXY_IP
         or api_origin_network.get("IPAddress") != API_TUNNEL_IP
     ):
-        raise QualificationFailure("tunnel_proxy_address_mismatch")
+        raise QualificationFailure(
+            "tunnel_proxy_address_mismatch",
+            details={
+                "network": origin_name,
+                "expected": {"cloudflared": CLOUDFLARED_PROXY_IP, "api": API_TUNNEL_IP},
+                "observed": {
+                    "cloudflared": cloudflared_origin_network.get("IPAddress"),
+                    "api": api_origin_network.get("IPAddress"),
+                },
+            },
+        )
 
     network = json.loads(run(["docker", "network", "inspect", origin_name]))
     if not isinstance(network, list) or not network or network[0].get("Internal") is not True:
@@ -1269,7 +1292,12 @@ def qualify(args: argparse.Namespace) -> int:
             f"    image: {args.api_image}\n"
             "    pull_policy: never\n"
             "    entrypoint: [\"bun\"]\n"
-            "    command: [\"-e\", \"console.log('synthetic tunnel profile ready'); await new Promise(() => {});\"]\n",
+            f"    command: [\"-e\", \"{TUNNEL_FIXTURE_COMMAND}\"]\n"
+            "    networks:\n"
+            "      operatoros-tunnel-egress:\n"
+            "        gw_priority: 1\n"
+            "      operatoros-tunnel-origin:\n"
+            "        ipv4_address: ${OPERATOROS_CLOUDFLARED_PROXY_IP}\n",
             encoding="utf-8",
         )
         env_file = private_root / "compose.env"
@@ -1349,6 +1377,8 @@ def qualify(args: argparse.Namespace) -> int:
     except (QualificationFailure, OSError, subprocess.TimeoutExpired, tarfile.TarError, json.JSONDecodeError) as error:
         report["failure_stage"] = stage
         report["failure_code"] = error.code if isinstance(error, QualificationFailure) else "qualification_error"
+        if isinstance(error, QualificationFailure) and error.details is not None:
+            report["failure_details"] = error.details
         if stage in {
             "compose_up",
             "candidate_api_readiness",

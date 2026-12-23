@@ -12,10 +12,6 @@ export function mocked<T extends (...args: never[]) => unknown>(value: T): T & M
   return value as T & Mock<T>;
 }
 
-export function hoisted<T>(factory: () => T): T {
-  return factory();
-}
-
 export type WaitForOptions = { timeout?: number; interval?: number };
 
 export async function waitFor<T>(callback: () => T | Promise<T>, options: WaitForOptions = {}): Promise<T> {

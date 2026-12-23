@@ -12,7 +12,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 MINIMUM_SQLITE_VERSION = (3, 54, 0)
-PINNED_BUN_VERSION = "1.4.5"
+PINNED_BUN_VERSION = "1.5.0"
 PINNED_SQLITE_VERSION = "3.54.1"
 PROBE = r'''import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";

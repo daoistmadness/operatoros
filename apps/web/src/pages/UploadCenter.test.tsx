@@ -7,11 +7,10 @@ import { describe, expect, it, vi } from "bun:test";
 import UploadCenter from "./UploadCenter";
 import { AuthContext, type AuthContextValue } from "../context/AuthContext";
 import { createTestQueryClient } from "../lib/query/queryClient";
-import * as readinessQueries from "../features/readiness";
-import { FeatureReadinessCard } from "../features/readiness/components/ReadinessChecklist";
+import * as readinessQueries from "../features/readiness/queries/useReadinessQuery";
 import * as analyticsHooks from "../hooks/useAnalyticsQueries";
 
-vi.mock("../features/readiness", () => ({ FeatureReadinessCard, useReadinessQuery: vi.fn(), invalidateReadiness: vi.fn() }));
+vi.mock("../features/readiness/queries/useReadinessQuery", () => ({ useReadinessQuery: vi.fn(), invalidateReadiness: vi.fn() }));
 vi.mock("../hooks/useAnalyticsQueries", () => ({ useAnalyticsFiltersQuery: vi.fn() }));
 vi.mock("../api/students", () => ({
   previewRoster: vi.fn(), commitRoster: vi.fn(), previewStudentUpdate: vi.fn(), commitStudentUpdate: vi.fn(), exportStudentTemplate: vi.fn(),
