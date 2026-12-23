@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "34d5ac26341c9105459e1778a22ea11d49840497455050f780c83753e04d57cf",
+      "fingerprint": "587b9568791d929dfdb9d8cfcf00c9852addd69ca35c5dced51fa5cf04da62de",
       "snapshot": {
-        "CHANGELOG.md": "61cfa16db0271ec43b711350bf24f6e0a192ff868c9b26f15abb2984767fc7eb"
+        "CHANGELOG.md": "5646d8f74642cc8e373a84322d3b9bb5c803df44475cdcf3b21574308a2cedf4"
       },
-      "head": "211d18439adae99ab1d3f064d931cdbfbf862511",
+      "head": "57b0d2597e80f122ac6e211a705df75ea2b7a7a6",
       "outcome": "no-change",
-      "reason": "The Docker qualification diagnostic changes add safe failure evidence only; they do not change agent skill guidance or maintainer workflows.",
+      "reason": "This change is limited to synthetic Docker rollback qualification, regression tests, and changelog text; no mapped skill guidance or behavior changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 211d18439adae99ab1d3f064d931cdbfbf862511"
+        "Changed: CHANGELOG.md at 57b0d2597e80f122ac6e211a705df75ea2b7a7a6"
       ]
     },
     "source:COMMANDS.md": {
@@ -10773,15 +10773,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "4d3944365b5fbe5a920bf74a34fe66fe02551c8d977e010bdc32c69f592306ca",
+      "fingerprint": "993b23e2c3ed49dd4b0429f7385604745ab6027287d9cb0240bc3a866a752826",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "35f52a0f086eac8db3da9b35e31160f436ee85d8707b70c4d718b400cf8307ea"
+        "scripts/docker-candidate-qualification.py": "f066f564fab3528a2881ff82fdf097009ee89334aef9f650f8eb3bfc4b39cd72"
       },
-      "head": "a991cfd0f4b30c0dd60462fad8e560e1ef0219ce",
+      "head": "57b0d2597e80f122ac6e211a705df75ea2b7a7a6",
       "outcome": "no-change",
-      "reason": "The Docker qualification fixture keepalive and regression test fix Bun 1.5 timer shutdown behavior only; no agent skill guidance or maintainer workflow changes.",
+      "reason": "This change is limited to synthetic Docker rollback qualification, regression tests, and changelog text; no mapped skill guidance or behavior changed.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at a991cfd0f4b30c0dd60462fad8e560e1ef0219ce"
+        "Changed: scripts/docker-candidate-qualification.py at 57b0d2597e80f122ac6e211a705df75ea2b7a7a6"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10798,15 +10798,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "5e9136aab93035e15cc888b651503cca0dc26e7c5c1d656ebe1e982a95449223",
+      "fingerprint": "3d776d4dec8532f335adf794c7a2b2e37ca455f136f1d6abe57155bc26245756",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "3375420ac00ca95d2d4cc034a67fac423c5eed0df729af740a94b72951544e6e"
+        "scripts/tests/test_docker_candidate_qualification.py": "7b927a8e23483e205854de3ceafca9b4bc7676c9a3bb97103478f540cfe90b1a"
       },
-      "head": "a991cfd0f4b30c0dd60462fad8e560e1ef0219ce",
+      "head": "57b0d2597e80f122ac6e211a705df75ea2b7a7a6",
       "outcome": "no-change",
-      "reason": "The Docker qualification fixture keepalive and regression test fix Bun 1.5 timer shutdown behavior only; no agent skill guidance or maintainer workflow changes.",
+      "reason": "This change is limited to synthetic Docker rollback qualification, regression tests, and changelog text; no mapped skill guidance or behavior changed.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at a991cfd0f4b30c0dd60462fad8e560e1ef0219ce"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at 57b0d2597e80f122ac6e211a705df75ea2b7a7a6"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
