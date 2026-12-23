@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Qualify canonical rollback rejection and pointer-interruption recovery with isolated synthetic release fixtures.
 - Remove project-managed Node.js and obsolete TypeScript checker gates; run OpenAPI generation through Bun and retain TypeScript only for compiler-API consumers.
 - Replace Turbo with Bun workspace scripts for typechecks, ordered package tests, and web builds; remove task cache configuration and invalidation tests.
 - Upgrade the development and CI toolchain to Bun 1.5.0 and TSRS 7.1.0, with TypeScript 7.1.2; replace Oxlint with Bun's native linter.
