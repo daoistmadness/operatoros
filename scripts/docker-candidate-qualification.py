@@ -1289,7 +1289,12 @@ def qualify(args: argparse.Namespace) -> int:
             f"    image: {args.api_image}\n"
             "    pull_policy: never\n"
             "    entrypoint: [\"bun\"]\n"
-            "    command: [\"-e\", \"console.log('synthetic tunnel profile ready'); await new Promise(() => {});\"]\n",
+            "    command: [\"-e\", \"console.log('synthetic tunnel profile ready'); await new Promise(() => {});\"]\n"
+            "    networks:\n"
+            "      operatoros-tunnel-egress:\n"
+            "        gw_priority: 1\n"
+            "      operatoros-tunnel-origin:\n"
+            "        ipv4_address: ${OPERATOROS_CLOUDFLARED_PROXY_IP}\n",
             encoding="utf-8",
         )
         env_file = private_root / "compose.env"
