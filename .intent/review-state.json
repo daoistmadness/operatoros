@@ -10773,15 +10773,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "9b2889111a240e5a7fbebe6516852e70f966f4d040f6b617df3845f55d4e6c01",
+      "fingerprint": "f0eef43e9ce4ace0e543dfd954d22754edb346304f5747e49565dd03257c91ae",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "87a8bf007d4463637bae4d7281f1571bd0a8ac5e78b51709241c51a21e535664"
+        "scripts/docker-candidate-qualification.py": "ee8d5081052393673ce777ad3531e9bacbea424d70061c9017246db2150d82fd"
       },
-      "head": "211d18439adae99ab1d3f064d931cdbfbf862511",
+      "head": "9a5d72f53cfb03f2191ead2ad06b91b1013b6e71",
       "outcome": "no-change",
-      "reason": "The Docker qualification diagnostic changes add safe failure evidence only; they do not change agent skill guidance or maintainer workflows.",
+      "reason": "The isolated Docker fixture now declares the same tunnel networks already required by the Compose contract; no agent guidance changes.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 211d18439adae99ab1d3f064d931cdbfbf862511"
+        "Changed: scripts/docker-candidate-qualification.py at 9a5d72f53cfb03f2191ead2ad06b91b1013b6e71"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
