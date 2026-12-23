@@ -229,6 +229,24 @@ class DockerCandidatePathTests(unittest.TestCase):
         self.assertIn("OPERATOROS_CLOUDFLARED_PROXY_IP=172.30.241.2\n", env)
         self.assertIn("OPERATOROS_API_TUNNEL_IP=172.30.241.3\n", env)
 
+    def test_tunnel_profile_fixture_keeps_event_loop_alive(self):
+        with subprocess.Popen(
+            ["bun", "-e", qualification.TUNNEL_FIXTURE_COMMAND],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        ) as process:
+            try:
+                process.wait(timeout=0.5)
+            except subprocess.TimeoutExpired:
+                process.terminate()
+                process.wait(timeout=5)
+            else:
+                self.fail(
+                    f"tunnel fixture exited early with {process.returncode}: "
+                    f"{process.stderr.read()}"
+                )
+
     def test_proxy_network_qualification_checks_exact_direct_peer_addresses(self):
         caddy = {"NetworkSettings": {"Networks": {
             "synthetic_operatoros-net": {"IPAddress": "172.30.240.2"},

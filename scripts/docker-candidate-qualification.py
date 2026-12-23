@@ -29,6 +29,9 @@ PROXY_IP = "172.30.240.2"
 API_PROXY_IP = "172.30.240.3"
 CLOUDFLARED_PROXY_IP = "172.30.241.2"
 API_TUNNEL_IP = "172.30.241.3"
+TUNNEL_FIXTURE_COMMAND = (
+    "console.log('synthetic tunnel profile ready'); setInterval(() => {}, 1_000)"
+)
 # Docker Hub's official multi-architecture manifest for Caddy 2.11.9.
 CADDY_SOURCE_IMAGE = (
     "docker.io/library/caddy:2.11.9-alpine"
@@ -1289,7 +1292,7 @@ def qualify(args: argparse.Namespace) -> int:
             f"    image: {args.api_image}\n"
             "    pull_policy: never\n"
             "    entrypoint: [\"bun\"]\n"
-            "    command: [\"-e\", \"console.log('synthetic tunnel profile ready'); await new Promise(() => {});\"]\n"
+            f"    command: [\"-e\", \"{TUNNEL_FIXTURE_COMMAND}\"]\n"
             "    networks:\n"
             "      operatoros-tunnel-egress:\n"
             "        gw_priority: 1\n"
