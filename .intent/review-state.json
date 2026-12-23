@@ -10773,15 +10773,15 @@
       ]
     },
     "source:scripts/docker-candidate-qualification.py": {
-      "fingerprint": "f0eef43e9ce4ace0e543dfd954d22754edb346304f5747e49565dd03257c91ae",
+      "fingerprint": "4d3944365b5fbe5a920bf74a34fe66fe02551c8d977e010bdc32c69f592306ca",
       "snapshot": {
-        "scripts/docker-candidate-qualification.py": "ee8d5081052393673ce777ad3531e9bacbea424d70061c9017246db2150d82fd"
+        "scripts/docker-candidate-qualification.py": "35f52a0f086eac8db3da9b35e31160f436ee85d8707b70c4d718b400cf8307ea"
       },
-      "head": "9a5d72f53cfb03f2191ead2ad06b91b1013b6e71",
+      "head": "a991cfd0f4b30c0dd60462fad8e560e1ef0219ce",
       "outcome": "no-change",
-      "reason": "The isolated Docker fixture now declares the same tunnel networks already required by the Compose contract; no agent guidance changes.",
+      "reason": "The Docker qualification fixture keepalive and regression test fix Bun 1.5 timer shutdown behavior only; no agent skill guidance or maintainer workflow changes.",
       "evidence": [
-        "Changed: scripts/docker-candidate-qualification.py at 9a5d72f53cfb03f2191ead2ad06b91b1013b6e71"
+        "Changed: scripts/docker-candidate-qualification.py at a991cfd0f4b30c0dd60462fad8e560e1ef0219ce"
       ]
     },
     "source:scripts/tests/check-backup-dir.test.ts": {
@@ -10798,15 +10798,15 @@
       ]
     },
     "source:scripts/tests/test_docker_candidate_qualification.py": {
-      "fingerprint": "6b24793c6b63a436ed3f2120e3dc9525c6b3203571ca60764d0a979ec25f955c",
+      "fingerprint": "5e9136aab93035e15cc888b651503cca0dc26e7c5c1d656ebe1e982a95449223",
       "snapshot": {
-        "scripts/tests/test_docker_candidate_qualification.py": "31da6165a3bc6729607cd496683c5c9c4714d060eb3ccc5073279d386abd659e"
+        "scripts/tests/test_docker_candidate_qualification.py": "3375420ac00ca95d2d4cc034a67fac423c5eed0df729af740a94b72951544e6e"
       },
-      "head": "211d18439adae99ab1d3f064d931cdbfbf862511",
+      "head": "a991cfd0f4b30c0dd60462fad8e560e1ef0219ce",
       "outcome": "no-change",
-      "reason": "The Docker qualification diagnostic changes add safe failure evidence only; they do not change agent skill guidance or maintainer workflows.",
+      "reason": "The Docker qualification fixture keepalive and regression test fix Bun 1.5 timer shutdown behavior only; no agent skill guidance or maintainer workflow changes.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_candidate_qualification.py at 211d18439adae99ab1d3f064d931cdbfbf862511"
+        "Changed: scripts/tests/test_docker_candidate_qualification.py at a991cfd0f4b30c0dd60462fad8e560e1ef0219ce"
       ]
     },
     "source:scripts/docker-candidate-release.py": {
