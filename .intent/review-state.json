@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "587b9568791d929dfdb9d8cfcf00c9852addd69ca35c5dced51fa5cf04da62de",
+      "fingerprint": "d177ba8fe7542729637a747c4627f391f5d8c269f86337cbfab86ec70e8ffe54",
       "snapshot": {
-        "CHANGELOG.md": "5646d8f74642cc8e373a84322d3b9bb5c803df44475cdcf3b21574308a2cedf4"
+        "CHANGELOG.md": "b6175ac65bdf472439c79992647f151534795306a0cfd30a810d3cf089b62abb"
       },
-      "head": "57b0d2597e80f122ac6e211a705df75ea2b7a7a6",
+      "head": "ed957f26c1dc6fdbd1aed6b64ffcd32ab4946dfe",
       "outcome": "no-change",
-      "reason": "This change is limited to synthetic Docker rollback qualification, regression tests, and changelog text; no mapped skill guidance or behavior changed.",
+      "reason": "The PR number is the only changelog update; no mapped skill guidance or product behavior changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 57b0d2597e80f122ac6e211a705df75ea2b7a7a6"
+        "Changed: CHANGELOG.md at ed957f26c1dc6fdbd1aed6b64ffcd32ab4946dfe"
       ]
     },
     "source:COMMANDS.md": {
