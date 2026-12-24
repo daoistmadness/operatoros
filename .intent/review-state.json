@@ -14006,15 +14006,15 @@
       ]
     },
     "source:scripts/tests/worktree-resources.test.ts": {
-      "fingerprint": "e68a8573a3b6c74445d320834c834aaf7fae051e1253cc02b91cfb77e5244f5f",
+      "fingerprint": "1e517f8429688fc81c68778a6beb7daa019b1f291d7fbbc0fe4403673d340d83",
       "snapshot": {
-        "scripts/tests/worktree-resources.test.ts": "ad434b1de109fcafd6ae7e567f664b60efc00c5c6129bae17b720dd3b27b4d3f"
+        "scripts/tests/worktree-resources.test.ts": "bb55b9f8c59cd59fb8d19f90ed816b8e3b35712c8142c97e189ecbe9852bd8d1"
       },
-      "head": "8887c2c5eb6f651b57e66bc62401f5bd9270457c",
+      "head": "99b35b45ac42c6a57e963f5a6b01c59693bd62d6",
       "outcome": "no-change",
-      "reason": "The storage resource and Mise configuration changes do not alter agent skill guidance; no skill documentation or package skill metadata changed.",
+      "reason": "The test fixture adjustment isolates synthetic Git operations from host hooks and does not alter agent skill guidance; no skill documentation or package skill metadata changed.",
       "evidence": [
-        "Changed: scripts/tests/worktree-resources.test.ts at 8887c2c5eb6f651b57e66bc62401f5bd9270457c"
+        "Changed: scripts/tests/worktree-resources.test.ts at 99b35b45ac42c6a57e963f5a6b01c59693bd62d6"
       ]
     },
     "source:scripts/verify-dev-storage.sh": {
