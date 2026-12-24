@@ -43,7 +43,11 @@ afterEach(() => {
 });
 
 function git(cwd: string, ...args: string[]): void {
+  const environment = { ...process.env };
+  for (const key of Object.keys(environment))
+    if (key.startsWith("GIT_")) delete environment[key];
   const result = Bun.spawnSync(["git", "-C", cwd, ...args], {
+    env: environment,
     stdout: "pipe",
     stderr: "pipe",
   });
