@@ -56,6 +56,7 @@ function linkedFixture(root: string, branch: string): string {
   if (!existsSync(repository)) {
     mkdirSync(repository);
     git(repository, "init", "--initial-branch=main");
+    git(repository, "config", "core.hooksPath", "/dev/null");
     git(repository, "config", "user.name", "Synthetic Test");
     git(repository, "config", "user.email", "synthetic@example.invalid");
     writeFileSync(join(repository, "README.md"), "synthetic fixture\n");
@@ -91,6 +92,8 @@ test("worktree resources pin the secondary filesystem and keep Bun cache shared"
 
   const worktree = linkedFixture(root, "pilot");
   const configured = await initializeWorktreeResources(worktree);
+  for (const [key, value] of Object.entries(configured ?? {}))
+    setEnvironment(key, value);
   expect(configured?.BUN_INSTALL_CACHE_DIR).toBe(
     join(namespace, "bun", "cache"),
   );
@@ -160,7 +163,11 @@ test("worktree resources pin the secondary filesystem and keep Bun cache shared"
 
   setEnvironment("OPERATOROS_DEVELOPMENT_STORAGE_ROOT", undefined);
   setEnvironment("OPERATOROS_DEVELOPMENT_STORAGE_UUID", undefined);
-  setEnvironment("XDG_DATA_HOME", join(root, "xdg-data"));
+  const rootOnlyDataHome = mkdtempSync(
+    join("/tmp", "operatoros-root-resource-test-"),
+  );
+  fixtures.push(rootOnlyDataHome);
+  setEnvironment("XDG_DATA_HOME", join(rootOnlyDataHome, "xdg-data"));
   const rootOnlyWorktree = linkedFixture(root, "root-only");
   const rootOnly = await initializeWorktreeResources(rootOnlyWorktree);
   expect(rootOnly?.BUN_INSTALL_CACHE_DIR).toBe(
