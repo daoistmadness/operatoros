@@ -892,7 +892,7 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/docker-candidate-release.py" \
             verify operatoros-docker-candidate.tar "$GITHUB_SHA"
       - name: Attest the protected-main Docker candidate
-        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8
         with:
           subject-path: ${{ runner.temp }}/operatoros-docker-candidate-${{ github.run_id }}-${{ github.run_attempt }}/operatoros-docker-candidate.tar
       - name: Verify protected-main provenance
