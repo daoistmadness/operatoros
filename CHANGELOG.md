@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Replace TSRS workspace typechecks with Bun 1.5's built-in checker and remove the TSRS exit-code wrapper.
+- Replace TSRS workspace typechecks with Bun 1.5's built-in checker and remove the TSRS exit-code wrapper. (#532)
 - Qualify canonical rollback rejection and pointer-interruption recovery with isolated synthetic release fixtures. (#530)
 - Remove project-managed Node.js and obsolete TypeScript checker gates; run OpenAPI generation through Bun and retain TypeScript only for compiler-API consumers.
 - Replace Turbo with Bun workspace scripts for typechecks, ordered package tests, and web builds; remove task cache configuration and invalidation tests.
