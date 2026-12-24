@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "bun test",
-    "typecheck": "bash ../../scripts/typecheck-tsrs.sh --noEmit"
+    "typecheck": "bun check --no-script --noEmit"
   },
   "dependencies": {
     "@sinclair/typebox": "catalog:"

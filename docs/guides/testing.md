@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-24
 ---
 
 # Test strategy
@@ -23,10 +23,10 @@ staged, unstaged, untracked, deleted, renamed, or other working-tree changes
 trigger full workspace typecheck, test, and build commands. Risk-sensitive
 selection remains in `mise run test:fast` and the release tiers.
 
-Workspace and launcher CLI typechecks use the pinned TSRS 7.1.0 runner.
-`scripts/typecheck-tsrs.sh` maps TSRS diagnostic exit 2 to the stable failure
-exit used by the repository gates. TypeScript is not used as a standalone
-checker; version 6.0.2 remains at the root only for compiler-API consumers.
+Workspace and launcher CLI typechecks use Bun 1.5's built-in `bun check`.
+Workspace checks run from each package's own `tsconfig.json`; the launcher
+check supplies its file list and compiler options directly. TypeScript 5.9.3
+remains at the root for compiler-API consumers, not as a standalone checker.
 Bun lint and Bun Test provide the corresponding lint and test tasks.
 
 The single repository-owned CI workflow runs API, frontend, and complete

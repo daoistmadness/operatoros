@@ -55,7 +55,7 @@ flowchart LR
   end
 
   subgraph Server ["Backend API Authority"]
-    API["Elysia HTTP API<br/>(Bun 1.5.0 + TSRS 7.1.0)"]
+    API["Elysia HTTP API<br/>(Bun 1.5.0)"]
     Excel["Excel & PDF Engines<br/>(ExcelJS 4.4 + pdf-lib 1.17)"]
     DB[("SQLite Database<br/>(Drizzle ORM 0.45)")]
   end
@@ -144,18 +144,18 @@ flowchart TD
 
 | Layer | Technologies & Dependencies | Version Authority |
 | --- | --- | --- |
-| **Runtime & Toolchain** | Bun, Mise, hk | Bun `1.5.0`, TSRS `7.1.0`, hk `2.8.1`; Bun owns install, app runtime, workspace tasks, frontend build, and unit tests |
-| **Backend API** | Elysia, TypeScript compiler APIs, Drizzle ORM, SQLite | TSRS `7.1.0` for standalone typechecking; TypeScript `5.9.3` only for compiler-API consumers, Elysia `1.4`, Drizzle `0.45`, `bun:sqlite` |
+| **Runtime & Toolchain** | Bun, Mise, hk | Bun `1.5.0`, hk `2.8.1`; Bun owns install, app runtime, workspace tasks, frontend build, unit tests, and type checks |
+| **Backend API** | Elysia, TypeScript compiler APIs, Drizzle ORM, SQLite | Bun's built-in checker for workspace type checks; TypeScript `5.9.3` for compiler-API consumers, Elysia `1.4`, Drizzle `0.45`, `bun:sqlite` |
 | **Spreadsheet & PDF Engines** | ExcelJS, @operatoros/sheetjs-fork, pdf-lib | ExcelJS `4.4`, `@operatoros/sheetjs-fork` `0.20`, pdf-lib `1.17` |
 | **Type Contracts** | TypeBox | `@sinclair/typebox` (monorepo root catalog) |
 | **Frontend Web Client** | React, Bun, TanStack Router, TanStack Query, TanStack Table, Tailwind CSS, Chart.js, Framer Motion, lucide-react | React `19.2.7`, TanStack Router `1.170.46`, TanStack Query `5`, TanStack Table `9.3.1`, Tailwind CSS `4`, Chart.js `4` |
-| **Testing & Quality** | Bun lint, TSRS, Bun test, Playwright | Bun `1.5.0`, TSRS `7.1.0`, Bun-native lint and test, Playwright `1.61.1` (E2E) |
+| **Testing & Quality** | Bun lint, Bun check, Bun test, Playwright | Bun `1.5.0`, Playwright `1.61.1` (E2E) |
 
 Bun runs the application, OpenAPI generation, Playwright, lint, formatting,
 tests, builds, and workspace tasks; no standalone Node.js runtime is provisioned.
-TypeScript is retained only for libraries that consume its compiler API; TSRS
-is the sole standalone type checker. Vite, Vitest, Turbo, Oxlint, and Node.js
-are absent from the active toolchain.
+TypeScript is retained for libraries that consume its compiler API; Bun's
+built-in checker handles workspace and launcher type checking. Vite, Vitest,
+Turbo, Oxlint, and Node.js are absent from the active toolchain.
 
 ---
 

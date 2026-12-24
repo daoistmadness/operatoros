@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # ADR: Bun-native frontend and tooling environment
@@ -27,7 +27,7 @@ scripting execution environment in the supported Linux development workflow.
 - The historical WSL safety helper remains in the repository for compatibility
   evidence; it is not part of current onboarding.
 
-## Bun 1.5 and stable TSRS 7.1 upgrade (2026-12-23)
+## Bun 1.5 and stable TSRS 7.1 qualification (historical state, 2026-12-23)
 
 The isolated modernization worktree pins Bun 1.5.0 and TSRS 7.1.0, and uses
 Bun's native linter. TypeScript 5.9.3 is retained at the root only for
@@ -69,6 +69,30 @@ reported 922 files needing formatting. Applying that output would create broad
 unrelated churn and change formatting conventions; the project keeps scoped
 formatting consistent with existing files until a separately reviewed
 formatting migration can preserve current conventions without a bulk rewrite.
+
+## Bun's built-in type checker (2026-12-24)
+
+The workspace and launcher checks now use Bun 1.5.0's `bun check`; TSRS and
+its exit-code compatibility wrapper are removed. Each of the six workspace
+TypeScript projects is checked using its own `tsconfig.json`. The standalone
+agent-skills source check and the development-launcher file check retain their
+explicit compiler options and input lists. TypeScript 5.9.3 remains at the
+root because the architecture checker and OpenAPI tooling consume its compiler
+API; it is not invoked as a standalone type checker. See the [Bun type-checking
+documentation](https://bun.com/docs/runtime/check) for the supported command.
+
+Qualification compared the Bun checker with the existing TSRS path on the
+same repository projects and launcher inputs. Both reported the same four
+diagnostic codes (TS2322, TS2339, TS7006, and TS2307) for a temporary invalid
+fixture; valid project and launcher checks passed. The migration removes one
+direct development dependency, one shell wrapper, and its wrapper-specific
+exit-code tests. Across three warm four-core runs, the TSRS path took 1.92 s
+median (1.87–2.15 s) with 250,184–252,240 KiB peak RSS; Bun's checker took
+3.11 s median (2.96–3.16 s) with 204,344–206,008 KiB peak RSS. A three-run
+`--threads=2` trial was slower at 3.23 s median, so the package commands retain
+Bun's default threading. The native path is about 1.2 s slower in absolute
+terms while removing the extra checker package and wrapper; no speed
+improvement is claimed.
 
 ## Consequences and Rollback
 

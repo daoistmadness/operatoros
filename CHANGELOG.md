@@ -4,10 +4,11 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Replace TSRS workspace typechecks with Bun 1.5's built-in checker and remove the TSRS exit-code wrapper.
 - Qualify canonical rollback rejection and pointer-interruption recovery with isolated synthetic release fixtures. (#530)
 - Remove project-managed Node.js and obsolete TypeScript checker gates; run OpenAPI generation through Bun and retain TypeScript only for compiler-API consumers.
 - Replace Turbo with Bun workspace scripts for typechecks, ordered package tests, and web builds; remove task cache configuration and invalidation tests.
-- Upgrade the development and CI toolchain to Bun 1.5.0 and TSRS 7.1.0, with TypeScript 7.1.2; replace Oxlint with Bun's native linter.
+- Upgrade the development and CI toolchain to Bun 1.5.0 and TSRS 7.1.0, retaining TypeScript 5.9.3 for compiler-API consumers; replace Oxlint with Bun's native linter.
 - Include bounded expected and observed proxy peer addresses in failed Docker qualification evidence without weakening exact-address checks. (#529)
 - Qualify supported S60-to-current SQLite upgrades in the isolated Docker consumer and verify database and attachment preservation. (#527)
 - Qualify fresh Docker database initialization, API container recreation, and exact report-attachment bytes through the isolated release consumer. (#526)

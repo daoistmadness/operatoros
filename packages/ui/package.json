@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "bun test",
-    "typecheck": "bash ../../scripts/typecheck-tsrs.sh --noEmit"
+    "typecheck": "bun check --no-script --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "1.7.0",
