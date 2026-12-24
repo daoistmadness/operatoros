@@ -14006,15 +14006,15 @@
       ]
     },
     "source:scripts/tests/worktree-resources.test.ts": {
-      "fingerprint": "1e517f8429688fc81c68778a6beb7daa019b1f291d7fbbc0fe4403673d340d83",
+      "fingerprint": "e335c7a19883a7830e6cb68c52454aab77343ecb9f0fac7489d801b32ffcfc96",
       "snapshot": {
-        "scripts/tests/worktree-resources.test.ts": "bb55b9f8c59cd59fb8d19f90ed816b8e3b35712c8142c97e189ecbe9852bd8d1"
+        "scripts/tests/worktree-resources.test.ts": "71b3c07f714876fc98d7d82426664a100c57069db2a9b92a29bf1c9321cb6d02"
       },
-      "head": "99b35b45ac42c6a57e963f5a6b01c59693bd62d6",
+      "head": "8a85377c323c406932ccf8f51f55c900a9643356",
       "outcome": "no-change",
-      "reason": "The test fixture adjustment isolates synthetic Git operations from host hooks and does not alter agent skill guidance; no skill documentation or package skill metadata changed.",
+      "reason": "The test fixture now removes inherited Git hook state so synthetic local repositories stay isolated; no agent skill guidance changed.",
       "evidence": [
-        "Changed: scripts/tests/worktree-resources.test.ts at 99b35b45ac42c6a57e963f5a6b01c59693bd62d6"
+        "Changed: scripts/tests/worktree-resources.test.ts at 8a85377c323c406932ccf8f51f55c900a9643356"
       ]
     },
     "source:scripts/verify-dev-storage.sh": {
