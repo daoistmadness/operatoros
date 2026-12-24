@@ -23,7 +23,7 @@
     "test:contracts": "bun --filter @operatoros/contracts test",
     "test:api": "bun --filter @operatoros/api test",
     "test:db": "bun --filter @operatoros/db test",
-    "typecheck:launcher": "bash scripts/typecheck-tsrs.sh --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types bun-types --typeRoots packages/db/node_modules --strict --skipLibCheck scripts/operatoros-dev-runtime.ts scripts/dev-bun.ts apps/web/build-bun.ts",
+    "typecheck:launcher": "bun check --no-script --noEmit --target ES2022 --module ESNext --moduleResolution bundler --types bun-types --typeRoots packages/db/node_modules --strict --skipLibCheck --isolatedModules false scripts/operatoros-dev-runtime.ts scripts/dev-bun.ts apps/web/build-bun.ts",
     "db:bootstrap": "bun --filter @operatoros/db db:bootstrap",
     "db:migrate-existing": "bun --filter @operatoros/db db:migrate-existing",
     "db:validate": "bun --filter @operatoros/db db:validate",
@@ -50,7 +50,6 @@
     "@operatoros/db": "workspace:*",
     "@tanstack/intent": "0.5.6",
     "saxes": "5.0.1",
-    "tsrs": "7.1.0",
     "typescript": "5.9.3"
   },
   "intent": {

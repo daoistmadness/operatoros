@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "test": "bun test --preload ./tests/fixtures/private-temp-root.ts --parallel=2",
-    "typecheck": "bash ../../scripts/typecheck-tsrs.sh --noEmit",
+    "typecheck": "bun check --no-script --noEmit",
     "start": "bun run src/server.ts"
   },
   "dependencies": {

@@ -52,7 +52,7 @@
     "boundaries:check": "bun ../../scripts/frontend-boundaries.mjs",
     "boundaries:test": "bun test ../../scripts/frontend-boundaries.test.mjs",
     "build": "bun build-bun.ts && bun ../../scripts/frontend-bundle-report.mjs --check",
-    "typecheck": "bash ../../scripts/typecheck-tsrs.sh --noEmit",
+    "typecheck": "bun check --no-script --noEmit",
     "test:e2e": "bun run --bun playwright test",
     "e2e:release": "bun run --bun playwright test --config playwright.config.ts --grep @release",
     "test": "bun test --isolate src && bun test --isolate ../../scripts/frontend-bundle-report.test.mjs",

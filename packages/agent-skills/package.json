@@ -10,7 +10,7 @@
   "type": "module",
   "types": "./src/index.ts",
   "scripts": {
-    "typecheck": "bash ../../scripts/typecheck-tsrs.sh --noEmit --target ES2022 --module ESNext --moduleResolution bundler --strict --skipLibCheck src/index.ts"
+    "typecheck": "bun check --no-script --noEmit --target ES2022 --module ESNext --moduleResolution bundler --strict --skipLibCheck src/index.ts"
   },
   "files": [
     "README.md",
