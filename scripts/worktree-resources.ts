@@ -30,6 +30,14 @@ const REQUIRED_PATHS = [
 
 export type WorktreeEnvironment = Record<string, string>;
 
+interface ResourceLayout {
+  root: string;
+  resourceHome: string;
+  bunCache: string;
+  storageRoot?: string;
+  storageUuid?: string;
+}
+
 interface Identity {
   root: string;
   gitDir: string;
@@ -99,7 +107,76 @@ function primaryWorktree(value: Identity): boolean {
   return value.gitDir === value.commonDir;
 }
 
-function taskResourceRoot(value: Identity): string {
+function verifyStorageRoot(path: string, expectedUuid: string): string {
+  if (!isAbsolute(path) || resolve(path) !== path || !expectedUuid) fail("WORKTREE_STORAGE_CONFIG_INVALID");
+  let cursor = resolve(path).split(/[\\/]/)[0] || "/";
+  for (const part of resolve(path).split(/[\\/]/).filter(Boolean)) {
+    cursor = cursor === "/" ? `/${part}` : join(cursor, part);
+    try {
+      if (lstatSync(cursor).isSymbolicLink()) fail("WORKTREE_STORAGE_SYMLINK_REJECTED", cursor);
+    } catch (error) {
+      if (error instanceof Error && "code" in error && error.code === "ENOENT") break;
+      throw error;
+    }
+  }
+  const root = resolve(path);
+  let existing = root;
+  while (!existsSync(existing)) {
+    const parent = resolve(existing, "..");
+    if (parent === existing) fail("WORKTREE_STORAGE_MOUNT_UNAVAILABLE", root);
+    existing = parent;
+  }
+  const result = spawnSync("findmnt", ["--noheadings", "--raw", "--target", existing, "--output", "TARGET,FSTYPE,UUID"], { encoding: "utf8" });
+  if (result.error || result.status !== 0) fail("WORKTREE_STORAGE_MOUNT_UNAVAILABLE", root);
+  const fields = result.stdout.trim().split(/\s+/);
+  if (fields.length !== 3) fail("WORKTREE_STORAGE_IDENTITY_UNAVAILABLE", root);
+  const [mountTarget, filesystem, uuid] = fields;
+  if (filesystem !== "ext4" || uuid.toLowerCase() !== expectedUuid.toLowerCase()) fail("WORKTREE_STORAGE_IDENTITY_MISMATCH", root);
+  const namespace = join(mountTarget, "dev-storage");
+  if (!contains(namespace, root) || resolve(namespace) !== namespace) fail("WORKTREE_STORAGE_NAMESPACE_REJECTED", root);
+  const info = lstatSync(namespace);
+  if (!info.isDirectory() || info.isSymbolicLink() || (process.getuid && info.uid !== process.getuid()) || (info.mode & 0o077) !== 0) {
+    fail("WORKTREE_STORAGE_NAMESPACE_REJECTED", namespace);
+  }
+  return namespace;
+}
+
+function ensurePrivateDirectoryWithin(root: string, path: string): void {
+  if (!contains(root, path)) fail("WORKTREE_RESOURCE_PATH_REJECTED", path);
+  ensurePrivateDirectory(root);
+  const suffix = relative(root, path);
+  let current = root;
+  for (const part of suffix.split(/[\\/]/).filter(Boolean)) {
+    current = join(current, part);
+    if (existsSync(current) || currentIsSymlink(current)) {
+      ensurePrivateDirectory(current);
+    } else {
+      mkdirSync(current, { mode: 0o700 });
+      ensurePrivateDirectory(current);
+    }
+  }
+}
+
+function currentIsSymlink(path: string): boolean {
+  try { return lstatSync(path).isSymbolicLink(); }
+  catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+function taskResourceLayout(value: Identity): ResourceLayout {
+  const storageRoot = process.env.OPERATOROS_DEVELOPMENT_STORAGE_ROOT;
+  if (storageRoot) {
+    const storageUuid = process.env.OPERATOROS_DEVELOPMENT_STORAGE_UUID;
+    if (!storageUuid) fail("WORKTREE_STORAGE_UUID_REQUIRED");
+    const namespace = verifyStorageRoot(storageRoot, storageUuid);
+    const resourceHome = join(namespace, "operatoros", "worktrees");
+    const root = join(resourceHome, value.repoId, value.worktreeId);
+    const bunCache = join(namespace, "bun", "cache");
+    if (contains(value.root, root) || contains("/var/lib/operatoros/data", root)) fail("WORKTREE_RESOURCE_PATH_REJECTED", root);
+    return { root, resourceHome, bunCache, storageRoot: resolve(storageRoot), storageUuid };
+  }
   const configuredHome = process.env.XDG_DATA_HOME || join(homedir(), ".local", "share");
   if (!isAbsolute(configuredHome)) fail("WORKTREE_XDG_DATA_HOME_NOT_ABSOLUTE");
   const dataHome = resolve(configuredHome);
@@ -110,7 +187,7 @@ function taskResourceRoot(value: Identity): string {
   if (contains(value.root, root) || contains("/var/lib/operatoros/data", root) || contains("/mnt/podman-data", root)) {
     fail("WORKTREE_RESOURCE_PATH_REJECTED", root);
   }
-  return root;
+  return { root, resourceHome, bunCache: join(root, "bun-cache") };
 }
 
 function ensurePrivateDirectory(path: string): void {
@@ -180,18 +257,18 @@ async function allocatePorts<T>(value: Identity, resourceHome: string, commit: (
   }
 }
 
-function expectedEnvironment(value: Identity, root: string, port: number): WorktreeEnvironment {
-  return {
+function expectedEnvironment(value: Identity, layout: ResourceLayout, port: number): WorktreeEnvironment {
+  const result: WorktreeEnvironment = {
     OPERATOROS_WORKTREE_ROOT: value.root,
-    OPERATOROS_WORKTREE_RESOURCE_HOME: resolve(root, "..", ".."),
-    OPERATOROS_WORKTREE_RESOURCE_DIR: root,
+    OPERATOROS_WORKTREE_RESOURCE_HOME: layout.resourceHome,
+    OPERATOROS_WORKTREE_RESOURCE_DIR: layout.root,
     OPERATOROS_WORKTREE_RESOURCE_ID: `${value.repoId}-${value.worktreeId}`,
-    OPERATOROS_DATA_DIR: join(root, "data"),
-    TMPDIR: join(root, "tmp"),
-    XDG_CACHE_HOME: join(root, "xdg-cache"),
-    BUN_INSTALL_CACHE_DIR: join(root, "bun-cache"),
-    BUN_RUNTIME_TRANSPILER_CACHE_PATH: join(root, "transpiler-cache"),
-    OPERATOROS_ARTIFACTS_DIR: join(root, "artifacts"),
+    OPERATOROS_DATA_DIR: join(layout.root, "data"),
+    TMPDIR: join(layout.root, "tmp"),
+    XDG_CACHE_HOME: join(layout.root, "xdg-cache"),
+    BUN_INSTALL_CACHE_DIR: layout.bunCache,
+    BUN_RUNTIME_TRANSPILER_CACHE_PATH: join(layout.root, "transpiler-cache"),
+    OPERATOROS_ARTIFACTS_DIR: join(layout.root, "artifacts"),
     PORT: String(port),
     BACKEND_PORT: String(port),
     FRONTEND_PORT: String(port + 1),
@@ -199,6 +276,11 @@ function expectedEnvironment(value: Identity, root: string, port: number): Workt
     OPERATOROS_HTTP_PORT: String(port + 1),
     COMPOSE_PROJECT_NAME: `operatoros-${value.worktreeId}`,
   };
+  if (layout.storageRoot && layout.storageUuid) {
+    result.OPERATOROS_DEVELOPMENT_STORAGE_ROOT = layout.storageRoot;
+    result.OPERATOROS_DEVELOPMENT_STORAGE_UUID = layout.storageUuid;
+  }
+  return result;
 }
 
 function verifyEnvironment(value: Identity, env: WorktreeEnvironment, path: string): void {
@@ -207,6 +289,24 @@ function verifyEnvironment(value: Identity, env: WorktreeEnvironment, path: stri
     || !env.OPERATOROS_WORKTREE_RESOURCE_HOME
     || resolve(env.OPERATOROS_WORKTREE_RESOURCE_DIR ?? "!") !== resolve(join(env.OPERATOROS_WORKTREE_RESOURCE_HOME, value.repoId, value.worktreeId))) {
     fail("WORKTREE_RESOURCES_CONFIG_IDENTITY_MISMATCH", path);
+  }
+  if (env.OPERATOROS_DEVELOPMENT_STORAGE_ROOT || env.OPERATOROS_DEVELOPMENT_STORAGE_UUID) {
+    if (!env.OPERATOROS_DEVELOPMENT_STORAGE_ROOT || !env.OPERATOROS_DEVELOPMENT_STORAGE_UUID) fail("WORKTREE_STORAGE_CONFIG_INVALID", path);
+    const namespace = verifyStorageRoot(env.OPERATOROS_DEVELOPMENT_STORAGE_ROOT, env.OPERATOROS_DEVELOPMENT_STORAGE_UUID);
+    const expectedResourceHome = join(namespace, "operatoros", "worktrees");
+    const expectedBunCache = join(namespace, "bun", "cache");
+    if (resolve(env.OPERATOROS_WORKTREE_RESOURCE_HOME) !== expectedResourceHome
+      || resolve(env.BUN_INSTALL_CACHE_DIR ?? "!") !== expectedBunCache) {
+      fail("WORKTREE_STORAGE_PATH_MISMATCH", path);
+    }
+    for (const [key, current] of [
+      ["OPERATOROS_DEVELOPMENT_STORAGE_ROOT", process.env.OPERATOROS_DEVELOPMENT_STORAGE_ROOT],
+      ["OPERATOROS_DEVELOPMENT_STORAGE_UUID", process.env.OPERATOROS_DEVELOPMENT_STORAGE_UUID],
+    ] as const) {
+      if (current && current !== env[key]) fail("WORKTREE_STORAGE_ENV_MISMATCH", key);
+    }
+  } else if (process.env.OPERATOROS_DEVELOPMENT_STORAGE_ROOT || process.env.OPERATOROS_DEVELOPMENT_STORAGE_UUID) {
+    fail("WORKTREE_STORAGE_CONFIG_MISSING", path);
   }
   const port = Number(env.PORT);
   if (!Number.isInteger(port) || port < PORT_START || port + 1 > PORT_START + PORT_PAIR_COUNT * 2 - 1
@@ -220,26 +320,40 @@ function verifyEnvironment(value: Identity, env: WorktreeEnvironment, path: stri
     const expected = key === "OPERATOROS_DATA_DIR" ? join(env.OPERATOROS_WORKTREE_RESOURCE_DIR!, "data")
       : key === "TMPDIR" ? join(env.OPERATOROS_WORKTREE_RESOURCE_DIR!, "tmp")
         : key === "XDG_CACHE_HOME" ? join(env.OPERATOROS_WORKTREE_RESOURCE_DIR!, "xdg-cache")
-          : key === "BUN_INSTALL_CACHE_DIR" ? join(env.OPERATOROS_WORKTREE_RESOURCE_DIR!, "bun-cache")
+          : key === "BUN_INSTALL_CACHE_DIR" ? env.BUN_INSTALL_CACHE_DIR
             : key === "BUN_RUNTIME_TRANSPILER_CACHE_PATH" ? join(env.OPERATOROS_WORKTREE_RESOURCE_DIR!, "transpiler-cache")
               : join(env.OPERATOROS_WORKTREE_RESOURCE_DIR!, "artifacts");
     if (!candidate || resolve(candidate) !== resolve(expected)) fail("WORKTREE_RESOURCES_CONFIG_INVALID", `${path} (${key})`);
   }
 }
 
-function ensureResourceDirectories(root: string): void {
-  for (const name of ["data", "tmp", "xdg-cache", "bun-cache", "transpiler-cache", "artifacts"]) {
+function ensureResourceDirectories(root: string, bunCache: string, storageRoot?: string): void {
+  if (storageRoot) {
+    ensurePrivateDirectoryWithin(storageRoot, root);
+    ensurePrivateDirectoryWithin(storageRoot, bunCache);
+  } else {
+    ensurePrivateDirectory(root);
+    ensurePrivateDirectory(bunCache);
+  }
+  for (const name of ["data", "tmp", "xdg-cache", "transpiler-cache", "artifacts"]) {
     ensurePrivateDirectory(join(root, name));
   }
 }
 
-function verifyResourceDirectories(root: string): void {
-  for (const name of ["data", "tmp", "xdg-cache", "bun-cache", "transpiler-cache", "artifacts"]) {
-    const path = join(root, name);
+function verifyResourceDirectories(root: string, bunCache: string): void {
+  for (const path of [root, join(root, "data"), join(root, "tmp"), join(root, "xdg-cache"), bunCache, join(root, "transpiler-cache"), join(root, "artifacts")]) {
+    const absolute = resolve(path);
+    let current = "/";
+    for (const part of absolute.split(/[\\/]/).filter(Boolean)) {
+      current = join(current, part);
+      const component = lstatSync(current);
+      if (component.isSymbolicLink()) fail("WORKTREE_RESOURCE_PATH_REJECTED", current);
+      if (!component.isDirectory()) fail("WORKTREE_RESOURCE_DIRECTORY_INVALID", current);
+    }
     const stat = lstatSync(path);
     if (!stat.isDirectory() || stat.isSymbolicLink() || (stat.mode & 0o077) !== 0) fail("WORKTREE_RESOURCE_DIRECTORY_INVALID", path);
     if (process.getuid && stat.uid !== process.getuid()) fail("WORKTREE_RESOURCE_OWNER_REJECTED", path);
-    if (realpathSync(path) !== resolve(path)) fail("WORKTREE_RESOURCE_PATH_REJECTED", path);
+    if (realpathSync(path) !== absolute) fail("WORKTREE_RESOURCE_PATH_REJECTED", path);
   }
 }
 
@@ -262,15 +376,21 @@ export async function initializeWorktreeResources(cwd = process.cwd()): Promise<
   if (existsSync(path)) {
     const existing = readEnvironment(path);
     verifyEnvironment(current, existing, path);
-    ensureResourceDirectories(existing.OPERATOROS_WORKTREE_RESOURCE_DIR!);
+    const storageRoot = existing.OPERATOROS_DEVELOPMENT_STORAGE_ROOT;
+    ensureResourceDirectories(existing.OPERATOROS_WORKTREE_RESOURCE_DIR!, existing.BUN_INSTALL_CACHE_DIR!, storageRoot);
     return existing;
   }
-  const root = taskResourceRoot(current);
-  const resourceHome = join(root, "..", "..");
-  return allocatePorts(current, resourceHome, (port) => {
-    ensurePrivateDirectory(root);
-    const values = expectedEnvironment(current, root, port);
-    ensureResourceDirectories(root);
+  const layout = taskResourceLayout(current);
+  if (layout.storageRoot) {
+    if (!layout.storageUuid) fail("WORKTREE_STORAGE_UUID_REQUIRED");
+    verifyStorageRoot(layout.storageRoot, layout.storageUuid);
+    ensurePrivateDirectoryWithin(layout.storageRoot, layout.resourceHome);
+    ensurePrivateDirectoryWithin(layout.storageRoot, layout.bunCache);
+  }
+  return allocatePorts(current, layout.resourceHome, (port) => {
+    if (layout.storageRoot && layout.storageUuid) verifyStorageRoot(layout.storageRoot, layout.storageUuid);
+    ensureResourceDirectories(layout.root, layout.bunCache, layout.storageRoot);
+    const values = expectedEnvironment(current, layout, port);
     writeEnvironment(path, values);
     return values;
   });
@@ -289,7 +409,7 @@ export async function worktreeResourceDoctor(cwd = process.cwd()): Promise<void>
   if (!existsSync(path)) fail("WORKTREE_RESOURCES_NOT_INITIALIZED", `run 'mise run worktree:init' in ${current.root}`);
   const env = readEnvironment(path);
   verifyEnvironment(current, env, path);
-  verifyResourceDirectories(env.OPERATOROS_WORKTREE_RESOURCE_DIR!);
+  verifyResourceDirectories(env.OPERATOROS_WORKTREE_RESOURCE_DIR!, env.BUN_INSTALL_CACHE_DIR!);
   for (const key of REQUIRED_PATHS) {
     if (process.env[key] && resolve(process.env[key]!) !== resolve(env[key])) fail("WORKTREE_RESOURCE_ENV_MISMATCH", key);
   }
