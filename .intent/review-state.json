@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "9b452facf8ad76f2abb0d221070ee39b47305824e2490bf82339b63363cab1cb",
+      "fingerprint": "d2a33206bbe9aaa4a8b69d36fe42eec5c5af9783ee21b106cc98f8a456d7d232",
       "snapshot": {
-        "CHANGELOG.md": "8a8ad96a517fbf328957f6197c76ce2217670d160051d0d332d53bffc6fd1df6"
+        "CHANGELOG.md": "966174b2daa75fe7b6f75a2035964fde2a96b6f3e2962e6fe85a3ea7a4e3db8f"
       },
-      "head": "7c75ccb417440e2def82907ea1350f45a9a26eea",
+      "head": "cffa03d7de07fd6ee1dbeaa3ce376f0276bcfc75",
       "outcome": "no-change",
-      "reason": "This change replaces TypeScript type-check tooling and updates related documentation only. It does not change Elysia APIs, examples, skill content, or domain guidance; the existing Elysia example validation passed.",
+      "reason": "The PR-number-only changelog update does not change Elysia APIs, examples, skill content, or domain guidance; the Elysia example validation passed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 7c75ccb417440e2def82907ea1350f45a9a26eea"
+        "Changed: CHANGELOG.md at cffa03d7de07fd6ee1dbeaa3ce376f0276bcfc75"
       ]
     },
     "source:COMMANDS.md": {
