@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "d00e960d54fe59d7c9fb10789c927ee6f1d151354fc7fc79df87242629839c29",
+      "fingerprint": "32352f52f85cb989e70c3912b575097bdca3c699e51c19f35a990c4c0bbddcc9",
       "snapshot": {
-        "CHANGELOG.md": "9d56cf15837dda39aeb5b0d7de98750703ec416753536fa65d554fc4047ef099"
+        "CHANGELOG.md": "ae9999074f4d02024d2d799e307309faa2cb587ae78939bd490bb93c2af83eda"
       },
-      "head": "8887c2c5eb6f651b57e66bc62401f5bd9270457c",
+      "head": "d8d4ab93ca29003bdedf3ed0e433955b5718a172",
       "outcome": "no-change",
-      "reason": "The storage resource and Mise configuration changes do not alter agent skill guidance; no skill documentation or package skill metadata changed.",
+      "reason": "The PR-number changelog reference does not alter agent skill guidance; no skill documentation or package skill metadata changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at 8887c2c5eb6f651b57e66bc62401f5bd9270457c"
+        "Changed: CHANGELOG.md at d8d4ab93ca29003bdedf3ed0e433955b5718a172"
       ]
     },
     "source:COMMANDS.md": {
