@@ -1407,15 +1407,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "9406c5161625e99cddee2a0f84ea2e1e38c112ef1a5a9d178e0157b2adf42fe4",
+      "fingerprint": "4b1f7d5a0dd88d1ed08e74464a22f3c2e99c305558f2c127801d3505dea0a8da",
       "snapshot": {
-        "mise.toml": "9e9c94e76e9bd761365444e353499d06864594fad0dac7519c127bd15b8e2440"
+        "mise.toml": "1181890b9ed1e859ddf017e4eb814edc92dec3f06cc5da9c43049195f5bf3f4b"
       },
-      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "head": "8887c2c5eb6f651b57e66bc62401f5bd9270457c",
       "outcome": "no-change",
-      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
+      "reason": "The storage resource and Mise configuration changes do not alter agent skill guidance; no skill documentation or package skill metadata changed.",
       "evidence": [
-        "Changed: mise.toml at 471a4298db766eefdcff98441e10f001855d6245"
+        "Changed: mise.toml at 8887c2c5eb6f651b57e66bc62401f5bd9270457c"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "d2a33206bbe9aaa4a8b69d36fe42eec5c5af9783ee21b106cc98f8a456d7d232",
+      "fingerprint": "d00e960d54fe59d7c9fb10789c927ee6f1d151354fc7fc79df87242629839c29",
       "snapshot": {
-        "CHANGELOG.md": "966174b2daa75fe7b6f75a2035964fde2a96b6f3e2962e6fe85a3ea7a4e3db8f"
+        "CHANGELOG.md": "9d56cf15837dda39aeb5b0d7de98750703ec416753536fa65d554fc4047ef099"
       },
-      "head": "cffa03d7de07fd6ee1dbeaa3ce376f0276bcfc75",
+      "head": "8887c2c5eb6f651b57e66bc62401f5bd9270457c",
       "outcome": "no-change",
-      "reason": "The PR-number-only changelog update does not change Elysia APIs, examples, skill content, or domain guidance; the Elysia example validation passed.",
+      "reason": "The storage resource and Mise configuration changes do not alter agent skill guidance; no skill documentation or package skill metadata changed.",
       "evidence": [
-        "Changed: CHANGELOG.md at cffa03d7de07fd6ee1dbeaa3ce376f0276bcfc75"
+        "Changed: CHANGELOG.md at 8887c2c5eb6f651b57e66bc62401f5bd9270457c"
       ]
     },
     "source:COMMANDS.md": {
@@ -13898,15 +13898,15 @@
       ]
     },
     "source:scripts/worktree-resources.ts": {
-      "fingerprint": "2f123887e9d8202fc579a5a53a63e20fd8c115e9c0aac731cd51e5f1b7c05bc1",
+      "fingerprint": "dbf829ee34bb6c898e7ce9b09e8de6c60b56d7b2cb0e42f395dd097b9fab6a36",
       "snapshot": {
-        "scripts/worktree-resources.ts": "bffbbd99a65dd47ce76c381a26653c33d7b62118abe9151c871c86b92b0f6bf7"
+        "scripts/worktree-resources.ts": "dee4c07283a3ffb1cf5b56cb17aa7b88a2bc3fdc6272a2e4f6e19d13dcabaf72"
       },
-      "head": "90f1ff3b4aea0a5452329c126c69521d63793b31",
+      "head": "8887c2c5eb6f651b57e66bc62401f5bd9270457c",
       "outcome": "no-change",
-      "reason": "Loop 03 changes the development workflow and data-dir resolver but do not change the installed Elysia guidance.",
+      "reason": "The storage resource and Mise configuration changes do not alter agent skill guidance; no skill documentation or package skill metadata changed.",
       "evidence": [
-        "Changed: scripts/worktree-resources.ts at 90f1ff3b4aea0a5452329c126c69521d63793b31"
+        "Changed: scripts/worktree-resources.ts at 8887c2c5eb6f651b57e66bc62401f5bd9270457c"
       ]
     },
     "source:scripts/docker-candidate-context.py": {
@@ -14003,6 +14003,30 @@
       "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
       "evidence": [
         "Changed: .oxlintrc.json at 471a4298db766eefdcff98441e10f001855d6245"
+      ]
+    },
+    "source:scripts/tests/worktree-resources.test.ts": {
+      "fingerprint": "e68a8573a3b6c74445d320834c834aaf7fae051e1253cc02b91cfb77e5244f5f",
+      "snapshot": {
+        "scripts/tests/worktree-resources.test.ts": "ad434b1de109fcafd6ae7e567f664b60efc00c5c6129bae17b720dd3b27b4d3f"
+      },
+      "head": "8887c2c5eb6f651b57e66bc62401f5bd9270457c",
+      "outcome": "no-change",
+      "reason": "The storage resource and Mise configuration changes do not alter agent skill guidance; no skill documentation or package skill metadata changed.",
+      "evidence": [
+        "Changed: scripts/tests/worktree-resources.test.ts at 8887c2c5eb6f651b57e66bc62401f5bd9270457c"
+      ]
+    },
+    "source:scripts/verify-dev-storage.sh": {
+      "fingerprint": "770b384679d7bbf25bdc4126ffe0f24c8900dd0e04ba165d13629d8531025512",
+      "snapshot": {
+        "scripts/verify-dev-storage.sh": "1643497a8628838df0019e8becda6fe5bceb3015a992f6b80a04cad8dc36f6ab"
+      },
+      "head": "8887c2c5eb6f651b57e66bc62401f5bd9270457c",
+      "outcome": "no-change",
+      "reason": "The storage resource and Mise configuration changes do not alter agent skill guidance; no skill documentation or package skill metadata changed.",
+      "evidence": [
+        "Changed: scripts/verify-dev-storage.sh at 8887c2c5eb6f651b57e66bc62401f5bd9270457c"
       ]
     }
   }
