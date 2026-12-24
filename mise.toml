@@ -10,10 +10,11 @@ hk = { version = "2.8.1", os = ["linux", "windows/x64", "macos/arm64"] }
 [env]
 HK_MISE = "1"
 _.file = ".env.worktree"
+_.source = "scripts/verify-dev-storage.sh"
 
 [tasks.install]
 description = "Install the locked Bun workspace dependencies"
-run = "bun install --frozen-lockfile"
+run = "bun scripts/worktree-resources.ts doctor && bun install --frozen-lockfile"
 
 [tasks.doctor]
 description = "Check the local toolchain, workspace install, Git base, and development data"
