@@ -167,8 +167,13 @@ describe("test scope decisions", () => {
 
     const mise = readFileSync(join(repository, "mise.toml"), "utf8");
     const testTask = mise.split("[tasks.test]")[1]?.split("\n[tasks.")[0] ?? "";
-    expect(testTask).toContain('run = "bun run test"');
+    expect(testTask).toContain('TMPDIR="${OPERATOROS_TEST_TMPDIR:-${TMPDIR:-/tmp}}" bun run test');
     expect(testTask).not.toContain("scripts/tests");
+    for (const [name, command] of [["test:fast", "make test-fast"], ["check:full", "make test-release"]] as const) {
+      const task = mise.split(`[tasks."${name}"]`)[1]?.split("\n[tasks.")[0] ?? "";
+      expect(task).toContain('TMPDIR="${OPERATOROS_TEST_TMPDIR:-${TMPDIR:-/tmp}}"');
+      expect(task).toContain(command);
+    }
 
   });
   test("test tiers use the pinned Bun and do not provision another JavaScript runtime", () => {

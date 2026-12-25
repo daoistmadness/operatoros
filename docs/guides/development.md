@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-25
 ---
 
 # Development
@@ -8,9 +8,16 @@ last_reviewed: 2026-11-29
 From the repository root, use the pinned Bun toolchain.
 
 ```sh
-bun install --frozen-lockfile
+mise run worktree:init
+mise run install
+mise run worktree:doctor
+mise run doctor
 bun run dev
 ```
+
+For local browser E2E tests, install the pinned Chromium binary once in each
+worktree with `mise run install:browser`. The browser goes into the isolated
+cache created for that worktree; this task does not install system packages.
 
 The launcher generates the route tree, builds the frontend, and starts Elysia
 at `http://127.0.0.1:8000`. Open the URL after the launcher reports readiness.

@@ -3,7 +3,7 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "17017ef9ef1c29dd498a5b11aa035027f83487a7e0424e913ad8f2814f8e3c4a",
+      "fingerprint": "5d60cbdeb58ac78f801fe2c4b89a13f30532c7a6666d2e423a0621a4870b9d06",
       "snapshot": {
         ".github/CI.md": "5d5b5cf7d794a48e35e92b42743c3c7a3c9643bf00c015420f25bc0db343822a",
         ".github/workflows/ci.yml": "8e47b0c66ce010f902e1b46f27a675362af54e35b275468d17617f390d655284",
@@ -12,8 +12,8 @@
         "apps/api/package.json": "2b53830397003aadb067f9267fe1ac5a6fcc0863dc6fca6b8a5f4fa84b49a207",
         "bun.lock": "320a7fc451d79a33fc4b69d23e9e95b7f399ee458b2edb7e5903357fbedf0965",
         "docs/architecture/change-safety-golden-path.md": "80985064f0f6cb74ab76ef49471dcf656e15889b6fa74896ae0623f317d42f47",
-        "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
-        "docs/guides/testing.md": "3da66a8caeb061987f7ae7c0ab880da180b2c7ad970520feef867295d3c28d8d",
+        "docs/guides/development.md": "06224d37f61e64f481622900fd657bc7200045b76e7c763a088c036933d71c65",
+        "docs/guides/testing.md": "a343bd57c3e19921ed227fefcca3769de7e1bd500a54d6abf48bc3755ed5d404",
         "docs/reference/security-model.md": "aecb3c01249897fcaa5a8981711fc679ecee65041e0db58756e7a8790038e8e0",
         "package.json": "45c94bf1b5b2baeef634d0514c5632402959446260d8a7e6958d351eb109bfbf",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "98d842dc747516a2e1ad7bce33e5c8ea2c3d1ab0d0a31fae6ef58c4c4eecec45",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "7c75ccb417440e2def82907ea1350f45a9a26eea",
+      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
       "outcome": "no-change",
-      "reason": "This change replaces TypeScript type-check tooling and updates related documentation only. It does not change Elysia APIs, examples, skill content, or domain guidance; the existing Elysia example validation passed.",
+      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
       "evidence": [
-        "Changed: .github/CI.md, apps/api/package.json, bun.lock, docs/guides/testing.md, package.json, packages/agent-skills/package.json at 7c75ccb417440e2def82907ea1350f45a9a26eea"
+        "Changed: docs/guides/testing.md at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "590caca8cd0ea6fa953bf6486e47b6243586769dbba2e31b68c2f09d7807496e",
+      "fingerprint": "f6e1f4c556bed3bbfe7ef89089170ccf5cf32fb3e4e881de30d8ee9c5700d2c5",
       "snapshot": {
         ".github/CI.md": "5d5b5cf7d794a48e35e92b42743c3c7a3c9643bf00c015420f25bc0db343822a",
         ".github/workflows/ci.yml": "8e47b0c66ce010f902e1b46f27a675362af54e35b275468d17617f390d655284",
@@ -64,8 +64,8 @@
         "apps/api/package.json": "2b53830397003aadb067f9267fe1ac5a6fcc0863dc6fca6b8a5f4fa84b49a207",
         "bun.lock": "320a7fc451d79a33fc4b69d23e9e95b7f399ee458b2edb7e5903357fbedf0965",
         "docs/architecture/change-safety-golden-path.md": "80985064f0f6cb74ab76ef49471dcf656e15889b6fa74896ae0623f317d42f47",
-        "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
-        "docs/guides/testing.md": "3da66a8caeb061987f7ae7c0ab880da180b2c7ad970520feef867295d3c28d8d",
+        "docs/guides/development.md": "06224d37f61e64f481622900fd657bc7200045b76e7c763a088c036933d71c65",
+        "docs/guides/testing.md": "a343bd57c3e19921ed227fefcca3769de7e1bd500a54d6abf48bc3755ed5d404",
         "docs/reference/security-model.md": "aecb3c01249897fcaa5a8981711fc679ecee65041e0db58756e7a8790038e8e0",
         "package.json": "45c94bf1b5b2baeef634d0514c5632402959446260d8a7e6958d351eb109bfbf",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "98d842dc747516a2e1ad7bce33e5c8ea2c3d1ab0d0a31fae6ef58c4c4eecec45",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "7c75ccb417440e2def82907ea1350f45a9a26eea",
+      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
       "outcome": "no-change",
-      "reason": "This change replaces TypeScript type-check tooling and updates related documentation only. It does not change Elysia APIs, examples, skill content, or domain guidance; the existing Elysia example validation passed.",
+      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
       "evidence": [
-        "Changed: .github/CI.md, apps/api/package.json, bun.lock, docs/guides/testing.md, package.json, packages/agent-skills/package.json at 7c75ccb417440e2def82907ea1350f45a9a26eea"
+        "Changed: docs/guides/testing.md at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -1407,15 +1407,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "4b1f7d5a0dd88d1ed08e74464a22f3c2e99c305558f2c127801d3505dea0a8da",
+      "fingerprint": "7d966d9333a4fa5af2c0c68acb5c9842036c0cf3fdf94527f741920fa586d6f7",
       "snapshot": {
-        "mise.toml": "1181890b9ed1e859ddf017e4eb814edc92dec3f06cc5da9c43049195f5bf3f4b"
+        "mise.toml": "e0a0549597d7f00f8f70f78399e43895d7e8b9e7ff9f46bf5bfa8dc121c16d6d"
       },
-      "head": "8887c2c5eb6f651b57e66bc62401f5bd9270457c",
+      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
       "outcome": "no-change",
-      "reason": "The storage resource and Mise configuration changes do not alter agent skill guidance; no skill documentation or package skill metadata changed.",
+      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
       "evidence": [
-        "Changed: mise.toml at 8887c2c5eb6f651b57e66bc62401f5bd9270457c"
+        "Changed: mise.toml at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "32352f52f85cb989e70c3912b575097bdca3c699e51c19f35a990c4c0bbddcc9",
+      "fingerprint": "aad0dd548308c30bc2dcc2aa1f09c5c07ec034ad830802811a512ba6d9bdcf99",
       "snapshot": {
-        "CHANGELOG.md": "ae9999074f4d02024d2d799e307309faa2cb587ae78939bd490bb93c2af83eda"
+        "CHANGELOG.md": "1e50e27694e5e94cd15912252c83fdb606944d057a49927a17a95996dcd2d050"
       },
-      "head": "d8d4ab93ca29003bdedf3ed0e433955b5718a172",
+      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
       "outcome": "no-change",
-      "reason": "The PR-number changelog reference does not alter agent skill guidance; no skill documentation or package skill metadata changed.",
+      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
       "evidence": [
-        "Changed: CHANGELOG.md at d8d4ab93ca29003bdedf3ed0e433955b5718a172"
+        "Changed: CHANGELOG.md at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
       ]
     },
     "source:COMMANDS.md": {
@@ -7024,15 +7024,15 @@
       ]
     },
     "source:scripts/tests/test-scope.test.ts": {
-      "fingerprint": "553342d74a1a530c15014c87322c7b4d67e84e8e8da57d43af07b86e9c00a93a",
+      "fingerprint": "0c3fa1ce5b8fa0721c70b1828f59f1b37b2d907e5a02e75a0e68083df37e69e9",
       "snapshot": {
-        "scripts/tests/test-scope.test.ts": "8dde2edea034dc9ec97c75e16d9da668fa1e506fa451d5b15afaba81023cc932"
+        "scripts/tests/test-scope.test.ts": "a6e6528cf488939c538b6bf56a71cd77fadc75ce630fd45a39d64b43abfdb9ab"
       },
-      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "head": "c11060579fdc259d38805a3f39f2b4a74781b828",
       "outcome": "no-change",
-      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
+      "reason": "Reviewed the task-scope test change: it now asserts the existing Bun test alias and the explicit OPERATOROS_TEST_TMPDIR forwarding on both validation tiers; this does not change skill or planning guidance.",
       "evidence": [
-        "Changed: scripts/tests/test-scope.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
+        "Changed: scripts/tests/test-scope.test.ts at c11060579fdc259d38805a3f39f2b4a74781b828"
       ]
     },
     "source:apps/web/src/components/AppShell.auth-transitions.test.tsx": {
