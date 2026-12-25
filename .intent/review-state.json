@@ -3,7 +3,7 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "3dfac03ff477713ed178723061f83ce4e98ee1d1467f31cedf689f0dedd8a2d6",
+      "fingerprint": "5d60cbdeb58ac78f801fe2c4b89a13f30532c7a6666d2e423a0621a4870b9d06",
       "snapshot": {
         ".github/CI.md": "5d5b5cf7d794a48e35e92b42743c3c7a3c9643bf00c015420f25bc0db343822a",
         ".github/workflows/ci.yml": "8e47b0c66ce010f902e1b46f27a675362af54e35b275468d17617f390d655284",
@@ -13,7 +13,7 @@
         "bun.lock": "320a7fc451d79a33fc4b69d23e9e95b7f399ee458b2edb7e5903357fbedf0965",
         "docs/architecture/change-safety-golden-path.md": "80985064f0f6cb74ab76ef49471dcf656e15889b6fa74896ae0623f317d42f47",
         "docs/guides/development.md": "06224d37f61e64f481622900fd657bc7200045b76e7c763a088c036933d71c65",
-        "docs/guides/testing.md": "3da66a8caeb061987f7ae7c0ab880da180b2c7ad970520feef867295d3c28d8d",
+        "docs/guides/testing.md": "a343bd57c3e19921ed227fefcca3769de7e1bd500a54d6abf48bc3755ed5d404",
         "docs/reference/security-model.md": "aecb3c01249897fcaa5a8981711fc679ecee65041e0db58756e7a8790038e8e0",
         "package.json": "45c94bf1b5b2baeef634d0514c5632402959446260d8a7e6958d351eb109bfbf",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "98d842dc747516a2e1ad7bce33e5c8ea2c3d1ab0d0a31fae6ef58c4c4eecec45",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "90a7861ee98d246e56e9402a4e13c8dffba34618",
+      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
       "outcome": "no-change",
-      "reason": "Reviewed against origin/main: the change adds pinned Chromium setup to developer tooling and documents fresh worktree initialization plus the isolated browser cache. Elysia examples and agent-skill guidance remain accurate; no planning record or skill-content update is warranted.",
+      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
       "evidence": [
-        "Changed: docs/guides/development.md at 90a7861ee98d246e56e9402a4e13c8dffba34618"
+        "Changed: docs/guides/testing.md at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "e6e1e85b36814fe15175cc14dd189b38ab59482beb6f44d8858687b2d4e0e08f",
+      "fingerprint": "f6e1f4c556bed3bbfe7ef89089170ccf5cf32fb3e4e881de30d8ee9c5700d2c5",
       "snapshot": {
         ".github/CI.md": "5d5b5cf7d794a48e35e92b42743c3c7a3c9643bf00c015420f25bc0db343822a",
         ".github/workflows/ci.yml": "8e47b0c66ce010f902e1b46f27a675362af54e35b275468d17617f390d655284",
@@ -65,7 +65,7 @@
         "bun.lock": "320a7fc451d79a33fc4b69d23e9e95b7f399ee458b2edb7e5903357fbedf0965",
         "docs/architecture/change-safety-golden-path.md": "80985064f0f6cb74ab76ef49471dcf656e15889b6fa74896ae0623f317d42f47",
         "docs/guides/development.md": "06224d37f61e64f481622900fd657bc7200045b76e7c763a088c036933d71c65",
-        "docs/guides/testing.md": "3da66a8caeb061987f7ae7c0ab880da180b2c7ad970520feef867295d3c28d8d",
+        "docs/guides/testing.md": "a343bd57c3e19921ed227fefcca3769de7e1bd500a54d6abf48bc3755ed5d404",
         "docs/reference/security-model.md": "aecb3c01249897fcaa5a8981711fc679ecee65041e0db58756e7a8790038e8e0",
         "package.json": "45c94bf1b5b2baeef634d0514c5632402959446260d8a7e6958d351eb109bfbf",
         "packages/agent-skills/README.md": "f25658071cbaebe6a4842139afbae9417829b24bdc1c72cd307c03091649c993",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "98d842dc747516a2e1ad7bce33e5c8ea2c3d1ab0d0a31fae6ef58c4c4eecec45",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "90a7861ee98d246e56e9402a4e13c8dffba34618",
+      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
       "outcome": "no-change",
-      "reason": "Reviewed against origin/main: the change adds pinned Chromium setup to developer tooling and documents fresh worktree initialization plus the isolated browser cache. Elysia examples and agent-skill guidance remain accurate; no planning record or skill-content update is warranted.",
+      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
       "evidence": [
-        "Changed: docs/guides/development.md at 90a7861ee98d246e56e9402a4e13c8dffba34618"
+        "Changed: docs/guides/testing.md at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -1407,15 +1407,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "2f08d2aee706ffaf69466d5b19b09b4baa8fdf71765b3bc9e9dc5fe132c6a34b",
+      "fingerprint": "7d966d9333a4fa5af2c0c68acb5c9842036c0cf3fdf94527f741920fa586d6f7",
       "snapshot": {
-        "mise.toml": "bc15e0574bc406a19228b8407ec28f0ad634838b8c83af36e1347ce7995a369f"
+        "mise.toml": "e0a0549597d7f00f8f70f78399e43895d7e8b9e7ff9f46bf5bfa8dc121c16d6d"
       },
-      "head": "90a7861ee98d246e56e9402a4e13c8dffba34618",
+      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
       "outcome": "no-change",
-      "reason": "Reviewed against origin/main: the change adds pinned Chromium setup to developer tooling and documents fresh worktree initialization plus the isolated browser cache. Elysia examples and agent-skill guidance remain accurate; no planning record or skill-content update is warranted.",
+      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
       "evidence": [
-        "Changed: mise.toml at 90a7861ee98d246e56e9402a4e13c8dffba34618"
+        "Changed: mise.toml at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "c7ce7459252a492ae3ca3457bca60ce5acbae6272b96d516726265b42fdff807",
+      "fingerprint": "aad0dd548308c30bc2dcc2aa1f09c5c07ec034ad830802811a512ba6d9bdcf99",
       "snapshot": {
-        "CHANGELOG.md": "5dcc4b871625ce851b8f6674ed968168bac3d1ded00a372846cb7fbb726d2246"
+        "CHANGELOG.md": "1e50e27694e5e94cd15912252c83fdb606944d057a49927a17a95996dcd2d050"
       },
-      "head": "90a7861ee98d246e56e9402a4e13c8dffba34618",
+      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
       "outcome": "no-change",
-      "reason": "Reviewed against origin/main: the change adds pinned Chromium setup to developer tooling and documents fresh worktree initialization plus the isolated browser cache. Elysia examples and agent-skill guidance remain accurate; no planning record or skill-content update is warranted.",
+      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
       "evidence": [
-        "Changed: CHANGELOG.md at 90a7861ee98d246e56e9402a4e13c8dffba34618"
+        "Changed: CHANGELOG.md at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
       ]
     },
     "source:COMMANDS.md": {

@@ -1,6 +1,6 @@
 ---
 status: current
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 ---
 
 # Test strategy
@@ -59,11 +59,15 @@ Failure artifacts are retained for diagnosis. Protected-path guards are tested
 with synthetic path strings; no tier reads, hashes, snapshots, or copies the
 production database.
 
-Workspace test tasks run with a strict environment. `TMPDIR` is passed through so test
-helpers that use Node's `tmpdir()` and the E2E launcher follow the caller's
-value. Before running tests, ensure that path exists, is writable, and has
-enough available space and applicable quota. Backup-retention API fixtures
-create private roots there and remove only those roots.
+Workspace test tasks use each worktree's isolated `TMPDIR` by default. Set
+`OPERATOROS_TEST_TMPDIR` to an existing, capacity-reviewed directory when a
+different scratch filesystem is appropriate; Mise forwards it through nested
+fast and release tasks. For example, after checking tmpfs capacity, run
+`OPERATOROS_TEST_TMPDIR=/tmp mise exec -- bun run check:pre-push`. This changes
+disposable test scratch only; the development database and runtime resources
+remain under the worktree's verified storage namespace. Backup-retention API
+fixtures create private roots in the selected temp directory and remove only
+those roots.
 
 Release-runner qualification is separate from local diagnostics. The canonical
 release gate must run unmodified on a normally provisioned, disk-backed

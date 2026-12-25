@@ -67,7 +67,7 @@ run = "bun scripts/worktree-resources.ts doctor"
 
 [tasks.test]
 description = "Run the Bun automated test suites"
-run = "bun run test"
+run = 'TMPDIR="${OPERATOROS_TEST_TMPDIR:-${TMPDIR:-/tmp}}" bun run test'
 
 [tasks.check]
 description = "Run the repository quality and validation checks"
@@ -87,11 +87,11 @@ run = "bash scripts/check-affected.sh"
 
 [tasks."check:full"]
 description = "Run the complete repository validation authority"
-run = "make test-release"
+run = 'TMPDIR="${OPERATOROS_TEST_TMPDIR:-${TMPDIR:-/tmp}}" make test-release'
 
 [tasks."test:fast"]
 description = "Run the changed-path-aware fast validation tier"
-run = "make test-fast"
+run = 'TMPDIR="${OPERATOROS_TEST_TMPDIR:-${TMPDIR:-/tmp}}" make test-fast'
 
 [tasks."db:fresh"]
 description = "Run the authoritative fresh SQLite database parity gate"
