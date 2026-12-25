@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "aad0dd548308c30bc2dcc2aa1f09c5c07ec034ad830802811a512ba6d9bdcf99",
+      "fingerprint": "45cff27ec49aec7ffc40b9a66c8273503e29905e6e7ba77a5fde120a0fc11036",
       "snapshot": {
-        "CHANGELOG.md": "1e50e27694e5e94cd15912252c83fdb606944d057a49927a17a95996dcd2d050"
+        "CHANGELOG.md": "c7e5fd5b36f4a6618981e0cc98a0314b34643bbce9b241341bf2d934f7bc51bb"
       },
-      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
+      "head": "92c8d9b82e4203959ac59e1266b3b14675780c7a",
       "outcome": "no-change",
-      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
+      "reason": "Reviewed the new Unreleased bullet against origin/main ffe4e716. It accurately describes the deployment ACL regression fix; the only registered skill is unrelated Elysia v2 backend guidance, so no skill or planning guidance changes apply.",
       "evidence": [
-        "Changed: CHANGELOG.md at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
+        "Changed: CHANGELOG.md at 92c8d9b82e4203959ac59e1266b3b14675780c7a"
       ]
     },
     "source:COMMANDS.md": {
