@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "aad0dd548308c30bc2dcc2aa1f09c5c07ec034ad830802811a512ba6d9bdcf99",
+      "fingerprint": "45cff27ec49aec7ffc40b9a66c8273503e29905e6e7ba77a5fde120a0fc11036",
       "snapshot": {
-        "CHANGELOG.md": "1e50e27694e5e94cd15912252c83fdb606944d057a49927a17a95996dcd2d050"
+        "CHANGELOG.md": "c7e5fd5b36f4a6618981e0cc98a0314b34643bbce9b241341bf2d934f7bc51bb"
       },
-      "head": "de892dc5352ac5f671d9117550c37a5eecdfb3d6",
+      "head": "92c8d9b82e4203959ac59e1266b3b14675780c7a",
       "outcome": "no-change",
-      "reason": "Reviewed the current Mise tasks and developer/test docs: the override applies only to disposable test scratch, preserves the worktree's application, database, and runtime paths, and supports a capacity-reviewed tmpfs path. Elysia examples, agent-skill guidance, and planning records remain accurate; no skill-content update is warranted.",
+      "reason": "Reviewed the new Unreleased bullet against origin/main ffe4e716. It accurately describes the deployment ACL regression fix; the only registered skill is unrelated Elysia v2 backend guidance, so no skill or planning guidance changes apply.",
       "evidence": [
-        "Changed: CHANGELOG.md at de892dc5352ac5f671d9117550c37a5eecdfb3d6"
+        "Changed: CHANGELOG.md at 92c8d9b82e4203959ac59e1266b3b14675780c7a"
       ]
     },
     "source:COMMANDS.md": {
@@ -11282,15 +11282,15 @@
       ]
     },
     "source:scripts/docker-deploy.sh": {
-      "fingerprint": "55c887d34fa30a292816fdc7c3b56fe43b5c78f0de465c76d23dcec731d9d242",
+      "fingerprint": "c2410fd03f21c13d2739b6d90516a520e402edce36140203731d419e7a4d8492",
       "snapshot": {
-        "scripts/docker-deploy.sh": "cefccfa929a1db698aadc48922a1a00cfdd35ea86f4ddf7ff48a48cc977f897d"
+        "scripts/docker-deploy.sh": "6df942bc725984991fa7d9a9f5a139bdd55a157f3f9e305ef6800d2e8913c7b9"
       },
-      "head": "239a6e29975906f711daf2e239f1d52a3d7371fd",
+      "head": "ccca9d4e0b2635bd7670b20ad7e29bf5084b5de7",
       "outcome": "no-change",
-      "reason": "Reviewed all pending items for Loop 05A exact artifact provenance enforcement. The change updates the canonical release/deployment verifier and its release, deployment, and command documentation, plus focused tests and protected-main workflow qualification. It does not change Elysia application behavior, examples, skill guidance, skill packaging, or skill-batch planning. Existing release guidance is updated in docs/runbooks/release-bundles.md and docs/runbooks/ubuntu-server-deployment.md, with the CLI contract in COMMANDS.md; focused release/deploy test suites passed 29/29 and 44/44. No Intent guidance or planning-record change is applicable.",
+      "reason": "Reviewed against origin/main ffe4e716: the only registered Intent skill is Elysia v2 backend guidance, unrelated to the Bash deployment script and Python deployment tests. The fix reuses existing storage ACL validation and adds a focused regression; no project skill guidance needs updating.",
       "evidence": [
-        "Changed: scripts/docker-deploy.sh at 239a6e29975906f711daf2e239f1d52a3d7371fd"
+        "Changed: scripts/docker-deploy.sh at ccca9d4e0b2635bd7670b20ad7e29bf5084b5de7"
       ]
     },
     "source:scripts/podman-dev.sh": {
@@ -11330,15 +11330,15 @@
       ]
     },
     "source:scripts/tests/test_docker_deploy.py": {
-      "fingerprint": "b9dc4ddaf7ea02b3fc67c44225c206b57cee0e57556c01d8df7be142f2be5ce8",
+      "fingerprint": "449c56f2dc4f753b325626c1abef68c4960dcf13e70a6acebad70b8115061c3c",
       "snapshot": {
-        "scripts/tests/test_docker_deploy.py": "2b3b69893eec25cbae481d4d58821f45a34fde3d0a11a96054f42ff0430095f7"
+        "scripts/tests/test_docker_deploy.py": "83d248bbc7e58570bcca0e10aa9fde0b11e10ab735e8bf97dd3f99887a89426f"
       },
-      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "head": "ccca9d4e0b2635bd7670b20ad7e29bf5084b5de7",
       "outcome": "no-change",
-      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
+      "reason": "Reviewed against origin/main ffe4e716: the only registered Intent skill is Elysia v2 backend guidance, unrelated to the Bash deployment script and Python deployment tests. The fix reuses existing storage ACL validation and adds a focused regression; no project skill guidance needs updating.",
       "evidence": [
-        "Changed: scripts/tests/test_docker_deploy.py at 471a4298db766eefdcff98441e10f001855d6245"
+        "Changed: scripts/tests/test_docker_deploy.py at ccca9d4e0b2635bd7670b20ad7e29bf5084b5de7"
       ]
     },
     "source:scripts/verify-rollback-schema.py": {

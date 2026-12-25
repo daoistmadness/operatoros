@@ -4,6 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
+- Revalidate persistent storage ACLs after backup creation so unexpected group/other access blocks restore verification and schema migration.
 - Set up pinned Chromium per worktree and allow a reviewed scratch filesystem override for local test tiers through Mise.
 - Route development tools, package caches, and isolated worktree resources through a mount-verified development namespace. (#533)
 - Replace TSRS workspace typechecks with Bun 1.5's built-in checker and remove the TSRS exit-code wrapper. (#532)
