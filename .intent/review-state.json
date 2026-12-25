@@ -7024,15 +7024,15 @@
       ]
     },
     "source:scripts/tests/test-scope.test.ts": {
-      "fingerprint": "553342d74a1a530c15014c87322c7b4d67e84e8e8da57d43af07b86e9c00a93a",
+      "fingerprint": "0c3fa1ce5b8fa0721c70b1828f59f1b37b2d907e5a02e75a0e68083df37e69e9",
       "snapshot": {
-        "scripts/tests/test-scope.test.ts": "8dde2edea034dc9ec97c75e16d9da668fa1e506fa451d5b15afaba81023cc932"
+        "scripts/tests/test-scope.test.ts": "a6e6528cf488939c538b6bf56a71cd77fadc75ce630fd45a39d64b43abfdb9ab"
       },
-      "head": "471a4298db766eefdcff98441e10f001855d6245",
+      "head": "c11060579fdc259d38805a3f39f2b4a74781b828",
       "outcome": "no-change",
-      "reason": "Reviewed the modernization diff. The Elysia skill and registered guidance remain accurate; runtime toolchain, lint, workspace, and CI changes are documented in the repository's authoritative engineering and testing docs, and no Elysia route, plugin, validation, or lifecycle usage guidance changed.",
+      "reason": "Reviewed the task-scope test change: it now asserts the existing Bun test alias and the explicit OPERATOROS_TEST_TMPDIR forwarding on both validation tiers; this does not change skill or planning guidance.",
       "evidence": [
-        "Changed: scripts/tests/test-scope.test.ts at 471a4298db766eefdcff98441e10f001855d6245"
+        "Changed: scripts/tests/test-scope.test.ts at c11060579fdc259d38805a3f39f2b4a74781b828"
       ]
     },
     "source:apps/web/src/components/AppShell.auth-transitions.test.tsx": {
