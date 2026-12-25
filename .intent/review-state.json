@@ -3,7 +3,7 @@
   "baseline": "78d2dc965965f697d2c0a6c6949cc989cc3a5fad",
   "items": {
     "skill:packages/agent-skills/skills/elysiajs/SKILL.md": {
-      "fingerprint": "17017ef9ef1c29dd498a5b11aa035027f83487a7e0424e913ad8f2814f8e3c4a",
+      "fingerprint": "3dfac03ff477713ed178723061f83ce4e98ee1d1467f31cedf689f0dedd8a2d6",
       "snapshot": {
         ".github/CI.md": "5d5b5cf7d794a48e35e92b42743c3c7a3c9643bf00c015420f25bc0db343822a",
         ".github/workflows/ci.yml": "8e47b0c66ce010f902e1b46f27a675362af54e35b275468d17617f390d655284",
@@ -12,7 +12,7 @@
         "apps/api/package.json": "2b53830397003aadb067f9267fe1ac5a6fcc0863dc6fca6b8a5f4fa84b49a207",
         "bun.lock": "320a7fc451d79a33fc4b69d23e9e95b7f399ee458b2edb7e5903357fbedf0965",
         "docs/architecture/change-safety-golden-path.md": "80985064f0f6cb74ab76ef49471dcf656e15889b6fa74896ae0623f317d42f47",
-        "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
+        "docs/guides/development.md": "06224d37f61e64f481622900fd657bc7200045b76e7c763a088c036933d71c65",
         "docs/guides/testing.md": "3da66a8caeb061987f7ae7c0ab880da180b2c7ad970520feef867295d3c28d8d",
         "docs/reference/security-model.md": "aecb3c01249897fcaa5a8981711fc679ecee65041e0db58756e7a8790038e8e0",
         "package.json": "45c94bf1b5b2baeef634d0514c5632402959446260d8a7e6958d351eb109bfbf",
@@ -44,15 +44,15 @@
         "packages/agent-skills/package.json": "98d842dc747516a2e1ad7bce33e5c8ea2c3d1ab0d0a31fae6ef58c4c4eecec45",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "7c75ccb417440e2def82907ea1350f45a9a26eea",
+      "head": "90a7861ee98d246e56e9402a4e13c8dffba34618",
       "outcome": "no-change",
-      "reason": "This change replaces TypeScript type-check tooling and updates related documentation only. It does not change Elysia APIs, examples, skill content, or domain guidance; the existing Elysia example validation passed.",
+      "reason": "Reviewed against origin/main: the change adds pinned Chromium setup to developer tooling and documents fresh worktree initialization plus the isolated browser cache. Elysia examples and agent-skill guidance remain accurate; no planning record or skill-content update is warranted.",
       "evidence": [
-        "Changed: .github/CI.md, apps/api/package.json, bun.lock, docs/guides/testing.md, package.json, packages/agent-skills/package.json at 7c75ccb417440e2def82907ea1350f45a9a26eea"
+        "Changed: docs/guides/development.md at 90a7861ee98d246e56e9402a4e13c8dffba34618"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "590caca8cd0ea6fa953bf6486e47b6243586769dbba2e31b68c2f09d7807496e",
+      "fingerprint": "e6e1e85b36814fe15175cc14dd189b38ab59482beb6f44d8858687b2d4e0e08f",
       "snapshot": {
         ".github/CI.md": "5d5b5cf7d794a48e35e92b42743c3c7a3c9643bf00c015420f25bc0db343822a",
         ".github/workflows/ci.yml": "8e47b0c66ce010f902e1b46f27a675362af54e35b275468d17617f390d655284",
@@ -64,7 +64,7 @@
         "apps/api/package.json": "2b53830397003aadb067f9267fe1ac5a6fcc0863dc6fca6b8a5f4fa84b49a207",
         "bun.lock": "320a7fc451d79a33fc4b69d23e9e95b7f399ee458b2edb7e5903357fbedf0965",
         "docs/architecture/change-safety-golden-path.md": "80985064f0f6cb74ab76ef49471dcf656e15889b6fa74896ae0623f317d42f47",
-        "docs/guides/development.md": "ffe9bbe3901f3d8852ac643e1e177ae60af9d08638f10bc450dfc08d94570fcb",
+        "docs/guides/development.md": "06224d37f61e64f481622900fd657bc7200045b76e7c763a088c036933d71c65",
         "docs/guides/testing.md": "3da66a8caeb061987f7ae7c0ab880da180b2c7ad970520feef867295d3c28d8d",
         "docs/reference/security-model.md": "aecb3c01249897fcaa5a8981711fc679ecee65041e0db58756e7a8790038e8e0",
         "package.json": "45c94bf1b5b2baeef634d0514c5632402959446260d8a7e6958d351eb109bfbf",
@@ -96,11 +96,11 @@
         "packages/agent-skills/package.json": "98d842dc747516a2e1ad7bce33e5c8ea2c3d1ab0d0a31fae6ef58c4c4eecec45",
         "packages/agent-skills/skills/elysiajs/SKILL.md": "7f0b3103f9ffe9c0d68b9fc731ac6531a470781943de8b2a343c3afc577ae263"
       },
-      "head": "7c75ccb417440e2def82907ea1350f45a9a26eea",
+      "head": "90a7861ee98d246e56e9402a4e13c8dffba34618",
       "outcome": "no-change",
-      "reason": "This change replaces TypeScript type-check tooling and updates related documentation only. It does not change Elysia APIs, examples, skill content, or domain guidance; the existing Elysia example validation passed.",
+      "reason": "Reviewed against origin/main: the change adds pinned Chromium setup to developer tooling and documents fresh worktree initialization plus the isolated browser cache. Elysia examples and agent-skill guidance remain accurate; no planning record or skill-content update is warranted.",
       "evidence": [
-        "Changed: .github/CI.md, apps/api/package.json, bun.lock, docs/guides/testing.md, package.json, packages/agent-skills/package.json at 7c75ccb417440e2def82907ea1350f45a9a26eea"
+        "Changed: docs/guides/development.md at 90a7861ee98d246e56e9402a4e13c8dffba34618"
       ]
     },
     "source:packages/agent-skills/src/index.ts": {
@@ -1407,15 +1407,15 @@
       ]
     },
     "source:mise.toml": {
-      "fingerprint": "4b1f7d5a0dd88d1ed08e74464a22f3c2e99c305558f2c127801d3505dea0a8da",
+      "fingerprint": "2f08d2aee706ffaf69466d5b19b09b4baa8fdf71765b3bc9e9dc5fe132c6a34b",
       "snapshot": {
-        "mise.toml": "1181890b9ed1e859ddf017e4eb814edc92dec3f06cc5da9c43049195f5bf3f4b"
+        "mise.toml": "bc15e0574bc406a19228b8407ec28f0ad634838b8c83af36e1347ce7995a369f"
       },
-      "head": "8887c2c5eb6f651b57e66bc62401f5bd9270457c",
+      "head": "90a7861ee98d246e56e9402a4e13c8dffba34618",
       "outcome": "no-change",
-      "reason": "The storage resource and Mise configuration changes do not alter agent skill guidance; no skill documentation or package skill metadata changed.",
+      "reason": "Reviewed against origin/main: the change adds pinned Chromium setup to developer tooling and documents fresh worktree initialization plus the isolated browser cache. Elysia examples and agent-skill guidance remain accurate; no planning record or skill-content update is warranted.",
       "evidence": [
-        "Changed: mise.toml at 8887c2c5eb6f651b57e66bc62401f5bd9270457c"
+        "Changed: mise.toml at 90a7861ee98d246e56e9402a4e13c8dffba34618"
       ]
     },
     "source:apps/web/tsconfig.json": {
@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "32352f52f85cb989e70c3912b575097bdca3c699e51c19f35a990c4c0bbddcc9",
+      "fingerprint": "c7ce7459252a492ae3ca3457bca60ce5acbae6272b96d516726265b42fdff807",
       "snapshot": {
-        "CHANGELOG.md": "ae9999074f4d02024d2d799e307309faa2cb587ae78939bd490bb93c2af83eda"
+        "CHANGELOG.md": "5dcc4b871625ce851b8f6674ed968168bac3d1ded00a372846cb7fbb726d2246"
       },
-      "head": "d8d4ab93ca29003bdedf3ed0e433955b5718a172",
+      "head": "90a7861ee98d246e56e9402a4e13c8dffba34618",
       "outcome": "no-change",
-      "reason": "The PR-number changelog reference does not alter agent skill guidance; no skill documentation or package skill metadata changed.",
+      "reason": "Reviewed against origin/main: the change adds pinned Chromium setup to developer tooling and documents fresh worktree initialization plus the isolated browser cache. Elysia examples and agent-skill guidance remain accurate; no planning record or skill-content update is warranted.",
       "evidence": [
-        "Changed: CHANGELOG.md at d8d4ab93ca29003bdedf3ed0e433955b5718a172"
+        "Changed: CHANGELOG.md at 90a7861ee98d246e56e9402a4e13c8dffba34618"
       ]
     },
     "source:COMMANDS.md": {
