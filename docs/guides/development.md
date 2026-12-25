@@ -8,6 +8,7 @@ last_reviewed: 2026-12-25
 From the repository root, use the pinned Bun toolchain.
 
 ```sh
+mise run worktree:init
 mise run install
 mise run worktree:doctor
 mise run doctor
