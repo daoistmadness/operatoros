@@ -16,6 +16,10 @@ _.source = "scripts/verify-dev-storage.sh"
 description = "Install the locked Bun workspace dependencies"
 run = "bun scripts/worktree-resources.ts doctor && bun install --frozen-lockfile"
 
+[tasks."install:browser"]
+description = "Install the pinned Chromium browser into this worktree's isolated cache"
+run = "cd apps/web && bun run --bun playwright install chromium"
+
 [tasks.doctor]
 description = "Check the local toolchain, workspace install, Git base, and development data"
 run = """
