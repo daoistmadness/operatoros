@@ -732,6 +732,7 @@ create_and_verify_encrypted_backup() {
   local api_image="$1"
   local api_env_file="$2"
   local data_dir="$3"
+  local deploy_dir="$4"
 
   printf 'Creating attachment-aware encrypted backup via %s...\n' "$api_image"
   local backup_output
@@ -749,19 +750,11 @@ create_and_verify_encrypted_backup() {
     return 1
   fi
 
+  if ! validate_runtime_storage_access "$data_dir" "$deploy_dir" "1001:1000" "false"; then
+    printf 'Error: Runtime storage ACL policy failed after encrypted backup creation.\n' >&2
+    return 1
+  fi
   printf 'Verifying independent disposable restore of %s...\n' "$backup_filename"
-  local backup_artifact="$data_dir/backups/$backup_filename"
-  local backup_meta="${backup_artifact}.meta.json"
-  python3 - "$backup_artifact" "$backup_meta" <<'PY'
-import pathlib, stat, sys
-for raw in sys.argv[1:]:
-    p = pathlib.Path(raw)
-    if not p.is_file() or p.is_symlink():
-        raise SystemExit(f"Error: Expected encrypted backup artifact missing or invalid: {p}")
-    mode = stat.S_IMODE(p.stat().st_mode)
-    if mode & 0o077:
-        raise SystemExit(f"Error: Encrypted backup artifact permissions too permissive ({oct(mode)}): {p}")
-PY
   local restore_output
   if ! restore_output="$(run_offline_app_cli "$api_image" "$api_env_file" "$data_dir" rw sh \
       -c 'set -eu; d=$(mktemp -d /tmp/operatoros-restore-verify-XXXXXX); chmod 700 "$d"; trap '\''rm -rf "$d"'\'' EXIT; bun apps/api/src/backup-cli.ts restore-disposable "$1" "$d"' \
@@ -1032,7 +1025,7 @@ cmd_migrate() {
     return 1
   fi
 
-  if ! create_and_verify_encrypted_backup "$api_image" "$api_env_file" "$data_dir"; then
+  if ! create_and_verify_encrypted_backup "$api_image" "$api_env_file" "$data_dir" "$deploy_dir"; then
     recover_from_failed_migration "$deploy_dir" "$data_dir" "$active_compose" || true
     return 1
   fi

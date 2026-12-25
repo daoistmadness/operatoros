@@ -1010,7 +1010,7 @@ class TestFailClosedOperationalMigration(unittest.TestCase):
         mock_docker = self.work / "mock-docker.py"
         mock_docker.write_text(
             f"""#!/usr/bin/env python3
-import os, pathlib, sqlite3, sys
+import os, pathlib, sqlite3, struct, sys
 args = sys.argv[1:]
 with open({str(self.docker_log)!r}, "a", encoding="utf-8") as log:
     log.write("docker " + " ".join(args) + "\\n")
@@ -1059,6 +1059,32 @@ if args[:1] == ["run"]:
         mfile = bdir / "backup_2026-11-26T00-00-00Z.sqlite3.meta.json"
         mfile.write_text("{{}}\\n", encoding="utf-8")
         mfile.chmod(0o660)
+        acl = struct.pack("<I", 2) + b"".join(
+            struct.pack("<HHI", *entry)
+            for entry in (
+                (1, 6, 0xFFFFFFFF),
+                (2, 6, 1000),
+                (2, 6, 1001),
+                (4, 0, 0xFFFFFFFF),
+                (16, 6, 0xFFFFFFFF),
+                (32, 0, 0xFFFFFFFF),
+            )
+        )
+        os.setxattr(bfile, "system.posix_acl_access", acl)
+        os.setxattr(mfile, "system.posix_acl_access", acl)
+        if os.environ.get("MOCK_BACKUP_BAD_ACL") == "1":
+            bad_acl = struct.pack("<I", 2) + b"".join(
+                struct.pack("<HHI", *entry)
+                for entry in (
+                    (1, 6, 0xFFFFFFFF),
+                    (2, 6, 1000),
+                    (2, 6, 1001),
+                    (4, 4, 0xFFFFFFFF),
+                    (16, 6, 0xFFFFFFFF),
+                    (32, 0, 0xFFFFFFFF),
+                )
+            )
+            os.setxattr(bfile, "system.posix_acl_access", bad_acl)
         print(f"Encrypted backup completed: /var/lib/operatoros/data/backups/{{bfile.name}}")
         sys.exit(0)
     if "restore-disposable" in joined:
@@ -1349,6 +1375,16 @@ sys.exit(0)
             self.assertIn("disposable restore verification failed", res_res.stderr)
             self.assertFalse((self.deploy_dir / ".maintenance_lock").exists())
             self.assertNotIn("migrate-operational", self.docker_log.read_text(encoding="utf-8"))
+
+            # ACL policy failures block restore and migration even when mode bits look valid.
+            self.docker_log.unlink(missing_ok=True)
+            res_acl = self._run_migrate(self._base_env(MOCK_BACKUP_BAD_ACL="1", **health))
+            self.assertEqual(res_acl.returncode, 1)
+            self.assertIn("least-privilege UID access policy", res_acl.stderr)
+            acl_log = self.docker_log.read_text(encoding="utf-8")
+            self.assertNotIn("restore-disposable", acl_log)
+            self.assertNotIn("migrate-operational", acl_log)
+            self.assertFalse((self.deploy_dir / ".maintenance_lock").exists())
         finally:
             server.shutdown()
             server.server_close()
