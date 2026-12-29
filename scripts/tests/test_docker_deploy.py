@@ -271,6 +271,28 @@ class TestDeploymentStorageRoots(unittest.TestCase):
         self.assertFalse((self.deploy_dir / ".deploy.lock").exists())
         self.assertFalse((self.deploy_dir / ".maintenance_lock").exists())
 
+    def test_status_passes_saved_deploy_env_to_compose(self):
+        self.deploy_dir.mkdir()
+        self.data_dir.mkdir()
+        compose_file = self.deploy_dir / "docker-compose.yml"
+        compose_file.write_text("name: operatoros\n", encoding="utf-8")
+        env_file = self.deploy_dir / ".env"
+        env_file.write_text("OPERATOROS_ALLOWED_ORIGIN=https://operatoros.example\n", encoding="utf-8")
+
+        result = self._run(
+            ["status"],
+            self._environment(
+                OPERATOROS_DEPLOY_DIR=str(self.deploy_dir),
+                OPERATOROS_DATA_DIR=str(self.data_dir),
+            ),
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.command_log.read_text(encoding="utf-8").splitlines(),
+            ["--env-file", str(env_file), "-p", "operatoros", "-f", str(compose_file), "ps"],
+        )
+
     def test_status_without_roots_fails_before_docker_or_filesystem_mutation(self):
         result = self._run(["status"], self._environment())
 
