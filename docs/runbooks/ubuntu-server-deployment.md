@@ -34,6 +34,11 @@ the configured `OPERATOROS_DATA_DIR` and ingress is routed through Caddy and Tai
 | **HTTPS ingress** | Tailscale Serve | Forwards `https://oprserver.taile856.ts.net:8447` to `http://127.0.0.1:18088` |
 | **Network posture** | Private tailnet only | Loopback-only service binds; no public WAN exposure |
 
+Whenever the canonical deployment script runs Docker Compose, it passes
+`<deploy-dir>/.env` for persistent interpolation settings such as
+`OPERATOROS_ALLOWED_ORIGIN`. Process environment values override that file.
+Keep application secrets in the separate `api.env` file.
+
 ### Persistent access policy
 
 The API data tree preserves existing file owners. Its access ACL must grant the

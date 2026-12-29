@@ -21,6 +21,9 @@ Environment:
   OPERATOROS_DATA_DIR     Required absolute data root; no legacy default
   OPERATOROS_API_ENV_FILE Host-managed API env file (default: "<deploy-dir>/api.env" or compose env_file)
 
+When the deployment script runs Compose, it passes the deploy-root .env for
+persistent settings such as OPERATOROS_ALLOWED_ORIGIN; process values take precedence.
+
 Mutating commands require both roots. The read-only status command also requires
 both roots to resolve the Compose configuration, but does not create directories
 or acquire the deployment lock. The verify command does not use storage roots.
@@ -128,16 +131,21 @@ run_docker() {
 }
 
 run_compose() {
+  local compose_env_args=()
+  local deploy_env_file="${OPERATOROS_DEPLOY_DIR:-}/.env"
+  if [[ -n "${OPERATOROS_DEPLOY_DIR:-}" && -f "$deploy_env_file" ]]; then
+    compose_env_args=(--env-file "$deploy_env_file")
+  fi
   if [[ -n "${DOCKER_COMPOSE_COMMAND:-}" ]]; then
-    $DOCKER_CMD "$@"
+    $DOCKER_CMD "${compose_env_args[@]}" "$@"
     return $?
   fi
   init_docker_runner
   if [[ "$DOCKER_USE_SUDO" == "1" ]]; then
     sudo -n --preserve-env=OPERATOROS_API_IMAGE,OPERATOROS_CADDY_IMAGE,OPERATOROS_DEPLOY_DIR,OPERATOROS_DATA_DIR,OPERATOROS_API_ENV_FILE,OPERATOROS_WEB_ROOT,OPERATOROS_CADDYFILE,OPERATOROS_HTTP_PORT,OPERATOROS_API_PORT,OPERATOROS_ALLOWED_ORIGIN,COMPOSE_PROFILES \
-      $DOCKER_CMD "$@"
+      $DOCKER_CMD "${compose_env_args[@]}" "$@"
   else
-    $DOCKER_CMD "$@"
+    $DOCKER_CMD "${compose_env_args[@]}" "$@"
   fi
 }
 
