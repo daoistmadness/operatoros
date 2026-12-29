@@ -4,7 +4,7 @@ Notable user-facing changes are recorded here.
 
 ## [Unreleased]
 
-- Load saved Compose settings during deployment so configured browser origins persist across releases.
+- Load saved Compose settings during deployment so configured browser origins persist across releases. (#536)
 - Revalidate persistent storage ACLs after backup creation so unexpected group/other access blocks restore verification and schema migration.
 - Set up pinned Chromium per worktree and allow a reviewed scratch filesystem override for local test tiers through Mise.
 - Route development tools, package caches, and isolated worktree resources through a mount-verified development namespace. (#533)

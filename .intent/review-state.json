@@ -2933,15 +2933,15 @@
       ]
     },
     "source:CHANGELOG.md": {
-      "fingerprint": "efd97dead41318ada8b0e49b5fc1c20065ae7d5b5771a44786ccec5e9084c981",
+      "fingerprint": "d22dbba7319f05297849c8352a096f79fe861e5d18e52d8018486fa6f876fc2b",
       "snapshot": {
-        "CHANGELOG.md": "0a02e890045870e8251627d20f004eceacb3a7697801864c543290b36b6f4fd7"
+        "CHANGELOG.md": "be268ea9e954222b6b0252dd8b93b29c6c84b2cbbe5a7c0693ec8df511699113"
       },
-      "head": "12ec2007be12428e51cd5c3425fbd59171ecc480",
+      "head": "592ce3cad9227433fc4fa71dff49710705088a71",
       "outcome": "no-change",
-      "reason": "This change is limited to the canonical shell deployer, its regression test, and deployment documentation. It does not affect the Elysia source or the packages/agent-skills/skills/elysiajs guidance, so no guidance update is needed.",
+      "reason": "The only new source change is the PR number suffix on the existing Unreleased entry. This deployment configuration change remains unrelated to the registered Elysia guidance.",
       "evidence": [
-        "Changed: CHANGELOG.md at 12ec2007be12428e51cd5c3425fbd59171ecc480"
+        "Changed: CHANGELOG.md at 592ce3cad9227433fc4fa71dff49710705088a71"
       ]
     },
     "source:COMMANDS.md": {
